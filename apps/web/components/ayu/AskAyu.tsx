@@ -15,7 +15,9 @@ import {
   type Records,
   resolveChoice,
   SUPPORTED,
+  WORDS,
 } from "@/lib/ayu/answer";
+import { PANEL } from "@/lib/ayu/answers.i18n";
 import { askAyu, checkQuestion, commandText, MAX_QUESTION_CHARS } from "@/lib/ayu/ask";
 import { isUrgent } from "@/lib/plan/urgent";
 import { type PlayerState, SpeechPlayer } from "@/lib/voice/player";
@@ -48,7 +50,6 @@ const MIC_FAILURE: Record<Failure, string> = {
 const FAILED = "Ayu couldn't check that just now. Nothing was changed. Try again.";
 const TOO_LONG = `Ask a shorter question (up to ${MAX_QUESTION_CHARS} characters).`;
 const READ_FAILED = "Couldn't read your care plan on this device. Nothing was changed.";
-const GONE = "That consultation is no longer on this device. Nothing was changed.";
 
 const clock = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -72,7 +73,9 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   const [playing, setPlaying] = useState<{ state: PlayerState; message: string }>({ state: "idle", message: "" });
   const [, setTick] = useState(0);
   const ctl = useRef<AbortController | null>(null);
+  // The answer locale: the profile language, also sent with the question and to /api/speak.
   const locale = active?.locale ?? "en-IN";
+  const panel = PANEL[locale];
   const [rec] = useState(() => {
     const deps = browserDeps();
     return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), locale, deps, COMMAND) : null;
@@ -146,8 +149,8 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     ctl.current = null;
     setPending(a.kind === "choose" ? { sessionId: session.id, profileId: active.id, options: a.options } : null);
     setStep({ kind: "answered", question, answer: a, offline });
-    // Started by the user's Ask, Stop or option press. Captions are English, so the voice is too.
-    if (ttsReady) void player.speak(a.spoken, "en-IN", session.signal);
+    // Started by the user's Ask, Stop or option press. The caption's words, in the caption's locale.
+    if (ttsReady) void player.speak(a.spoken, locale, session.signal);
   };
 
   // A tapped option, or a typed or spoken reply that names exactly one, is resolved here without any request.
@@ -156,8 +159,9 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     const { live } = begin();
     setStep({ kind: "thinking", question });
     void show(question, false, live, (r) => {
-      const now = consultationsOf(r, active.timezone).find((x) => x.id === c.id);
-      return now ? consultationAnswer(r, now, active.displayName) : { kind: "clarify", caption: GONE, spoken: GONE };
+      const now = consultationsOf(r, active.timezone, locale).find((x) => x.id === c.id);
+      const gone = WORDS[locale].gone;
+      return now ? consultationAnswer(r, now, active.displayName, locale) : { kind: "clarify", caption: gone, spoken: gone };
     });
   };
 
@@ -184,8 +188,8 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     const q = checked.ok ? checked.text : question;
     // An unclear reply to "which one?" asks again instead of dropping the question.
     const unclear = asked.result.intent === "UNSUPPORTED" && asked.result.slots.reason === "unrecognized";
-    if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, true));
-    await show(q, asked.offline, live, (r) => answer(asked.result, r, active.displayName, new Date(), active.timezone, q));
+    if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, true, locale));
+    await show(q, asked.offline, live, (r) => answer(asked.result, r, active.displayName, new Date(), active.timezone, q, locale));
   };
 
   // A finished command transcript is asked once, then the recorder goes back to idle.
@@ -252,7 +256,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
         Asking for <strong>{active.displayName}</strong>. Ayu reads only this profile&apos;s verified records and changes nothing.
       </p>
       {step.kind === "urgent" ? (
-        <UrgentHelp onBack={() => setStep({ kind: "ready" })} />
+        <UrgentHelp locale={locale} onBack={() => setStep({ kind: "ready" })} />
       ) : (
         <>
           <div className="ayu-stage">
@@ -340,7 +344,9 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
           {step.kind === "answered" && (
             <div className="ayu-turn">
               <p className="row-meta">Ayu</p>
-              <p className="ayu-caption">{step.answer.caption}</p>
+              <p className="ayu-caption" lang={locale}>
+                {step.answer.caption}
+              </p>
               {step.answer.kind === "follow_up" &&
                 step.answer.quotes.map((q) => (
                   <blockquote key={q} className="evidence" lang={locale}>
@@ -354,7 +360,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
                       <button type="button" className="link-button" onClick={() => select(o, o.label)}>
                         {i + 1}. {o.label}
                       </button>
-                      {i === 0 && <span className="row-meta">Most recent</span>}
+                      {i === 0 && <span className="row-meta">{panel.mostRecent}</span>}
                     </li>
                   ))}
                 </ul>
@@ -362,10 +368,10 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
               {step.answer.kind === "consultation" && step.answer.consultationId !== "" && (
                 <>
                   <h4 className="field-label">
-                    <span className="state state-ready">Verified instructions</span>
+                    <span className="state state-ready">{panel.verifiedHeading}</span>
                   </h4>
                   {step.answer.verified.length === 0 ? (
-                    <p className="hint">None were saved from this consultation.</p>
+                    <p className="hint">{panel.noneSaved}</p>
                   ) : (
                     <ul className="rows">
                       {step.answer.verified.map((v) => (
@@ -384,18 +390,16 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
                   {step.answer.heard && (
                     <>
                       <h4 className="field-label">
-                        <span className="state state-pending">From the transcript, not verified</span>
+                        <span className="state state-pending">{panel.heardHeading}</span>
                       </h4>
-                      <p className="hint">Exact words from lines labeled as the doctor. They were not checked against a prescription.</p>
+                      <p className="hint">{panel.heardHint}</p>
                       {step.answer.heard.map((h, i) => (
                         <blockquote key={i} className="evidence" lang={locale}>
                           {h}
                         </blockquote>
                       ))}
                       {step.answer.more > 0 && (
-                        <p className="hint">
-                          {step.answer.more} more doctor line{step.answer.more === 1 ? " is" : "s are"} in the transcript.
-                        </p>
+                        <p className="hint">{panel.more(step.answer.more)}</p>
                       )}
                     </>
                   )}
@@ -412,10 +416,9 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
                   ))}
                 </ul>
               )}
-              {step.offline && <p className="hint">The Sva server could not be reached, so Sva answered on this device with the same basic rules.</p>}
-              {locale !== "en-IN" && <p className="hint">Ayu&apos;s answers are in English for now.</p>}
+              {step.offline && <p className="hint">{panel.offline}</p>}
               {ttsReady && !speaking && playing.state !== "blocked" && (
-                <button type="button" className="link-button" onClick={() => void player.speak(step.answer.spoken, "en-IN", session.signal)}>
+                <button type="button" className="link-button" onClick={() => void player.speak(step.answer.spoken, locale, session.signal)}>
                   Hear again
                 </button>
               )}

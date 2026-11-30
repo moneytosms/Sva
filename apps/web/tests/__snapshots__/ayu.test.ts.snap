@@ -1,0 +1,294 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`English answers are unchanged (#32) > matches the answers recorded before the Malayalam and Hindi templates 1`] = `
+{
+  "choose": {
+    "caption": "Meera has 3 consultations. Which one? 1: Saturday, 28 Nov 2026, 10:15, the most recent. 2: Wednesday, 25 Nov 2026, 09:30. 3: instructions applied on Friday, 20 Nov 2026 (transcript not kept). Tap one, or say its number or date.",
+    "kind": "choose",
+    "options": [
+      {
+        "applied": false,
+        "at": "2026-11-28T04:45:00Z",
+        "date": "2026-11-28",
+        "id": "c0000002-0b7d-4e57-9a43-3c5f1d2b8e10",
+        "kept": true,
+        "label": "Saturday, 28 Nov 2026, 10:15",
+        "time": "10:15",
+      },
+      {
+        "applied": false,
+        "at": "2026-11-25T04:00:00Z",
+        "date": "2026-11-25",
+        "id": "c0000001-0b7d-4e57-9a43-3c5f1d2b8e10",
+        "kept": true,
+        "label": "Wednesday, 25 Nov 2026, 09:30",
+        "time": "09:30",
+      },
+      {
+        "applied": true,
+        "at": "2026-11-20T05:00:00Z",
+        "date": "2026-11-20",
+        "id": "c0000003-0b7d-4e57-9a43-3c5f1d2b8e10",
+        "kept": false,
+        "label": "instructions applied on Friday, 20 Nov 2026 (transcript not kept)",
+        "time": null,
+      },
+    ],
+    "spoken": "Meera has 3 consultations. Which one? 1: Saturday, 28 Nov 2026, 10:15, the most recent. 2: Wednesday, 25 Nov 2026, 09:30. 3: instructions applied on Friday, 20 Nov 2026 (transcript not kept). Tap one, or say its number or date.",
+  },
+  "clinical": {
+    "caption": "I can't give medical advice. Please ask your doctor or pharmacist. Nothing was changed.",
+    "kind": "refusal",
+    "spoken": "I can't give medical advice. Please ask your doctor or pharmacist. Nothing was changed.",
+  },
+  "doseChange": {
+    "caption": "I can read your verified care plan, but I can't change a dose or stop a medicine. A change needs your doctor and a verified prescription. Please contact your doctor or pharmacist. Nothing was changed.",
+    "kind": "refusal",
+    "spoken": "I can read your verified care plan, but I can't change a dose or stop a medicine. A change needs your doctor and a verified prescription. Please contact your doctor or pharmacist. Nothing was changed.",
+  },
+  "followUp": {
+    "caption": "Next follow-up for Meera: Monday, 14 Dec 2026. Time 10:30. Place: Ward 3 OPD. This is a reminder. The booking is not confirmed. From the consultation on Saturday, 28 Nov 2026. The doctor's words: "Come back on 14 December at 10:30 in Ward 3 OPD."",
+    "kind": "follow_up",
+    "quotes": [
+      "Come back on 14 December at 10:30 in Ward 3 OPD.",
+    ],
+    "spoken": "Next follow-up for Meera: Monday, 14 Dec 2026. Time 10:30. Place: Ward 3 OPD. This is a reminder. The booking is not confirmed. From the consultation on Saturday, 28 Nov 2026. The doctor's words: "Come back on 14 December at 10:30 in Ward 3 OPD."",
+  },
+  "followUpBare": {
+    "caption": "Next follow-up for Meera: Monday, 14 Dec 2026. No time was given. No place was given. This is a reminder. The booking is not confirmed. From a consultation whose transcript was not kept (instructions applied on Sunday, 29 Nov 2026). No quote was saved.",
+    "kind": "follow_up",
+    "quotes": [],
+    "spoken": "Next follow-up for Meera: Monday, 14 Dec 2026. No time was given. No place was given. This is a reminder. The booking is not confirmed. From a consultation whose transcript was not kept (instructions applied on Sunday, 29 Nov 2026). No quote was saved.",
+  },
+  "followUpNone": {
+    "caption": "No upcoming follow-up is recorded for Meera.",
+    "kind": "follow_up",
+    "quotes": [],
+    "spoken": "No upcoming follow-up is recorded for Meera.",
+  },
+  "labels": [
+    "Saturday, 28 Nov 2026, 10:15",
+    "Wednesday, 25 Nov 2026, 09:30",
+    "instructions applied on Friday, 20 Nov 2026 (transcript not kept)",
+  ],
+  "noConsult": {
+    "caption": "No consultation is recorded for Meera.",
+    "consultationId": "",
+    "heard": null,
+    "kind": "consultation",
+    "more": 0,
+    "spoken": "No consultation is recorded for Meera.",
+    "verified": [],
+  },
+  "notKept": {
+    "caption": "A consultation with instructions applied on Friday, 20 Nov 2026, for Meera. The transcript was not kept. Only the verified instructions and their quoted words were saved. Verified instructions: 1.",
+    "consultationId": "c0000003-0b7d-4e57-9a43-3c5f1d2b8e10",
+    "heard": null,
+    "kind": "consultation",
+    "more": 0,
+    "spoken": "A consultation with instructions applied on Friday, 20 Nov 2026, for Meera. The transcript was not kept. Only the verified instructions and their quoted words were saved. Verified instructions: 1. Medicine: Amlodipine 5 mg, 1 tablet. Daily, at 08:00. Quoted: "Amlodipine 5 mg at 8 in the morning."",
+    "verified": [
+      {
+        "detail": "Daily, at 08:00",
+        "id": "<plan>",
+        "quotes": [
+          "Amlodipine 5 mg at 8 in the morning.",
+        ],
+        "title": "Medicine: Amlodipine 5 mg, 1 tablet",
+      },
+    ],
+  },
+  "other": {
+    "caption": "I can't do that by voice yet, and nothing was changed. To report or snooze a dose, use the buttons in Today's doses.",
+    "kind": "refusal",
+    "spoken": "I can't do that by voice yet, and nothing was changed. To report or snooze a dose, use the buttons in Today's doses.",
+  },
+  "outOfScope": {
+    "caption": "I can't do that by voice yet, and nothing was changed. To report or snooze a dose, use the buttons in Today's doses.",
+    "kind": "refusal",
+    "spoken": "I can't do that by voice yet, and nothing was changed. To report or snooze a dose, use the buttons in Today's doses.",
+  },
+  "rephrase": {
+    "caption": "Sorry, I didn't understand that. Nothing was changed. You can ask: "What is due today?", "When is my next follow-up?" or "What did the doctor say?"",
+    "kind": "clarify",
+    "spoken": "Sorry, I didn't understand that. Nothing was changed. You can ask: "What is due today?", "When is my next follow-up?" or "What did the doctor say?"",
+  },
+  "retained": {
+    "caption": "The consultation on Saturday, 28 Nov 2026, 10:15, for Meera. Verified instructions: 3. From the transcript, not verified: 5 lines labeled as the doctor.",
+    "consultationId": "c0000002-0b7d-4e57-9a43-3c5f1d2b8e10",
+    "heard": [
+      "Take metformin 500 mg after breakfast.",
+      "Yes, cut down on sweets.",
+      "Come back on 14 December at 10:30 in Ward 3 OPD.",
+    ],
+    "kind": "consultation",
+    "more": 2,
+    "spoken": "The consultation on Saturday, 28 Nov 2026, 10:15, for Meera. Verified instructions: 3. From the transcript, not verified: 5 lines labeled as the doctor. The details are on the screen.",
+    "verified": [
+      {
+        "detail": "Daily, after breakfast",
+        "id": "<plan>",
+        "quotes": [
+          "Take metformin 500 mg after breakfast.",
+        ],
+        "title": "Medicine: Metformin 500 mg, 1 tablet",
+      },
+      {
+        "detail": "Time 10:30. Place: Ward 3 OPD. This is a reminder. The booking is not confirmed.",
+        "id": "fu-new",
+        "quotes": [
+          "Come back on 14 December at 10:30 in Ward 3 OPD.",
+        ],
+        "title": "Follow-up: Monday, 14 Dec 2026",
+      },
+      {
+        "detail": "Daily, before breakfast. No unit or target given.",
+        "id": "m1",
+        "quotes": [
+          "Check your blood sugar every morning before breakfast.",
+        ],
+        "title": "Measurement: blood sugar",
+      },
+    ],
+  },
+  "retry": {
+    "caption": "That did not match one consultation. Which one? 1: Saturday, 28 Nov 2026, 10:15, the most recent. 2: Wednesday, 25 Nov 2026, 09:30. 3: instructions applied on Friday, 20 Nov 2026 (transcript not kept). Tap one, or say its number or date.",
+    "kind": "choose",
+    "options": [
+      {
+        "applied": false,
+        "at": "2026-11-28T04:45:00Z",
+        "date": "2026-11-28",
+        "id": "c0000002-0b7d-4e57-9a43-3c5f1d2b8e10",
+        "kept": true,
+        "label": "Saturday, 28 Nov 2026, 10:15",
+        "time": "10:15",
+      },
+      {
+        "applied": false,
+        "at": "2026-11-25T04:00:00Z",
+        "date": "2026-11-25",
+        "id": "c0000001-0b7d-4e57-9a43-3c5f1d2b8e10",
+        "kept": true,
+        "label": "Wednesday, 25 Nov 2026, 09:30",
+        "time": "09:30",
+      },
+      {
+        "applied": true,
+        "at": "2026-11-20T05:00:00Z",
+        "date": "2026-11-20",
+        "id": "c0000003-0b7d-4e57-9a43-3c5f1d2b8e10",
+        "kept": false,
+        "label": "instructions applied on Friday, 20 Nov 2026 (transcript not kept)",
+        "time": null,
+      },
+    ],
+    "spoken": "That did not match one consultation. Which one? 1: Saturday, 28 Nov 2026, 10:15, the most recent. 2: Wednesday, 25 Nov 2026, 09:30. 3: instructions applied on Friday, 20 Nov 2026 (transcript not kept). Tap one, or say its number or date.",
+  },
+  "today": {
+    "caption": "6 doses today for Meera. Pantoprazole 500 mg, 1 tablet, before breakfast, reminder 07:00: reported skipped. Amlodipine 5 mg, 1 tablet, at 08:00: reported taken. metformin 500 mg, 1 tablet, after breakfast, reminder 09:30: not reported. Vitamin D, 1 tablet, at 10:30: snoozed until 12:15. Atorvastatin, 1 tablet, at 11:00: due now. Amlodipine 5 mg, 1 tablet, at 20:00: upcoming.",
+    "kind": "today",
+    "lines": [
+      {
+        "id": "00000005-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:before-breakfast",
+        "medicine": "Pantoprazole 500 mg, 1 tablet",
+        "state": "reported skipped",
+        "when": "before breakfast, reminder 07:00",
+      },
+      {
+        "id": "00000002-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:08:00",
+        "medicine": "Amlodipine 5 mg, 1 tablet",
+        "state": "reported taken",
+        "when": "at 08:00",
+      },
+      {
+        "id": "00000001-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:after-breakfast",
+        "medicine": "metformin 500 mg, 1 tablet",
+        "state": "not reported",
+        "when": "after breakfast, reminder 09:30",
+      },
+      {
+        "id": "00000004-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:10:30",
+        "medicine": "Vitamin D, 1 tablet",
+        "state": "snoozed until 12:15",
+        "when": "at 10:30",
+      },
+      {
+        "id": "00000003-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:11:00",
+        "medicine": "Atorvastatin, 1 tablet",
+        "state": "due now",
+        "when": "at 11:00",
+      },
+      {
+        "id": "00000002-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:20:00",
+        "medicine": "Amlodipine 5 mg, 1 tablet",
+        "state": "upcoming",
+        "when": "at 20:00",
+      },
+    ],
+    "spoken": "6 doses today for Meera. Pantoprazole 500 mg, 1 tablet, before breakfast, reminder 07:00: reported skipped. Amlodipine 5 mg, 1 tablet, at 08:00: reported taken. metformin 500 mg, 1 tablet, after breakfast, reminder 09:30: not reported. Vitamin D, 1 tablet, at 10:30: snoozed until 12:15. Atorvastatin, 1 tablet, at 11:00: due now. Amlodipine 5 mg, 1 tablet, at 20:00: upcoming.",
+  },
+  "todayLate": {
+    "caption": "6 doses today for Meera. Pantoprazole 500 mg, 1 tablet, before breakfast, reminder 07:00: reported skipped. Amlodipine 5 mg, 1 tablet, at 08:00: reported taken. metformin 500 mg, 1 tablet, after breakfast, reminder 09:30: not reported. Vitamin D, 1 tablet, at 10:30: not reported. Atorvastatin, 1 tablet, at 11:00: not reported. Amlodipine 5 mg, 1 tablet, at 20:00: not reported.",
+    "kind": "today",
+    "lines": [
+      {
+        "id": "00000005-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:before-breakfast",
+        "medicine": "Pantoprazole 500 mg, 1 tablet",
+        "state": "reported skipped",
+        "when": "before breakfast, reminder 07:00",
+      },
+      {
+        "id": "00000002-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:08:00",
+        "medicine": "Amlodipine 5 mg, 1 tablet",
+        "state": "reported taken",
+        "when": "at 08:00",
+      },
+      {
+        "id": "00000001-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:after-breakfast",
+        "medicine": "metformin 500 mg, 1 tablet",
+        "state": "not reported",
+        "when": "after breakfast, reminder 09:30",
+      },
+      {
+        "id": "00000004-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:10:30",
+        "medicine": "Vitamin D, 1 tablet",
+        "state": "not reported",
+        "when": "at 10:30",
+      },
+      {
+        "id": "00000003-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:11:00",
+        "medicine": "Atorvastatin, 1 tablet",
+        "state": "not reported",
+        "when": "at 11:00",
+      },
+      {
+        "id": "00000002-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:20:00",
+        "medicine": "Amlodipine 5 mg, 1 tablet",
+        "state": "not reported",
+        "when": "at 20:00",
+      },
+    ],
+    "spoken": "6 doses today for Meera. Pantoprazole 500 mg, 1 tablet, before breakfast, reminder 07:00: reported skipped. Amlodipine 5 mg, 1 tablet, at 08:00: reported taken. metformin 500 mg, 1 tablet, after breakfast, reminder 09:30: not reported. Vitamin D, 1 tablet, at 10:30: not reported. Atorvastatin, 1 tablet, at 11:00: not reported. Amlodipine 5 mg, 1 tablet, at 20:00: not reported.",
+  },
+  "todayNone": {
+    "caption": "No doses are scheduled today for Meera in the verified care plan.",
+    "kind": "today",
+    "lines": [],
+    "spoken": "No doses are scheduled today for Meera in the verified care plan.",
+  },
+  "todayOne": {
+    "caption": "One dose today for Arjun. Losartan 500 mg, 1 tablet, at 11:30: due now.",
+    "kind": "today",
+    "lines": [
+      {
+        "id": "00000006-0b7d-4e57-9a43-3c5f1d2b8e10:v1:2026-11-30:11:30",
+        "medicine": "Losartan 500 mg, 1 tablet",
+        "state": "due now",
+        "when": "at 11:30",
+      },
+    ],
+    "spoken": "One dose today for Arjun. Losartan 500 mg, 1 tablet, at 11:30: due now.",
+  },
+}
+`;

@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { ErrorEnvelope, IntentRequest, type IntentResult } from "@sva/contracts";
+import { ErrorEnvelope, IntentRequest, type IntentResult, SpeakRequest } from "@sva/contracts";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "../app/api/intent/route";
 import {
   answer,
+  chooseConsultation,
   consultationAnswer,
   consultationsOf,
   loadRecords,
@@ -15,7 +16,9 @@ import {
   pickConsultation,
   type Records,
   resolveChoice,
+  WORDS,
 } from "../lib/ayu/answer";
+import { type AnswerLocale, PANEL } from "../lib/ayu/answers.i18n";
 import { askAyu, checkQuestion, commandText } from "../lib/ayu/ask";
 import { classify } from "../lib/ayu/rules";
 import type { ConsultationDraft, StoredRevision } from "../lib/consultation/model";
@@ -26,6 +29,7 @@ import { NoteRepository } from "../lib/db/notes";
 import { type FollowUp, type MeasurementTask, type MedicationPlan, PlanRepository } from "../lib/db/plans";
 import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
 import { SessionManager } from "../lib/session/session";
+import { SpeechPlayer } from "../lib/voice/player";
 
 const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
@@ -577,5 +581,160 @@ describe("POST /api/intent", () => {
     const r = await POST(post(body));
     expect(r.status).toBe(503);
     expect(ErrorEnvelope.parse(await r.json()).error.code).toBe("PROVIDER_UNAVAILABLE");
+  });
+});
+
+const unsup = (reason: "dose_change" | "clinical_advice" | "out_of_scope" | "unrecognized"): IntentResult => ({
+  intent: "UNSUPPORTED",
+  clarification: reason === "unrecognized" ? "REPHRASE" : null,
+  slots: { reason },
+});
+const LOG_DOSE: IntentResult = { intent: "LOG_DOSE", clarification: null, slots: { ref: "d1", daySlot: "morning", medicationRaw: null } };
+
+// Every answer kind for one locale. English was recorded before the Malayalam and Hindi templates (#32) and must not change.
+function allAnswers(locale?: AnswerLocale) {
+  const r = records();
+  const c = consultRecords();
+  const list = consultationsOf(c, TZ, locale);
+  const choose = answer(QC, c, "Meera", NOON, TZ, "What did the doctor say?", locale);
+  return {
+    today: answer(Q("QUERY_TODAY"), r, "Meera", NOON, TZ, "", locale),
+    todayLate: answer(Q("QUERY_TODAY"), r, "Meera", at(DAY, "23:00"), TZ, "", locale),
+    todayNone: answer(Q("QUERY_TODAY"), { ...r, plans: [] }, "Meera", NOON, TZ, "", locale),
+    todayOne: answer(Q("QUERY_TODAY"), records(ARJUN), "Arjun", NOON, TZ, "", locale),
+    followUp: answer(Q("QUERY_NEXT_APPOINTMENT"), c, "Meera", NOON, TZ, "", locale),
+    followUpBare: answer(Q("QUERY_NEXT_APPOINTMENT"), r, "Meera", NOON, TZ, "", locale),
+    followUpNone: answer(Q("QUERY_NEXT_APPOINTMENT"), { ...r, followUps: [] }, "Meera", NOON, TZ, "", locale),
+    labels: list.map((x) => x.label),
+    choose,
+    retry: choose.kind === "choose" ? chooseConsultation(choose.options, "Meera", true, locale) : null,
+    retained: consultationAnswer(c, list[0], "Meera", locale),
+    notKept: consultationAnswer(c, list[2], "Meera", locale),
+    noConsult: answer(QC, { ...r, plans: [], followUps: [] }, "Meera", NOON, TZ, "", locale),
+    doseChange: answer(unsup("dose_change"), r, "Meera", NOON, TZ, "", locale),
+    clinical: answer(unsup("clinical_advice"), r, "Meera", NOON, TZ, "", locale),
+    outOfScope: answer(unsup("out_of_scope"), r, "Meera", NOON, TZ, "", locale),
+    rephrase: answer(unsup("unrecognized"), r, "Meera", NOON, TZ, "", locale),
+    other: answer(LOG_DOSE, r, "Meera", NOON, TZ, "", locale),
+  };
+}
+
+// Paths the snapshot above does not reach: a confirmed booking, an unreadable or empty transcript, a source no longer on the device.
+function moreAnswers(locale: AnswerLocale) {
+  const c = consultRecords();
+  const list = consultationsOf(c, TZ, locale);
+  const fu = { ...c.followUps[0], status: "confirmed_booking" as const, consultationId: "c0000009-0b7d-4e57-9a43-3c5f1d2b8e10" };
+  const unreadable = { ...c, drafts: c.drafts.map((d) => (d.draft.id === C_NEW ? { ...d, latest: null } : d)) };
+  const empty = { ...c, drafts: c.drafts.map((d) => (d.draft.id === C_OLD ? { ...d, latest: { ...d.latest!, segments: [seg("Only the patient.", "patient")] } } : d)) };
+  return {
+    confirmed: answer(Q("QUERY_NEXT_APPOINTMENT"), { ...c, followUps: [fu] }, "Meera", NOON, TZ, "", locale),
+    unreadable: consultationAnswer(unreadable, list[0], "Meera", locale),
+    empty: consultationAnswer(empty, list[1], "Meera", locale),
+    oneLine: consultationAnswer(c, consultationsOf(c, TZ, locale)[1], "Meera", locale),
+    gone: WORDS[locale].gone,
+  };
+}
+
+const ML_SCRIPT = /[ഀ-ൿ]/;
+const HI_SCRIPT = /[ऀ-ॿ]/;
+// Stored values that stay exactly as stored (Latin script) in every locale.
+const STORED = [
+  /"[^"]*"/g,
+  /Pantoprazole 500 mg, 1 tablet|Amlodipine 5 mg, 1 tablet|metformin 500 mg, 1 tablet|Metformin 500 mg, 1 tablet|Vitamin D, 1 tablet|Atorvastatin, 1 tablet|Losartan 500 mg, 1 tablet/g,
+  /Ward 3 OPD|blood sugar|before breakfast|Meera|Arjun/g,
+];
+const strings = (x: unknown): string[] =>
+  typeof x === "string" ? [x] : Array.isArray(x) ? x.flatMap(strings) : x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => (k === "id" || k === "consultationId" || k === "at" || k === "date" || k === "quotes" || k === "heard" || k === "kind" ? [] : strings(v))) : [];
+const latinLeft = (s: string) => STORED.reduce((t, re) => t.replace(re, ""), s).match(/[A-Za-z]+/g);
+
+describe("English answers are unchanged (#32)", () => {
+  it("matches the answers recorded before the Malayalam and Hindi templates", () => {
+    // Plan ids come from a shared counter, so they are masked; every word is compared.
+    const masked = (x: unknown) => JSON.parse(JSON.stringify(x).replace(/"id":"\d{8}-0b7d-4e57-9a43-3c5f1d2b8e10:v1"/g, '"id":"<plan>"'));
+    expect(masked(allAnswers())).toMatchSnapshot();
+    expect(masked(allAnswers("en-IN"))).toEqual(masked(allAnswers()));
+  });
+});
+
+describe.each([
+  { locale: "ml-IN" as const, script: ML_SCRIPT, other: HI_SCRIPT, nothing: "ഒന്നും മാറ്റിയിട്ടില്ല.", doctor: "ഡോക്ടറെയോ ഫാർമസിസ്റ്റിനെയോ ബന്ധപ്പെടുക", sva: "സ്വ" },
+  { locale: "hi-IN" as const, script: HI_SCRIPT, other: ML_SCRIPT, nothing: "कुछ भी नहीं बदला गया।", doctor: "अपने डॉक्टर या फार्मासिस्ट से संपर्क करें", sva: "स्व" },
+])("Ayu answers in $locale (#32)", ({ locale, script, other, nothing, doctor }) => {
+  const all = { ...allAnswers(locale), ...moreAnswers(locale) };
+
+  it("answers every intent in the locale's script, except stored values", () => {
+    for (const [key, a] of Object.entries(all)) {
+      for (const s of strings(a)) {
+        if (/^\d{2}:\d{2}$/.test(s)) continue;
+        expect(latinLeft(s), `${key}: ${s}`).toBeNull();
+        expect(s, `${key}: ${s}`).not.toMatch(other);
+      }
+      expect(strings(a).join(" "), key).toMatch(script);
+    }
+  });
+
+  it("keeps medicine names, doses, units, times and places exactly as stored", () => {
+    const today = all.today.kind === "today" ? all.today : null;
+    for (const m of ["Pantoprazole 500 mg, 1 tablet", "Amlodipine 5 mg, 1 tablet", "metformin 500 mg, 1 tablet", "Vitamin D, 1 tablet", "Atorvastatin, 1 tablet"]) expect(today?.caption).toContain(m);
+    for (const t of ["07:00", "08:00", "09:30", "10:30", "11:00", "12:15", "20:00"]) expect(today?.caption).toContain(t);
+    expect(today?.lines.map((l) => l.medicine)).toEqual((allAnswers().today as { lines: { medicine: string }[] }).lines.map((l) => l.medicine));
+    expect(all.followUp.kind !== "urgent" && all.followUp.caption).toContain("10:30");
+    expect(all.followUp.kind !== "urgent" && all.followUp.caption).toContain("Ward 3 OPD");
+    expect(all.followUp.kind !== "urgent" && all.followUp.caption).toContain('"Come back on 14 December at 10:30 in Ward 3 OPD."');
+    expect(all.followUp.kind !== "urgent" && all.followUp.caption).toContain("14");
+    expect(all.followUp.kind !== "urgent" && all.followUp.caption).toContain("2026");
+    const r = all.retained.kind === "consultation" ? all.retained : null;
+    expect(r?.verified.map((v) => v.title)[0]).toContain("Metformin 500 mg, 1 tablet");
+    expect(r?.heard).toEqual(["Take metformin 500 mg after breakfast.", "Yes, cut down on sweets.", "Come back on 14 December at 10:30 in Ward 3 OPD."]);
+    expect(r?.verified.flatMap((v) => v.quotes)).toEqual(["Take metformin 500 mg after breakfast.", "Come back on 14 December at 10:30 in Ward 3 OPD.", "Check your blood sugar every morning before breakfast."]);
+  });
+
+  it("speaks exactly the caption (or the caption followed by its details) and fits the speech limit", () => {
+    for (const [key, a] of Object.entries(all)) {
+      if (typeof a === "string" || Array.isArray(a) || a === null || a.kind === "urgent") continue;
+      expect(a.spoken.length, key).toBeLessThanOrEqual(500);
+      if (a.kind === "consultation") expect(a.spoken.startsWith(a.caption), key).toBe(true);
+      else if (a.caption.length <= 500) expect(a.spoken, key).toBe(a.caption);
+    }
+  });
+
+  it("refuses with the same safety meaning: nothing changed, ask the doctor or pharmacist", () => {
+    for (const k of ["doseChange", "clinical", "outOfScope", "other", "rephrase"] as const) {
+      const a = all[k];
+      expect(a.kind !== "urgent" && a.caption, k).toContain(nothing);
+    }
+    expect(all.doseChange.kind !== "urgent" && all.doseChange.caption).toContain(doctor);
+    expect(all.gone).toContain(nothing);
+    expect(all.choose.kind).toBe("choose");
+    expect(all.retry?.kind).toBe("choose");
+  });
+
+  it("keeps the urgent number and action", () => {
+    const p = PANEL[locale];
+    expect(p.urgentMessage).toContain("112");
+    expect(p.urgentCall).toContain("112");
+    expect(p.urgentMessage).toMatch(script);
+  });
+
+  it("offers example questions that the rules answer", () => {
+    const qs = [...(WORDS[locale].rephrase.match(/"[^"]*"/g) ?? [])].map((x) => x.slice(1, -1));
+    expect(qs.map((x) => classify(x).intent)).toEqual(["QUERY_TODAY", "QUERY_NEXT_APPOINTMENT", "QUERY_CONSULTATION"]);
+  });
+
+  it("sends the caption to /api/speak in the same locale", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(new Uint8Array([82, 73, 70, 70]), { headers: { "content-type": "audio/wav" } }));
+    const player = new SpeechPlayer({ fetch: fetchMock, createAudio: () => ({ src: "", onended: null, onerror: null, paused: true, play: () => Promise.resolve(), pause: () => {} }), createUrl: () => "blob:1", revokeUrl: () => {}, onState: () => {} });
+    const a = all.followUp;
+    if (a.kind === "urgent") throw new Error(a.kind);
+    await player.speak(a.spoken, locale);
+    const body = SpeakRequest.parse(JSON.parse(fetchMock.mock.calls[0][1]!.body as string));
+    expect(body).toEqual({ text: a.caption, locale });
+  });
+});
+
+describe("Ayu wording has no em dashes (#32)", () => {
+  it("in any locale or panel text", () => {
+    const text = JSON.stringify([allAnswers(), allAnswers("ml-IN"), allAnswers("hi-IN"), moreAnswers("ml-IN"), moreAnswers("hi-IN"), Object.values(PANEL).map((p) => [Object.values(p), p.more(1), p.more(2)])]);
+    expect(text).not.toContain(String.fromCharCode(0x2014));
   });
 });
