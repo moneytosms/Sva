@@ -10,6 +10,7 @@ import { ServiceStatus } from "@/components/ServiceStatus";
 import { PageHeader } from "@/components/shell/AppShell";
 import { AccountSection } from "@/components/account/AccountSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
+import { VoiceSection } from "@/components/settings/VoiceSection";
 import { CloudSpeechSection } from "./CloudSpeechSection";
 
 export const metadata: Metadata = { title: "Settings · Sva" };
@@ -48,6 +49,7 @@ export default function SettingsPage() {
         <div className="card glass">
           <ServiceStatus />
         </div>
+        <VoiceSection />
         <CloudSpeechSection />
         <div className="card glass">
           <ExportProfile />
