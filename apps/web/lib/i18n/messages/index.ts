@@ -1,5 +1,6 @@
 import type { FeatureCatalog } from "../types";
 import { account } from "./account";
+import { ayuHelp } from "./ayu-help";
 import { circle } from "./circle";
 import { circleView } from "./circleView";
 import { consultation } from "./consultation";
@@ -34,6 +35,7 @@ const CATALOGS = [
   consultationFlow,
   dosesNudge,
   voice,
+  ayuHelp,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
