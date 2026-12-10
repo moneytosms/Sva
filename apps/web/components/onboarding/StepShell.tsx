@@ -16,6 +16,7 @@ export function StepShell({
   onNext,
   nextLabel,
   nextDisabled,
+  nextQuiet,
   skipLabel,
   onSkip,
 }: {
@@ -27,6 +28,8 @@ export function StepShell({
   onNext: () => void;
   nextLabel: string;
   nextDisabled?: boolean;
+  // A plain Next when the step's own primary action should stand out.
+  nextQuiet?: boolean;
   skipLabel: string;
   onSkip: () => void;
 }) {
@@ -59,7 +62,7 @@ export function StepShell({
             {t("onboarding.back")}
           </button>
         )}
-        <button type="button" className="button button-primary" disabled={nextDisabled} onClick={onNext}>
+        <button type="button" className={nextQuiet ? "button" : "button button-primary"} disabled={nextDisabled} onClick={onNext}>
           {nextLabel}
         </button>
       </div>

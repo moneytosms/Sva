@@ -1,5 +1,6 @@
 export const en = {
   "onboarding.progress": "Step {at} of {of}",
+  "onboarding.layer": "Welcome to Sva",
   "onboarding.back": "Back",
   "onboarding.next": "Next",
   "onboarding.start": "Start",
@@ -14,7 +15,7 @@ export const en = {
   "onboarding.who.other": "Someone else",
   "onboarding.who.name": "Name",
   "onboarding.mic.q": "Talk to Ayu",
-  "onboarding.mic.privacy": "Nothing is recorded until you press Speak. Your voice stays on this device.",
+  "onboarding.mic.privacy": "Nothing is recorded until you press Speak. Speech is turned into text on the Sva server, then the audio is deleted.",
   "onboarding.mic.allow": "Allow microphone",
   "onboarding.mic.allowed": "Microphone is ready",
   "onboarding.mic.blocked": "Microphone is off. You can type instead.",

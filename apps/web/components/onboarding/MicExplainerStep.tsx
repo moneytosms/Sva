@@ -17,7 +17,7 @@ export function MicExplainerStep(props: StepProps) {
     setMic((await probeMicrophone(navigator.mediaDevices)) ? "ready" : "blocked");
   };
   return (
-    <StepShell {...props} step={3} ayu={mic === "ready" ? "listening" : "happy"} question={t("onboarding.mic.q")} nextLabel={mic === "ready" ? t("onboarding.next") : t("onboarding.mic.skip")}>
+    <StepShell {...props} step={3} ayu={mic === "ready" ? "listening" : "happy"} question={t("onboarding.mic.q")} nextQuiet={mic !== "ready"} nextLabel={mic === "ready" ? t("onboarding.next") : t("onboarding.mic.skip")}>
       <p className={styles.line}>{t("onboarding.mic.privacy")}</p>
       <button type="button" className={`button button-primary ${styles.big}`} disabled={mic === "asking" || mic === "ready"} onClick={() => void allow()}>
         <Mic size={20} strokeWidth={1.75} aria-hidden="true" />

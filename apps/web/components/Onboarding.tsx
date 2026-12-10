@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useT } from "@/lib/i18n/context";
 import { useProfiles } from "./ProfileProvider";
+import { FirstRunLayer } from "./onboarding/FirstRunLayer";
 import { GuidedOnboarding } from "./onboarding/GuidedOnboarding";
 import { ErrorState, LoadingState } from "./ui/StateView";
 
@@ -20,6 +21,7 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
   if (status === "unavailable") return <ErrorState />;
   if (shown || replay || profiles.length === 0)
     return (
+      <FirstRunLayer>
       <GuidedOnboarding
         onDone={() => {
           setShown(false);
@@ -27,6 +29,7 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
           if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
         }}
       />
+      </FirstRunLayer>
     );
   // Profiles exist but none is active, for example after the active one was deleted.
   if (!active)
