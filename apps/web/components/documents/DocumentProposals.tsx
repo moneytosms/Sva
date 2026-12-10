@@ -15,6 +15,7 @@ import { fieldValue } from "@/lib/plan/format";
 import { blockers, buildProposal, candidateRecord, evidenceFromSelection, fieldLabel, MED_FIELDS, type MedField, type MedForm } from "@/lib/plan/medication";
 import type { Session, SessionManager } from "@/lib/session/session";
 import styles from "./DocumentsOverhaul.module.css";
+import reviewStyles from "./documents.module.css";
 
 type Props = {
   doc: StoredDocument;
@@ -77,7 +78,7 @@ export function DocumentProposals(props: Props) {
     }
   }
   return (
-    <section className="form" aria-label={t("docProposals.title")} style={{ minWidth: 0 }}>
+    <section className={reviewStyles.reviewPanel} aria-label={t("docProposals.title")}>
       <h3>{t("docProposals.title")}</h3>
       <p>{t("docProposals.place")}</p>
       <label className="choice">
@@ -230,7 +231,7 @@ function Proposal({
   const editOpenByDefault = remainingAmbiguous.length > 0 || !proposal || problems.length > 0;
 
   return (
-    <article className="card" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+    <article className={reviewStyles.proposalCard}>
       <p>{t("docProposals.warning")}</p>
       <label className="choice">
         <input
@@ -398,7 +399,7 @@ function Proposal({
       )}
 
       {proposal && (
-        <ul className="verify-list">
+        <ul className={`verify-list ${reviewStyles.reviewList}`}>
           {MED_FIELDS.map((field) => {
             const ev = proposal[field].evidence;
             const box = ev ? boxes.get(ev.segmentId) : undefined;
@@ -433,9 +434,6 @@ function Proposal({
                           <Eye size={14} strokeWidth={1.75} aria-hidden="true" />
                           {t(focused ? "docProposals.showingOnPhoto" : "docProposals.showOnPhoto")}
                         </button>
-                        <span className={styles.coordBadge}>
-                          {Math.round(box.x * 100)}%, {Math.round(box.y * 100)}%
-                        </span>
                       </div>
                     )}
                   </>
@@ -455,7 +453,7 @@ function Proposal({
       {method && problems.length > 0 && (
         <ul className="problems">{problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>
       )}
-      <button type="button" className="button" disabled={!ready || locked} onClick={() => void save()}>
+      <button type="button" className={`button button-primary ${reviewStyles.reviewAction}`} disabled={!ready || locked} onClick={() => void save()}>
         {t("docProposals.add")}
       </button>
       {status === "saved" && <p role="status">{t("docProposals.saved")}</p>}

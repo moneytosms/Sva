@@ -13,6 +13,8 @@ export const API_PATHS = [
   "/api/extract",
   "/api/intent",
   "/api/question-matches",
+  "/api/ocr/status",
+  "/api/ocr/extract",
 ] as const;
 
 // The env read stays a literal expression so Next inlines it at build time.

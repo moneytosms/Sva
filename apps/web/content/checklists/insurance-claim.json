@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "insurance-claim",
+  "version": "1.0",
+  "title": "Insurance claim",
+  "summary": "Prepare for cashless or reimbursement paperwork.",
+  "lastVerified": "2026-12-11",
+  "caveat": "Insurers and TPAs differ on documents. Check with the hospital insurance desk or your insurer.",
+  "sources": [
+    {
+      "id": "insurer",
+      "title": "Star Health: claims",
+      "url": "https://www.starhealth.in/claims/",
+      "accessed": "2026-12-11"
+    }
+  ],
+  "items": [
+    {
+      "id": "card",
+      "label": "Policy or health card",
+      "detail": "Keep your policy or health card handy.",
+      "walletDocType": "insurance_card",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "id",
+      "label": "Identification",
+      "detail": "Check which identification the insurer needs.",
+      "walletDocType": "id_card",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "bills",
+      "label": "Hospital bills and receipts",
+      "detail": "Keep itemised bills and receipts.",
+      "walletDocType": "bill",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "discharge",
+      "label": "Discharge summary",
+      "detail": "Ask the hospital for the discharge summary.",
+      "walletDocType": "discharge_summary",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "reports",
+      "label": "Investigation reports",
+      "detail": "Keep relevant test reports and receipts.",
+      "walletDocType": "lab_report",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "prescriptions",
+      "label": "Prescriptions",
+      "detail": "Keep consultation and medicine prescriptions.",
+      "walletDocType": "prescription",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "form",
+      "label": "Claim or pre-authorisation form",
+      "detail": "Ask the hospital or insurer which form to complete.",
+      "walletDocType": null,
+      "sourceIds": [
+        "insurer"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,8 @@ import { computeYearlyTotals, type YearlyPayerTotal } from "@/lib/documents/bill
 import { useLocale, useT } from "@/lib/i18n/context";
 import { StaleSessionError } from "@/lib/session/session";
 
+import styles from "./documents.module.css";
+
 export function BillTotals({ refreshKey }: { refreshKey: number }) {
   const { bills, session: manager } = useProfiles();
   const session = useSession();
@@ -37,23 +39,24 @@ export function BillTotals({ refreshKey }: { refreshKey: number }) {
       <p className="hint">{t("bills.note")}</p>
       {state.totals === null && <p role="alert">{t("bills.loadError")}</p>}
       {state.totals?.length === 0 && <p className="empty-state">{t("bills.empty")}</p>}
-      {state.totals?.map((row) => (
-        <div key={row.year} className="card">
-          <h3>{row.year}</h3>
-          <dl className="receipt-fields">
-            {Payer.options.map((payer) => (
-              <div key={payer} className="receipt-field">
-                <dt>{t(`bills.${payer}`)}</dt>
-                <dd>{money.format(row.totals[payer])}</dd>
-              </div>
-            ))}
-            <div className="receipt-field">
-              <dt>{t("bills.total")}</dt>
-              <dd>{money.format(row.overall)}</dd>
-            </div>
-          </dl>
-        </div>
-      ))}
+      <div className={styles.yearTotals}>
+        {state.totals?.map((row) => (
+          <div key={row.year} className={`card ${styles.yearCard}`}>
+            <header className={styles.yearHeader}>
+              <h3>{row.year}</h3>
+              <span>{t("bills.total")} <strong>{money.format(row.overall)}</strong></span>
+            </header>
+            <dl className="receipt-fields">
+              {Payer.options.map((payer) => (
+                <div key={payer} className="receipt-field">
+                  <dt>{t(`bills.${payer}`)}</dt>
+                  <dd>{money.format(row.totals[payer])}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

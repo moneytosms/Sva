@@ -1,0 +1,51 @@
+import type { FeatureCatalog } from "../types";
+
+const en = {
+  "checklists.title": 'Hospital and claim checklists',
+  "checklists.intro": 'Choose a list to prepare your papers.',
+  "checklists.choose": 'Choose a checklist',
+  "checklists.verified": 'Last verified: {date} · Version {version}',
+  "checklists.ticks": 'Ticks reset when you leave. Documents stay saved in your wallet.',
+  "checklists.ready": 'Ready for this visit',
+  "checklists.wallet": 'In wallet ({count})',
+  "checklists.add": 'Add to wallet',
+  "checklists.sources": 'Sources',
+  "checklists.loading": 'Checking your wallet',
+  "checklists.error": 'Could not read your wallet. Try again.',
+  "checklists.retry": 'Try again',
+  "checklists.english": 'Checklist details are currently in English.',
+} as const;
+
+export const checklists: FeatureCatalog<keyof typeof en> = {
+  en,
+  ml: {
+    "checklists.title": { text: 'ആശുപത്രി, ക്ലെയിം പട്ടികകൾ', reviewed: false },
+    "checklists.intro": { text: 'രേഖകൾ തയ്യാറാക്കാൻ ഒരു പട്ടിക തിരഞ്ഞെടുക്കുക.', reviewed: false },
+    "checklists.choose": { text: 'പട്ടിക തിരഞ്ഞെടുക്കുക', reviewed: false },
+    "checklists.verified": { text: 'അവസാനം പരിശോധിച്ചത്: {date} · പതിപ്പ് {version}', reviewed: false },
+    "checklists.ticks": { text: 'പുറത്തുപോകുമ്പോൾ അടയാളങ്ങൾ മായും. രേഖകൾ വാലറ്റിൽ തുടരും.', reviewed: false },
+    "checklists.ready": { text: 'ഈ സന്ദർശനത്തിന് തയ്യാറാണ്', reviewed: false },
+    "checklists.wallet": { text: 'വാലറ്റിൽ ({count})', reviewed: false },
+    "checklists.add": { text: 'വാലറ്റിൽ ചേർക്കുക', reviewed: false },
+    "checklists.sources": { text: 'ഉറവിടങ്ങൾ', reviewed: false },
+    "checklists.loading": { text: 'വാലറ്റ് പരിശോധിക്കുന്നു', reviewed: false },
+    "checklists.error": { text: 'വാലറ്റ് വായിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.', reviewed: false },
+    "checklists.retry": { text: 'വീണ്ടും ശ്രമിക്കുക', reviewed: false },
+    "checklists.english": { text: 'പട്ടികയുടെ വിവരങ്ങൾ ഇപ്പോൾ ഇംഗ്ലീഷിലാണ്.', reviewed: false },
+  },
+  hi: {
+    "checklists.title": { text: 'अस्पताल और क्लेम की सूचियाँ', reviewed: false },
+    "checklists.intro": { text: 'कागज़ तैयार करने के लिए सूची चुनें।', reviewed: false },
+    "checklists.choose": { text: 'सूची चुनें', reviewed: false },
+    "checklists.verified": { text: 'अंतिम जाँच: {date} · संस्करण {version}', reviewed: false },
+    "checklists.ticks": { text: 'बाहर जाने पर निशान हटेंगे। दस्तावेज़ वॉलेट में रहेंगे।', reviewed: false },
+    "checklists.ready": { text: 'इस यात्रा के लिए तैयार', reviewed: false },
+    "checklists.wallet": { text: 'वॉलेट में ({count})', reviewed: false },
+    "checklists.add": { text: 'वॉलेट में जोड़ें', reviewed: false },
+    "checklists.sources": { text: 'स्रोत', reviewed: false },
+    "checklists.loading": { text: 'वॉलेट जाँचा जा रहा है', reviewed: false },
+    "checklists.error": { text: 'वॉलेट पढ़ा नहीं जा सका। फिर कोशिश करें।', reviewed: false },
+    "checklists.retry": { text: 'फिर कोशिश करें', reviewed: false },
+    "checklists.english": { text: 'सूची का विवरण अभी अंग्रेज़ी में है।', reviewed: false },
+  },
+};

@@ -104,6 +104,22 @@ const HOST_ALLOWLIST: Record<string, string> = {
   x: "URL parsing with a dummy base",
   n: "Next.js server-side dummy base for new URL()",
 };
+// Exact reviewed destinations for user-opened checklist citations. This does
+// not authorize another page on the same host, a fetch, or an embedded asset.
+const CITATION_URLS = new Set([
+  "https://sgrh.com/en/admission-documents",
+  "https://www.starhealth.in/claims/",
+  "https://sha.kerala.gov.in/wp-content/uploads/2021/06/TPA-final-volume-2SU-final.pdf",
+  "https://nha.gov.in/img/resources/English_FAQs_related_to_the_benefits_for_senior_citizens.pdf",
+]);
+
+const disregardCitationAnchors = (html: string) => html.replace(/<a\s[^<>]*>/gi, (tag) => {
+  const href = tag.match(/\shref="([^"]+)"/i);
+  const rel = tag.match(/\srel="([^"]+)"/i)?.[1].split(/\s+/) ?? [];
+  if (!href || !CITATION_URLS.has(href[1]) || !rel.includes("noopener") || !rel.includes("noreferrer")) return tag;
+  return tag.replace(href[0], "");
+});
+
 const OUT = join(WEB, "out");
 const STATIC = join(OUT, "_next/static");
 
@@ -115,11 +131,17 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
   it("contains no request to a third-party host", () => {
     expect(built.length).toBeGreaterThan(0);
     const hosts = new Map<string, string>();
-    for (const f of built) for (const m of readFileSync(f, "utf-8").matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) hosts.set(m[1], relative(WEB, f));
+    for (const f of built) {
+      const text = readFileSync(f, "utf-8");
+      for (const [, url, host] of text.matchAll(/(https?:\/\/([A-Za-z0-9.-]+)[^"'\s\\<>`]*?)(?=["'\s\\<>`]|$)/g)) {
+        if (!CITATION_URLS.has(url)) hosts.set(host, relative(WEB, f));
+      }
+    }
     expect([...hosts.keys()].filter((h) => !(h in HOST_ALLOWLIST))).toEqual([]);
     for (const f of built) {
       const text = readFileSync(f, "utf-8");
-      expect(text, f).not.toMatch(/(src|href)=["']?(https?:)?\/\/[^"'\s>]/);
+      const references = f === join(OUT, "checklists", "index.html") ? disregardCitationAnchors(text) : text;
+      expect(references, f).not.toMatch(/(src|href)=["']?(https?:)?\/\/[^"'\s>]/);
       expect(text, f).not.toMatch(/url\(\s*["']?(https?:)?\/\//);
       expect(text, f).not.toMatch(/@import\s+(url\()?["']?(https?:)?\/\//);
       expect(text, f).not.toMatch(/fetch\(\s*["'`]https?:/);
