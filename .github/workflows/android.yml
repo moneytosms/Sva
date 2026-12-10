@@ -42,7 +42,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - uses: android-actions/setup-android@v4
         with:
-          packages: platforms;android-37 build-tools;37.0.0
+          packages: platforms;android-37.0 build-tools;37.0.0
       - name: Require SVA_API_ORIGIN
         run: |
           if [ -z "$API_ORIGIN" ]; then
@@ -97,7 +97,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - uses: android-actions/setup-android@v4
         with:
-          packages: platforms;android-37 build-tools;37.0.0
+          packages: platforms;android-37.0 build-tools;37.0.0
       - name: Require secrets and SVA_API_ORIGIN
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
