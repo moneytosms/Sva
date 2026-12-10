@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- `/blood/donor`: step-by-step donor opt-in with consent, self-reported donation log, thank-you badges and downloadable card, one-tap withdraw and erase (#176).
 - Guided first run: Ayu welcome, language, who it is for, microphone explainer and a try-Ayu question; skippable, replayable from Settings (#142).
 - Blood requests: background donor matching in batches of 10 (up to 50) with outbox notification, contact revealed to both sides only after a donor accepts, 24 h expiry and rate limits (#175).
 - `/blood/ask` composer: build a blood request in English, Malayalam or Hindi with a preview, then copy or share it yourself; nothing is stored or sent by Sva (#178).

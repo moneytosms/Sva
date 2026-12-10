@@ -1,0 +1,205 @@
+/* Donor screens reuse blood.module.css for steps, pills and big choices; this file holds only what is new. */
+.notice {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.notice li {
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--sva-primary);
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.review {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.review > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--sva-radius);
+  background: var(--sva-primary-soft);
+}
+
+.review dt {
+  color: var(--sva-muted);
+}
+
+.review dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.group > span {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 64px;
+  border-radius: 50%;
+  background: var(--sva-primary);
+  color: var(--sva-on-primary);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.next {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: var(--sva-radius);
+  background: var(--sva-primary-soft);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.more {
+  border-top: 1px solid var(--sva-hairline);
+}
+
+.more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more > summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.more[open] > summary::after {
+  content: "\2212";
+}
+
+.addRow {
+  display: grid;
+  gap: 12px;
+}
+
+.addRow > :global(.button) {
+  min-height: 56px;
+  font-size: 18px;
+  margin: 0;
+}
+
+.entries {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries li {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--sva-hairline);
+  border-radius: var(--sva-radius);
+  background: #fff;
+  font-size: 17px;
+}
+
+.entries :global(.button) {
+  min-height: 48px;
+  margin: 0;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.badges li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--sva-radius);
+  background: var(--sva-primary-soft);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.badgeIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sva-primary);
+  color: var(--sva-on-primary);
+}
+
+.card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--sva-hairline);
+  border-radius: var(--sva-radius);
+}
+
+.withdraw {
+  margin-top: 8px;
+}
+
+.withdraw > :global(.button),
+.withdraw [role="group"] :global(.button) {
+  min-height: 52px;
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.nav > :global(.button) {
+  padding-inline: 12px;
+  min-height: 56px;
+  margin: 0;
+  font-size: 17px;
+}
+
+.nav > :only-child {
+  grid-column: 1 / -1;
+}
+
+.dateField {
+  margin-top: 16px;
+}
