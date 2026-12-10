@@ -23,6 +23,7 @@ export const en = {
   "sos.alert.queued": "Offline. The alert will send when you are online and Sva is open.",
   "sos.alert.cancelled": "Alert cancelled. Nothing was sent.",
   "sos.alert.none": "No family set up for SOS alerts. The card and call buttons still work.",
+  "sos.alert.notSignedIn": "You are not signed in, so no family alert was sent. The card and call buttons still work.",
   "sos.alert.failed": "The alert was not sent. Call someone directly.",
   "sos.alert.expired": "The alert was not sent.",
   "sos.location.include": "Include my approximate location",

@@ -106,3 +106,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 ## Blood request tests need their own districts
 
 Donor matching is by district, so integration tests that share one database must use a different district per scenario or donors from earlier tests join later batches. Also `signInTestUser` shares one OTP rate-limit bucket: at most about 5 sign-ins per test file; create other users with `createTestUser`.
+
+## Push and SOS (#152, #160, #190)
+
+`tests/privacy-gate.test.ts` forbids localStorage, sessionStorage and cookies anywhere under lib, components and app: keep small client state in memory or IndexedDB. The SOS machine maps both `not_signed_in` and `no_recipients` to kind `none`, and it never emits a cancel after a server `sosId` exists (it sends only after the 5 s window), so `cancelSos` is exported but unused by the UI. `@capacitor/camera` 9 marks `Camera.getPhoto` deprecated in favour of `takePhoto`/`chooseFromGallery`.

@@ -276,3 +276,14 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - `GET /admin/flags` seeds missing default flags first (idempotent); unknown keys return 404. Push and Telegram report "not set up" until the server has env for them.
 - Accounts hide erased users and count only unrevoked push subscriptions. Audit rows that fail the contract have their ids blanked rather than failing the page.
 - Signed-out and non-admin visitors see a plain "Page not found" page title with no admin heading; no admin section mounts, so no admin call is made.
+
+## 2026-12-11: Push, SOS transport and native seams (#152, #160, #190)
+
+- `web-push` 4.0.0 (MPL-2.0, unmodified) is ESM with named exports and no types; `apps/server/src/types/web-push.d.ts` declares the used surface. VAPID is passed per call, never global.
+- VAPID env is all-or-nothing (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`); unset means `push_not_configured`. The push sender is always registered.
+- A re-assigned endpoint resets its `createdAt`, so the 5-subscription cap treats it as new.
+- No push subscription id in web storage (privacy gate): it is kept in memory; turning push off after a reload re-POSTs the subscription to learn its id, then deletes it.
+- Notifications live in Settings, Account tab (Settings is tabbed; the ticket assumed a single page).
+- Emergency card sync: the owner's share choice is the card's own visibility flags; no separate shared-fields list. Last synced hash is in memory per profile.
+- SOS: 404 from `POST /subjects/:id/sos` (subject never registered) maps to "no recipients"; no auto-registration. Signed-out users see "not signed in" (the machine folds it into "none", so SosScreen reads the account status).
+- Capacitor camera 9.0.1, share 9.0.2, filesystem 9.0.0 (latest 9.x, MIT) pinned identically in apps/web and apps/mobile; no manifest permissions added.

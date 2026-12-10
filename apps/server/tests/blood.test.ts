@@ -412,7 +412,7 @@ describe.skipIf(!BASE_URL)("blood request matching and contact reveal", () => {
         tok[w] = await signInTestUser(t, email);
         const [u] = await t.db.select().from(user).where(eq(user.email, email));
         uid[w] = u!.id;
-        phones[w] = `+91977700000${i}`;
+        phones[w] = `+91900000010${i}`;
         await t.db.update(user).set({ name: `${w.toUpperCase()} Person Surname`, phone: phones[w] }).where(eq(user.id, u!.id));
       }
       const mk = (w: string) => ({ id: uid[w]!, email: "x@example.test", name: null, role: "user" as const, locale: null, timezone: null });
@@ -425,7 +425,7 @@ describe.skipIf(!BASE_URL)("blood request matching and contact reveal", () => {
       expect((await call("GET", "/blood-requests")).status).toBe(401);
       expect((await call("GET", "/donor/requests")).status).toBe(401);
       expect((await call("POST", "/blood-requests", "admin", hbody())).status).toBe(403);
-      for (const extra of [{ contactPhone: "+919876543210" }, { contactName: "Asha" }, { patientName: "X" }]) {
+      for (const extra of [{ contactPhone: "+919000000099" }, { contactName: "Asha" }, { patientName: "X" }]) {
         expect((await call("POST", "/blood-requests", "req", { ...hbody(), ...extra })).status).toBe(400);
       }
       expect((await call("POST", "/blood-requests", "req", { ...hbody(), neverPayAcknowledged: false })).status).toBe(400);

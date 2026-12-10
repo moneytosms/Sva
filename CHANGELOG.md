@@ -5,6 +5,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Web Push (#152): VAPID-optional server sender with endpoint allowlist, subscription routes (5 per account, audited), service worker push and click handlers, and a Notifications section in Settings, Account. Pushes only say "Sva: you have an update."
+- SOS alerts now reach the care circle through the server (#160); the owner's emergency card syncs to the circle with only the fields shown on the card.
+- Native camera, share and notify seams for the Android app (#190): system camera and photo picker, card sharing through a temporary cache file, and an honest note instead of Web Push in the APK.
 - `/admin` console and `/api/v1/admin/*` (admin only, 404 for others): service health, outbox counts, feature flags with audit, tester invite email, accounts and audit metadata; never health data. Admins reach it from the Account page (#162).
 - SOS mode: hold 2 s (or confirm step) opens a full-screen card with Call 112 and 108, a 5 s cancel window, optional location on press, offline queue and read-aloud script; alert transport is a stub until #160 (#158).
 - `/blood/donor`: step-by-step donor opt-in with consent, self-reported donation log, thank-you badges and downloadable card, one-tap withdraw and erase (#176).
