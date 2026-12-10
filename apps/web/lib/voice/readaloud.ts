@@ -3,6 +3,7 @@
 // never change a record or tick a check. Each play is tied to the readback key
 // and the session. An edit (`sync` with a new key), Stop, or a session change
 // stops playback and drops late responses; the caption is kept but marked stale.
+import { apiUrl } from "@/lib/platform/api";
 import { Capabilities } from "@sva/contracts";
 import type { MedicationProposal } from "@/lib/plan/medication";
 import { type Readback, readback, type ReadbackLocale, tooLong } from "@/lib/plan/readback";
@@ -79,7 +80,7 @@ export class ReadAloud {
 
   private async voices(signal: AbortSignal): Promise<readonly string[] | null> {
     try {
-      const r = await this.d.fetch("/api/capabilities", { signal, cache: "no-store" });
+      const r = await this.d.fetch(apiUrl("/api/capabilities"), { signal, cache: "no-store" });
       const c = Capabilities.safeParse(await r.json());
       return c.success ? c.data.tts.locales : null;
     } catch {

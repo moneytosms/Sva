@@ -3,6 +3,7 @@
 // same-origin /api/transcribe proxy. Audio lives only in memory and is dropped
 // after a successful upload, a final error, cancel, unmount or a session change.
 // Browser APIs, fetch and the clock are injected so every transition is testable.
+import { apiUrl } from "@/lib/platform/api";
 import { ErrorEnvelope, TranscribeResponse } from "@sva/contracts";
 import type { z } from "zod";
 import { MAX_SEGMENTS, type NewDraft } from "@/lib/consultation/model";
@@ -287,7 +288,7 @@ export class ConsultationRecorder {
     let body: unknown;
     try {
       const headers = cloud ? sarvamKeyHeaders() : {};
-      const r = await this.deps.fetch("/api/transcribe", { method: "POST", headers, body: form, signal: AbortSignal.any([this.session.signal, ctl.signal]) });
+      const r = await this.deps.fetch(apiUrl("/api/transcribe"), { method: "POST", headers, body: form, signal: AbortSignal.any([this.session.signal, ctl.signal]) });
       status = r.status;
       body = await r.json().catch(() => null);
     } catch {

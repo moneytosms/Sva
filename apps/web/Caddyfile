@@ -1,0 +1,75 @@
+# Interim edge for the static export. Deleted by the compose switch to the real edge image
+# (deploy/, #105 and #110). No `log` block on purpose: cloud-speech headers must never reach a log.
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	root * /srv
+
+	handle /api/livez {
+		header Cache-Control no-store
+		rewrite * /livez
+		reverse_proxy api:8000
+	}
+
+	handle /api/health {
+		header Cache-Control no-store
+		rewrite * /health
+		reverse_proxy api:8000
+	}
+
+	handle /api/transcribe {
+		header Cache-Control no-store
+		request_body {
+			max_size 21MB
+		}
+		rewrite * /v1/transcribe
+		reverse_proxy api:8000 {
+			transport http {
+				response_header_timeout 130s
+			}
+		}
+	}
+
+	@v1 path /api/capabilities /api/speak /api/extract /api/intent /api/question-matches
+	handle @v1 {
+		header Cache-Control no-store
+		request_body {
+			max_size 256KB
+		}
+		uri path_regexp ^/api/(.*)$ /v1/$1
+		reverse_proxy api:8000 {
+			transport http {
+				response_header_timeout 30s
+			}
+		}
+	}
+
+	handle /api/* {
+		error "Not found" 404
+	}
+
+	handle {
+		file_server
+	}
+
+	handle_errors {
+		@api path /api/*
+		handle @api {
+			header Cache-Control no-store
+			header Content-Type application/json
+			@toolarge `{err.status_code} == 413`
+			handle @toolarge {
+				respond `{"error":{"code":"INVALID_INPUT","message":"That upload is too large.","retryable":false},"requestId":"{http.request.uuid}"}` 413
+			}
+			handle {
+				respond `{"error":{"code":"PROVIDER_UNAVAILABLE","message":"Voice processing is unavailable.","retryable":true},"requestId":"{http.request.uuid}"}` 503
+			}
+		}
+		handle {
+			respond "Not found" 404
+		}
+	}
+}

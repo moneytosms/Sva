@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/platform/api";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { QuestionMatchesResponse, type TranscriptSegment } from "@sva/contracts";
@@ -171,7 +172,7 @@ export function ReviewQuestions({ draft, revision, store, onSaved }: ReviewProps
       const matches = new Map<string, AnswerPassage>();
       let unavailable = false;
       try {
-        const response = await fetch("/api/question-matches", {
+        const response = await fetch(apiUrl("/api/question-matches"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(queued.request),

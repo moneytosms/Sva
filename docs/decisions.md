@@ -119,3 +119,10 @@ Index of the decisions made when moving from hackathon demo to showcase product.
 - **Sources:** NSBC 2022 clause 8.12 and Australian Red Cross Lifeblood "Component compatibility" (the UK Transfusion Handbook could not be read). Where they differ, the narrower donor set is encoded: platelets exact ABO and RhD only, whole blood same ABO, no low-titre plasma exceptions.
 - **Correction:** the ticket's plasma example was reversed; the sources say an O patient accepts any ABO plasma and an AB patient only AB plasma, which is what is encoded and tested.
 - **2026-12-10, Ayu levels (#128):** without a live level, `speaking` holds `scaleY(0.6)` and `listening` holds raised gills; the old fixed talk, gill pulse and frond flutter loops were removed so no motion is invented. `phase: "paused"` maps to `idle` (or `sleeping` when offline). Meters on one `HTMLAudioElement` share its source node and the last to stop closes the `AudioContext`. `apps/web/AGENTS.md` still says the avatar is never a level meter; that line needs updating by its owner.
+
+## 2026-12-10: Static export edge (#104)
+
+- **Dev rewrites dropped:** Next warns that `rewrites` do not work with `output: "export"` and trailing-slash redirects broke `/api/*`; development uses the Caddy stack.
+- **Client guards moved from the proxy:** `SpeechPlayer` rejects non-`audio/wav` and replies over 8 MiB. Other callers already validated with contract schemas.
+- **Edge 413:** the interim Caddyfile answers an oversized body with an `INVALID_INPUT` envelope (413), other `/api/*` failures with the 503 `PROVIDER_UNAVAILABLE` envelope.
+- **Component touched:** one `fetch` line in `components/consultation/VisitQuestions.tsx` now uses `apiUrl()`, because the acceptance search covers `components/`.

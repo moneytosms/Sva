@@ -3,6 +3,7 @@
 // device before any request, validate the IntentRequest contract, then ask the
 // stateless API. If the local host cannot be reached, the client copy of the
 // same bounded rules answers instead and the result says so.
+import { apiUrl } from "@/lib/platform/api";
 import { cpLen, ErrorEnvelope, IntentRequest, type IntentResult, IntentResponse } from "@sva/contracts";
 import type { LocaleCode } from "@/lib/db/profiles";
 import { isUrgent } from "@/lib/plan/urgent";
@@ -50,7 +51,7 @@ export async function askAyu(raw: string, locale: LocaleCode, sessionId: string,
   let status: number;
   let body: unknown;
   try {
-    const r = await deps.fetch("/api/intent", {
+    const r = await deps.fetch(apiUrl("/api/intent"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(req.data),

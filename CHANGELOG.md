@@ -4,6 +4,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Changed
+- Web UI is now a static export (`output: "export"`); the `app/api` proxy routes and `lib/proxy.ts` are removed, the browser calls the speech API through `apiUrl()`, and an interim Caddy edge serves it in Docker (#104).
+
 ### Added
 - Piper local voices for en-IN, ml-IN and hi-IN in the speech API, with eSpeak NG fallback and an `X-Sva-Voice` header naming the engine that spoke (#123).
 

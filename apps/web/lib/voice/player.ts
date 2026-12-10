@@ -4,6 +4,7 @@
 // drops a late response instead of playing it. The session signal also stops
 // audio that is already playing, so a profile switch silences it even if the
 // owning component has not cleaned up yet (#26).
+import { apiUrl } from "@/lib/platform/api";
 import { ErrorEnvelope } from "@sva/contracts";
 
 export type PlayerState = "idle" | "loading" | "playing" | "blocked" | "error";
@@ -37,6 +38,8 @@ export type PlayerDeps = {
 
 const FAILED = "Ayu could not speak just now. The text is shown above.";
 const BLOCKED = "Your browser blocked playback. Press Play to hear Ayu.";
+// The edge no longer caps speech replies, so the browser does (same cap the web proxy used).
+const MAX_WAV_BYTES = 8 * 1024 * 1024;
 
 export class SpeechPlayer {
   private token = 0;
@@ -154,15 +157,18 @@ export class SpeechPlayer {
 
   private async fetchSpeech(text: string, locale: string, signal: AbortSignal, headers: Record<string, string>): Promise<{ blob: Blob; voice: Voice } | { error: string }> {
     try {
-      const r = await this.d.fetch("/api/speak", {
+      const r = await this.d.fetch(apiUrl("/api/speak"), {
         method: "POST",
         headers: { "content-type": "application/json", ...headers },
         body: JSON.stringify({ text, locale }),
         signal,
       });
       if (r.ok && (r.headers.get("content-type") ?? "").split(";")[0] === "audio/wav") {
+        if (Number(r.headers.get("content-length") ?? "0") > MAX_WAV_BYTES) return { error: FAILED };
         const voice: Voice = r.headers.get("x-sva-voice") === "sarvam" ? "sarvam" : "espeak";
-        return { blob: await r.blob(), voice };
+        const blob = await r.blob();
+        if (blob.size > MAX_WAV_BYTES) return { error: FAILED };
+        return { blob, voice };
       }
       const env = ErrorEnvelope.safeParse(await r.json().catch(() => null));
       return { error: env.success ? env.data.error.message : FAILED };

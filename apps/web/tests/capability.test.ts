@@ -1,6 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET as health } from "../app/api/health/route";
-import { POST as intent } from "../app/api/intent/route";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { askAyu } from "../lib/ayu/ask";
 import type { MedicationPlan } from "../lib/db/plans";
 import { todaysOccurrences } from "../lib/plan/occurrences";
@@ -21,40 +19,18 @@ const p = (state: "ready" | "unavailable" | "starting", provider: "faster-whispe
 const READY: HealthT = { schemaVersion: "1.0", status: "ready", stt: p("ready", "faster-whisper"), tts: p("ready", "espeak-ng"), extraction: p("ready", "rules") };
 const NO_STT: HealthT = { ...READY, status: "unavailable", stt: p("unavailable", "faster-whisper") };
 
-// Each outcome goes through the real /api/health route, so the proxy's mapping is part of the test.
-async function viaRoute(upstream: () => Promise<Response>): Promise<Response> {
-  vi.stubGlobal("fetch", vi.fn(upstream));
-  try {
-    return await health();
-  } finally {
-    vi.unstubAllGlobals();
-  }
-}
+// The interim and final edge answer 503 with this envelope when the API behind a live host is down.
+const EDGE_DOWN = { error: { code: "PROVIDER_UNAVAILABLE", message: "Voice processing is unavailable.", retryable: true }, requestId: "3b2f6c1e-9a7d-4c1b-8e2f-5d6a7b8c9d0e" };
 const OUTCOMES: Record<string, () => Promise<typeof fetch>> = {
-  ok: async () => {
-    const r = await viaRoute(async () => Response.json(READY));
-    return async () => r;
-  },
-  provider_unavailable: async () => {
-    const r = await viaRoute(async () => Response.json(NO_STT, { status: 503 }));
-    return async () => r;
-  },
-  api_unreachable: async () => {
-    const r = await viaRoute(async () => {
-      throw new TypeError("connect ECONNREFUSED 127.0.0.1:8000");
-    });
-    return async () => r;
-  },
+  ok: async () => async () => Response.json(READY),
+  provider_unavailable: async () => async () => Response.json(NO_STT, { status: 503 }),
+  api_unreachable: async () => async () => Response.json(EDGE_DOWN, { status: 503 }),
   fetch_throws: async () => async () => {
     throw new TypeError("Failed to fetch");
   },
 };
 
-beforeEach(() => vi.stubEnv("API_INTERNAL_URL", "http://127.0.0.1:8000"));
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-});
+afterEach(() => vi.unstubAllGlobals());
 
 describe("capability model (#30)", () => {
   const cases: [boolean, string, Capability["state"], boolean, boolean][] = [
@@ -91,9 +67,8 @@ describe("capability model (#30)", () => {
     expect(starting).toMatchObject({ state: "starting", stt: false, tts: true });
   });
 
-  it("an unexpected reply from the route counts as the API being unreachable", async () => {
-    const r = await viaRoute(async () => Response.json({ ...READY, status: "nope" }));
-    expect(capability(await probe(async () => r), true).state).toBe("api_unreachable");
+  it("an unexpected reply from the edge counts as the API being unreachable", async () => {
+    expect(capability(await probe(async () => Response.json({ ...READY, status: "nope" })), true).state).toBe("api_unreachable");
     expect((await probe(async () => new Response("<html>", { status: 502 }))).kind).toBe("api_error");
   });
 
@@ -261,14 +236,16 @@ describe("capability monitor", () => {
 });
 
 describe("daily care while the speech API is down", () => {
-  it("typed Ask Ayu answers on the device when /api/intent cannot reach the API", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => {
-      throw new TypeError("connect ECONNREFUSED");
-    }));
-    const viaIntent = (async (_u: RequestInfo | URL, init?: RequestInit) =>
-      intent(new Request("http://127.0.0.1:3000/api/intent", { ...init, headers: { ...init?.headers, origin: "http://127.0.0.1:3000", host: "127.0.0.1:3000" } }))) as typeof fetch;
-    const r = await askAyu("What is due today?", "en-IN", "3b2f6c1e-9a7d-4c1b-8e2f-5d6a7b8c9d0e", new AbortController().signal, { fetch: viaIntent });
+  it.each([
+    ["the host is unreachable", async () => {
+      throw new TypeError("Failed to fetch");
+    }],
+    ["the edge answers with its PROVIDER_UNAVAILABLE envelope", async () => Response.json(EDGE_DOWN, { status: 503 })],
+  ])("typed Ask Ayu answers on the device when %s", async (_n, up) => {
+    const fetcher = vi.fn(up) as unknown as typeof fetch;
+    const r = await askAyu("What is due today?", "en-IN", "3b2f6c1e-9a7d-4c1b-8e2f-5d6a7b8c9d0e", new AbortController().signal, { fetch: fetcher });
     expect(r).toMatchObject({ kind: "result", offline: true, result: { intent: "QUERY_TODAY" } });
+    expect(fetcher).toHaveBeenCalledWith("/api/intent", expect.objectContaining({ method: "POST" }));
   });
 
   it("today's dose states recompute from local data alone", () => {

@@ -2,6 +2,7 @@
 // untrusted: it is validated against the contract, and a candidate whose evidence
 // does not match the exact current revision text is dropped. A suggestion only
 // fills form values and their evidence; it never carries a method, checks or state.
+import { apiUrl } from "@/lib/platform/api";
 import { type Evidence, evidenceProblem, ExtractRequest, ExtractResponse, QuestionMatchesRequest, QuestionMatchesResponse, proposalEvidence, type TranscriptRevision } from "@sva/contracts";
 import type { z } from "zod";
 import { localDateIn } from "@/lib/plan/dates";
@@ -121,7 +122,7 @@ export async function suggestMedications(t: TranscriptRevision, opts: ExtractOpt
   });
   if (!query.success) return checked;
   try {
-    const response = await fetch("/api/question-matches", {
+    const response = await fetch(apiUrl("/api/question-matches"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(query.data),
@@ -148,7 +149,7 @@ export async function suggestFollowUps(t: TranscriptRevision, opts: ExtractOptio
 export async function requestExtract(t: TranscriptRevision, opts: ExtractOptions): Promise<unknown> {
   let res: Response;
   try {
-    res = await fetch("/api/extract", {
+    res = await fetch(apiUrl("/api/extract"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(extractRequest(t, opts.sessionId, opts.consultationAt, opts.timezone)),
