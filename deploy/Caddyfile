@@ -1,0 +1,133 @@
+{
+	admin off
+	email "{$ACME_EMAIL:}"
+}
+
+(security) {
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+		-Server
+	}
+	header @publicHost Strict-Transport-Security "max-age=31536000"
+}
+
+(unavailable) {
+	header Content-Type application/json
+	header Cache-Control no-store
+	respond `{"error":{"code":"PROVIDER_UNAVAILABLE","message":"Voice processing is unavailable.","retryable":true},"requestId":"{http.request.uuid}"}` 503
+}
+
+(proxy) {
+	reverse_proxy {args[0]} {
+		@unavailable status 502 503 504
+		handle_response @unavailable {
+			import unavailable
+		}
+	}
+}
+
+# No access log: headers can carry bearer tokens and cloud keys.
+{$SVA_DOMAIN:localhost} {
+	root * /srv
+	@publicHost not host localhost
+	import security
+	encode zstd gzip
+
+	@api path /api/*
+	handle @api {
+		header >Cache-Control no-store
+
+		@badOrigin {
+			method POST PUT PATCH DELETE
+			header Origin *
+			expression `{header.Origin} != ("https://" + {hostport}) && ({header.Origin} == "" || !({header.Origin} in "{$SVA_EXTRA_ORIGINS:}".split(" ")))`
+		}
+		route {
+			handle @badOrigin {
+				header Content-Type application/json
+				respond `{"error":{"code":"INVALID_INPUT","message":"Request origin is not allowed.","retryable":false},"requestId":"{http.request.uuid}"}` 403
+			}
+			handle /api/telegram/* {
+				request_body {
+					max_size 65536
+				}
+				import proxy server:4000
+			}
+			handle /api/transcribe {
+				request_body {
+					max_size 22020096
+				}
+				rewrite /v1/transcribe
+				import proxy api:8000
+			}
+			handle {
+				request_body {
+					max_size 262144
+				}
+				@account path /api/auth/* /api/v1/*
+				handle @account {
+					import proxy server:4000
+				}
+				@probe path /api/health /api/livez
+				handle @probe {
+					rewrite /{path.1}
+					import proxy api:8000
+				}
+				@speech path /api/capabilities /api/extract /api/intent /api/question-matches /api/speak
+				handle @speech {
+					rewrite /v1/{path.1}
+					import proxy api:8000
+				}
+				handle {
+					header Content-Type application/json
+					respond `{"error":{"code":"INVALID_INPUT","message":"Unknown API path.","retryable":false},"requestId":"{http.request.uuid}"}` 404
+				}
+			}
+		}
+	}
+
+	handle {
+		header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
+		@publicMetadata path /sw.js /manifest.webmanifest
+		header @publicMetadata Cache-Control no-cache
+		header {
+			Cache-Control no-cache
+			match {
+				header Content-Type text/html*
+			}
+		}
+		file_server
+	}
+
+	handle_errors {
+		import security
+		@audioTooLarge expression {err.status_code} == 413 && {orig_path} == "/api/transcribe"
+		handle @audioTooLarge {
+			header Content-Type application/json
+			header Cache-Control no-store
+			respond `{"error":{"code":"AUDIO_TOO_LONG","message":"Audio upload is too large.","retryable":false},"requestId":"{http.request.uuid}"}` 413
+		}
+		@apiTooLarge expression {err.status_code} == 413 && {orig_path}.startsWith("/api/")
+		handle @apiTooLarge {
+			header Content-Type application/json
+			header Cache-Control no-store
+			respond `{"error":{"code":"INVALID_INPUT","message":"Request body is too large.","retryable":false},"requestId":"{http.request.uuid}"}` 413
+		}
+		@apiUnavailable expression {err.status_code} in [502, 503, 504] && {orig_path}.startsWith("/api/")
+		handle @apiUnavailable {
+			import unavailable
+		}
+		@notFound expression {err.status_code} == 404 && !{orig_path}.startsWith("/api/")
+		handle @notFound {
+			header Cache-Control no-cache
+			rewrite /404.html
+			file_server
+		}
+		handle {
+			respond "{err.status_text}" {err.status_code}
+		}
+	}
+}
