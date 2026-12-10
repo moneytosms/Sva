@@ -714,6 +714,40 @@ describe("cloud key and local fallback", () => {
   });
 });
 
+describe("liveStream tap (#129)", () => {
+  it("returns the one opened stream only while listening", async () => {
+    const a = setup();
+    expect(a.rec.liveStream()).toBeNull();
+    await a.recording();
+    expect(a.rec.liveStream()).not.toBeNull();
+    expect(a.deps.getUserMedia).toHaveBeenCalledTimes(1);
+    a.rec.pause();
+    expect(a.rec.liveStream()).toBeNull();
+    a.rec.resume();
+    expect(a.rec.liveStream()).not.toBeNull();
+    a.rec.stop();
+    expect(a.rec.liveStream()).toBeNull();
+  });
+
+  it("is null after cancel, a recorder error and a profile switch", async () => {
+    const a = setup();
+    await a.recording();
+    a.rec.cancel();
+    expect(a.rec.liveStream()).toBeNull();
+
+    const b = setup();
+    await b.recording();
+    b.recorders[0].onerror?.({} as ErrorEvent);
+    expect(b.rec.snapshot().phase).toBe("error");
+    expect(b.rec.liveStream()).toBeNull();
+
+    const c = setup();
+    await c.recording();
+    c.m.switchTo("b");
+    expect(c.rec.liveStream()).toBeNull();
+  });
+});
+
 describe("draftFromTranscript", () => {
   it("opens the transcript as a local draft in the profile language with unknown speakers", () => {
     const d = draftFromTranscript(transcript as never, "p1", "ml-IN");
