@@ -299,6 +299,14 @@ const en = {
   "today.quick.aria": "Quick log",
   "today.quick.logReading": "Log reading",
   "today.quick.logSymptom": "Log symptom",
+  "today.readings.heading": "Recent readings",
+  "today.readings.all": "All readings",
+  "today.readings.metricsAria": "Recorded measurements",
+  "today.readings.chartAria": "Line chart of {metric} ({unit}), {count} entries from oldest to newest",
+  "today.readings.chartHint": "Add at least 3 entries to see a chart.",
+  "today.readings.recentListAria": "Recent {metric} entries",
+  "today.readings.empty": "No readings recorded yet.",
+  "today.readings.loadError": "Couldn't load recent readings.",
 } as const;
 
 type K = keyof typeof en;
@@ -925,6 +933,14 @@ export const today: FeatureCatalog<K> = {
     "today.quick.aria": { text: "വേഗത്തിൽ രേഖപ്പെടുത്തുക", reviewed: false },
     "today.quick.logReading": { text: "അളവ് രേഖപ്പെടുത്തുക", reviewed: false },
     "today.quick.logSymptom": { text: "ലക്ഷണം രേഖപ്പെടുത്തുക", reviewed: false },
+    "today.readings.heading": { text: "സമീപകാല റീഡിംഗുകൾ", reviewed: false },
+    "today.readings.all": { text: "എല്ലാ റീഡിംഗുകളും", reviewed: false },
+    "today.readings.metricsAria": { text: "രേഖപ്പെടുത്തിയ അളവുകൾ", reviewed: false },
+    "today.readings.chartAria": { text: "{metric} ({unit}) യുടെ ലൈൻ ചാർട്ട്, {count} എൻട്രികൾ, പഴയത് മുതൽ പുതിയത് വരെ", reviewed: false },
+    "today.readings.chartHint": { text: "ചാർട്ട് കാണാൻ കുറഞ്ഞത് 3 എൻട്രികൾ ചേർക്കുക.", reviewed: false },
+    "today.readings.recentListAria": { text: "സമീപകാല {metric} എൻട്രികൾ", reviewed: false },
+    "today.readings.empty": { text: "ഇതുവരെ റീഡിംഗുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.", reviewed: false },
+    "today.readings.loadError": { text: "സമീപകാല റീഡിംഗുകൾ ലോഡ് ചെയ്യാനായില്ല.", reviewed: false },
   },
   hi: {
     "today.title": { text: "आज", reviewed: false },
@@ -1492,5 +1508,13 @@ export const today: FeatureCatalog<K> = {
     "today.quick.aria": { text: "त्वरित लॉग", reviewed: false },
     "today.quick.logReading": { text: "रीडिंग दर्ज करें", reviewed: false },
     "today.quick.logSymptom": { text: "लक्षण दर्ज करें", reviewed: false },
+    "today.readings.heading": { text: "हाल की रीडिंग", reviewed: false },
+    "today.readings.all": { text: "सभी रीडिंग", reviewed: false },
+    "today.readings.metricsAria": { text: "दर्ज किए गए माप", reviewed: false },
+    "today.readings.chartAria": { text: "{metric} ({unit}) का लाइन चार्ट, {count} प्रविष्टियाँ, पुरानी से नई तक", reviewed: false },
+    "today.readings.chartHint": { text: "चार्ट देखने के लिए कम से कम 3 प्रविष्टियाँ जोड़ें।", reviewed: false },
+    "today.readings.recentListAria": { text: "हाल की {metric} प्रविष्टियाँ", reviewed: false },
+    "today.readings.empty": { text: "अभी तक कोई रीडिंग दर्ज नहीं है।", reviewed: false },
+    "today.readings.loadError": { text: "हाल की रीडिंग लोड नहीं हो सकीं।", reviewed: false },
   },
 };

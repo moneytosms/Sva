@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume2 } from "lucide-react";
+import { HeartPulse, Volume2 } from "lucide-react";
 import type { CardRow } from "@/lib/emergency/card";
 import { useT } from "@/lib/i18n/context";
 import type { LocaleCode } from "@/lib/i18n/types";
@@ -12,6 +12,8 @@ export function CardView({
   rows,
   cardLocale,
   title,
+  subtitle,
+  profileName,
   notice,
   printSize = null,
   onReadRow,
@@ -20,6 +22,8 @@ export function CardView({
   rows: CardRow[];
   cardLocale: LocaleCode;
   title: string;
+  subtitle?: string;
+  profileName?: string;
   notice?: string;
   printSize?: PrintSize;
   onReadRow?: (label: string, value: string) => void;
@@ -29,9 +33,16 @@ export function CardView({
   const printClass = printSize === "a6" ? "print-a6" : printSize === "wallet" ? "print-wallet" : "";
 
   return (
-    <div className={`emergency-card-surface emergency-print-surface ${printClass}`.trim()}>
-      <div className="emergency-card-banner">
-        <h3 className="emergency-card-title" lang={cardLocale}>
+    <div className={`emergency-card-surface emergency-print-surface ${styles.medicalIdCard} ${printClass}`.trim()}>
+      <div className={`emergency-card-banner ${styles.medicalIdHeader}`}>
+        <div className={styles.medicalIdIdentity}>
+          <span className={styles.medicalIdBadge} lang={subtitle ? cardLocale : undefined}>
+            <HeartPulse size={15} strokeWidth={2} aria-hidden="true" />
+            {subtitle ?? t("visit.emergency.medicalId")}
+          </span>
+          {profileName && <span className={styles.medicalIdProfileName}>{profileName}</span>}
+        </div>
+        <h3 className={`emergency-card-title ${styles.medicalIdTitle}`} lang={cardLocale}>
           {title}
         </h3>
       </div>
@@ -63,7 +74,7 @@ export function CardView({
           ))}
         </dl>
       ) : (
-        <p className="hint">{t("visit.emergency.chooseDetails")}</p>
+        <p className={`hint ${styles.medicalIdEmpty}`}>{t("visit.emergency.chooseDetails")}</p>
       )}
       {notice && (
         <p className="row-meta emergency-card-footer" lang={cardLocale}>

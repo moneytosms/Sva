@@ -1,7 +1,7 @@
 "use client";
 
 import "@/lib/zodConfig";
-import { AudioLines, CalendarDays, FileText, History, House, Inbox, Info, Mic, Pill, Settings, ShieldAlert } from "lucide-react";
+import { AudioLines, CalendarDays, FolderHeart, House, Info, Mic, Pill, Settings } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,13 +31,7 @@ const NAV = [
   { href: "/", label: "shell.nav.today", icon: House },
   { href: "/medicines", label: "shell.nav.medicines", icon: Pill },
   { href: "/appointments", label: "shell.nav.visits", icon: CalendarDays },
-  { href: "/history", label: "shell.nav.history", icon: History },
-] as const;
-
-const SIDE_MORE = [
-  { href: "/documents", label: "documents.title", icon: FileText },
-  { href: "/inbox", label: "inbox.title", icon: Inbox },
-  { href: "/emergency", label: "visit.emergency.heading", icon: ShieldAlert },
+  { href: "/history", label: "shell.nav.history", icon: FolderHeart },
 ] as const;
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
@@ -183,13 +177,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {NAV.map(({ href, label, icon: Icon }) => (
                 <Link key={href} href={href} className="nav-item" aria-current={isActive(path, href) ? "page" : undefined}>
                   <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-                  {t(label)}
-                </Link>
-              ))}
-              <div className={styles.sideDivider} aria-hidden="true" />
-              {SIDE_MORE.map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} className="nav-item nav-item-small" aria-current={isActive(path, href) ? "page" : undefined}>
-                  <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
                   {t(label)}
                 </Link>
               ))}

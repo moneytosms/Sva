@@ -1,7 +1,7 @@
 "use client";
 
-import { Phone, Printer, Share2, Volume2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, HeartPulse, Phone, Printer, Share2, Volume2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { LANGUAGES } from "@/components/settings/LanguageSection";
@@ -47,8 +47,8 @@ export function CardScreen({
     return (
       <div className="emergency-screen">
         {onClose && (
-          <div className="card-head no-print">
-            <h2 className="section-heading">{t("visit.emergency.heading")}</h2>
+          <div className={`no-print ${styles.topHeader}`}>
+            <h2 className={`section-heading ${styles.topTitle}`}>{t("visit.emergency.heading")}</h2>
             <button type="button" className="icon-button" aria-label={t("visit.emergency.close")} onClick={onClose}>
               <X size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -82,6 +82,7 @@ function CardScreenContent({
   const { plans } = useProfiles();
   const session = useSession();
   const readAloud = useReadAloud();
+  const shareMenuRef = useRef<HTMLDetailsElement>(null);
 
   const [medicines, setMedicines] = useState<MedicationPlan[] | null>(null);
   const [medicinesFailed, setMedicinesFailed] = useState(false);
@@ -138,6 +139,7 @@ function CardScreenContent({
 
   const startPrint = (size: Exclude<PrintSize, null>) => {
     if (typeof window === "undefined") return;
+    if (shareMenuRef.current) shareMenuRef.current.open = false;
     flushSync(() => setPrintSize(size));
     document.body.classList.add("printing-emergency-card");
     window.print();
@@ -145,6 +147,7 @@ function CardScreenContent({
 
   const handleShare = async (kind: "image" | "pdf" | "text") => {
     if (shareBusy || !rows.length) return;
+    if (shareMenuRef.current) shareMenuRef.current.open = false;
     setShareBusy(true);
     setShareStatus("");
     try {
@@ -175,8 +178,8 @@ function CardScreenContent({
   if (editing) {
     return (
       <div className="emergency-screen">
-        <div className="card-head">
-          <h2 className="section-heading">{t("visit.emergency.heading")}</h2>
+        <div className={styles.topHeader}>
+          <h2 className={`section-heading ${styles.topTitle}`}>{t("visit.emergency.heading")}</h2>
           {onClose && (
             <button type="button" className="icon-button" aria-label={t("visit.emergency.close")} onClick={onClose}>
               <X size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -190,160 +193,235 @@ function CardScreenContent({
 
   return (
     <div className="emergency-screen">
-      <div className="emergency-urgent-bar no-print">
-        <div className="emergency-urgent-header">
-          <h2 className="section-heading">{t("visit.emergency.heading")}</h2>
+      <div className={`no-print ${styles.topHeader}`}>
+        <h2 className={`section-heading ${styles.topTitle}`}>{t("visit.emergency.heading")}</h2>
+        <div className={styles.topActions}>
+          {rows.length > 0 && (
+            <>
+              <div className={styles.localePill}>
+                <label className={styles.localeLabel} htmlFor="emergency-view-locale">
+                  {t("visit.emergency.cardLanguage")}
+                </label>
+                <select
+                  id="emergency-view-locale"
+                  className={`select ${styles.localeSelect}`}
+                  value={cardLocale}
+                  onChange={(event) => setLocaleOverride(event.target.value as LocaleCode)}
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code} lang={l.lang}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button type="button" className="button button-small" onClick={() => setEditing(true)}>
+                {saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}
+              </button>
+            </>
+          )}
           {onClose && (
             <button type="button" className="icon-button" aria-label={t("visit.emergency.close")} onClick={onClose}>
               <X size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
         </div>
-        <p className="notice">{t("visit.emergency.doesNotCall")}</p>
-        <div className="actions">
-          <a href="tel:112" className="button button-danger">
-            <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
+      </div>
+
+      <div className={`emergency-urgent-bar no-print ${styles.urgentBar}`}>
+        <p className={styles.urgentNote}>{t("visit.emergency.doesNotCall")}</p>
+        <div className={styles.urgentActions}>
+          <a href="tel:112" className={`button button-danger ${styles.urgentBtn}`}>
+            <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("visit.emergency.call112")}
           </a>
-          <a href="tel:108" className="button">
-            <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
+          <a href="tel:108" className={`button ${styles.urgentBtn}`}>
+            <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("visit.emergency.call108")}
           </a>
         </div>
       </div>
 
-      <div className="emergency-toolbar no-print">
-        <div className="field emergency-locale-field">
-          <label className="field-label" htmlFor="emergency-view-locale">
-            {t("visit.emergency.cardLanguage")}
-          </label>
-          <select
-            id="emergency-view-locale"
-            className="select"
-            value={cardLocale}
-            onChange={(event) => setLocaleOverride(event.target.value as LocaleCode)}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code} lang={l.lang}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button type="button" className="button" onClick={() => setEditing(true)}>
-          {saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}
-        </button>
-      </div>
-
-      <div className={`emergency-card-layout ${styles.screenGrid} ${printSize === "a6" ? "print-a6" : printSize === "wallet" ? "print-wallet" : ""}`.trim()}>
-        <div className={styles.mainColumn}>
-          <CardView
-            rows={rows}
-            cardLocale={cardLocale}
-            title={cardTitle}
-            notice={cardNotice}
-            printSize={printSize}
-            onReadRow={(label, value) => readAloud.play(`${label}. ${value}`, cardLocale)}
-            readBusy={readAloud.busy}
-          />
+      {rows.length === 0 ? (
+        <div className={styles.emptyCard}>
+          <span className={styles.emptyIcon} aria-hidden="true">
+            <HeartPulse size={20} strokeWidth={1.75} />
+          </span>
+          <h3 className={styles.emptyTitle}>{t("visit.emergency.chooseDetails")}</h3>
+          <p className={styles.emptyBody}>{t("visit.emergency.emptyHint")}</p>
+          <button type="button" className="button button-primary" onClick={() => setEditing(true)}>
+            {saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}
+          </button>
           {medicinesFailed && !!saved?.medicationIds.length && (
-            <p role="status" className="no-print">
+            <p role="status" className={styles.statusNote}>
               {t("visit.emergency.medicinesFailed")}
             </p>
           )}
-          {saved && (
-            <p className="row-meta no-print">
-              {t("visit.emergency.reviewed", { date: fmtDateLong(localDateIn(saved.reviewedAt, profile.timezone)) })}
-            </p>
-          )}
         </div>
+      ) : (
+        <div
+          className={`emergency-card-layout ${styles.screenGrid} ${printSize === "a6" ? "print-a6" : printSize === "wallet" ? "print-wallet" : ""}`.trim()}
+        >
+          <div className={styles.mainColumn}>
+            <CardView
+              rows={rows}
+              cardLocale={cardLocale}
+              title={cardTitle}
+              subtitle={cardT("visit.emergency.medicalId")}
+              profileName={saved?.showName ? profile.displayName : undefined}
+              notice={printSize ? cardNotice : undefined}
+              printSize={printSize}
+              onReadRow={(label, value) => readAloud.play(`${label}. ${value}`, cardLocale)}
+              readBusy={readAloud.busy}
+            />
+            {medicinesFailed && !!saved?.medicationIds.length && (
+              <p role="status" className={`no-print ${styles.statusNote}`}>
+                {t("visit.emergency.medicinesFailed")}
+              </p>
+            )}
+            {saved && (
+              <p className="row-meta no-print">
+                {t("visit.emergency.reviewed", { date: fmtDateLong(localDateIn(saved.reviewedAt, profile.timezone)) })}
+              </p>
+            )}
+          </div>
 
-        <div className={styles.sideColumn}>
-          {qrMatrix.length > 0 && (
-            <div className="emergency-qr-block">
-              <h3 className="field-label">{t("visit.emergency.qrHeading")}</h3>
-              <svg
-                role="img"
-                aria-label={t("visit.emergency.qrAria")}
-                viewBox={`0 0 ${qrSize} ${qrSize}`}
-                shapeRendering="crispEdges"
-                className="emergency-qr-svg"
-              >
-                <rect width={qrSize} height={qrSize} fill="#ffffff" />
-                <path d={qrPath} fill="#000000" />
-              </svg>
-              {qrFit.shown < qrFit.total && (
-                <p className="hint" role="status">
-                  {t("visit.emergency.qrTruncated", { shown: qrFit.shown, total: qrFit.total })}
+          <div className={styles.sideColumn}>
+            {qrMatrix.length > 0 && (
+              <div className={`emergency-qr-block ${styles.qrCard}`}>
+                <h3 className={`field-label ${styles.qrHeading}`}>{t("visit.emergency.qrHeading")}</h3>
+                <svg
+                  role="img"
+                  aria-label={t("visit.emergency.qrAria")}
+                  viewBox={`0 0 ${qrSize} ${qrSize}`}
+                  shapeRendering="crispEdges"
+                  className={`emergency-qr-svg ${styles.qrSvg}`}
+                >
+                  <rect width={qrSize} height={qrSize} fill="#ffffff" />
+                  <path d={qrPath} fill="#000000" />
+                </svg>
+                {qrFit.shown < qrFit.total && (
+                  <p className="hint" role="status">
+                    {t("visit.emergency.qrTruncated", { shown: qrFit.shown, total: qrFit.total })}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className={`no-print ${styles.actionDock}`}>
+              <div className={styles.dockPrimaryRow}>
+                <details ref={shareMenuRef} className={styles.shareMenu}>
+                  <summary className={`button button-primary ${styles.shareSummary}`}>
+                    <span className={styles.shareSummaryLabel}>
+                      <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
+                      {t("visit.emergency.shareAndPrint")}
+                    </span>
+                    <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" className={styles.shareChevron} />
+                  </summary>
+                  <div className={styles.shareMenuList}>
+                    <button
+                      type="button"
+                      className={`button ${styles.shareMenuItem}`}
+                      disabled={!rows.length || shareBusy}
+                      onClick={() => void handleShare("image")}
+                    >
+                      <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                      {t("visit.emergency.shareImage")}
+                    </button>
+                    <button
+                      type="button"
+                      className={`button ${styles.shareMenuItem}`}
+                      disabled={!rows.length || shareBusy}
+                      onClick={() => void handleShare("pdf")}
+                    >
+                      <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                      {t("visit.emergency.sharePdf")}
+                    </button>
+                    <button
+                      type="button"
+                      className={`button ${styles.shareMenuItem}`}
+                      disabled={!rows.length || shareBusy}
+                      onClick={() => void handleShare("text")}
+                    >
+                      <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                      {t("visit.emergency.shareText")}
+                    </button>
+                    <hr className={styles.shareDivider} />
+                    <button
+                      type="button"
+                      className={`button ${styles.shareMenuItem}`}
+                      disabled={!rows.length}
+                      onClick={() => startPrint("a6")}
+                    >
+                      <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
+                      {t("visit.emergency.printA6")}
+                    </button>
+                    <button
+                      type="button"
+                      className={`button ${styles.shareMenuItem}`}
+                      disabled={!rows.length}
+                      onClick={() => startPrint("wallet")}
+                    >
+                      <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
+                      {t("visit.emergency.printWallet")}
+                    </button>
+                  </div>
+                </details>
+
+                <button
+                  type="button"
+                  className={`button ${styles.readAloudBtn}`}
+                  disabled={!rows.length || readAloud.busy}
+                  onClick={() => readAloud.play(fullText, cardLocale)}
+                >
+                  <Volume2 size={18} strokeWidth={1.75} aria-hidden="true" />
+                  {t("visit.emergency.readCardAloud")}
+                </button>
+              </div>
+
+              {(readAloud.state === "blocked" ||
+                readAloud.deviceSpeech ||
+                readAloud.state === "playing" ||
+                readAloud.state === "loading") && (
+                <div className="actions">
+                  {readAloud.state === "blocked" && (
+                    <button type="button" className="button button-small" onClick={readAloud.resume}>
+                      {t("visit.emergency.playAudio")}
+                    </button>
+                  )}
+                  {(readAloud.deviceSpeech || readAloud.state === "playing" || readAloud.state === "loading") && (
+                    <button type="button" className="button button-small" onClick={readAloud.stop}>
+                      {t("visit.emergency.stopAudio")}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {readAloud.state === "error" && (
+                <p role="status" className={styles.statusNote}>
+                  {t("visit.emergency.audioUnavailable")}
                 </p>
               )}
-            </div>
-          )}
 
-          <div className="emergency-audio-panel no-print">
-            <div className="actions">
-              <button
-                type="button"
-                className="button"
-                disabled={!rows.length || readAloud.busy}
-                onClick={() => readAloud.play(fullText, cardLocale)}
+              {shareStatus && (
+                <p role="status" className={`hint ${styles.statusNote}`}>
+                  {t(shareStatus)}
+                </p>
+              )}
+
+              <details
+                className={styles.captionDetails}
+                open={captionOpen || readAloud.deviceSpeech || readAloud.state !== "idle"}
+                onToggle={(event) => setCaptionOpen(event.currentTarget.open)}
               >
-                <Volume2 size={18} strokeWidth={1.75} aria-hidden="true" />
-                {t("visit.emergency.readCardAloud")}
-              </button>
-              {readAloud.state === "blocked" && (
-                <button type="button" className="button" onClick={readAloud.resume}>
-                  {t("visit.emergency.playAudio")}
-                </button>
-              )}
-              {(readAloud.deviceSpeech || readAloud.state === "playing" || readAloud.state === "loading") && (
-                <button type="button" className="button" onClick={readAloud.stop}>
-                  {t("visit.emergency.stopAudio")}
-                </button>
-              )}
+                <summary className={`field-label ${styles.captionSummary}`}>{t("visit.emergency.captionLabel")}</summary>
+                <p className="emergency-caption" lang={cardLocale}>
+                  {readAloud.speakingText ?? (fullText || t("visit.emergency.chooseDetails"))}
+                </p>
+              </details>
             </div>
-            {readAloud.state === "error" && <p role="status">{t("visit.emergency.audioUnavailable")}</p>}
-            <details
-              className={styles.captionDetails}
-              open={captionOpen || readAloud.deviceSpeech || readAloud.state !== "idle"}
-              onToggle={(event) => setCaptionOpen(event.currentTarget.open)}
-            >
-              <summary className={`field-label ${styles.captionSummary}`}>{t("visit.emergency.captionLabel")}</summary>
-              <p className="emergency-caption" lang={cardLocale}>
-                {readAloud.speakingText ?? (fullText || t("visit.emergency.chooseDetails"))}
-              </p>
-            </details>
-          </div>
-
-          <div className={`actions no-print ${styles.exportActions}`}>
-            <button type="button" className="button" disabled={!rows.length} onClick={() => startPrint("a6")}>
-              <Printer size={18} strokeWidth={1.75} aria-hidden="true" />
-              {t("visit.emergency.printA6")}
-            </button>
-            <button type="button" className="button" disabled={!rows.length} onClick={() => startPrint("wallet")}>
-              <Printer size={18} strokeWidth={1.75} aria-hidden="true" />
-              {t("visit.emergency.printWallet")}
-            </button>
-            <button type="button" className="button" disabled={!rows.length || shareBusy} onClick={() => void handleShare("image")}>
-              <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
-              {t("visit.emergency.shareImage")}
-            </button>
-            <button type="button" className="button" disabled={!rows.length || shareBusy} onClick={() => void handleShare("pdf")}>
-              <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
-              {t("visit.emergency.sharePdf")}
-            </button>
-            <button type="button" className="button" disabled={!rows.length || shareBusy} onClick={() => void handleShare("text")}>
-              <Share2 size={18} strokeWidth={1.75} aria-hidden="true" />
-              {t("visit.emergency.shareText")}
-            </button>
           </div>
         </div>
-      </div>
-
-      {shareStatus && (
-        <p role="status" className="hint no-print">
-          {t(shareStatus)}
-        </p>
       )}
     </div>
   );

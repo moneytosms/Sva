@@ -4,6 +4,7 @@ import "@/lib/zodConfig";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { PreparedQuestionChange } from "@/lib/consultation/questions";
 import { ConsultationRepository } from "@/lib/db/consultations";
+import { seedDemoSamples } from "@/lib/db/demoSeed";
 import { openDb } from "@/lib/db/idb";
 import { PlanRepository } from "@/lib/db/plans";
 import { DoseRepository } from "@/lib/db/doses";
@@ -17,7 +18,7 @@ import { InboxRepository } from "@/lib/db/inbox";
 import { SymptomRepository } from "@/lib/db/symptoms";
 import { RefillRepository } from "@/lib/db/refills";
 import { SharingRepository } from "@/lib/db/sharing";
-import { type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
+import { DEMO_PROFILES, type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
 import { type Session, SessionManager } from "@/lib/session/session";
 import type { EmergencyCardDetails, VisitTaskChange } from "@/lib/plan/visitPreparation";
 
@@ -66,12 +67,17 @@ export const voiceLocaleFor = (p: Pick<Profile, "locale" | "voiceLocale"> | null
 async function load() {
   const db = await openDb();
   const repo = new ProfileRepository(db);
-  const [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
-  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), documents: new DocumentRepository(db), bills: new BillRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
+  let [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
+  if (profiles.length > 0 && profiles.every((p) => DEMO_PROFILES.some((d) => d.id === p.id))) {
+    await seedDemoSamples(db);
+    [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
+  }
+  return { db, repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), documents: new DocumentRepository(db), bills: new BillRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [session] = useState(() => new SessionManager(null));
+  const [db, setDb] = useState<IDBDatabase | null>(null);
   const [repo, setRepo] = useState<ProfileRepository | null>(null);
   const [consultations, setConsultations] = useState<ConsultationRepository | null>(null);
   const [plans, setPlans] = useState<PlanRepository | null>(null);
@@ -97,6 +103,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     load().then(
       (r) => {
         if (!live) return;
+        setDb(r.db);
         setRepo(r.repo);
         setConsultations(r.consultations);
         setPlans(r.plans);
@@ -161,6 +168,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         if (!repo || !deletion) return;
         try {
           await confirmDeletion(session, s, (pid) => deletion.remove(preview, pid));
+          if (preview.scope.kind === "reset" && db) await seedDemoSamples(db);
           const [list, act] = await Promise.all([repo.list(), repo.getActive()]);
           setProfiles(list);
           setActive(act);
@@ -177,6 +185,10 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         let activated = false;
         await run(async (r) => {
           let list = await r.seedDemo();
+          if (db) {
+            await seedDemoSamples(db);
+            list = await r.list();
+          }
           if (!active && list[0]) {
             // The languages chosen during onboarding are saved on the profile this activates.
             if (locales) {
@@ -187,6 +199,9 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
             session.switchTo(p?.id ?? null);
             setActive(p);
             activated = true;
+          } else if (active && db) {
+            const p = await r.get(active.id);
+            if (p) setActive(p);
           }
           setProfiles(list);
         });
@@ -243,6 +258,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     active,
     error,
     session,
+    db,
     repo,
     consultations,
     plans,

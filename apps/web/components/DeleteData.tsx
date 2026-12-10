@@ -31,7 +31,7 @@ function title(p: DeletionPreview): { confirm: string; question: string; done: s
     return {
       confirm: "Reset sample data",
       question: "Reset the sample data?",
-      done: `Sample data reset. Removed ${summary(p)}. Meera and Arjun are back with no records, and Meera is selected.`,
+      done: `Sample data reset. Removed ${summary(p)}. Meera and Arjun are back with fresh sample records, and Meera is selected.`,
     };
   const name = p.profileName ?? "this profile";
   if (p.scope.kind === "profile")
@@ -161,7 +161,7 @@ export function DeleteAction({ scope, label, hint }: { scope: DeletionScope; lab
             <li>No profile will be selected afterwards. You choose the next one at the top of the page.</li>
           </>
         )}
-        {open.scope.kind === "reset" && <li>Nothing stays. The fictional sample profiles Meera and Arjun are created again with no records, and Meera is selected.</li>}
+        {open.scope.kind === "reset" && <li>Nothing stays. The fictional sample profiles Meera and Arjun are created again with fresh sample records, and Meera is selected.</li>}
       </ul>
       <p className="hint">Any recording, upload, read aloud or open preview for {who} stops now, and a transcript that was not kept is discarded.</p>
       <p className="notice">

@@ -158,9 +158,18 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
   return (
     <>
       {saved && rows.length > 0 ? (
-        <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />
+        <CardView
+          rows={rows}
+          cardLocale={cardLocale}
+          title={cardT("visit.emergency.heading")}
+          subtitle={cardT("visit.emergency.medicalId")}
+          profileName={saved.showName ? profile.displayName : undefined}
+        />
       ) : (
-        <p className="hint">{t("visit.emergency.chooseDetails")}</p>
+        <div className={styles.emptyCard}>
+          <p className={styles.emptyTitle}>{t("visit.emergency.chooseDetails")}</p>
+          <p className={styles.emptyBody}>{t("visit.emergency.emptyHint")}</p>
+        </div>
       )}
       {medicinesFailed && !!saved?.medicationIds.length && <p role="status">{t("visit.emergency.medicinesFailed")}</p>}
       {saved && (
@@ -169,7 +178,11 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
         </p>
       )}
       <div className="actions">
-        <button type="button" className="button" onClick={() => setEditing(true)}>
+        <button
+          type="button"
+          className={rows.length === 0 ? "button button-primary" : "button"}
+          onClick={() => setEditing(true)}
+        >
           {saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}
         </button>
         <Link href="/emergency" className="button">

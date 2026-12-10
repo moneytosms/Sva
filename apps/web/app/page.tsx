@@ -1,6 +1,5 @@
 "use client";
 import { NextFollowUp } from "@/components/FollowUps";
-import { EmergencyCardShortcut } from "@/components/EmergencyCard";
 import { OfflineShellStatus } from "@/components/OfflineShellStatus";
 import { Onboarding } from "@/components/Onboarding";
 import { SinceYesterday } from "@/components/SinceYesterday";
@@ -10,6 +9,7 @@ import { TodayDoses } from "@/components/TodayDoses";
 import { TodayMeasurements } from "@/components/TodayMeasurements";
 import { TodayNotes } from "@/components/TodayNotes";
 import { TodayQuickActions } from "@/components/today/TodayQuickActions";
+import { TodayReadingsChart } from "@/components/today/TodayReadingsChart";
 import { CircleSlot } from "@/components/today/slots/CircleSlot";
 import { SosSlot } from "@/components/today/slots/SosSlot";
 import { useT } from "@/lib/i18n/context";
@@ -18,9 +18,7 @@ export default function TodayPage() {
   const t = useT();
   return (
     <>
-      <PageHeader eyebrow={<TodayDate />} title={t("today.title")}>
-        <EmergencyCardShortcut variant="header" />
-      </PageHeader>
+      <PageHeader eyebrow={<TodayDate />} title={t("today.title")} />
       <CircleSlot />
       <OfflineShellStatus />
       <Onboarding>
@@ -36,6 +34,7 @@ export default function TodayPage() {
           </section>
           <div className="stack">
             <TodayQuickActions />
+            <TodayReadingsChart />
             <section
               className="card glass"
               aria-label={t("today.page.comingUp")}

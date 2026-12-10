@@ -98,6 +98,9 @@ const en = {
   "visit.emergency.qrTruncated": "QR holds {shown} of {total} lines.",
   "visit.emergency.pageSubtitle": "Works offline on this device. Show, print, share, or read aloud.",
   "visit.emergency.medicinesShowToggle": "Show verified medicines on card",
+  "visit.emergency.medicalId": "Medical ID",
+  "visit.emergency.shareAndPrint": "Share & Print",
+  "visit.emergency.emptyHint": "Add blood group, allergies, medical conditions, verified medicines, and emergency contacts so first responders can see them offline.",
 } as const;
 
 type K = keyof typeof en;
@@ -202,6 +205,9 @@ export const visit: FeatureCatalog<K> = {
     "visit.emergency.qrTruncated": { text: "QR കോഡിൽ {total} വരികളിൽ {shown} എണ്ണം ഉൾക്കൊള്ളുന്നു.", reviewed: false },
     "visit.emergency.pageSubtitle": { text: "ഈ ഉപകരണത്തിൽ ഓഫ്‌ലൈനായി പ്രവർത്തിക്കുന്നു. കാണിക്കുക, പ്രിന്റ് ചെയ്യുക, പങ്കിടുക, അല്ലെങ്കിൽ ഉറക്കെ വായിക്കുക.", reviewed: false },
     "visit.emergency.medicinesShowToggle": { text: "കാർഡിൽ സ്ഥിരീകരിച്ച മരുന്നുകൾ കാണിക്കുക", reviewed: false },
+    "visit.emergency.medicalId": { text: "മെഡിക്കൽ ഐഡി", reviewed: false },
+    "visit.emergency.shareAndPrint": { text: "പങ്കിടുക / പ്രിന്റ്", reviewed: false },
+    "visit.emergency.emptyHint": { text: "ഓഫ്‌ലൈനിൽ കാണുന്നതിനായി രക്തഗ്രൂപ്പ്, അലർജികൾ, രോഗാവസ്ഥകൾ, സ്ഥിരീകരിച്ച മരുന്നുകൾ, അടിയന്തര സമ്പർക്കങ്ങൾ എന്നിവ ചേർക്കുക.", reviewed: false },
   },
   hi: {
     "visit.title": { text: "विज़िट", reviewed: false },
@@ -301,5 +307,8 @@ export const visit: FeatureCatalog<K> = {
     "visit.emergency.qrTruncated": { text: "QR में {total} में से {shown} पंक्तियाँ आती हैं।", reviewed: false },
     "visit.emergency.pageSubtitle": { text: "इस डिवाइस पर ऑफ़लाइन काम करता है। दिखाएँ, प्रिंट करें, साझा करें या ज़ोर से पढ़ें।", reviewed: false },
     "visit.emergency.medicinesShowToggle": { text: "कार्ड पर सत्यापित दवाएँ दिखाएँ", reviewed: false },
+    "visit.emergency.medicalId": { text: "मेडिकल आईडी", reviewed: false },
+    "visit.emergency.shareAndPrint": { text: "साझा और प्रिंट करें", reviewed: false },
+    "visit.emergency.emptyHint": { text: "ऑफ़लाइन देखने के लिए रक्त समूह, एलर्जी, बीमारियाँ, सत्यापित दवाएँ और आपातकालीन संपर्क जोड़ें।", reviewed: false },
   },
 };
