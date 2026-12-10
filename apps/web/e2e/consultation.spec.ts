@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import { collectErrors } from "./helpers/errors";
+
+test("typed prescription stays a proposal until every field is verified", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /Meet the sample profiles/ }).click();
+  await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeHidden();
+
+  // A second tab of the same browser context reads the same device storage as the app.
+  const plan = await page.context().newPage();
+  const listed = async () => {
+    await plan.goto("/medicines");
+    await plan.waitForLoadState("networkidle");
+    return plan.getByText("Metformin").count();
+  };
+
+  // Every step keeps its own counter in the DOM; only the open one is visible.
+  const step = (text: string) => page.locator(".steps-flow-counter:visible", { hasText: text });
+  await page.goto("/consultation");
+  await page.getByRole("button", { name: "Type or use a demo" }).click();
+  await page.getByRole("textbox", { name: "Transcript" }).fill("Take Metformin 500 mg 1 tablet daily after breakfast");
+  await page.getByRole("button", { name: "Add the transcript" }).click();
+
+  // The proposal exists on the consultation screen but is not in the care plan.
+  await expect(page.getByText("Needs verification")).toBeVisible();
+  expect(await listed()).toBe(0);
+
+  await page.getByRole("button", { name: "Open transcript" }).first().click();
+  await page.getByRole("button", { name: "Edit transcript" }).click();
+  await page.getByLabel("Paragraph 1 speaker").selectOption({ label: "Doctor" });
+  await page.getByRole("button", { name: /Save as revision/ }).click();
+  await expect(page.getByText("Doctor (labeled by you)").first()).toBeVisible();
+
+  await page.getByRole("button", { name: /Review medicine/ }).click();
+  await expect(step("Step 1 of 3")).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(step("Step 2 of 3")).toBeVisible();
+
+  // Next stays disabled until every field and a method are confirmed.
+  await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
+  for (const box of await page.locator("main input[type=checkbox]").all()) await box.check();
+  await page.getByRole("radio", { name: "Checked against the written prescription" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+
+  await expect(step("Step 3 of 3")).toBeVisible();
+  expect(await listed()).toBe(0);
+  await page.getByRole("button", { name: /Add to .* care plan/ }).click();
+
+  await expect.poll(listed, { timeout: 15_000 }).toBeGreaterThan(0);
+  await plan.goto("/");
+  await expect(plan.getByText("Metformin").first()).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

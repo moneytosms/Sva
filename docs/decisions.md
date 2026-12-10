@@ -189,3 +189,12 @@ A barge-in that fires within 600 ms of arming counts as early. The second early 
 
 `apps/mobile` adds `typescript@5.9.3` as a dev dependency (matching `apps/web`) because the Capacitor CLI loads `capacitor.config.ts`. The staged WebView CSP copies `deploy/Caddyfile`, adds the API origin to `connect-src`, and drops `frame-ancestors`, which a meta tag ignores. The API origin stays the placeholder `https://sva.example.test` until production is live.
 
+
+## 2026-12-10: Level meter skips a suspended AudioContext (#129)
+
+Review of #129 found that routing Ayu's playback element into a suspended `AudioContext` (iOS Safari, a WebView without a fresh gesture) silences the reply. `lib/voice/level.ts` belongs to #128, which is closed, so the integrator added a four-line guard there: an element meter is created only when the new context is already `running`; otherwise it returns `null` and Ayu holds the static pose while the audio plays normally. Covered by `tests/level-meter.test.ts`.
+
+## 2026-12-10: Native reminder behaviour (#185)
+
+Only the active profile's doses are scheduled, one notification per occurrence. Taken and Snooze open a confirm sheet instead of writing directly, which keeps preview then confirm and drops a confirm that arrives after a profile switch. When exact alarms are denied, reminders are scheduled inexact with a visible warning, so there is no settings prompt loop. Notification permission is requested at the first sync that has reminders to schedule. The manifest is unchanged because the plugin's own manifest declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` and the boot receiver; the merged manifest still needs a Gradle check.
+

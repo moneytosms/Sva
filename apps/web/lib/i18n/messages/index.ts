@@ -11,6 +11,7 @@ import { adherence } from "./adherence";
 import { readings } from "./readings";
 import { receipt } from "./receipt";
 import { refills } from "./refills";
+import { reminders } from "./reminders";
 import { sharing } from "./sharing";
 import { shell } from "./shell";
 import { today } from "./today";
@@ -38,6 +39,7 @@ const CATALOGS = [
   voice,
   ayuHelp,
   refills,
+  reminders,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;

@@ -10,6 +10,7 @@ import { ServiceStatus } from "@/components/ServiceStatus";
 import { PageHeader } from "@/components/shell/AppShell";
 import { AccountSection } from "@/components/account/AccountSection";
 import { LanguageSection } from "@/components/settings/LanguageSection";
+import { RemindersSection } from "@/components/settings/RemindersSection";
 import { VoiceSection } from "@/components/settings/VoiceSection";
 import { CloudSpeechSection } from "./CloudSpeechSection";
 
@@ -50,6 +51,7 @@ export default function SettingsPage() {
           <ServiceStatus />
         </div>
         <VoiceSection />
+        <div className="card glass"><RemindersSection /></div>
         <CloudSpeechSection />
         <div className="card glass">
           <ExportProfile />

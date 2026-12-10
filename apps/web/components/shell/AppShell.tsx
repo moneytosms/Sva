@@ -11,6 +11,8 @@ import { useCapability } from "@/lib/status/useCapability";
 import { AskAyu } from "../ayu/AskAyu";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { SharingSync } from "@/components/circle/SharingSync";
+import { DoseActionSheet } from "@/components/native/DoseActionSheet";
+import { ReminderSync } from "@/components/native/ReminderSync";
 
 const NAV = [
   { href: "/", label: "shell.nav.today", icon: House },
@@ -137,6 +139,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SharingSync />
+      <ReminderSync />
+      <DoseActionSheet />
 
       <nav className="tab-bar glass" aria-label={t("shell.nav.ariaMain")}>
         {NAV.slice(0, 2).map(({ href, label, icon: Icon }) => (

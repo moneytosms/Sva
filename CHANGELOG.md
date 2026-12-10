@@ -5,6 +5,10 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Native exact dose reminders on Android: 7-day rolling window, generic lock-screen text, and Taken or Snooze actions that open a confirm sheet before anything is recorded (#185).
+- Playwright e2e specs for onboarding, consultation verification and the caregiver link, with a CI `e2e` job against the compose stack (#163).
+- Ayu's gills and mouth follow the live mic level while listening and the server or pre-rendered audio while speaking; `concerned` beside the 112 card, `sleeping` when offline, and a short `happy` pulse after an answer (#129).
+- Android release workflow: debug APK on pull requests, tag-triggered signed APK as a draft GitHub Release with SHA-256, and the lead runbook `docs/android-release.md` (#186).
 - "Let me interrupt Ayu" setting (off by default, detect-only barge-in with a self-trigger guard) and a silence-length setting for hands-free listening (#122).
 - Ask Ayu suggestion chips from the active profile's records, a help sheet of supported questions, first-run coach marks and mic tooltips (#127).
 - Optional tablets-on-hand count per medicine on /medicines with a calm refill reminder when fewer than 5 days remain at the current schedule (#171).
