@@ -7,6 +7,13 @@ const en = {
   "consultationFlow.capture.consentPrompt": "Ask everyone present. Start only when all of them agree to be recorded.",
   "consultationFlow.empty.profileBody": "Consultation notes are saved to the profile you choose, so pick one before you record.",
   "consultationFlow.empty.savedBody": "Record a visit or type a transcript to start one.",
+  "consultationFlow.med.step1": "Check the medicine name, strength, dose, and timing. Link words from the transcript to each field.",
+  "consultationFlow.med.step2": "Read the proposal aloud if you want, choose how you checked it, and tick each field you checked.",
+  "consultationFlow.med.step3": "Check the exact medicine and profile below before you add it.",
+  "consultationFlow.med.summaryFor": "Exactly this will be added to {name}:",
+  "consultationFlow.note.step1": "Choose the words from the transcript and what kind of note they are.",
+  "consultationFlow.note.step2": "Check the words and kind, then keep this note.",
+  "consultationFlow.note.neverChangesPlan": "Notes never change the care plan",
 } as const;
 
 type K = keyof typeof en;
@@ -20,6 +27,13 @@ export const consultationFlow: FeatureCatalog<K> = {
     "consultationFlow.capture.consentPrompt": { text: "ഇവിടെയുള്ള എല്ലാവരോടും ചോദിക്കുക. എല്ലാവരും റെക്കോർഡ് ചെയ്യാൻ സമ്മതിച്ചാൽ മാത്രം തുടങ്ങുക.", reviewed: false },
     "consultationFlow.empty.profileBody": { text: "കൺസൾട്ടേഷൻ കുറിപ്പുകൾ നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന പ്രൊഫൈലിലാണ് സേവ് ചെയ്യുന്നത്, അതിനാൽ റെക്കോർഡ് ചെയ്യുന്നതിന് മുമ്പ് ഒന്ന് തിരഞ്ഞെടുക്കുക.", reviewed: false },
     "consultationFlow.empty.savedBody": { text: "ഒരു സന്ദർശനം റെക്കോർഡ് ചെയ്യുകയോ ട്രാൻസ്ക്രിപ്റ്റ് ടൈപ്പ് ചെയ്യുകയോ ചെയ്യുക.", reviewed: false },
+    "consultationFlow.med.step1": { text: "മരുന്നിന്റെ പേര്, ശക്തി, ഡോസ്, സമയം എന്നിവ പരിശോധിക്കുക. ഓരോ ഫീൽഡിലേക്കും ട്രാൻസ്ക്രിപ്റ്റിലെ വാക്കുകൾ ചേർക്കുക.", reviewed: false },
+    "consultationFlow.med.step2": { text: "വേണമെങ്കിൽ നിർദ്ദേശം ഉറക്കെ വായിച്ചുകേൾക്കുക, എങ്ങനെ പരിശോധിച്ചു എന്ന് തിരഞ്ഞെടുക്കുക, പരിശോധിച്ച ഓരോ ഫീൽഡും ടിക് ചെയ്യുക.", reviewed: false },
+    "consultationFlow.med.step3": { text: "ചേർക്കുന്നതിന് മുമ്പ് താഴെയുള്ള മരുന്നും പ്രൊഫൈലും പരിശോധിക്കുക.", reviewed: false },
+    "consultationFlow.med.summaryFor": { text: "ഇത് കൃത്യമായി {name} ലേക്ക് ചേർക്കും:", reviewed: false },
+    "consultationFlow.note.step1": { text: "ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്നുള്ള വാക്കുകളും ഇത് ഏത് തരം കുറിപ്പാണെന്നും തിരഞ്ഞെടുക്കുക.", reviewed: false },
+    "consultationFlow.note.step2": { text: "വാക്കുകളും തരവും പരിശോധിച്ച ശേഷം ഈ കുറിപ്പ് സൂക്ഷിക്കുക.", reviewed: false },
+    "consultationFlow.note.neverChangesPlan": { text: "കുറിപ്പുകൾ ഒരിക്കലും കെയർ പ്ലാൻ മാറ്റില്ല", reviewed: false },
   },
   hi: {
     "consultationFlow.title": { text: "परामर्श के चरण", reviewed: false },
@@ -28,5 +42,12 @@ export const consultationFlow: FeatureCatalog<K> = {
     "consultationFlow.capture.consentPrompt": { text: "मौजूद सभी लोगों से पूछें। सभी के रिकॉर्ड होने के लिए सहमत होने पर ही शुरू करें।", reviewed: false },
     "consultationFlow.empty.profileBody": { text: "परामर्श के नोट आपके चुने हुए प्रोफ़ाइल में सेव होते हैं, इसलिए रिकॉर्ड करने से पहले एक प्रोफ़ाइल चुनें।", reviewed: false },
     "consultationFlow.empty.savedBody": { text: "रिकॉर्ड करें या ट्रांसक्रिप्ट टाइप करें, तो वह यहाँ दिखेगा।", reviewed: false },
+    "consultationFlow.med.step1": { text: "दवा का नाम, ताकत, खुराक और समय जाँचें। हर फ़ील्ड के लिए ट्रांसक्रिप्ट के शब्द जोड़ें।", reviewed: false },
+    "consultationFlow.med.step2": { text: "चाहें तो सुझाव ज़ोर से पढ़ें, चुनें कि आपने इसे कैसे जाँचा, और जाँचा हुआ हर फ़ील्ड टिक करें।", reviewed: false },
+    "consultationFlow.med.step3": { text: "जोड़ने से पहले नीचे दी गई दवा और प्रोफ़ाइल जाँचें।", reviewed: false },
+    "consultationFlow.med.summaryFor": { text: "ठीक यही {name} में जोड़ा जाएगा:", reviewed: false },
+    "consultationFlow.note.step1": { text: "ट्रांसक्रिप्ट से शब्द चुनें और बताएं कि यह किस तरह का नोट है।", reviewed: false },
+    "consultationFlow.note.step2": { text: "शब्द और प्रकार जाँचें, फिर यह नोट सेव करें।", reviewed: false },
+    "consultationFlow.note.neverChangesPlan": { text: "नोट कभी केयर प्लान नहीं बदलते", reviewed: false },
   },
 };
