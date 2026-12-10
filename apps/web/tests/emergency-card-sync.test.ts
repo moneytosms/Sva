@@ -24,7 +24,7 @@ const CARD: EmergencyCardDetails = {
   bloodGroup: "O+",
   allergies: "Penicillin, Dust",
   conditions: "Asthma; Diabetes",
-  contacts: [{ name: "Ravi", phone: "+919876543210", relation: "Son" }],
+  contacts: [{ name: "Ravi", phone: "+919000012345", relation: "Son" }],
   preferredHospital: "City Hospital",
   notes: "Keep this private note",
   medicationIds: ["m1", "m2"],
@@ -145,10 +145,10 @@ describe("shareableCard", () => {
       ...CARD,
       contacts: [
         { name: "Bad", phone: "12345", relation: "" },
-        { name: "Ravi", phone: "+919876543210", relation: "Son" },
+        { name: "Ravi", phone: "+919000012345", relation: "Son" },
       ],
     } as EmergencyCardDetails;
-    expect(shareableCard(card, { id: "p", displayName: "Meera" }, MEDS).contacts).toEqual([{ name: "Ravi", relationship: "Son", phone: "+919876543210" }]);
+    expect(shareableCard(card, { id: "p", displayName: "Meera" }, MEDS).contacts).toEqual([{ name: "Ravi", relationship: "Son", phone: "+919000012345" }]);
   });
   it("rejects an unknown key in the strict contract", () => {
     const out = shareableCard(CARD, { id: "p", displayName: "Meera" }, MEDS);
