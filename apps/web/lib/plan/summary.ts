@@ -6,6 +6,8 @@ import type { Observation } from "@/lib/db/observations";
 import type { FollowUp, MeasurementTask, MedicationPlan } from "@/lib/db/plans";
 import type { Profile } from "@/lib/db/profiles";
 import type { StoredSymptom } from "@/lib/db/symptoms";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { createT, type TFunction } from "@/lib/i18n/t";
 import { addDays, fmtDate, fmtDateLong, isLocalDate, localDateIn } from "./dates";
 import { fmtDay, fmtFreq, fmtMeal, fmtQty } from "./format";
 import { localTimeIn, occurrenceId, slotsFor } from "./occurrences";
@@ -14,7 +16,7 @@ import { localTimeIn, occurrenceId, slotsFor } from "./occurrences";
 // no advice, no interpretation, no scores. Verified instructions and patient
 // reports are kept in separate sections so one is never mistaken for the other.
 
-export const NONE = "None recorded in this period.";
+export const NONE = createT("en-IN")("summary.none");
 export const DEFAULT_DAYS = 30;
 
 export type SummaryRows = {
@@ -75,71 +77,92 @@ export function defaultRange(now: Date, timeZone: string): { from: string; to: s
   return { from: addDays(to, -(DEFAULT_DAYS - 1)), to };
 }
 
-export function rangeProblem(from: string, to: string, today: string): string | null {
-  if (!isLocalDate(from) || !isLocalDate(to)) return "Choose a start date and an end date.";
-  if (from > to) return "The start date must be on or before the end date.";
-  if (to > today) return "The end date cannot be after today.";
+export function rangeProblem(from: string, to: string, today: string, t: TFunction = createT("en-IN")): string | null {
+  if (!isLocalDate(from) || !isLocalDate(to)) return t("summary.range.needDates");
+  if (from > to) return t("summary.range.order");
+  if (to > today) return t("summary.range.future");
   return null;
 }
 
 const at = (iso: string, tz: string) => `${fmtDate(localDateIn(iso, tz))} ${localTimeIn(new Date(iso), tz)}`;
-const METHOD = { prescription_checked: "Prescription checked", clinician_confirmed: "Confirmed by the clinician" } as const;
-const verified = (v: MedicationPlan["verification"], tz: string) => `Verified: ${METHOD[v.method]} on ${fmtDate(localDateIn(v.verifiedAt, tz))}`;
-const NOTE_KIND = { lifestyle: "Lifestyle advice", patient_statement: "Patient statement", uncertain: "Uncertain instruction" } as const;
-const STATE = { draft: "Draft", needs_review: "Needs review", verified: "Verified, not added to the plan yet" } as const;
+const METHOD = { prescription_checked: "summary.method.prescription", clinician_confirmed: "summary.method.clinician" } as const;
+const verified = (v: MedicationPlan["verification"], tz: string, t: TFunction) =>
+  t("summary.verified", { method: t(METHOD[v.method]), date: fmtDate(localDateIn(v.verifiedAt, tz)) });
+const NOTE_KIND = {
+  lifestyle: "summary.noteKind.lifestyle",
+  patient_statement: "summary.noteKind.patient",
+  uncertain: "summary.noteKind.uncertain",
+} as const;
+const STATE = { draft: "summary.state.draft", needs_review: "summary.state.needsReview", verified: "summary.state.verified" } as const;
+const UNIT = { days: "summary.unit.days", weeks: "summary.unit.weeks" } as const;
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 const weekdayOf = (d: string) => WEEKDAYS[new Date(`${d}T00:00:00Z`).getUTCDay()];
 const medName = (p: MedicationPlan) => [p.nameRaw, fmtQty(p.strength)].filter(Boolean).join(" ");
 
-function consultationLine(id: string, dates: Map<string, string>): string {
+function consultationLine(id: string, dates: Map<string, string>, t: TFunction): string {
   const d = dates.get(id);
-  return d ? `Consultation: ${fmtDate(d)}` : "Consultation date not kept";
+  return d ? t("summary.consultation", { date: fmtDate(d) }) : t("summary.consultation.unknown");
 }
 
-function medicine(p: MedicationPlan, tz: string, dates: Map<string, string>): SummaryItem {
-  const timing = p.explicitTimes?.length ? `At ${p.explicitTimes.join(", ")}` : fmtMeal(p.mealTiming);
-  const freq = p.frequency === "weekly" ? `${fmtFreq(p.frequency)} on ${fmtDay(p.weekday)}` : fmtFreq(p.frequency);
-  const changed = p.status === "superseded" && p.supersededAt ? ` (Changed on ${fmtDate(localDateIn(p.supersededAt, tz))})` : "";
+function medicine(p: MedicationPlan, tz: string, dates: Map<string, string>, t: TFunction): SummaryItem {
+  const timing = p.explicitTimes?.length ? t("summary.at", { times: p.explicitTimes.join(", ") }) : fmtMeal(p.mealTiming, t);
+  const freq =
+    p.frequency === "weekly"
+      ? t("summary.weekly", { frequency: fmtFreq(p.frequency, t) ?? "", day: fmtDay(p.weekday, t) ?? "" })
+      : fmtFreq(p.frequency, t);
+  const changed =
+    p.status === "superseded" && p.supersededAt
+      ? ` ${t("summary.changedOn", { date: fmtDate(localDateIn(p.supersededAt, tz)) })}`
+      : "";
   return {
     text: `${medName(p)}${changed}`,
     details: [
-      ...(p.candidateVersion > 1 || changed ? [`Version ${p.candidateVersion}`] : []),
-      `Dose: ${fmtQty(p.dose)}`,
-      `Frequency: ${freq}`,
-      `Timing: ${timing ?? "Not specified"}`,
-      ...(p.startDate ? [`Starts: ${fmtDate(p.startDate)}`] : []),
-      verified(p.verification, tz),
-      consultationLine(p.consultationId, dates),
+      ...(p.candidateVersion > 1 || changed ? [t("summary.version", { n: p.candidateVersion })] : []),
+      t("summary.dose", { value: fmtQty(p.dose) ?? "" }),
+      t("summary.frequency", { value: freq ?? "" }),
+      t("summary.timing", { value: timing ?? t("summary.notSpecified") }),
+      ...(p.startDate ? [t("summary.starts", { date: fmtDate(p.startDate) })] : []),
+      verified(p.verification, tz, t),
+      consultationLine(p.consultationId, dates, t),
     ],
   };
 }
 
-function followUp(f: FollowUp, tz: string, dates: Map<string, string>): SummaryItem {
-  const status = f.status === "reminder" ? "Follow-up reminder. Booking not confirmed." : f.status === "confirmed_booking" ? "Booking confirmed" : "Completed";
+function followUp(f: FollowUp, tz: string, dates: Map<string, string>, t: TFunction): SummaryItem {
+  const status: MessageKey =
+    f.status === "reminder"
+      ? "summary.followUp.reminder"
+      : f.status === "confirmed_booking"
+        ? "summary.followUp.confirmed"
+        : "summary.followUp.completed";
   const from = f.resolvedFrom;
   return {
     text: fmtDateLong(f.localDate),
     details: [
-      `Time: ${f.localTime ?? "Not specified"}`,
-      `Facility: ${f.facility ?? "Not specified"}`,
-      `Status: ${status}`,
-      ...(from ? [`Counted from consultation on ${fmtDate(from.consultationDate)}: ${from.amount} ${from.unit}`] : []),
-      verified(f.verification, tz),
-      from && !dates.has(f.consultationId) ? `Consultation: ${fmtDate(from.consultationDate)}` : consultationLine(f.consultationId, dates),
+      t("summary.time", { value: f.localTime ?? t("summary.notSpecified") }),
+      t("summary.facility", { value: f.facility ?? t("summary.notSpecified") }),
+      t("summary.status", { value: t(status) }),
+      ...(from
+        ? [t("summary.counted", { date: fmtDate(from.consultationDate), amount: from.amount, unit: t(UNIT[from.unit]) })]
+        : []),
+      verified(f.verification, tz, t),
+      from && !dates.has(f.consultationId)
+        ? t("summary.consultation", { date: fmtDate(from.consultationDate) })
+        : consultationLine(f.consultationId, dates, t),
     ],
   };
 }
 
-function task(m: MeasurementTask, tz: string, dates: Map<string, string>): SummaryItem {
+function task(m: MeasurementTask, tz: string, dates: Map<string, string>, t: TFunction): SummaryItem {
   return {
     text: m.metric,
     details: [
-      `Frequency: ${fmtFreq(m.frequency)}`,
-      `Timing: ${m.timing ?? "Not specified"}`,
-      "No unit or target given",
-      verified(m.verification, tz),
-      consultationLine(m.consultationId, dates),
+      t("summary.frequency", { value: fmtFreq(m.frequency, t) ?? "" }),
+      t("summary.timing", { value: m.timing ?? t("summary.notSpecified") }),
+      t("summary.task.noTarget"),
+      verified(m.verification, tz, t),
+      consultationLine(m.consultationId, dates, t),
     ],
   };
 }
@@ -162,7 +185,7 @@ function expected(p: MedicationPlan, from: string, to: string, today: string, tz
   return out;
 }
 
-function doses(rows: SummaryRows, from: string, to: string, today: string, tz: string): SummaryItem[] {
+function doses(rows: SummaryRows, from: string, to: string, today: string, tz: string, t: TFunction): SummaryItem[] {
   // A correction copies today's report to the new version (carriedFrom); count it once.
   const ids = new Set(rows.doseReports.map((r) => r.id));
   const reports = rows.doseReports.filter((r) => r.date >= from && r.date <= to && !(r.carriedFrom && ids.has(r.carriedFrom)));
@@ -174,30 +197,45 @@ function doses(rows: SummaryRows, from: string, to: string, today: string, tz: s
     const taken = mine.filter((r) => r.status === "taken").length;
     const skipped = mine.length - taken;
     if (!mine.length && !open) return [];
-    const ver = p.candidateVersion > 1 || p.status === "superseded" ? ` (version ${p.candidateVersion})` : "";
-    return [{ text: `${medName(p)}${ver}`, details: [`Taken: ${taken}`, `Skipped: ${skipped}`, `Not reported: ${open}`] }];
+    const ver = p.candidateVersion > 1 || p.status === "superseded" ? ` ${t("summary.versionTag", { n: p.candidateVersion })}` : "";
+    return [
+      {
+        text: `${medName(p)}${ver}`,
+        details: [t("summary.taken", { n: taken }), t("summary.skipped", { n: skipped }), t("summary.notReported", { n: open })],
+      },
+    ];
   });
   const orphan = reports.filter((r) => !known.has(r.planId));
   if (orphan.length) {
     const taken = orphan.filter((r) => r.status === "taken").length;
-    items.push({ text: "Medicine record not found", details: [`Taken: ${taken}`, `Skipped: ${orphan.length - taken}`] });
+    items.push({
+      text: t("summary.orphan"),
+      details: [t("summary.taken", { n: taken }), t("summary.skipped", { n: orphan.length - taken })],
+    });
   }
   return items;
 }
 
-function pending(c: CandidateRecord): SummaryItem | null {
+function pending(c: CandidateRecord, t: TFunction): SummaryItem | null {
   const p = c.proposal;
   if (p.kind === "note") return null;
-  const [label, value] =
+  const [label, value]: [MessageKey, string | null] =
     p.kind === "medication"
-      ? ["Medicine", p.name.value]
+      ? ["summary.kind.medicine", p.name.value]
       : p.kind === "follow_up"
-        ? ["Follow-up", p.date.value ? fmtDate(p.date.value) : null]
-        : ["Measurement", p.metric.value];
-  return { text: `${label}: ${value ?? "Not specified"}`, details: [`Status: ${STATE[c.state as keyof typeof STATE]}`] };
+        ? ["summary.kind.followUp", p.date.value ? fmtDate(p.date.value) : null]
+        : ["summary.kind.measurement", p.metric.value];
+  return {
+    text: t("summary.pending", { label: t(label), value: value ?? t("summary.notSpecified") }),
+    details: [t("summary.status", { value: t(STATE[c.state as keyof typeof STATE]) })],
+  };
 }
 
-export function buildSummary(rows: SummaryRows, { from, to, timeZone: tz, generatedAt }: SummaryOptions): Summary {
+export function buildSummary(
+  rows: SummaryRows,
+  { from, to, timeZone: tz, generatedAt }: SummaryOptions,
+  t: TFunction = createT("en-IN"),
+): Summary {
   const today = localDateIn(generatedAt, tz);
   const dates = new Map(rows.consultations.map((c) => [c.id, localDateIn(c.createdAt, tz)]));
   const inRange = (d: string) => d >= from && d <= to;
@@ -224,12 +262,12 @@ export function buildSummary(rows: SummaryRows, { from, to, timeZone: tz, genera
     .sort((a, b) => a.consultationId.localeCompare(b.consultationId) || a.proposal.id.localeCompare(b.proposal.id));
   const notes = open.flatMap((c) =>
     c.proposal.kind === "note"
-      ? [{ text: c.proposal.text, details: [NOTE_KIND[c.proposal.noteKind], consultationLine(c.consultationId, dates)] }]
+      ? [{ text: c.proposal.text, details: [t(NOTE_KIND[c.proposal.noteKind]), consultationLine(c.consultationId, dates, t)] }]
       : [],
   );
   const items = open.flatMap((c) => {
-    const i = pending(c);
-    return i ? [{ ...i, details: [...i.details, consultationLine(c.consultationId, dates)] }] : [];
+    const i = pending(c, t);
+    return i ? [{ ...i, details: [...i.details, consultationLine(c.consultationId, dates, t)] }] : [];
   });
 
   return {
@@ -238,51 +276,63 @@ export function buildSummary(rows: SummaryRows, { from, to, timeZone: tz, genera
     from,
     to,
     generatedAt: generatedAt.toISOString(),
-    rangeLabel: `${fmtDate(from)} to ${fmtDate(to)} (${tz})`,
-    generatedLabel: `Generated ${at(generatedAt.toISOString(), tz)} (${tz})`,
+    rangeLabel: t("summary.range", { from: fmtDate(from), to: fmtDate(to), tz }),
+    generatedLabel: t("summary.generated", { at: at(generatedAt.toISOString(), tz), tz }),
     sections: [
       {
-        heading: "Verified instructions",
-        intro: "Checked against a prescription or confirmed by the clinician before they were added. Current plan, plus changes in this period.",
+        heading: t("summary.section.verified"),
+        intro: t("summary.section.verifiedIntro"),
         groups: [
-          { heading: "Medicines", note: null, items: [...active, ...changed].map((p) => medicine(p, tz, dates)) },
-          { heading: "Follow-ups", note: null, items: follow.map((f) => followUp(f, tz, dates)) },
-          { heading: "Measurement tasks", note: null, items: tasks.map((m) => task(m, tz, dates)) },
+          {
+            heading: t("summary.group.medicines"),
+            note: null,
+            items: [...active, ...changed].map((p) => medicine(p, tz, dates, t)),
+          },
+          { heading: t("summary.group.followUps"), note: null, items: follow.map((f) => followUp(f, tz, dates, t)) },
+          { heading: t("summary.group.tasks"), note: null, items: tasks.map((m) => task(m, tz, dates, t)) },
         ],
       },
       {
-        heading: "Reported by the patient",
-        intro: "Self-reported in Sva. Not checked by a clinician.",
+        heading: t("summary.section.patient"),
+        intro: t("summary.section.patientIntro"),
         groups: [
           {
-            heading: "Dose reports",
-            note: "Not reported means no report was saved in Sva. Today's doses are not counted as not reported.",
-            items: doses(rows, from, to, today, tz),
+            heading: t("summary.group.doses"),
+            note: t("summary.doses.note"),
+            items: doses(rows, from, to, today, tz, t),
           },
           {
-            heading: "Symptoms",
+            heading: t("summary.group.symptoms"),
             note: null,
             items: symptoms.map((s) => ({
               text: s.description,
-              details: [`Onset: ${s.onset.raw}${s.onset.localDate ? ` (${fmtDate(s.onset.localDate)})` : ""}`, `Recorded: ${at(s.recordedAt, tz)}`],
+              details: [
+                s.onset.localDate
+                  ? t("summary.onsetDate", { raw: s.onset.raw, date: fmtDate(s.onset.localDate) })
+                  : t("summary.onset", { raw: s.onset.raw }),
+                t("summary.recorded", { at: at(s.recordedAt, tz) }),
+              ],
             })),
           },
           {
-            heading: "Measurements",
+            heading: t("summary.group.measurements"),
             note: null,
             items: obs.map((o) => ({
-              text: `${o.metric}: ${o.valueRaw} ${o.unit}`,
-              details: [`Measured: ${at(o.measuredAt, tz)}`, ...(o.context ? [`Context: ${o.context}`] : [])],
+              text: t("summary.observation", { metric: o.metric, value: o.valueRaw, unit: o.unit }),
+              details: [
+                t("summary.measured", { at: at(o.measuredAt, tz) }),
+                ...(o.context ? [t("summary.context", { context: o.context })] : []),
+              ],
             })),
           },
         ],
       },
       {
-        heading: "Still to review",
-        intro: "Not verified and not part of the care plan. Shown exactly as saved. All open items, not only this period.",
+        heading: t("summary.section.review"),
+        intro: t("summary.section.reviewIntro"),
         groups: [
-          { heading: "Notes kept for review", note: null, items: notes },
-          { heading: "Instructions not yet added", note: null, items },
+          { heading: t("summary.group.notes"), note: null, items: notes },
+          { heading: t("summary.group.instructions"), note: null, items },
         ],
       },
     ],
@@ -291,14 +341,20 @@ export function buildSummary(rows: SummaryRows, { from, to, timeZone: tz, genera
 
 // Plain text keeps the file self-contained and readable anywhere, and user text
 // (symptoms, notes) can never become markup.
-export function summaryText(s: Summary): string {
-  const out = ["Sva pre-visit summary", "", `Profile: ${s.profileName}`, `Period: ${s.rangeLabel}`, s.generatedLabel];
+export function summaryText(s: Summary, t: TFunction = createT("en-IN")): string {
+  const out = [
+    t("summary.title"),
+    "",
+    t("summary.profile", { name: s.profileName }),
+    t("summary.period", { range: s.rangeLabel }),
+    s.generatedLabel,
+  ];
   for (const sec of s.sections) {
     out.push("", sec.heading.toUpperCase(), sec.intro);
     for (const g of sec.groups) {
       out.push("", `${g.heading}:`);
       if (g.note) out.push(g.note);
-      if (!g.items.length) out.push(`  ${NONE}`);
+      if (!g.items.length) out.push(`  ${t("summary.none")}`);
       for (const i of g.items) out.push(`- ${i.text}`, ...i.details.map((d) => `    ${d}`));
     }
   }
