@@ -2,9 +2,8 @@
 
 import { ExternalLink } from "lucide-react";
 import { BLOOD_POINTERS, type BloodPointer } from "@/lib/blood/pointers";
-import { useI18n } from "@/lib/i18n/context";
+import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { formatDate } from "@/lib/i18n/t";
 
 const TEXT: Record<BloodPointer["id"], { title: MessageKey; body: MessageKey }> = {
   "pol-blood": { title: "blood.pointers.polBlood.title", body: "blood.pointers.polBlood.body" },
@@ -12,8 +11,9 @@ const TEXT: Record<BloodPointer["id"], { title: MessageKey; body: MessageKey }> 
   "pol-blood-report": { title: "blood.pointers.report.title", body: "blood.pointers.report.body" },
 };
 
+// BloodPointer.accessed stays in code (review trail); it is not shown to the user.
 export function Pointers() {
-  const { t, locale } = useI18n();
+  const t = useT();
   return (
     <section className="card glass" aria-labelledby="blood-pointers">
       <h2 className="section-heading" id="blood-pointers">
@@ -25,12 +25,9 @@ export function Pointers() {
           return (
             <li key={p.id}>
               <a href={p.url} target="_blank" rel="noopener noreferrer">
-                <strong>{t(x.title)}</strong> <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
+                <strong>{t(x.title)}</strong> <ExternalLink size={14} strokeWidth={1.75} role="img" aria-label={t("blood.pointers.outside")} />
               </a>
               <p className="hint">{t(x.body)}</p>
-              <p className="row-meta">
-                {t("blood.pointers.outside")} · {t("blood.pointers.accessed", { date: formatDate(p.accessed, locale, "UTC") })}
-              </p>
             </li>
           );
         })}

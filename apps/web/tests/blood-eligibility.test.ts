@@ -19,7 +19,7 @@ import {
 } from "@/lib/blood/eligibility";
 import { BLOOD_HUB_ITEMS } from "@/lib/blood/hub";
 import { BLOOD_POINTERS } from "@/lib/blood/pointers";
-import { ResultCard, resultLines } from "@/components/blood/EligibilityCheck";
+import { blank, ResultCard, resultLines, toInput } from "@/components/blood/EligibilityCheck";
 import { MESSAGES } from "@/lib/i18n/all";
 import { blood } from "@/lib/i18n/messages/blood";
 import { createT } from "@/lib/i18n/t";
@@ -376,14 +376,57 @@ describe("result view", () => {
     const v = view(run(donor(100, "female")), "en-IN");
     expect(v.markup).toContain('aria-live="polite"');
     expect(v.lines.reasons).toHaveLength(1);
-    expect(v.lines.reasons[0]).toContain("National Standards for Blood Centres 2022, Annexure 4, clause 4");
+    expect(v.lines.sources).toHaveLength(1);
+    expect(v.lines.sources[0]).toContain("National Standards for Blood Centres 2022, Annexure 4, clause 4");
     expect(v.lines.next).toContain("30 Dec 2026");
     expect(v.lines.heading).toBe("Ask the blood centre");
+  });
+
+  it("keeps citations and the centre's checks in collapsed details, not in the always-visible lines", () => {
+    const v = view(run(donor(100, "female")), "en-IN");
+    const details = v.markup.match(/<details[\s\S]*?<\/details>/g) ?? [];
+    expect(details).toHaveLength(2);
+    expect(details.every((d) => !d.includes(" open"))).toBe(true);
+    expect(details[0]).toContain(v.lines.sources[0]);
+    expect(details[1]).toContain(v.lines.checks);
+    expect(v.markup.indexOf(v.lines.decides)).toBeLessThan(v.markup.indexOf("<details"));
+    expect(v.lines.all.join(" ")).not.toContain("Annexure");
   });
 
   it("the spoken text is exactly the visible text", () => {
     const v = view(run(donor(100, "female")), "en-IN");
     expect(v.lines.spoken).toBe(v.lines.all.join(" "));
     for (const line of v.lines.all) expect(v.markup).toContain(line.replace(/&/g, "&amp;").replace(/'/g, "&#x27;"));
+  });
+});
+
+describe("one-question-per-screen form to input", () => {
+  const form = (groups: Parameters<typeof toInput>[0]["groups"]) => ({ ...blank(), sex: "male" as const, age: "30", donated: "no" as const, weight: "70", volume: "350" as const, groups });
+  const none = { none: true, unsure: false, yes: {} };
+  const allNone = { illness: none, procedures: none, longterm: none };
+
+  it("'None of these' on every list may be eligible", () => {
+    const i = toInput(form(allNone));
+    expect(checkInput(i, TODAY)).toEqual([]);
+    expect(evaluateEligibility(i, TODAY).outcome).toBe("may_be_eligible");
+  });
+  it("an unanswered list is invalid, never silently 'no'", () => {
+    const i = toInput(form({ illness: none, procedures: none }));
+    expect(checkInput(i, TODAY)).toContain("permanent.malignancy");
+  });
+  it("a ticked item needs its date and then defers; the other items on that list count as no", () => {
+    const g = (date: string) => form({ ...allNone, illness: { none: false, unsure: false, yes: { malaria: date } } });
+    expect(checkInput(toInput(g("")), TODAY)).toContain("timed.malaria");
+    const r = evaluateEligibility(toInput(g("2026-09-11")), TODAY);
+    expect(r.reasons.map((x) => x.ruleId)).toEqual(["malaria"]);
+  });
+  it("'Not sure' on a list asks the centre for every item not ticked", () => {
+    const r = evaluateEligibility(toInput(form({ ...allNone, longterm: { none: false, unsure: true, yes: {} } })), TODAY);
+    expect(r.outcome).toBe("ask_centre");
+    expect(r.reasons.map((x) => x.ruleId).sort()).toEqual([...PERMANENT_IDS].sort());
+  });
+  it("women-only list is skipped for men and required otherwise", () => {
+    expect(checkInput(toInput(form(allNone)), TODAY)).toEqual([]);
+    expect(checkInput(toInput({ ...form(allNone), sex: "female" }), TODAY)).toContain("timed.delivery");
   });
 });
