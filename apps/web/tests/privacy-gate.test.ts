@@ -123,6 +123,13 @@ const PLACES_SOURCE_URLS = new Set([
   "https://gmctcr.kerala.gov.in/content?cid=31",
 ]);
 
+// Exact reviewed destinations for the blood hub pointer cards (lib/blood/pointers.ts).
+// Only the blood route can use these in anchors, and opening one requires a user action.
+const BLOOD_POINTER_URLS = new Set([
+  "https://keralapolice.gov.in/pol-blood",
+  "https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/stockAvailability.cnt",
+]);
+
 const disregardCitationAnchors = (html: string, allowed: ReadonlySet<string>) => html.replace(/<a\s[^<>]*>/gi, (tag) => {
   const href = tag.match(/\shref="([^"]+)"/i);
   const rel = tag.match(/\srel="([^"]+)"/i)?.[1].split(/\s+/) ?? [];
@@ -157,7 +164,7 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
     for (const f of built) {
       const text = readFileSync(f, "utf-8");
       for (const [, url, host] of text.matchAll(/(https?:\/\/([A-Za-z0-9.-]+)[^"'\s\\<>`]*?)(?=["'\s\\<>`]|$)/g)) {
-        if (!CITATION_URLS.has(url) && !PLACES_SOURCE_URLS.has(url)) hosts.set(host, relative(WEB, f));
+        if (!CITATION_URLS.has(url) && !PLACES_SOURCE_URLS.has(url) && !BLOOD_POINTER_URLS.has(url)) hosts.set(host, relative(WEB, f));
       }
     }
     expect([...hosts.keys()].filter((h) => !(h in HOST_ALLOWLIST))).toEqual([]);
@@ -165,6 +172,7 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
       const text = readFileSync(f, "utf-8");
       const allowed = f === join(OUT, "checklists", "index.html") ? CITATION_URLS
         : f === join(OUT, "help", "places", "index.html") ? PLACES_SOURCE_URLS
+        : f === join(OUT, "blood", "index.html") ? BLOOD_POINTER_URLS
         : null;
       const references = allowed ? disregardCitationAnchors(text, allowed) : text;
       expect(references, f).not.toMatch(/(src|href)=["']?(https?:)?\/\/[^"'\s>]/);
