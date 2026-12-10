@@ -98,6 +98,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
 
 ### Fixed
+
+- Run Azure Postgres backups with container-scoped access and schedule them before VM auto-shutdown (#214).
 - Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
 - Fix the mobile header overflowing 360 px with wide fallback fonts; update the caregiver e2e to the code-and-Share invite sheet (#216).
 - Demo seed no longer marks a dose taken before its slot when seeding just after midnight; boundary tests at 00:00, 11:59, 12:00, 12:01 and 23:59 in IST and UTC.
