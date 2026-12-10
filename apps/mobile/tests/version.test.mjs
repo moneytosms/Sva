@@ -19,7 +19,7 @@ test("CLI prints both lines", () => {
   assert.equal(r.stdout, "versionName=1.2.3\nversionCode=10203\n");
 });
 
-for (const bad of ["v1.2", "1.2.3", "v1.2.3-rc1", "v100.0.0", "v1.2.3.4", ""]) {
+for (const bad of ["v1.2", "1.2.3", "v1.2.3-rc1", "v100.0.0", "v1.2.3.4", "", "v01.2.3", "v0.0.0"]) {
   test(`rejects "${bad}" with exit 1`, () => {
     assert.throws(() => parseTag(bad));
     const r = spawnSync("node", ["scripts/version.mjs", bad], { encoding: "utf8" });

@@ -189,3 +189,7 @@ A barge-in that fires within 600 ms of arming counts as early. The second early 
 
 `apps/mobile` adds `typescript@5.9.3` as a dev dependency (matching `apps/web`) because the Capacitor CLI loads `capacitor.config.ts`. The staged WebView CSP copies `deploy/Caddyfile`, adds the API origin to `connect-src`, and drops `frame-ancestors`, which a meta tag ignores. The API origin stays the placeholder `https://sva.example.test` until production is live.
 
+
+## 2026-12-10: Level meter skips a suspended AudioContext (#129)
+
+Review of #129 found that routing Ayu's playback element into a suspended `AudioContext` (iOS Safari, a WebView without a fresh gesture) silences the reply. `lib/voice/level.ts` belongs to #128, which is closed, so the integrator added a four-line guard there: an element meter is created only when the new context is already `running`; otherwise it returns `null` and Ayu holds the static pose while the audio plays normally. Covered by `tests/level-meter.test.ts`.

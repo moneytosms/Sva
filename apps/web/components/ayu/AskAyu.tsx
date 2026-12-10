@@ -96,6 +96,11 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     setConfirmed(true);
     happyTimer.current = window.setTimeout(clearHappy, HAPPY_DURATION_MS);
   };
+  // Manual stops (Stop speaking, a new turn, urgent help, unmount) are not a finished answer, so no happy pulse.
+  const stopSpeech = () => {
+    wasPlaying.current = false;
+    player.stop();
+  };
   const [, setTick] = useState(0);
   const ctl = useRef<AbortController | null>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -155,7 +160,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   useEffect(() => (rec ? attachLifecycle(rec, window, document) : undefined), [rec]);
   useEffect(
     () => () => {
-      player.stop();
+      stopSpeech();
       ctl.current?.abort();
       if (happyTimer.current !== null) window.clearTimeout(happyTimer.current);
     },
@@ -171,7 +176,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
 
   // Starts a fresh listening turn. Shared by Speak and barge-in; nothing from before it is reused.
   const startListening = () => {
-    player.stop();
+    stopSpeech();
     setStep({ kind: "ready" });
     edited.current = false;
     rec?.reset();
@@ -229,7 +234,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   const interrupt = () => {
     barge.current?.disarm();
     rec?.cancel();
-    player.stop();
+    stopSpeech();
     ctl.current?.abort();
     ctl.current = null;
     setPending(null);
@@ -242,7 +247,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     setBargedIn(false);
     setBargeHint("");
     rec?.cancel();
-    player.stop();
+    stopSpeech();
     clearHappy();
     ctl.current?.abort();
     const mine = new AbortController();
@@ -380,7 +385,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
           Close
         </button>
       </div>
-      <AyuCoachMarks />
+      {step.kind !== "urgent" && <AyuCoachMarks />}
       <p className="row-meta">
         Asking for <strong>{active.displayName}</strong>. Ayu reads only this profile&apos;s verified records and changes nothing.
       </p>
@@ -422,7 +427,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
                   className="button"
                   onClick={() => {
                     barge.current?.disarm();
-                    player.stop();
+                    stopSpeech();
                   }}
                 >
                   Stop speaking
