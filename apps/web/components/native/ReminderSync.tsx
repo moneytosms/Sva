@@ -11,7 +11,7 @@ import { reminderWindow } from "@/lib/plan/reminderSchedule";
 const INTERVAL_MS = 60_000;
 
 // Keeps the native reminder window in step with the active profile's plan (#185). Renders nothing.
-// Syncs on mount, profile or language change, return to the foreground and every 60 s while the page
+// Syncs on mount, profile or language change, after every committed write, return to the foreground and every 60 s while the page
 // is visible, so a dose reported in the app leaves the schedule within a minute. Only the active
 // profile is ever scheduled; with no profile or no plan an empty window cancels everything.
 export function ReminderSync() {
@@ -61,10 +61,13 @@ export function ReminderSync() {
     const onVisible = () => document.visibilityState === "visible" && run();
     document.addEventListener("visibilitychange", onVisible);
     const offResume = onAppResume(() => run());
+    // Right after a write: the user may close Sva before the next tick.
+    const offCommit = manager.onCommit(run);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       offResume();
+      offCommit();
     };
   }, [active, plans, doses, status, manager, title, body, takenLabel, snoozeLabel]);
 
