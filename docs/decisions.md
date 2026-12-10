@@ -91,6 +91,12 @@ Index of the decisions made when moving from hackathon demo to showcase product.
 - **RLS:** the migration creates `sva_app` as `NOLOGIN`; giving it a password and pointing `DATABASE_URL` at it is a deploy step for the deploy owner. Until then the server still connects as the owner role, so RLS is defined and tested but not yet enforcing in production. Services in this ticket set `app.user_id`; the care circle services and `can()` do not yet, so switching roles first needs them to.
 - `packages/db/tests/schema.test.ts` counted applied migrations as a literal `1`; it now compares against the journal length so new migrations do not break it (same idempotency check).
 
+## 2026-12-10: Consultation demo strings and the VisitQuestions fetch (#103, #104)
+
+- **Context:** #103 replaces the demo copy in onboarding, settings and about. Its AC1 grep does not match the consultation strings, and #104 moved every browser API call behind `apiUrl()`.
+- **Choice:** #103 leaves "Type or use a demo", "Demo consultation" and "fictional demo consultation" unchanged; the consultation i18n tickets own them. #104 also edits the fetch line in `components/consultation/VisitQuestions.tsx` to meet its AC3.
+- **Consequence:** the consultation copy still says demo until those tickets land, and `VisitQuestions.tsx` is in both #104's and the consultation tickets' scope.
+
 ## i18n catalogs (#116)
 
 - **Provider mount:** `AppShell` needs `t` for its own markup and must keep its skip link in its own return (a11y gate), so it calls `useLocaleState()` and mounts `<LocaleProvider value={...}>` around its markup instead of a separate wrapper component.
@@ -120,3 +126,67 @@ Index of the decisions made when moving from hackathon demo to showcase product.
 - **Correction:** the ticket's plasma example was reversed; the sources say an O patient accepts any ABO plasma and an AB patient only AB plasma, which is what is encoded and tested.
 - **2026-12-10, Ayu levels (#128):** without a live level, `speaking` holds `scaleY(0.6)` and `listening` holds raised gills; the old fixed talk, gill pulse and frond flutter loops were removed so no motion is invented. `phase: "paused"` maps to `idle` (or `sleeping` when offline). Meters on one `HTMLAudioElement` share its source node and the last to stop closes the `AudioContext`. `apps/web/AGENTS.md` still says the avatar is never a level meter; that line needs updating by its owner.
 - **2026-12-10, External OCR (#167):** OCR contracts live in `sva_contracts/ocr.py` and `ts/src/ocr.ts`; `SCHEMAS` is extended in `sva_contracts/__init__.py` (and via `...OCR_SCHEMAS` in `index.ts`) instead of `models.py`, because `ocr.py` imports `Strict` and `Uuid` from `models.py` and the reverse import would be circular. `SCHEMA_VERSION` is unchanged (schemas only added). Size limit 4 MB and one page read (`maxPages: 1`) follow Microsoft's F0 limits as recalled from the docs, not observed live and not re-checked (the docs lookup tool was unavailable); Azure was never called. Azure 400/413/415 map to `INVALID_INPUT` 422 ("could not be read"), 401/403/429 are non-retryable `PROVIDER_UNAVAILABLE`, other failures are retryable. Oversize bodies use `INVALID_INPUT` 413 because `ErrorCode` has no size code. An endpoint that is not `https://` or carries credentials is treated as not configured. `.env.example` could not be read or edited in this session, so the two empty placeholders (`AZURE_DOCINTEL_ENDPOINT=`, `AZURE_DOCINTEL_KEY=`) are still to be added. Live smoke call: not run (no credentials).
+
+## 2026-12-10: #117/#119 shared files
+
+- **Shared files:** a foundation commit created and registered the language and account catalogs; the Settings account mount, Onboarding sign-in link and `MIGRATED_DIRS` entries landed in one integration commit.
+- **CI ordering:** web tests run before build, so the built-client privacy scan skips; left to #111.
+## 2026-12-10: Early-access copy choices (#103)
+
+- **Settings notice:** a static card is the first item inside `.settings-grid`, under the page header and above the Emergency card, so it sits in the grid like the other cards. Onboarding and Settings are the only places with the exact early-access sentence, as SPEC 2.3 requires.
+- **"What comes next":** lists only items from SPEC section 3 milestones (M1 voice, M2 care links, M5 Android reminders). The ticket's "testing with real patients" item is not a milestone item (it is the SPEC 12.3 clinical gate), so it is dropped.
+- **Malayalam and Hindi wording:** About says some wording is still marked for native review, since the ticket ships those strings as needing review. No translation is added here.
+- **Not changed:** `EXPORT_NOTICE` in `lib/db/export.ts` still reads "Fictional demo data" because tests assert it. `apps/web/AGENTS.md` still names "Reset demo" in its deletion section; its owner should update it.
+
+## 2026-12-10: M1 i18n coverage and metadata titles (#131 to #143)
+
+- **Metadata titles:** server-component pages that export `metadata` translate their PageHeader through a small exported client wrapper that calls `useT()` (VisitsHeader, MedicinesView, ReadingsHeader, ConsultationPageHeader). Metadata titles stay English, because Next metadata cannot call hooks.
+- **Directory coverage:** `check-i18n` only walks directories, so `MIGRATED_DIRS` lists whole directories only. Directories added: `components/consultation`, `app/consultation`, `components/receipt`, `components/readings`, `app/readings`, `components/ui`, `components/today`, `app/medicines`, `app/appointments`.
+- **Uncovered files:** these M1 files are not in a fully migrated directory, so the check does not cover them yet: `app/page.tsx` (the `app/` directory holds other pages), `components/TodayDoses.tsx`, `components/TodayMeasurements.tsx`, `components/TodayMedications.tsx`, `components/TodayNotes.tsx`, `components/TodayDate.tsx`, `components/RecordMeasurement.tsx`, `components/RecordSymptom.tsx`, `components/FollowUps.tsx`, `components/VisitPreparation.tsx`, `components/EmergencyCard.tsx`, `components/AdherenceStrip.tsx`, `components/SinceYesterday.tsx`, `components/ayu/UrgentHelp.tsx` (the `ayu/` directory holds AskAyu and AyuAvatar, which are not in this list). Add them to the check when their directory is fully migrated or the script supports file paths.
+
+## 2026-12-10: Care circle wave (#147, #148, #150)
+
+- **Contract names win:** where a ticket names a response or summary field differently from `contracts/ts/src/server/*.ts`, the shared contract names are used, and every payload is validated with the contract schemas from `@sva/contracts`.
+- **Dose status:** `snoozed` maps to `due` in `SharedDoseStatus`, so family never sees a separate snoozed state.
+- **Synthetic flag:** `PutSubjectRequest.synthetic` is always `true` during early access, because only made-up data is shared.
+- **Entry point:** the circle is reached from a Settings card, not a fifth bottom-bar item, because the bar is laid out for four items.
+- **Sharing store:** `sharing` moved from wipe-only to `EXPORT_STORES`, and `WIPE_STORES` is deduplicated so the store is listed once.
+
+## 2026-12-10: Caddy edge rate limits (#105)
+
+Caddy applies request body limits. Request rate limiting stays in the account server (#107) because stock Caddy does not include a rate-limiting module.
+
+## 2026-12-10: Guided receipts, dose nudges, and emergency card (#145, #153, #157)
+
+- **Emergency card `show` defaults (#157):** `show` booleans default to shown (`!== false`) when absent so v1 emergency cards keep displaying existing fields without migration, and legacy `contactName`/`contactPhone` migrate into `contacts[0]` via `z.preprocess`.
+- **Emergency card QR UTF-8 (#157):** `emergencyQrMatrix` overrides `qrcode-generator`'s `stringToBytes` with UTF-8 encoding (`TextEncoder`) in a `try`/`finally` so Malayalam and Hindi cards encode and decode cleanly.
+- **Missed-dose dedupe and routes (#153):** `runMissedDoseScan` derives the `<occurrenceId>` segment of `dedupeKey` from `sha256(planKey, slotKey, localDate)` because the scan runs without client occurrence IDs. `PUT /dose-schedule` and `POST /dose-events` return `FORBIDDEN` for non-owners (`subject.update`), and `GET /dose-schedule` parses items with `PutDoseScheduleRequest` (404 maps to empty mutes; other read errors block `PUT` so saved mutes are never overwritten).
+- **Receipt steps (#145):** `MedicationReceipt`, `FollowUpReceipt`, `MeasurementReceipt`, and `NoteReceipt` keep all form, evidence, method, and check state in the receipt component across `StepFlow` steps so `Back` never discards inputs, and verification/edit invalidation rules remain unchanged.
+
+## 2026-12-10: Sentence-chunked speech and Silero VAD (#124, #121)
+
+- **Sentence chunking and readback tests (#124):** `SpeechPlayer` chunks `/api/speak` sequentially per sentence (`MAX_CHUNK_CHARS = 200`, `MIN_CHUNK_CHARS = 24`, `MAX_CHUNKS = 12`) while preserving `apiUrl("/api/speak")` and `MAX_SPEECH_BYTES`. `tests/readback.test.ts` was updated with lead approval to assert sequential chunks whose joined text equals the caption in the same locale. `cache.voice` is tracked per chunk (`Voice[]`) and `q.next` is retained on prefetch errors so `advance()` does not re-request a failed chunk.
+- **Silero VAD asset bundling and options (#121):** `@ricky0123/vad-web@0.0.31` and `onnxruntime-web@1.31.1` are pinned; `copy-vad-assets.mjs` copies `silero_vad_v5.onnx`, `vad.worklet.bundle.min.js`, and matching `ort-wasm-simd-threaded*` `.wasm`/`.mjs` files to gitignored `apps/web/public/vad/` on `predev`, `prebuild`, and `pretest`. Defaults: `redemptionMs = 900`, `minSpeechMs = 250`, `preSpeechPadMs = 300`, `NO_SPEECH_TIMEOUT_MS = 8000`, `numThreads = 1`. Consultation capture remains manual `MediaRecorder`.
+- **`MicVAD` stream & flush wiring (#121):** `MicVAD` has no `submit()` method and its default `pauseStream` stops tracks, so `vad.ts` supplies `pauseStream: async () => {}`, `resumeStream: async () => stream`, `submitUserSpeechOnPause: false`, and implements `submit()` via `setOptions({ submitUserSpeechOnPause: true })` + `pause()` for max-turn expiry and manual Stop.
+- **Privacy & ESLint config (#121):** `onnxruntime-web@1.31.1` includes a `https://web.dev/cross-origin-isolation-guide/` documentation string in its warning text (allowlisted in `tests/privacy-gate.test.ts`), and `apps/web/eslint.config.mjs` ignores generated `public/vad/**` and `out/**`.
+
+## 2026-12-10: Gate runtime image publishing on tested main (#111)
+
+The image workflow checks out the exact revision of a successful `ci` push run on this repository's `main` and skips superseded revisions. The Compose production tag and the long and short commit tags are published using the GitHub token. A manual run on `main` validates builds without logging into GHCR. Publish and manual builds use separate cache scopes for each image.
+
+The privacy gate scans indexed text and reports filenames without matched values. It flags identifier formats as a repository hygiene check and accepts only synthetic `90000` and `00000` phone prefixes for Indian fixture numbers. The existing server CLI may log the count of promoted accounts.
+
+## 2026-12-10: VM backup and refresh boundaries (#113)
+
+- Image refresh fast-forwards the clean dedicated checkout and waits for Compose health before pruning. The environment file stays in `/etc/sva` and is passed explicitly to Compose.
+- A Postgres 18.7 client uses the configured database URL on the Compose network. The archive is encrypted before storage. Restores recreate the cluster-level `sva_app` role in a disposable, network-isolated Postgres instance so the dumped row-level policies can be restored.
+- The off-VM restore tool uses the operator's existing Azure CLI login only in `--latest` mode. The cost guard skips deallocation on unavailable, invalid, or non-USD usage data.
+
+## 2026-12-10: Barge-in self-trigger guard (#122)
+
+A barge-in that fires within 600 ms of arming counts as early. The second early fire, counted across arms on one panel and reset by a later fire, turns interrupting off for that panel session and leaves the saved setting unchanged.
+
+## 2026-12-10: Android app staging choices (#184)
+
+`apps/mobile` adds `typescript@5.9.3` as a dev dependency (matching `apps/web`) because the Capacitor CLI loads `capacitor.config.ts`. The staged WebView CSP copies `deploy/Caddyfile`, adds the API origin to `connect-src`, and drops `frame-ancestors`, which a meta tag ignores. The API origin stays the placeholder `https://sva.example.test` until production is live.
+

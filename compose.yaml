@@ -1,8 +1,38 @@
-# Keyless default: no .env, no API keys, no external providers.
-# Web is bound to loopback; the API has no host port.
+# Keyless localhost defaults. See compose.prod.yaml for the deployment configuration.
 name: sva
 
 services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_USER: sva
+      POSTGRES_PASSWORD: sva
+      POSTGRES_DB: sva
+    ports:
+      - "127.0.0.1:${SVA_DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      # The temporary database used during initialization only accepts Unix socket connections.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sva", "-d", "sva"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  migrate:
+    build: &account_build
+      context: .
+      dockerfile: apps/server/Dockerfile
+    environment:
+      DATABASE_URL: postgres://sva:sva@db:5432/sva
+    command: ["node", "--import", "tsx", "node_modules/@sva/db/src/migrate-cli.ts"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   api:
     build:
       context: .
@@ -17,7 +47,7 @@ services:
     tmpfs:
       - /tmp
     healthcheck:
-      # Liveness only; /health reports provider readiness (503 until ready) and is shown in the UI.
+      # Readiness for each provider is reported separately by /health.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/livez', timeout=3)"]
       interval: 10s
       timeout: 5s
@@ -25,21 +55,50 @@ services:
       start_period: 60s
     restart: unless-stopped
 
-  web:
+  server:
+    build: *account_build
+    environment:
+      SVA_KEYLESS_DEV: "true"
+      SVA_ADMIN_EMAILS: admin@example.test
+      SVA_DOMAIN: localhost
+      DATABASE_URL: postgres://sva:sva@db:5432/sva
+      API_INTERNAL_URL: http://api:8000
+      APP_ORIGIN: https://localhost
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/v1/livez', { signal: AbortSignal.timeout(3000) }).then(r => { if (!r.ok) process.exitCode = 1; }).catch(() => { process.exitCode = 1; })"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  caddy:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
-    environment:
-      API_INTERNAL_URL: http://api:8000
+      dockerfile: deploy/caddy/Dockerfile
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
+      server:
+        condition: service_healthy
       api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/livez').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 10s
+      test: ["CMD", "wget", "-q", "--no-check-certificate", "-O", "/dev/null", "https://localhost/api/livez"]
+      interval: 5s
       timeout: 5s
-      retries: 6
-      start_period: 20s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

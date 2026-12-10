@@ -12,7 +12,8 @@ export type DeletionStore = (typeof DELETION_STORES)[number];
 // Every store a delete transaction spans. The stores pre-created in v8 stay empty
 // until their feature adds them to EXPORT_STORES; until then `remove` wipes any row
 // of the deleted profile (or every row on reset) without listing them in the preview.
-export const WIPE_STORES = [...DELETION_STORES, ...PRECREATED_STORES] as const satisfies readonly StoreName[];
+// A pre-created store leaves this wipe-only list once its feature adds it to EXPORT_STORES.
+export const WIPE_STORES = [...DELETION_STORES, ...PRECREATED_STORES.filter((s) => !(DELETION_STORES as readonly StoreName[]).includes(s))] as const satisfies readonly StoreName[];
 
 export type DeletionScope =
   | { kind: "consultation"; profileId: string; consultationId: string }
@@ -127,7 +128,7 @@ function previewOf(scope: DeletionScope, snap: Snapshot): DeletionPreview {
     profileName: p?.success ? p.data.displayName : null,
     consultation,
     keys,
-    counts: Object.fromEntries(DELETION_STORES.map((s) => [s, keys[s].length])) as Record<DeletionStore, number>,
+    counts: Object.fromEntries(DELETION_STORES.map((s) => [s, countable(s, keys[s]).length])) as Record<DeletionStore, number>,
     notes,
     keptInstructions,
     otherProfiles: scope.kind === "reset" ? [] : names(snap.profiles.filter((r) => field(r.value, "id") !== pid)),
@@ -135,7 +136,11 @@ function previewOf(scope: DeletionScope, snap: Snapshot): DeletionPreview {
   };
 }
 
-const same = (a: Keys, b: Keys) => DELETION_STORES.every((s) => JSON.stringify(a[s]) === JSON.stringify(b[s]));
+// Coach dismissals (lib/ux/coach.ts) change whenever a tip is dismissed, so they are left out
+// of the counts and the staleness check. A reset still deletes them with the rest of meta.
+const COACH_PREFIX = "coachDismissed:";
+const countable = (s: DeletionStore, keys: IDBValidKey[]) => (s === "meta" ? keys.filter((k) => !(typeof k === "string" && k.startsWith(COACH_PREFIX))) : keys);
+const same = (a: Keys, b: Keys) => DELETION_STORES.every((s) => JSON.stringify(countable(s, a[s])) === JSON.stringify(countable(s, b[s])));
 
 export class DeletionRepository {
   constructor(

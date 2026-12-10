@@ -6,6 +6,7 @@ import {
   attachLifecycle,
   COMMAND,
   COMMAND_LIMIT_MS,
+  CONSULTATION,
   ConsultationRecorder,
   type Deps,
   draftFromTranscript,
@@ -14,6 +15,7 @@ import {
   type RecorderLike,
   STOP_MARGIN_MS,
 } from "../lib/voice/recorder";
+import { encodeWav16k, NO_SPEECH_TIMEOUT_MS, type VadHandle, type VadOptions } from "../lib/voice/vad";
 
 const MIME = "audio/ogg;codecs=opus";
 const CAPTURE_ID = "00000009-0000-4000-8000-000000000009";
@@ -60,7 +62,15 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function setup(opts: { media?: () => Promise<MediaStream>; mime?: string; current?: () => boolean; mode?: Mode; cloud?: () => boolean } = {}) {
+function setup(opts: {
+  media?: () => Promise<MediaStream>;
+  mime?: string;
+  current?: () => boolean;
+  mode?: Mode;
+  cloud?: () => boolean;
+  createVad?: Deps["createVad"];
+  vadOptions?: Deps["vadOptions"];
+} = {}) {
   const m = new SessionManager("a");
   const session = m.current();
   let t = 0;
@@ -81,6 +91,8 @@ function setup(opts: { media?: () => Promise<MediaStream>; mime?: string; curren
       recorders.push(r);
       return r;
     }),
+    ...(opts.createVad ? { createVad: opts.createVad } : {}),
+    ...(opts.vadOptions ? { vadOptions: opts.vadOptions } : {}),
     fetch: fetchMock,
     now: () => t,
     setTimer: (fn, ms) => {
@@ -432,6 +444,234 @@ describe("ConsultationRecorder in command mode (Ask Ayu, #19)", () => {
     await flush();
     expect(rec.snapshot().result).toBeNull();
     expect(rec.snapshot().phase).toBe("cancelled");
+  });
+});
+
+describe("ConsultationRecorder with Silero VAD (#121)", () => {
+  function fakeVadFactory(withSubmit = true) {
+    let captured: VadOptions | null = null;
+    const destroy = vi.fn(async () => {});
+    const submit = vi.fn(() => {
+      if (!captured) return false;
+      captured.onUtterance(encodeWav16k(new Float32Array(1600)), 100);
+      return true;
+    });
+    const createVad = vi.fn(async (opts: VadOptions): Promise<VadHandle> => {
+      captured = opts;
+      return withSubmit ? { destroy, submit } : { destroy };
+    });
+    return { createVad, destroy, submit, opts: () => captured! };
+  }
+
+  it("passes endSilenceMs from deps.vadOptions to the VAD", async () => {
+    const vad = fakeVadFactory();
+    const { rec } = setup({ mode: COMMAND, createVad: vad.createVad, vadOptions: () => ({ endSilenceMs: 1300 }) });
+    rec.begin();
+    await rec.start();
+    expect(vad.opts().endSilenceMs).toBe(1300);
+  });
+
+  it("uploads audio/wav with purpose=command on utterance and releases VAD and tracks without re-arming", async () => {
+    const vad = fakeVadFactory();
+    const { rec, deps, fetchMock, replies, tracksStopped } = setup({ mode: COMMAND, createVad: vad.createVad });
+    const phases: string[] = [];
+    rec.subscribe((s) => phases.push(s.phase));
+
+    rec.begin();
+    await rec.start();
+    expect(vad.createVad).toHaveBeenCalledOnce();
+    expect(deps.createRecorder).not.toHaveBeenCalled();
+    expect(rec.snapshot()).toMatchObject({ phase: "listening", autoEndUnavailable: false });
+
+    vad.opts().onSpeechStart();
+    const wav = encodeWav16k(new Float32Array(8000));
+    vad.opts().onUtterance(wav, 500);
+
+    expect(vad.destroy).toHaveBeenCalledOnce();
+    expect(tracksStopped()).toBe(true);
+    expect(phases).toContain("stopping");
+    expect(rec.snapshot().phase).toBe("transcribing");
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    const form = fetchMock.mock.calls[0][1]?.body as FormData;
+    const audio = form.get("audio") as File;
+    expect(audio.type).toBe("audio/wav");
+    expect(audio.name).toBe("command.wav");
+    expect(audio.size).toBe(wav.size);
+    const meta = TranscribeMetadata.parse(JSON.parse(form.get("metadata") as string));
+    expect(meta).toMatchObject({ purpose: "command", participantAttestation: false, processing: "local" });
+
+    // A second utterance after release is ignored (never re-arms).
+    vad.opts().onUtterance(wav, 500);
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    replies[0].resolve(Response.json(transcript));
+    await flush();
+    expect(rec.snapshot().phase).toBe("done");
+  });
+
+  it("ignores VAD misfires and keeps listening", async () => {
+    const vad = fakeVadFactory();
+    const { rec, fetchMock, tracksStopped } = setup({ mode: COMMAND, createVad: vad.createVad });
+    rec.begin();
+    await rec.start();
+    vad.opts().onMisfire?.();
+    expect(rec.snapshot().phase).toBe("listening");
+    expect(vad.destroy).not.toHaveBeenCalled();
+    expect(tracksStopped()).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("fails with no_speech after 8 s of silence without onSpeechStart", async () => {
+    const vad = fakeVadFactory();
+    const { rec, advance, fetchMock, tracksStopped } = setup({ mode: COMMAND, createVad: vad.createVad });
+    rec.begin();
+    await rec.start();
+    advance(NO_SPEECH_TIMEOUT_MS - 1);
+    expect(rec.snapshot().phase).toBe("listening");
+    advance(1);
+    expect(rec.snapshot()).toMatchObject({ phase: "error", failure: "no_speech", canRetry: false });
+    expect(vad.destroy).toHaveBeenCalledOnce();
+    expect(tracksStopped()).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("cancels the 8 s no-speech timeout once onSpeechStart fires", async () => {
+    const vad = fakeVadFactory();
+    const { rec, advance, fetchMock } = setup({ mode: COMMAND, createVad: vad.createVad });
+    rec.begin();
+    await rec.start();
+    advance(2000);
+    vad.opts().onSpeechStart();
+    advance(NO_SPEECH_TIMEOUT_MS + 1000);
+    expect(rec.snapshot().phase).toBe("listening");
+    vad.opts().onUtterance(encodeWav16k(new Float32Array(3200)), 200);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("destroys VAD and stops tracks on cancel, pause, session abort, and pagehide", async () => {
+    const aVad = fakeVadFactory();
+    const a = setup({ mode: COMMAND, createVad: aVad.createVad });
+    a.rec.begin();
+    await a.rec.start();
+    a.rec.cancel();
+    expect(aVad.destroy).toHaveBeenCalledOnce();
+    expect(a.tracksStopped()).toBe(true);
+    expect(a.rec.snapshot().phase).toBe("cancelled");
+
+    const bVad = fakeVadFactory();
+    const b = setup({ mode: COMMAND, createVad: bVad.createVad });
+    b.rec.begin();
+    await b.rec.start();
+    b.rec.pause();
+    expect(bVad.destroy).toHaveBeenCalledOnce();
+    expect(b.tracksStopped()).toBe(true);
+    expect(b.rec.snapshot().phase).toBe("cancelled");
+
+    const cVad = fakeVadFactory();
+    const c = setup({ mode: COMMAND, createVad: cVad.createVad });
+    c.rec.begin();
+    await c.rec.start();
+    c.m.switchTo("b");
+    expect(cVad.destroy).toHaveBeenCalledOnce();
+    expect(c.tracksStopped()).toBe(true);
+    expect(c.rec.snapshot().phase).toBe("cancelled");
+
+    const dVad = fakeVadFactory();
+    const d = setup({ mode: COMMAND, createVad: dVad.createVad });
+    const win = new EventTarget();
+    const doc = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    attachLifecycle(d.rec, win, doc);
+    d.rec.begin();
+    await d.rec.start();
+    win.dispatchEvent(new Event("pagehide"));
+    expect(dVad.destroy).toHaveBeenCalledOnce();
+    expect(d.tracksStopped()).toBe(true);
+    expect(d.rec.snapshot().phase).toBe("cancelled");
+  });
+
+  it("destroys VAD if cancelled while createVad is still resolving", async () => {
+    const d = deferred<VadHandle>();
+    const destroy = vi.fn(async () => {});
+    const createVad = vi.fn(() => d.promise);
+    const { rec, tracksStopped } = setup({ mode: COMMAND, createVad });
+    rec.begin();
+    const starting = rec.start();
+    await flush();
+    expect(createVad).toHaveBeenCalledOnce();
+    rec.cancel();
+    d.resolve({ destroy });
+    await starting;
+    expect(destroy).toHaveBeenCalledOnce();
+    expect(tracksStopped()).toBe(true);
+    expect(rec.snapshot().phase).toBe("cancelled");
+  });
+
+  it("falls back to MediaRecorder push-to-talk when VAD fails to initialize", async () => {
+    const createVad = vi.fn(async () => {
+      throw new Error("worklet failed");
+    });
+    const { rec, deps, fetchMock, replies } = setup({ mode: COMMAND, createVad, mime: "audio/webm;codecs=opus" });
+    rec.begin();
+    await rec.start();
+    expect(createVad).toHaveBeenCalledOnce();
+    expect(deps.createRecorder).toHaveBeenCalledOnce();
+    expect(rec.snapshot()).toMatchObject({ phase: "listening", autoEndUnavailable: true });
+    rec.stop();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const form = fetchMock.mock.calls[0][1]?.body as FormData;
+    expect((form.get("audio") as File).name).toBe("command.webm");
+    replies[0].resolve(Response.json(transcript));
+    await flush();
+    expect(rec.snapshot().phase).toBe("done");
+  });
+
+  it("submits pending speech at max-turn limit when supported, or fails with no_speech otherwise", async () => {
+    const aVad = fakeVadFactory(true);
+    const a = setup({ mode: COMMAND, createVad: aVad.createVad });
+    a.rec.begin();
+    await a.rec.start();
+    aVad.opts().onSpeechStart();
+    a.advance(COMMAND_LIMIT_MS - STOP_MARGIN_MS);
+    expect(aVad.submit).toHaveBeenCalledOnce();
+    expect(aVad.destroy).toHaveBeenCalledOnce();
+    expect(a.tracksStopped()).toBe(true);
+    expect(a.rec.snapshot()).toMatchObject({ phase: "transcribing", autoStopped: true });
+    expect(a.fetchMock).toHaveBeenCalledOnce();
+
+    const bVad = fakeVadFactory(false);
+    const b = setup({ mode: COMMAND, createVad: bVad.createVad });
+    b.rec.begin();
+    await b.rec.start();
+    bVad.opts().onSpeechStart();
+    b.advance(COMMAND_LIMIT_MS - STOP_MARGIN_MS);
+    expect(bVad.destroy).toHaveBeenCalledOnce();
+    expect(b.tracksStopped()).toBe(true);
+    expect(b.rec.snapshot()).toMatchObject({ phase: "error", failure: "no_speech", canRetry: false });
+    expect(b.fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("never calls createVad in consultation mode", async () => {
+    const vad = fakeVadFactory();
+    const { rec, deps, recording } = setup({ mode: CONSULTATION, createVad: vad.createVad });
+    await recording();
+    expect(vad.createVad).not.toHaveBeenCalled();
+    expect(deps.createRecorder).toHaveBeenCalledOnce();
+    expect(rec.snapshot().phase).toBe("listening");
+  });
+
+  it("drops a stale VAD transcription result when the session is no longer current", async () => {
+    let current = true;
+    const vad = fakeVadFactory();
+    const { rec, replies } = setup({ mode: COMMAND, createVad: vad.createVad, current: () => current });
+    rec.begin();
+    await rec.start();
+    vad.opts().onSpeechStart();
+    vad.opts().onUtterance(encodeWav16k(new Float32Array(1600)), 100);
+    current = false;
+    replies[0].resolve(Response.json(transcript));
+    await flush();
+    expect(rec.snapshot()).toMatchObject({ phase: "transcribing", result: null });
   });
 });
 
