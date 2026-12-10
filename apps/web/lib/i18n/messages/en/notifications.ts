@@ -3,6 +3,7 @@ export const en = {
   "notifications.heading": "Notifications",
   "notifications.signedOut": "Sign in to get family updates on this device.",
   "notifications.devBuild": "Notifications work in the installed or production build.",
+  "notifications.native": "In the Android app, dose reminders use the phone's alarms (Settings, Reminders). Family alerts use Telegram.",
   "notifications.unsupported": "This browser cannot show Sva notifications.",
   "notifications.needsInstall": "On iPhone, add Sva to your Home Screen first.",
   "notifications.installLink": "How to install Sva",

@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const accountFetch = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/account/client", () => ({ accountFetch }));
 
+const isNative = vi.hoisted(() => vi.fn(() => false));
+vi.mock("@/lib/platform/runtime", () => ({ isNative }));
+
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1";
 const DESKTOP_UA =
@@ -99,6 +102,7 @@ function routeAccount(routes: Record<string, (method: string) => unknown>) {
 beforeEach(() => {
   vi.resetModules();
   accountFetch.mockReset();
+  isNative.mockReturnValue(false);
 });
 
 afterEach(() => {
@@ -275,5 +279,68 @@ describe("disablePush", () => {
       code: "INTERNAL_ERROR",
     });
     expect(existing.unsubscribe).not.toHaveBeenCalled();
+  });
+});
+
+describe("inside the Capacitor app", () => {
+  // Any read of navigator.serviceWorker fails the test: the native shell must never touch it.
+  function nativeShell() {
+    const serviceWorkerRead = vi.fn();
+    const requestPermission = vi.fn(async () => "granted" as const);
+    vi.stubGlobal("navigator", {
+      userAgent: DESKTOP_UA,
+      maxTouchPoints: 0,
+      get serviceWorker() {
+        serviceWorkerRead();
+        return undefined;
+      },
+    });
+    vi.stubGlobal("window", {
+      PushManager: class {},
+      Notification: Object.assign(vi.fn(), {
+        permission: "default",
+        requestPermission,
+      }),
+      matchMedia: () => ({ matches: false }),
+    });
+    isNative.mockReturnValue(true);
+    return { serviceWorkerRead, requestPermission };
+  }
+
+  it("reports native support without touching the service worker", async () => {
+    const { serviceWorkerRead } = nativeShell();
+    const { pushSupport } = await import("@/lib/platform/push");
+    expect(pushSupport()).toBe("native");
+    expect(serviceWorkerRead).not.toHaveBeenCalled();
+  });
+
+  it("resolves no registration without touching the service worker", async () => {
+    const { serviceWorkerRead } = nativeShell();
+    const { getRegistration } = await import("@/lib/platform/push");
+    expect(await getRegistration()).toBeNull();
+    expect(serviceWorkerRead).not.toHaveBeenCalled();
+  });
+
+  it("fails enablePush without asking for permission or touching the service worker", async () => {
+    const { serviceWorkerRead, requestPermission } = nativeShell();
+    const { enablePush } = await import("@/lib/platform/push");
+    expect(await enablePush()).toEqual({
+      status: "failed",
+      code: "UNSUPPORTED",
+    });
+    expect(requestPermission).not.toHaveBeenCalled();
+    expect(accountFetch).not.toHaveBeenCalled();
+    expect(serviceWorkerRead).not.toHaveBeenCalled();
+  });
+
+  it("fails disablePush without touching the service worker", async () => {
+    const { serviceWorkerRead } = nativeShell();
+    const { disablePush } = await import("@/lib/platform/push");
+    expect(await disablePush()).toEqual({
+      status: "failed",
+      code: "UNSUPPORTED",
+    });
+    expect(accountFetch).not.toHaveBeenCalled();
+    expect(serviceWorkerRead).not.toHaveBeenCalled();
   });
 });

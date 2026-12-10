@@ -6,6 +6,7 @@ const m: Record<K, string> = {
   "notifications.heading": "അറിയിപ്പുകൾ",
   "notifications.signedOut": "ഈ ഉപകരണത്തിൽ കുടുംബ അപ്‌ഡേറ്റുകൾ ലഭിക്കാൻ സൈൻ ഇൻ ചെയ്യുക.",
   "notifications.devBuild": "ഇൻസ്റ്റാൾ ചെയ്ത അല്ലെങ്കിൽ പ്രൊഡക്ഷൻ പതിപ്പിൽ അറിയിപ്പുകൾ പ്രവർത്തിക്കുന്നു.",
+  "notifications.native": "Android ആപ്പിൽ, മരുന്ന് ഓർമ്മപ്പെടുത്തലുകൾ ഫോണിന്റെ അലാറങ്ങൾ ഉപയോഗിക്കുന്നു (ക്രമീകരണങ്ങൾ, ഓർമ്മപ്പെടുത്തലുകൾ). കുടുംബ അറിയിപ്പുകൾ Telegram വഴിയാണ്.",
   "notifications.unsupported": "ഈ ബ്രൗസറിന് Sva അറിയിപ്പുകൾ കാണിക്കാൻ കഴിയില്ല.",
   "notifications.needsInstall": "iPhone-ൽ, ആദ്യം Sva നിങ്ങളുടെ ഹോം സ്ക്രീനിൽ ചേർക്കുക.",
   "notifications.installLink": "Sva ഇൻസ്റ്റാൾ ചെയ്യുന്ന വിധം",
