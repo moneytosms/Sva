@@ -19,6 +19,7 @@ export const LABELS: Record<ExportStore, string> = {
   observations: "Measurements you recorded",
   symptoms: "Symptoms you recorded",
   sharing: "Family sharing settings",
+  refills: "Tablets on hand",
 };
 
 // The preview is tied to the session it was built in. Switching profile starts a
