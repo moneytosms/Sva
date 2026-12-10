@@ -5,16 +5,26 @@ import { CalendarDays, ClipboardList, FileText, FlaskConical, Pill } from "lucid
 import { useEffect, useState } from "react";
 import { isVisitTaskGroup, summarizeVisit, type VisitSummaryGroup } from "@/lib/consultation/visitSummary";
 import { useCapability } from "@/lib/status/useCapability";
+import { useI18n } from "@/lib/i18n/context";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { LANG, speakerLabel } from "./labels";
 
 type Props = { transcript: TranscriptRevision; consultationAt: string; onShowTranscript: () => void };
+const TOPIC_KEY = {
+  Medicines: "consultation.summary.topicMedicines",
+  "Follow-up": "consultation.summary.topicFollowUp",
+  "Next steps": "consultation.summary.topicNextSteps",
+  "Test to arrange": "consultation.summary.topicTest",
+  "Medicine course": "consultation.summary.topicCourse",
+} as const satisfies Record<VisitSummaryGroup["label"], MessageKey>;
 const groupIcons = {
   Medicines: Pill, "Follow-up": CalendarDays, "Next steps": ClipboardList,
   "Test to arrange": FlaskConical, "Medicine course": Pill,
 } satisfies Record<VisitSummaryGroup["label"], typeof Pill>;
 
 export function VisitSummary({ transcript, consultationAt, onShowTranscript }: Props) {
+  const { t } = useI18n();
   const { active, changeVisitTask } = useProfiles();
   const session = useSession();
   const canExtract = useCapability().extraction;
@@ -53,9 +63,9 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
         id: crypto.randomUUID(), text, dueDate: null, completed: false,
         source: { consultationId: transcript.consultationId, revision: transcript.revision, segmentId },
       } });
-      if (!session.signal.aborted) setNotice("Task added to Before your next visit.");
+      if (!session.signal.aborted) setNotice(t("consultation.summary.taskAdded"));
     } catch {
-      if (!session.signal.aborted) setNotice("Couldn’t add the task. Check your checklist in Visits.");
+      if (!session.signal.aborted) setNotice(t("consultation.summary.taskFailed"));
     } finally {
       if (!session.signal.aborted) setSaving(false);
     }
@@ -64,9 +74,9 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
   return (
     <section className="visit-summary" aria-labelledby="visit-summary-title">
       <div className="visit-summary-heading">
-        <h3 id="visit-summary-title" className="visit-label">Visit summary</h3>
+        <h3 id="visit-summary-title" className="visit-label">{t("consultation.summary.heading")}</h3>
         <button type="button" className="link-button visit-source-link" onClick={onShowTranscript}>
-          <FileText size={16} aria-hidden="true" /> Open transcript
+          <FileText size={16} aria-hidden="true" /> {t("consultation.summary.openTranscript")}
         </button>
       </div>
       {groups.length > 0 ? (
@@ -75,12 +85,12 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
               const Icon = groupIcons[label];
               return (
               <div key={label}>
-                <dt className="row-title"><Icon size={18} aria-hidden="true" /> {label}</dt>
+                <dt className="row-title"><Icon size={18} aria-hidden="true" /> {t(TOPIC_KEY[label])}</dt>
                 {quotes.map(({ text, speaker, attributionSource, segmentId }) => (
                   <dd key={segmentId + text}>
                     <q lang={LANG[transcript.locale]}>{text}</q>
-                    <span className="row-meta">{speakerLabel({ speaker, attributionSource })}</span>
-                    {speaker === "unknown" && <span className="visit-attribution">Confirm who said this before saving</span>}
+                    <span className="row-meta">{speakerLabel({ speaker, attributionSource }, t)}</span>
+                    {speaker === "unknown" && <span className="visit-attribution">{t("consultation.speaker.confirmWho")}</span>}
                   </dd>
                 ))}
               </div>
@@ -89,25 +99,25 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
           </dl>
       ) : taskGroups.length === 0 && (
         <p className="hint" role="status">
-          {current?.groups ? "No clear highlights found." : !canExtract || current
-            ? "The summary is unavailable. You can still open the transcript."
-            : "Finding key quotes…"}
+          {current?.groups ? t("consultation.summary.noHighlights") : !canExtract || current
+            ? t("consultation.summary.unavailable")
+            : t("consultation.summary.finding")}
         </p>
       )}
       {taskGroups.length > 0 && (
         <section className="visit-task-suggestions" aria-labelledby="suggested-visit-tasks">
-          <h3 id="suggested-visit-tasks" className="section-heading">Suggested tasks for your next visit</h3>
-          <p className="hint">Confirm that the clinician gave the instruction to add these exact words to your checklist.</p>
+          <h3 id="suggested-visit-tasks" className="section-heading">{t("consultation.summary.suggestedTasks")}</h3>
+          <p className="hint">{t("consultation.summary.confirmInstruction")}</p>
           <ul className="rows">
             {taskGroups.flatMap(({ label, quotes }) => quotes.map(({ text, speaker, attributionSource, segmentId }) => (
               <li className={saved(text) ? "row visit-verified" : "row"} key={label + segmentId + text}>
-                <span className="row-title">{label}</span>
+                <span className="row-title">{t(TOPIC_KEY[label])}</span>
                 <q lang={LANG[transcript.locale]}>{text}</q>
-                <span className="row-meta">{speakerLabel({ speaker, attributionSource })}</span>
+                <span className="row-meta">{speakerLabel({ speaker, attributionSource }, t)}</span>
                 <div className="actions">
-                  {saved(text) ? <span className="state state-ready">Added to checklist</span> : (
-                    <button type="button" className="button" disabled={saving} aria-label={`Confirm clinician instruction and add: ${text}`}
-                      onClick={() => void confirmTask(text, segmentId)}>Confirm and add</button>
+                  {saved(text) ? <span className="state state-ready">{t("consultation.summary.addedChecklist")}</span> : (
+                    <button type="button" className="button" disabled={saving} aria-label={t("consultation.summary.confirmAria", { text })}
+                      onClick={() => void confirmTask(text, segmentId)}>{t("consultation.summary.confirmAndAdd")}</button>
                   )}
                 </div>
               </li>

@@ -9,6 +9,7 @@ import type { PreparedQuestion, PreparedQuestionChange } from "@/lib/consultatio
 import type { Session } from "@/lib/session/session";
 import { DeleteAction, DeletedNotice } from "../DeleteData";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { useI18n } from "@/lib/i18n/context";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel } from "./labels";
 import { NewTranscriptForm } from "./NewTranscriptForm";
 import { RecordConsultation } from "./RecordConsultation";
@@ -16,19 +17,20 @@ import { TranscriptEditor } from "./TranscriptEditor";
 import { PrepareQuestions } from "./VisitQuestions";
 
 export function ConsultationWorkspace() {
+  const { t } = useI18n();
   const { status, active, consultations, session: manager, changePreparedQuestions } = useProfiles();
   const session = useSession();
-  if (status === "loading") return <p className="hint">Loading.</p>;
+  if (status === "loading") return <p className="hint">{t("consultation.workspace.loading")}</p>;
   if (status === "unavailable" || !consultations)
     return (
       <p className="notice" role="alert">
-        This browser could not open local storage. Try a normal (not private) window.
+        {t("consultation.workspace.storageFailed")}
       </p>
     );
   if (!active)
     return (
       <p className="empty">
-        Choose a profile first. <Link href="/">Go to Today</Link>
+        {t("consultation.workspace.chooseProfile")} <Link href="/">{t("consultation.workspace.goToToday")}</Link>
       </p>
     );
   // A new session (profile switch) remounts everything and drops session-only drafts.
@@ -59,6 +61,7 @@ type WorkspaceProps = {
 };
 
 function Workspace({ profileId, profileName, locale, repo, session, isCurrent, questions, onChangeQuestions }: WorkspaceProps) {
+  const { t } = useI18n();
   const memory = useMemo(() => new MemoryDraftStore(), []);
   const [drafts, setDrafts] = useState<ConsultationDraft[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -72,12 +75,12 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
     let live = true;
     Promise.all([repo.list(profileId), memory.list(profileId)]).then(
       ([kept, temp]) => live && setDrafts([...temp, ...kept].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))),
-      () => live && setError("Couldn't load transcripts."),
+      () => live && setError(t("consultation.workspace.loadFailed")),
     );
     return () => {
       live = false;
     };
-  }, [repo, memory, profileId, version]);
+  }, [repo, memory, profileId, version, t]);
 
   useEffect(() => () => memory.clear(), [memory]);
 
@@ -112,7 +115,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
           <div className="actions back-row">
             <button type="button" className="button button-ghost" onClick={() => setSelected(null)}>
               <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-              Back to transcripts
+              {t("consultation.workspace.backToTranscripts")}
             </button>
           </div>
           <div className="card glass visit-review-shell">
@@ -151,9 +154,9 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
               <section className="card glass-strong consultation-option consultation-option-manual" aria-labelledby="manual-entry-heading">
                 <div className="consultation-option-heading">
                   <span className="consultation-option-icon"><Keyboard size={23} strokeWidth={1.75} aria-hidden="true" /></span>
-                  <h2 id="manual-entry-heading" className="section-heading">Enter a transcript</h2>
+                  <h2 id="manual-entry-heading" className="section-heading">{t("consultation.workspace.enterHeading")}</h2>
                 </div>
-                <p className="hint">Paste what was said or try a fictional consultation.</p>
+                <p className="hint">{t("consultation.workspace.enterHint")}</p>
                 <button
                   type="button"
                   className="button button-glass button-large consultation-manual-toggle"
@@ -162,7 +165,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                   disabled={captureActive}
                   onClick={() => setManualOpen((open) => !open)}
                 >
-                  Type or use a demo <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
+                  {t("consultation.entry.typeOrDemo")} <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </section>
             </div>
@@ -171,12 +174,12 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
             </section>
             <section className="card glass consultation-saved" aria-labelledby="drafts-heading">
               <h2 id="drafts-heading" className="section-heading">
-                Saved transcripts
+                {t("consultation.workspace.savedHeading")}
               </h2>
               {savedDrafts.length === 0 ? (
                 <p className="empty-state">
                   <FileText size={28} strokeWidth={1.5} aria-hidden="true" />
-                  <span>No saved transcripts for {profileName} yet. Turn on “Keep on this device” when adding one.</span>
+                  <span>{t("consultation.workspace.noSaved", { name: profileName })}</span>
                 </p>
               ) : (
                 <ul className="rows">
@@ -184,15 +187,15 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                     <li key={d.id}>
                       <button type="button" className="row row-button" onClick={() => setSelected(d.id)}>
                         <span className="row-title">
-                          {sourceLabel(d)} · <span lang={LANG[d.locale]}>{LOCALE_NAMES[d.locale]}</span>
+                          {sourceLabel(d, t)} · <span lang={LANG[d.locale]}>{LOCALE_NAMES[d.locale]}</span>
                         </span>
-                        <span className="state">Revision {d.latestRevision}</span>
+                        <span className="state">{t("consultation.workspace.revisionState", { number: d.latestRevision })}</span>
                         <span className="row-meta">
-                          {retentionLabel(d)} · Updated {formatTime(d.updatedAt)}
+                          {retentionLabel(d, t)} · {t("consultation.workspace.updated", { time: formatTime(d.updatedAt, locale) })}
                         </span>
                       </button>
                       <div className="row-meta row-extra">
-                        <DeleteAction scope={{ kind: "consultation", profileId, consultationId: d.id }} label="Delete this consultation" />
+                        <DeleteAction scope={{ kind: "consultation", profileId, consultationId: d.id }} label={t("consultation.workspace.deleteConsultation")} />
                       </div>
                     </li>
                   ))}

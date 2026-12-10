@@ -10,6 +10,7 @@ import { MeasurementReceipt } from "../receipt/MeasurementReceipt";
 import { MedicationReceipt } from "../receipt/MedicationReceipt";
 import { KeptNotes, NoteReceipt } from "../receipt/NoteReceipt";
 import { selectionIn } from "../receipt/selection";
+import { useI18n } from "@/lib/i18n/context";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel, speakerLabel } from "./labels";
 import { ReviewQuestions } from "./VisitQuestions";
 import { VisitSummary } from "./VisitSummary";
@@ -25,11 +26,12 @@ type Props = {
 };
 
 type VisitPanel = "medication" | "follow_up" | "measurement_task" | "note";
-const OTHER_ITEMS = [["follow_up", "Follow-up"], ["measurement_task", "Measurement task"], ["note", "Note"]] as const;
+const OTHER_ITEMS = [["follow_up", "consultation.review.followUp"], ["measurement_task", "consultation.review.measurementTask"], ["note", "consultation.review.note"]] as const;
 
 const SPEAKERS: TranscriptSegment["speaker"][] = ["unknown", "doctor", "patient"];
 
 export function TranscriptEditor({ store, draft, profileName, onChanged, onDiscarded, onQuestionSaved }: Props) {
+  const { t, locale } = useI18n();
   const { plans, changeVisitTask } = useProfiles();
   const session = useSession();
   const [revs, setRevs] = useState<StoredRevision[]>([]);
@@ -72,16 +74,16 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
     let live = true;
     store.revisions(draft.profileId, draft.id).then(
       (r) => live && setRevs(r),
-      () => live && setError("Couldn't load this transcript."),
+      () => live && setError(t("consultation.review.loadFailed")),
     );
     return () => {
       live = false;
     };
-  }, [store, draft.profileId, draft.id, draft.latestRevision]);
+  }, [store, draft.profileId, draft.id, draft.latestRevision, t]);
 
   const latest = revs.at(-1);
   const shown = revs.find((r) => r.revision === view) ?? latest;
-  if (!latest || !shown) return <p className="hint">{error ?? "Loading transcript."}</p>;
+  if (!latest || !shown) return <p className="hint">{error ?? t("consultation.review.loading")}</p>;
   const lang = LANG[draft.locale];
   const current = {
     consultationId: latest.consultationId,
@@ -96,14 +98,14 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
     if (!edit) return;
     setError(null);
     const cleaned = edit.map((s) => editSegment(s, s.text, s.speaker));
-    if (cleaned.some((s) => !s.text)) return setError("A paragraph is empty. Add text or keep the original wording.");
+    if (cleaned.some((s) => !s.text)) return setError(t("consultation.review.paragraphEmpty"));
     try {
       await store.addRevision(draft.profileId, draft.id, latest.revision, cleaned);
       setEdit(null);
       setView(null);
       onChanged();
     } catch (e) {
-      setError(e instanceof DraftConflict ? e.message : "Couldn't save this revision. Your edits are still here.");
+      setError(e instanceof DraftConflict ? e.message : t("consultation.review.saveFailed"));
     }
   };
 
@@ -112,7 +114,7 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
       await store.discard(draft.profileId, draft.id);
       onDiscarded();
     } catch {
-      setError("Couldn't discard this transcript.");
+      setError(t("consultation.review.discardFailed"));
     }
   };
 
@@ -142,7 +144,7 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
     const picked = selectionIn(current);
     const speaker = current.segments.find((segment) => segment.id === picked?.segmentId)?.speaker;
     if (!picked || speaker !== "doctor" || picked.quote.length > 300) {
-      setTaskMessage("Select up to 300 characters from one paragraph labeled Doctor.");
+      setTaskMessage(t("consultation.review.taskNeedsDoctor"));
       return;
     }
     setSavingTask(true);
@@ -150,32 +152,32 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
       await changeVisitTask(session, { kind: "add", task: {
         id: crypto.randomUUID(), text: picked.quote, dueDate: null, completed: false,
       } });
-      if (!session.signal.aborted) setTaskMessage("Added to Before your next visit.");
+      if (!session.signal.aborted) setTaskMessage(t("consultation.review.taskAdded"));
     } catch {
-      if (!session.signal.aborted) setTaskMessage("Couldn’t add the task. Check the list in Visits.");
+      if (!session.signal.aborted) setTaskMessage(t("consultation.review.taskFailed"));
     } finally {
       if (!session.signal.aborted) setSavingTask(false);
     }
   };
 
   return (
-    <section className="visit-review" aria-label="Visit review">
+    <section className="visit-review" aria-label={t("consultation.review.title")}>
       {overview ? (
         <header className="visit-heading">
-          <h2 id="visit-heading" tabIndex={-1}>Visit review</h2>
-          <p className="row-meta">{profileName} · {formatTime(draft.createdAt)}</p>
+          <h2 id="visit-heading" tabIndex={-1}>{t("consultation.review.title")}</h2>
+          <p className="row-meta">{profileName} · {formatTime(draft.createdAt, locale)}</p>
         </header>
       ) : (
         <div className="visit-heading" hidden={changingSource}>
           <button type="button" className="button button-ghost visit-back" onClick={() => openPanel(null)}>
-            <ArrowLeft size={18} aria-hidden="true" /> Visit review
+            <ArrowLeft size={18} aria-hidden="true" /> {t("consultation.review.title")}
           </button>
           <h2 id="visit-detail-heading" tabIndex={-1}>
-            {panel === "medication" ? "Review medicine" : OTHER_ITEMS.find(([kind]) => kind === panel)?.[1]}
+            {panel === "medication" ? t("consultation.review.reviewMedicine") : t(OTHER_ITEMS.find(([kind]) => kind === panel)?.[1] ?? "consultation.review.title")}
           </h2>
           {panel === "medication" && followUpPending && (
             <button type="button" className="link-button visit-secondary-action" onClick={() => openPanel("follow_up")}>
-              Review follow-up next <ArrowRight size={16} aria-hidden="true" />
+              {t("consultation.review.reviewFollowUpNext")} <ArrowRight size={16} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -186,15 +188,15 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
           <div className="visit-icon-label">
             <ClipboardCheck size={21} aria-hidden="true" />
             <div>
-              <p className="row-title">Needs your review</p>
-              <p className="row-meta">{[medicinePending && "Medicine", followUpPending && "Follow-up"].filter(Boolean).join(" · ")}</p>
+              <p className="row-title">{t("consultation.review.needsReview")}</p>
+              <p className="row-meta">{[medicinePending && t("consultation.review.medicine"), followUpPending && t("consultation.review.followUp")].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
           <button ref={reviewButton} type="button" className="button button-primary" onClick={() => {
             returnToReviewButton.current = true;
             openPanel(medicinePending ? "medication" : "follow_up");
           }}>
-            Review {reviewCount} {reviewCount === 1 ? "item" : "items"} <ArrowRight size={17} aria-hidden="true" />
+            {t("consultation.review.itemsCount", { count: reviewCount })} <ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -233,19 +235,20 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
 
       <details className="visit-disclosure visit-source" open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)}>
         <summary id="visit-source-toggle" className="visit-disclosure-summary">
-          <span className="visit-icon-label"><FileText size={18} aria-hidden="true" /> Transcript</span>
+          <span className="visit-icon-label"><FileText size={18} aria-hidden="true" /> {t("consultation.transcript.summary")}</span>
           <ChevronDown size={17} aria-hidden="true" />
         </summary>
         <div className="visit-disclosure-body">
           {!reviewingLatest && (
-            <button type="button" className="button button-ghost" onClick={() => setView(null)}>Back to latest revision</button>
+            <button type="button" className="button button-ghost" onClick={() => setView(null)}>{t("consultation.transcript.backLatest")}</button>
           )}
           <p className="row-meta">
-            {sourceLabel(draft)} · <span lang={LANG[draft.locale]}>{LOCALE_NAMES[draft.locale]}</span> · {retentionLabel(draft)}
+            {sourceLabel(draft, t)} · <span lang={LANG[draft.locale]}>{LOCALE_NAMES[draft.locale]}</span> · {retentionLabel(draft, t)}
           </p>
           <p className="row-meta">
-            Revision {shown.revision} of {latest.revision}
-            {shown.revision === 1 ? " · Original source" : ""} · Saved {formatTime(shown.savedAt)}
+            {shown.revision === 1
+              ? t("consultation.transcript.revisionOriginalLine", { shown: shown.revision, latest: latest.revision, time: formatTime(shown.savedAt, locale) })
+              : t("consultation.transcript.revisionLine", { shown: shown.revision, latest: latest.revision, time: formatTime(shown.savedAt, locale) })}
           </p>
 
           {edit ? (
@@ -253,7 +256,7 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
               {edit.map((s, i) => (
                 <li key={s.id} className="segment">
                   <label className="field-label" htmlFor={`speaker-${s.id}`}>
-                    Paragraph {i + 1} speaker
+                    {t("consultation.transcript.paragraphSpeaker", { number: i + 1 })}
                   </label>
                   <select
                     id={`speaker-${s.id}`}
@@ -263,12 +266,12 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
                   >
                     {SPEAKERS.map((sp) => (
                       <option key={sp} value={sp}>
-                        {sp === "unknown" ? "Unknown speaker" : sp === "doctor" ? "Doctor" : "Patient"}
+                        {sp === "unknown" ? t("consultation.speaker.unknown") : sp === "doctor" ? t("consultation.speaker.doctor") : t("consultation.speaker.patient")}
                       </option>
                     ))}
                   </select>
                   <label className="visually-hidden" htmlFor={`text-${s.id}`}>
-                    Paragraph {i + 1} text
+                    {t("consultation.transcript.paragraphText", { number: i + 1 })}
                   </label>
                   <textarea
                     id={`text-${s.id}`}
@@ -285,7 +288,7 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
             <ol className="segments">
               {shown.segments.map((s) => (
                 <li key={s.id} className="segment">
-                  <span className="segment-speaker">{speakerLabel(s)}</span>
+                  <span className="segment-speaker">{speakerLabel(s, t)}</span>
                   <p className="segment-text" lang={lang} data-segment-id={s.id}>
                     {s.text}
                   </p>
@@ -304,51 +307,42 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
             {edit ? (
               <>
                 <button type="button" className="button button-primary" onClick={() => void save()} disabled={sameSegments(edit, latest.segments)}>
-                  Save as revision {latest.revision + 1}
+                  {t("consultation.transcript.saveRevision", { number: latest.revision + 1 })}
                 </button>
                 <button type="button" className="button" onClick={() => setEdit(null)}>
-                  Cancel edit
+                  {t("consultation.transcript.cancelEdit")}
                 </button>
               </>
             ) : confirmDiscard ? (
               <>
                 <span className="hint" role="alert">
-                  Discard this transcript and all {latest.revision} revision{latest.revision === 1 ? "" : "s"}? This cannot be undone.
+                  {t("consultation.transcript.discardConfirm", { count: latest.revision })}
                 </span>
-                <button type="button" className="button" onClick={() => void discard()}>
-                  Discard
-                </button>
-                <button type="button" className="button" onClick={() => setConfirmDiscard(false)}>
-                  Keep it
-                </button>
+                <button type="button" className="button" onClick={() => void discard()}>{t("consultation.transcript.discard")}</button>
+                <button type="button" className="button" onClick={() => setConfirmDiscard(false)}>{t("consultation.transcript.keepIt")}</button>
               </>
             ) : (
               <>
                 {shown.revision === latest.revision && (
-                  <button type="button" className="button button-primary" onClick={() => setEdit(latest.segments.map((s) => ({ ...s })))}>
-                    Edit transcript
-                  </button>
+                  <button type="button" className="button button-primary" onClick={() => setEdit(latest.segments.map((s) => ({ ...s })))}>{t("consultation.transcript.editTranscript")}</button>
                 )}
                 {reviewingLatest && draft.retained && <button type="button" className="button" disabled={savingTask}
-                  onClick={() => void addSelectedTask()}>Add selected words to visit checklist</button>}
-                <button type="button" className="button" onClick={() => setConfirmDiscard(true)}>
-                  Discard transcript
-                </button>
+                  onClick={() => void addSelectedTask()}>{t("consultation.transcript.addSelected")}</button>}
+                <button type="button" className="button" onClick={() => setConfirmDiscard(true)}>{t("consultation.transcript.discardTranscript")}</button>
               </>
             )}
           </div>
           {taskMessage && reviewingLatest && !changingSource && <p className="hint" role="status">{taskMessage}</p>}
           {revs.length > 1 && !edit && (
             <details className="visit-disclosure visit-history">
-              <summary className="visit-disclosure-summary">Revision history <ChevronDown size={16} aria-hidden="true" /></summary>
+              <summary className="visit-disclosure-summary">{t("consultation.transcript.revisionHistory")} <ChevronDown size={16} aria-hidden="true" /></summary>
               <ul className="rows">
                 {[...revs].reverse().map((r) => (
                   <li key={r.revision} className="row">
                     <button type="button" className="link-button" aria-current={r.revision === shown.revision} onClick={() => setView(r.revision)}>
-                      Revision {r.revision}
-                      {r.revision === 1 ? " · Original" : ""}
+                      {r.revision === 1 ? t("consultation.transcript.revisionOriginal", { number: r.revision }) : t("consultation.transcript.revisionNumber", { number: r.revision })}
                     </button>
-                    <span className="row-meta">{formatTime(r.savedAt)}</span>
+                    <span className="row-meta">{formatTime(r.savedAt, locale)}</span>
                   </li>
                 ))}
               </ul>
@@ -359,10 +353,10 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
 
       {reviewingLatest && overview && !changingSource && (
         <details className="visit-disclosure visit-more">
-          <summary id="visit-more-toggle" className="visit-disclosure-summary">Add another item <ChevronDown size={16} aria-hidden="true" /></summary>
+          <summary id="visit-more-toggle" className="visit-disclosure-summary">{t("consultation.review.addAnother")} <ChevronDown size={16} aria-hidden="true" /></summary>
           <div className="actions visit-disclosure-body">
             {OTHER_ITEMS.map(([kind, label]) => (
-              <button id={`visit-open-${kind}`} key={kind} type="button" className="button" onClick={() => openPanel(kind)}>{label}</button>
+              <button id={`visit-open-${kind}`} key={kind} type="button" className="button" onClick={() => openPanel(kind)}>{t(label)}</button>
             ))}
           </div>
         </details>
