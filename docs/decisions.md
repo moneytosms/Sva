@@ -217,3 +217,7 @@ Review of #129 found that routing Ayu's playback element into a suspended `Audio
 Only the active profile's doses are scheduled, one notification per occurrence. Taken and Snooze open a confirm sheet instead of writing directly, which keeps preview then confirm and drops a confirm that arrives after a profile switch. When exact alarms are denied, reminders are scheduled inexact with a visible warning, so there is no settings prompt loop. Notification permission is requested at the first sync that has reminders to schedule. The manifest is unchanged because the plugin's own manifest declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` and the boot receiver; the merged manifest still needs a Gradle check.
 
 - 2026-12-11: Cited checklist details remain in English for 1.0; interface controls are localized. Translations of source-derived statements need separate review.
+
+## 2026-12-11: Store the Kerala seed inside the web app (#182)
+
+The places JSON and its schema live in `apps/web/content/places/` so the static import resolves within the web app's Turbopack root.

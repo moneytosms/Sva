@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 
+- Add a sourced Kerala facility directory with on-device filtering and optional distance sorting (#182).
 - Add cited hospital and claim checklists with local wallet matches (#170).
 - Offer consented Microsoft Azure photo reading when enabled, with dedicated wallet review spacing (#199).
 

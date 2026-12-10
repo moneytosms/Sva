@@ -113,11 +113,33 @@ const CITATION_URLS = new Set([
   "https://nha.gov.in/img/resources/English_FAQs_related_to_the_benefits_for_senior_citizens.pdf",
 ]);
 
-const disregardCitationAnchors = (html: string) => html.replace(/<a\s[^<>]*>/gi, (tag) => {
+// Exact reviewed destinations for the Kerala directory. Only the directory
+// route can use these in anchors, and opening one requires a user action.
+const PLACES_SOURCE_URLS = new Set([
+  "https://dhs.kerala.gov.in/wp-content/uploads/2025/10/DH.pdf",
+  "https://dhs.kerala.gov.in/wp-content/uploads/2025/10/GH.pdf",
+  "https://www.ksacs.kerala.gov.in/wp-content/uploads/2020/11/List-of-Government-Blood-Centers.pdf",
+  "https://gmctcr.kerala.gov.in/content?cid=31",
+]);
+
+const disregardCitationAnchors = (html: string, allowed: ReadonlySet<string>) => html.replace(/<a\s[^<>]*>/gi, (tag) => {
   const href = tag.match(/\shref="([^"]+)"/i);
   const rel = tag.match(/\srel="([^"]+)"/i)?.[1].split(/\s+/) ?? [];
-  if (!href || !CITATION_URLS.has(href[1]) || !rel.includes("noopener") || !rel.includes("noreferrer")) return tag;
+  if (!href || !allowed.has(href[1]) || !rel.includes("noopener") || !rel.includes("noreferrer")) return tag;
   return tag.replace(href[0], "");
+});
+
+it("permits only exact reviewed directory citations in user-opened anchors", () => {
+  const url = "https://dhs.kerala.gov.in/wp-content/uploads/2025/10/DH.pdf";
+  const anchor = `<a href="${url}" target="_blank" rel="noopener noreferrer">Source</a>`;
+  expect(disregardCitationAnchors(anchor, PLACES_SOURCE_URLS)).not.toContain("href=");
+  const blocked = [
+    anchor.replace(url, `${url}?other=1`),
+    anchor.replace("noopener noreferrer", "noopener"),
+    `<img src="${url}">`,
+    `<link rel="prefetch" href="${url}">`,
+  ];
+  for (const markup of blocked) expect(disregardCitationAnchors(markup, PLACES_SOURCE_URLS)).toBe(markup);
 });
 
 const OUT = join(WEB, "out");
@@ -134,13 +156,16 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
     for (const f of built) {
       const text = readFileSync(f, "utf-8");
       for (const [, url, host] of text.matchAll(/(https?:\/\/([A-Za-z0-9.-]+)[^"'\s\\<>`]*?)(?=["'\s\\<>`]|$)/g)) {
-        if (!CITATION_URLS.has(url)) hosts.set(host, relative(WEB, f));
+        if (!CITATION_URLS.has(url) && !PLACES_SOURCE_URLS.has(url)) hosts.set(host, relative(WEB, f));
       }
     }
     expect([...hosts.keys()].filter((h) => !(h in HOST_ALLOWLIST))).toEqual([]);
     for (const f of built) {
       const text = readFileSync(f, "utf-8");
-      const references = f === join(OUT, "checklists", "index.html") ? disregardCitationAnchors(text) : text;
+      const allowed = f === join(OUT, "checklists", "index.html") ? CITATION_URLS
+        : f === join(OUT, "help", "places", "index.html") ? PLACES_SOURCE_URLS
+        : null;
+      const references = allowed ? disregardCitationAnchors(text, allowed) : text;
       expect(references, f).not.toMatch(/(src|href)=["']?(https?:)?\/\/[^"'\s>]/);
       expect(text, f).not.toMatch(/url\(\s*["']?(https?:)?\/\//);
       expect(text, f).not.toMatch(/@import\s+(url\()?["']?(https?:)?\/\//);
