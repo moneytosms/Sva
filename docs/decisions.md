@@ -167,3 +167,9 @@ Caddy applies request body limits. Request rate limiting stays in the account se
 The image workflow checks out the exact revision of a successful `ci` push run on this repository's `main` and skips superseded revisions. The Compose production tag and the long and short commit tags are published using the GitHub token. A manual run on `main` validates builds without logging into GHCR. Publish and manual builds use separate cache scopes for each image.
 
 The privacy gate scans indexed text and reports filenames without matched values. It flags identifier formats as a repository hygiene check and accepts only synthetic `90000` and `00000` phone prefixes for Indian fixture numbers. The existing server CLI may log the count of promoted accounts.
+
+## 2026-12-10: VM backup and refresh boundaries (#113)
+
+- Image refresh fast-forwards the clean dedicated checkout and waits for Compose health before pruning. The environment file stays in `/etc/sva` and is passed explicitly to Compose.
+- A Postgres 18.7 client uses the configured database URL on the Compose network. The archive is encrypted before storage. Restores recreate the cluster-level `sva_app` role in a disposable, network-isolated Postgres instance so the dumped row-level policies can be restored.
+- The off-VM restore tool uses the operator's existing Azure CLI login only in `--latest` mode. The cost guard skips deallocation on unavailable, invalid, or non-USD usage data.

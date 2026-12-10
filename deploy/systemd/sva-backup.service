@@ -1,0 +1,12 @@
+[Unit]
+Description=Upload an encrypted Sva Postgres backup
+Wants=network-online.target
+Requires=docker.service
+After=network-online.target docker.service
+ConditionPathExists=/etc/sva/.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sva
+TimeoutStartSec=30min
+ExecStart=/opt/sva/deploy/scripts/backup.sh
