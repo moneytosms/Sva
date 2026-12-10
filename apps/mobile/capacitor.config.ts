@@ -6,6 +6,7 @@ const config: CapacitorConfig = {
   appName: "Sva",
   webDir: "www",
   server: { androidScheme: "https" },
+  plugins: { LocalNotifications: { smallIcon: "ic_stat_sva", iconColor: "#2E4A67" } },
 };
 
 export default config;
