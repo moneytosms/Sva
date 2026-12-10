@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed:admin": "tsx src/seed-cli.ts",
-    "demo:wa-nudge": "tsx scripts/whatsapp-demo-nudge.ts"
+    "demo:wa-nudge": "tsx scripts/whatsapp-demo-nudge.ts",
+    "push:test": "tsx scripts/push-test.ts"
   },
   "dependencies": {
     "@hono/node-server": "1.19.19",
