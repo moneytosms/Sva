@@ -79,6 +79,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ### Fixed
 - Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
 - Android app: the top bar no longer sits under the status bar, and status bar icons stay dark (#184).
+- Long Malayalam and Hindi labels wrap inside buttons, tabs and the sidebar instead of spilling over the page.
+- Android app: the launcher icon, splash screen and notification icon now use the `sva.` wordmark instead of the Capacitor defaults (#184).
 - Android app: reminders now reschedule as soon as a change is saved, and the Today footnote no longer says reminders only work while Sva is open (#185).
 - Android app: opening a page address such as `/medicines/` directly now shows that page instead of Today (#184).
 - Fix production PostgreSQL startup and remove privacy-check violations in WhatsApp test fixtures and demo CLI output (#206).
