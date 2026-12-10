@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 
+- Today widgets: Readings to take, Medicine left (refill countdown), Family circle, and Renewals (documents now take an optional "Valid until" date); all customizable.
 - Add a sourced Kerala facility directory with on-device filtering and optional distance sorting (#182).
 - Emergency card QR pairs each line with English when the card is in Malayalam or Hindi.
 - Customize Today: show, hide, reorder and place sections in columns, saved on the device; Emergency card shortcut back in the Today header.
@@ -73,6 +74,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 
 ### Changed
+- Android release APK now runs only from Actions > Android > Run workflow on main with a version input; tag pushes no longer trigger it (#186).
 - Log reading offers only the units each known reading uses (BP as upper/lower boxes, sugar mg/dL or mmol/L, weight kg or lb, pulse bpm, oxygen %), a thermometer slider with a °C/°F switch for temperature, and no duplicate preset when the plan already has that reading.
 
 - Ship only English UI strings in every page; Malayalam and Hindi load on first use (catalogs split into `messages/{en,ml,hi}/`, ADR 0012 amended). First-load JS per route drops by about 400 KB raw.

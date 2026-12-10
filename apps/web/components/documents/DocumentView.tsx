@@ -38,7 +38,7 @@ export function DocumentView({
   const t = useT();
   const { active, documents, plans, session: manager } = useProfiles();
   const [mode, setMode] = useState<Mode>("view");
-  const [fields, setFields] = useState<Fields>({ type: doc.type, docDate: doc.docDate ?? "", facility: doc.facility ?? "", notes: doc.notes ?? "" });
+  const [fields, setFields] = useState<Fields>({ type: doc.type, docDate: doc.docDate ?? "", validUntil: doc.validUntil ?? "", facility: doc.facility ?? "", notes: doc.notes ?? "" });
   const [focused, setFocused] = useState<{ box: OcrLine["box"]; quote?: string } | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,14 @@ export function DocumentView({
 
   const save = () =>
     run(
-      (pid) => documents.update(pid, doc.id, { type: fields.type ?? doc.type, docDate: clean(fields.docDate), facility: clean(fields.facility), notes: clean(fields.notes) }),
+      (pid) =>
+        documents.update(pid, doc.id, {
+          type: fields.type ?? doc.type,
+          docDate: clean(fields.docDate),
+          validUntil: clean(fields.validUntil),
+          facility: clean(fields.facility),
+          notes: clean(fields.notes),
+        }),
       "documents.error.save",
       onChanged,
     );

@@ -33,6 +33,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "documents.field.facility": { text: "ആശുപത്രി അല്ലെങ്കിൽ ക്ലിനിക്", reviewed: false },
   "documents.field.notes": { text: "കുറിപ്പുകൾ", reviewed: false },
   "documents.notesHint": { text: "പൂർണ്ണ ഐഡി നമ്പറുകൾ ടൈപ്പ് ചെയ്യരുത്", reviewed: false },
+  "documents.validUntil": { text: "സാധുതയുള്ള തീയതി", reviewed: false },
   "documents.typeRequired": { text: "സൂക്ഷിക്കാൻ ഇത് എന്താണെന്ന് തിരഞ്ഞെടുക്കുക.", reviewed: false },
   "documents.save": { text: "സൂക്ഷിക്കുക", reviewed: false },
   "documents.saving": { text: "സൂക്ഷിക്കുന്നു", reviewed: false },

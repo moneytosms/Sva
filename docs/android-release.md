@@ -46,14 +46,12 @@ apksigner verify --print-certs sva-1.0.0.apk
 
 ## 2. Cut a release
 
-```sh
-git switch main && git pull --ff-only origin main
-git tag v1.0.0 && git push origin v1.0.0
-```
+1. Actions > Android > Run workflow. Branch: `main`. Enter `version`, e.g. `1.0.0` (`MAJOR.MINOR.PATCH`, no `v`).
+2. Review the draft release it creates (tag `v<version>` on the dispatched commit), then publish it.
 
-Tags must be `vMAJOR.MINOR.PATCH`, each part below 100; anything else fails early. `versionCode = major*10000 + minor*100 + patch` (`v1.2.3` is 10203), so it only grows with the tag.
+Version parts must each be below 100; anything else fails early. `versionCode = major*10000 + minor*100 + patch` (`1.2.3` is 10203), so it only grows with the version. Tag pushes and normal pushes trigger no release.
 
-The `release` job builds, aligns, signs, verifies and creates a draft release with `sva-<version>.apk` and `sva-<version>.apk.sha256`. Open the draft, check the version, API origin in the run summary and checksum, then publish it. The job fails, producing nothing, if any secret or `SVA_API_ORIGIN` is missing.
+The `release` job builds, aligns, signs, verifies and creates a draft release with `sva-<version>.apk` and `sva-<version>.apk.sha256`. Open the draft, check the version, API origin in the run summary and checksum, then publish it. The job fails, producing nothing, if the branch is not `main`, the version is malformed, or any secret or `SVA_API_ORIGIN` is missing.
 
 Pull requests that touch `apps/mobile` or `apps/web` run `build-debug` instead: unsigned debug APK as the `sva-debug` artifact (7 days), no secrets.
 
