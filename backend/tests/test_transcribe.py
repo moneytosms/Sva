@@ -83,6 +83,36 @@ def test_transcript_contract_and_hint_not_reported_as_detection(service):
     assert upload(client, localeHint="en-IN").json()["localeDetected"] is None
 
 
+def encoded(fmt: str, codec: str) -> bytes:
+    import av
+    import numpy as np
+
+    output = io.BytesIO()
+    with av.open(output, "w", format=fmt) as container:
+        stream = container.add_stream(codec, rate=48_000)
+        stream.layout = "mono"
+        frame = av.AudioFrame.from_ndarray((np.random.default_rng(1).standard_normal((1, 1152 * 40)) * 3000).astype(np.int16), format="s16", layout="mono")
+        frame.sample_rate = 48_000
+        for packet in stream.encode(frame):
+            container.mux(packet)
+        for packet in stream.encode(None):
+            container.mux(packet)
+    return output.getvalue()
+
+
+@pytest.mark.parametrize(("fmt", "codec", "media"), [
+    ("mp3", "mp3", "audio/mpeg"),
+    ("mp3", "mp3", "audio/mp3"),
+    ("ogg", "libopus", "audio/opus"),
+    ("ogg", "libopus", "audio/ogg"),
+])
+def test_inbox_audio_types_are_decoded(service, fmt, codec, media):
+    client, _ = service
+    response = upload(client, encoded(fmt, codec), media)
+    assert response.status_code == 200, response.text
+    assert TranscribeResponse.model_validate(response.json()).segments
+
+
 @pytest.mark.parametrize(("overrides", "status", "code"), [
     ({"participantAttestation": False}, 403, "CONSENT_REQUIRED"),
     ({"processing": "cloud"}, 403, "CONSENT_REQUIRED"),

@@ -18,6 +18,7 @@ export const LABELS: Record<ExportStore, string> = {
   snoozes: "Snoozed reminders",
   observations: "Measurements you recorded",
   symptoms: "Symptoms you recorded",
+  inbox: "Voice note and message inbox",
 };
 
 // The preview is tied to the session it was built in. Switching profile starts a

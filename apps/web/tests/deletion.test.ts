@@ -13,6 +13,7 @@ import { NoteRepository } from "../lib/db/notes";
 import { ObservationRepository } from "../lib/db/observations";
 import { type MedicationPlan, PlanRepository } from "../lib/db/plans";
 import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { InboxRepository } from "../lib/db/inbox";
 import { SymptomRepository } from "../lib/db/symptoms";
 import { buildProposal, candidateRecord, EMPTY_FORM, evidenceFromSelection, type MedField, MED_FIELDS, type MedForm } from "../lib/plan/medication";
 import { buildNote, noteRecord } from "../lib/plan/note";
@@ -89,6 +90,7 @@ async function seed() {
   const doses = new DoseRepository(db);
   const observations = new ObservationRepository(db);
   const symptoms = new SymptomRepository(db);
+  const inbox = new InboxRepository(db, CLOCK);
   const ids: Record<string, { consultation: string; other: string; plan: MedicationPlan }> = {};
   for (const [pid, n] of [[A, "1"], [B, "2"]] as const) {
     await profiles.setActive(pid);
@@ -113,6 +115,7 @@ async function seed() {
     if (!obs.ok || sym.kind !== "draft") throw new Error("fixture");
     await observations.record({ activeProfileId: pid, draft: obs.draft, id: crypto.randomUUID(), now: NOW });
     await symptoms.record({ activeProfileId: pid, draft: sym.draft, id: crypto.randomUUID(), now: NOW });
+    await inbox.add(pid, { source: "text", text: "Review in two weeks.", locale: "en-IN", processingPlace: "device", externalRef: null });
     // A second kept consultation with nothing applied from it.
     const other = await consultations.create({ profileId: pid, source: "manual", fixtureId: null, locale: "en-IN", segments: [newSegment("Second visit.")] });
     ids[pid] = { consultation: draft.id, other: other.draft.id, plan };
@@ -169,6 +172,7 @@ describe("deletion scope (#28)", () => {
       snoozes: 1,
       observations: 1,
       symptoms: 1,
+      inbox: 1,
     });
     expect(p.notes).toBe(1);
     const mine = owned(before, A, [ids[A].consultation, ids[A].other]);
@@ -194,7 +198,7 @@ describe("delete one consultation", () => {
       expect(after[s].filter((r) => (r as { id?: string; consultationId?: string }).consultationId === cid || (r as { id?: string }).id === cid), s).toEqual([]);
     const cands = after.candidates.filter((r) => (r as { consultationId: string }).consultationId === cid);
     expect(cands.map((r) => (r as { state: string }).state)).toEqual(["applied"]);
-    for (const s of ["medicationPlans", "followUps", "measurementTasks", "doseReports", "reminderPrefs", "snoozes", "observations", "symptoms"] as const)
+    for (const s of ["medicationPlans", "followUps", "measurementTasks", "doseReports", "reminderPrefs", "snoozes", "observations", "symptoms", "inbox"] as const)
       expect(after[s], s).toEqual(before[s]);
     const plan = after.medicationPlans.find((r) => (r as MedicationPlan).consultationId === cid) as MedicationPlan;
     expect(plan.provenance.quotes.map((q) => q.quote)).toContain("metformin");
