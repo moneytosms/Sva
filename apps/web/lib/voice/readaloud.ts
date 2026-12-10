@@ -4,6 +4,8 @@
 // and the session. An edit (`sync` with a new key), Stop, or a session change
 // stops playback and drops late responses; the caption is kept but marked stale.
 import { Capabilities } from "@sva/contracts";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { createT } from "@/lib/i18n/t";
 import type { MedicationProposal } from "@/lib/plan/medication";
 import { type Readback, readback, type ReadbackLocale, tooLong } from "@/lib/plan/readback";
 import { apiUrl } from "@/lib/platform/api";
@@ -28,9 +30,7 @@ export type ReadAloudDeps = Pick<PlayerDeps, "fetch" | "createAudio" | "createUr
 
 export const IDLE: ReadAloudView = { state: "idle", caption: null, stale: false, note: "", message: "", voice: null };
 
-const NAMES: Record<ReadbackLocale, string> = { "en-IN": "English", "ml-IN": "Malayalam", "hi-IN": "Hindi" };
-const NO_VOICE = "Speech is unavailable right now. Read the text below.";
-const TOO_LONG = "This is too long to read aloud in one go. Read the text below.";
+const NAMES: Record<ReadbackLocale, MessageKey> = { "en-IN": "ayu.readaloud.lang.en", "ml-IN": "ayu.readaloud.lang.ml", "hi-IN": "ayu.readaloud.lang.hi" };
 
 export class ReadAloud {
   private readonly player: SpeechPlayer;
@@ -61,6 +61,7 @@ export class ReadAloud {
     const signal = AbortSignal.any([session.signal, ctl.signal]);
     const want = readback(p, locale, revision);
     this.key = want.key;
+    const t = createT(locale);
     this.set({ state: "loading", caption: null, stale: false, note: "", message: "", voice: null });
     let voices: readonly string[] | null;
     try {
@@ -69,11 +70,11 @@ export class ReadAloud {
       return;
     }
     if (token !== this.token || signal.aborted) return;
-    if (voices && voices.length === 0) return this.set({ state: "error", caption: want, message: NO_VOICE });
+    if (voices && voices.length === 0) return this.set({ state: "error", caption: want, message: t("ayu.readaloud.noVoice") });
     const english = voices !== null && locale !== "en-IN" && !voices.includes(locale) && voices.includes("en-IN");
     const said = english ? readback(p, "en-IN", revision) : want;
-    const note = english ? `${NAMES[locale]} voice is not available here. Reading in English.` : "";
-    if (tooLong(said)) return this.set({ state: "error", caption: said, note, message: TOO_LONG });
+    const note = english ? t("ayu.readaloud.fallback", { language: t(NAMES[locale]) }) : "";
+    if (tooLong(said)) return this.set({ state: "error", caption: said, note, message: t("ayu.readaloud.tooLong") });
     this.set({ caption: said, note });
     await this.player.speak(said.text, said.locale, signal);
   }

@@ -10,7 +10,7 @@ import type { DoseRepository } from "@/lib/db/doses";
 import type { FollowUp, MeasurementTask, MedicationPlan, PlanRepository } from "@/lib/db/plans";
 import { localDateIn } from "@/lib/plan/dates";
 import { fmtQty } from "@/lib/plan/format";
-import { type ReadbackLocale, TEMPLATES } from "@/lib/plan/readback";
+import { type ReadbackLocale, readbackTemplate } from "@/lib/plan/readback";
 import { type DoseReport, type DoseSnooze, type DoseState, localTimeIn, type Occurrence, todaysOccurrences } from "@/lib/plan/occurrences";
 
 export const MAX_SPOKEN_CHARS = 500;
@@ -325,7 +325,7 @@ const spoken = (caption: string, short: string) => (caption.length <= MAX_SPOKEN
 function doseLine(o: Occurrence, p: MedicationPlan, timeZone: string, locale: ReadbackLocale): DoseLine {
   const w = WORDS[locale];
   const medicine = `${p.nameRaw}${p.strength ? ` ${fmtQty(p.strength)}` : ""}, ${fmtQty(p.dose)}`;
-  const meal = o.mealTiming ? TEMPLATES[locale].meal(o.mealTiming).toLowerCase() : "";
+  const meal = o.mealTiming ? readbackTemplate(locale).meal(o.mealTiming).toLowerCase() : "";
   const when = o.medicalTime ? w.at(o.medicalTime) : `${meal}, ${w.reminder(o.reminderTime)}`;
   const state = o.state === "snoozed" && o.snoozedUntil ? w.snoozedUntil(localTimeIn(new Date(o.snoozedUntil), timeZone)) : w.state[o.state];
   return { id: o.id, medicine, when, state };
@@ -439,7 +439,7 @@ export function pickConsultation(text: string, options: Consult[], ordinals: boo
 
 function verifiedOf(r: Records, id: string, locale: ReadbackLocale): VerifiedItem[] {
   const w = WORDS[locale];
-  const tm = TEMPLATES[locale];
+  const tm = readbackTemplate(locale);
   const own = <T extends { profileId: string; consultationId: string }>(xs: T[]) => xs.filter((x) => x.profileId === r.profileId && x.consultationId === id);
   const meds = own(r.plans)
     .filter((p) => p.status === "active")
