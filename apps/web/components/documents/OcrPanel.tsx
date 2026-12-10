@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
-import type { OcrResult, StoredDocument } from "@/lib/db/documents";
+import type { StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { ShortLocale } from "@/lib/i18n/types";
@@ -19,16 +19,17 @@ function lineLanguage(text: string) {
   if (/[A-Za-z]/.test(text)) return "en";
 }
 
-export function OcrPanel({ doc, session, url, imageAlt }: {
+export function OcrPanel({ doc, session, url, imageAlt, renderFields }: {
   doc: StoredDocument;
   session: Session;
   url: string | null;
   imageAlt: string;
+  renderFields: (saved: StoredDocument) => ReactNode;
 }) {
   const t = useT();
   const { active, documents, session: manager } = useProfiles();
   const [language, setLanguage] = useState<ShortLocale>(active?.locale === "ml-IN" ? "ml" : active?.locale === "hi-IN" ? "hi" : "en");
-  const [saved, setSaved] = useState<{ ocr: OcrResult | null } | null>(null);
+  const [saved, setSaved] = useState<StoredDocument | null>(null);
   const [phase, setPhase] = useState<"reading" | "saving" | null>(null);
   const [notice, setNotice] = useState<MessageKey | null>(null);
   const [skippedLines, setSkippedLines] = useState(0);
@@ -86,10 +87,10 @@ export function OcrPanel({ doc, session, url, imageAlt }: {
     setPhase("saving");
     setNotice(null);
     try {
-      await manager.commit(session, (pid) => documents.clearOcr(pid, doc.id));
+      const updated = await manager.commit(session, (pid) => documents.clearOcr(pid, doc.id));
       setSelected(null);
       setSkippedLines(0);
-      setSaved({ ocr: null });
+      setSaved(updated);
     } catch {
       if (manager.isCurrent(session)) setNotice("ocr.removeError");
     } finally {
@@ -97,7 +98,7 @@ export function OcrPanel({ doc, session, url, imageAlt }: {
     }
   }
 
-  return (
+  const photoAndText = (
     <section className="form" aria-label={t("ocr.title")} style={{ minWidth: 0, gridTemplateColumns: "minmax(0, 1fr)" }}>
       {isPhoto && url && (
         <div ref={photo} style={{ position: "relative", justifySelf: "center", width: "fit-content", maxWidth: "100%" }}>
@@ -179,5 +180,11 @@ export function OcrPanel({ doc, session, url, imageAlt }: {
         </>
       )}
     </section>
+  );
+  return (
+    <>
+      {photoAndText}
+      {saved && renderFields(saved)}
+    </>
   );
 }
