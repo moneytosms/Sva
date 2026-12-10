@@ -21,6 +21,7 @@ import {
 import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { askAyu, checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { isUrgent } from "@/lib/plan/urgent";
+import { prerenderedFor } from "@/lib/voice/phrases";
 import { type PlayerState, SpeechPlayer, VOICE_LABEL, type Voice } from "@/lib/voice/player";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, ConsultationRecorder, type Failure } from "@/lib/voice/recorder";
 import { useT } from "@/lib/i18n/context";
@@ -144,6 +145,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
           wasPlaying.current = state === "playing";
           setPlaying({ state, message: message ?? "" });
         },
+        lookup: prerenderedFor,
         // Only a real element can feed the meter; the device voice reports null, so Ayu holds the static pose.
         onAudioElement: (el) => setAudioEl(typeof HTMLAudioElement !== "undefined" && el instanceof HTMLAudioElement ? el : null),
         speechHeaders: cloudSpeechHeaders,
