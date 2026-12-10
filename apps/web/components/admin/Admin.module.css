@@ -95,8 +95,8 @@
   font: inherit;
   color: var(--sva-ink);
   background: var(--sva-surface);
-  border: 1px solid var(--sva-hairline);
-  border-radius: 8px;
+  border: 1px solid var(--sva-control-border);
+  border-radius: var(--sva-radius);
   box-sizing: border-box;
 }
 
@@ -113,15 +113,102 @@
   cursor: pointer;
 }
 
+/* A native checkbox drawn as a switch, so keyboard, label and screen reader behaviour stay native. */
 .switchInput {
+  appearance: none;
+  position: relative;
   width: 44px;
-  height: 24px;
+  height: 26px;
   margin: 0;
   flex: none;
-  accent-color: var(--sva-ok);
+  border-radius: 999px;
+  background: var(--sva-control-border);
   cursor: pointer;
+  transition: background var(--sva-dur-fast) ease;
+}
+
+.switchInput::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--sva-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform var(--sva-dur-fast) ease;
+}
+
+.switchInput:checked {
+  background: var(--sva-primary);
+}
+
+.switchInput:checked::before {
+  transform: translateX(18px);
+}
+
+.switchInput:focus-visible {
+  outline: 2px solid var(--sva-primary);
+  outline-offset: 2px;
 }
 
 .switchInput:disabled {
+  opacity: 0.6;
   cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchInput,
+  .switchInput::before {
+    transition: none;
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.grid > :global(.card.glass) {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Two columns on wide screens; the tables keep the full width. */
+@media (min-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.tiles {
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  padding: 10px 12px;
+  border: 1px solid var(--sva-hairline);
+  border-radius: var(--sva-radius);
+  background: var(--sva-surface);
+}
+
+.tile dt {
+  color: var(--sva-muted);
+  font-size: 0.85rem;
+}
+
+.tile dd {
+  margin: 2px 0 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

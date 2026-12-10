@@ -13,6 +13,7 @@ export const en = {
     "Account sign-in runs on the Sva server. Your health records stay on this device.",
   "account.signedIn.asEmail": "Signed in as {email}",
   "account.signedIn.admin": "Admin",
+  "account.signedIn.adminConsole": "Open admin console",
   "account.signedIn.signOut": "Sign out",
   "account.signedIn.signingOut": "Signing out",
   "account.delete.start": "Delete my server account",
