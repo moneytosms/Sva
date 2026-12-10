@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "hospital-admission",
+  "version": "1.0",
+  "title": "Hospital admission",
+  "summary": "For planned or emergency visits.",
+  "lastVerified": "2026-12-11",
+  "caveat": "Requirements vary by hospital. Check with the hospital admission desk.",
+  "sources": [
+    {
+      "id": "hospital",
+      "title": "Sir Ganga Ram Hospital: admission documents",
+      "url": "https://sgrh.com/en/admission-documents",
+      "accessed": "2026-12-11"
+    }
+  ],
+  "items": [
+    {
+      "id": "id",
+      "label": "Identification",
+      "detail": "Bring identification for the patient and policyholder if applicable.",
+      "walletDocType": "id_card",
+      "sourceIds": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "prescriptions",
+      "label": "Prescriptions",
+      "detail": "Bring existing prescriptions or admission papers.",
+      "walletDocType": "prescription",
+      "sourceIds": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "reports",
+      "label": "Investigation reports",
+      "detail": "Bring relevant test results and scans.",
+      "walletDocType": "lab_report",
+      "sourceIds": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "discharge",
+      "label": "Previous discharge summaries",
+      "detail": "Bring relevant records from earlier hospital stays.",
+      "walletDocType": "discharge_summary",
+      "sourceIds": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "card",
+      "label": "Insurance or scheme card",
+      "detail": "Bring your card if you have one.",
+      "walletDocType": "insurance_card",
+      "sourceIds": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "Emergency contact",
+      "detail": "Keep a family member or attendant contact handy.",
+      "walletDocType": null,
+      "sourceIds": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "medicines",
+      "label": "Current medicine list",
+      "detail": "Bring a list of medicines currently taken.",
+      "walletDocType": null,
+      "sourceIds": [
+        "hospital"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+/* Screen look of the medical ID. Print falls back to the global .emergency-* rules; only the hero needs print sizes. */
+.readIconBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--sva-rule);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--sva-primary);
+  cursor: pointer;
+  transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
+}
+
+.readIconBtn:hover:not(:disabled) {
+  background: var(--sva-primary-soft);
+  border-color: var(--sva-primary);
+}
+
+.readIconBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--sva-hairline);
+}
+
+.heroName {
+  display: grid;
+  flex: 1 1 200px;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.heroLabel {
+  margin: 0;
+}
+
+.nameValue {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--sva-ink);
+  overflow-wrap: anywhere;
+}
+
+.blood {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 104px;
+  padding: 10px 16px;
+  border: 2px solid var(--sva-danger);
+  border-radius: 14px;
+  background: var(--sva-danger-soft);
+  color: var(--sva-danger);
+}
+
+.bloodLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bloodValue {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  margin: 0;
+  padding: 16px;
+}
+
+.details {
+  margin: 0;
+}
+
+@media screen {
+  .card.card {
+    border: 1px solid var(--sva-rule);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 2px 14px -6px rgba(23, 43, 64, 0.1);
+    overflow: hidden;
+  }
+
+  .banner.banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 12px 16px;
+    border-top: 4px solid var(--sva-danger);
+    border-bottom: 1px solid var(--sva-hairline);
+    background: linear-gradient(180deg, rgba(176, 58, 62, 0.06), rgba(255, 255, 255, 0));
+    color: var(--sva-ink);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--sva-danger);
+  }
+
+  .cardTitle.cardTitle {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--sva-muted);
+  }
+
+  .details.details {
+    display: grid;
+    /* One row per line: the global two-column grid would put the term/value/play row layout below into half the width. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    container-type: inline-size;
+    padding: 6px 16px 10px;
+  }
+
+  .details > .detailRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "term play"
+      "value play";
+    align-items: center;
+    gap: 2px 12px;
+    padding: 11px 0;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--sva-hairline);
+    overflow-wrap: anywhere;
+  }
+
+  .details > .detailRow:last-child {
+    border-bottom: 0;
+  }
+
+  .detailTerm {
+    grid-area: term;
+    margin: 0;
+  }
+
+  .details > .detailRow > .detailValue {
+    grid-area: value;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .details > .detailRow > .detailPlay {
+    grid-area: play;
+    margin: 0;
+    justify-self: end;
+  }
+
+  /* Container, not viewport: the card also renders in the editor's narrow live preview. */
+  @container (min-width: 520px) {
+    .details > .detailRow {
+      grid-template-columns: minmax(110px, 34%) minmax(0, 1fr) auto;
+      grid-template-areas: "term value play";
+      gap: 6px 12px;
+      padding: 10px 0;
+    }
+  }
+}
+
+@media print {
+  .hero {
+    gap: 6pt 10pt;
+    padding: 8pt;
+  }
+
+  .nameValue {
+    font-size: 16pt;
+  }
+
+  .bloodValue {
+    font-size: 22pt;
+  }
+
+  .blood {
+    min-width: 0;
+    padding: 4pt 10pt;
+    border-width: 1.5pt;
+  }
+
+  :global(.print-wallet) .hero {
+    gap: 3pt 6pt;
+    padding: 3pt 6pt;
+  }
+
+  :global(.print-wallet) .nameValue {
+    font-size: 10pt;
+  }
+
+  :global(.print-wallet) .bloodValue {
+    font-size: 13pt;
+  }
+
+  :global(.print-wallet) .bloodLabel {
+    font-size: 6pt;
+  }
+
+  :global(.print-wallet) .blood {
+    padding: 2pt 6pt;
+  }
+}

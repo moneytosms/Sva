@@ -12,6 +12,7 @@ import { circleErrorKey, isShortCode, parseJoinHash } from "@/lib/circle/invite"
 import { useLocale, useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { StaleSessionError } from "@/lib/session/session";
+import styles from "./Circle.module.css";
 import { SCOPE_KEY } from "./ScopeToggles";
 
 export function JoinHeader() {
@@ -100,24 +101,19 @@ export function JoinScreen() {
   } else {
     body = (
       <form className="card glass" onSubmit={join}>
-        <p className="hint">{t("circle.join.intro")}</p>
         <div className="field">
           <label className="field-label" htmlFor="join-code">
             {t("circle.join.codeLabel")}
           </label>
           <input
             id="join-code"
-            className="input"
+            className={`input ${styles.joinCode}`}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
             value={code}
-            aria-describedby="join-code-hint"
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
           />
-          <p id="join-code-hint" className="hint">
-            {t("circle.join.codeHint")}
-          </p>
         </div>
         {error && (
           <p className="notice" role="alert">
@@ -133,5 +129,5 @@ export function JoinScreen() {
     );
   }
 
-  return body;
+  return <div className={styles.stack}>{body}</div>;
 }

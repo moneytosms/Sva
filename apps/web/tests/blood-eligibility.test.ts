@@ -20,7 +20,7 @@ import {
 import { BLOOD_HUB_ITEMS } from "@/lib/blood/hub";
 import { BLOOD_POINTERS } from "@/lib/blood/pointers";
 import { ResultCard, resultLines } from "@/components/blood/EligibilityCheck";
-import { MESSAGES } from "@/lib/i18n/messages";
+import { MESSAGES } from "@/lib/i18n/all";
 import { blood } from "@/lib/i18n/messages/blood";
 import { createT } from "@/lib/i18n/t";
 import type { TranslatedMessageValue } from "@/lib/i18n/types";

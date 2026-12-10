@@ -3,7 +3,7 @@ FROM node:22.20.0-bookworm-slim AS build
 WORKDIR /src/apps/web
 COPY contracts/ts /src/contracts/ts
 COPY apps/web/package.json apps/web/package-lock.json apps/web/.npmrc ./
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund --prefer-offline
 
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY apps/web ./

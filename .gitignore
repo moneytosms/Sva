@@ -19,3 +19,7 @@ bench/human/
 
 apps/web/playwright-report/
 apps/web/test-results/
+
+# Generated OCR worker and model files
+/apps/web/public/ocr/*
+!/apps/web/public/ocr/README.md

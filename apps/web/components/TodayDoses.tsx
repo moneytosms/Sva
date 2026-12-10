@@ -9,9 +9,10 @@ import type { MedicationPlan } from "@/lib/db/plans";
 import { SnoozeRejected, type SnoozeMinutes } from "@/lib/db/snoozes";
 import { fmtDateLong } from "@/lib/plan/dates";
 import { fmtMeal, fmtQty } from "@/lib/plan/format";
+import { isNative } from "@/lib/platform/runtime";
 import { DUE_WINDOW_MIN, type DoseSnooze, type DoseState, earlierVersionReport, localTimeIn, type Occurrence, todaysOccurrences } from "@/lib/plan/occurrences";
 import { snoozeChoices, snoozeEnd } from "@/lib/plan/snooze";
-import { nextDose, todayState } from "@/lib/plan/today";
+import { todayState } from "@/lib/plan/today";
 import { type Session, StaleSessionError } from "@/lib/session/session";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -88,17 +89,25 @@ export function TodayDoses() {
     return { profileId: active.id, plans: p, reports: r, prefs, snoozes };
   }, [plans, doses, active]);
 
-  // Reload stored data whenever the clock ticks (open, foreground, timer).
+  // Load stored data on open, dependency change, and foreground return; the 30 s clock tick updates `now` in memory only.
   useEffect(() => {
     let live = true;
-    load().then(
-      (d) => live && d && setData(d),
-      () => live && setError(t("today.dose.loadError")),
-    );
+    const refresh = () => {
+      load().then(
+        (d) => live && d && setData(d),
+        () => live && setError(t("today.dose.loadError")),
+      );
+    };
+    refresh();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       live = false;
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [load, now, t]);
+  }, [load, t]);
 
   if (!active || !data || data.profileId !== active.id) return null;
   if (data.plans.length === 0)
@@ -106,7 +115,6 @@ export function TodayDoses() {
       <div className="empty-state">
         <AyuAvatar state="sleeping" size={88} />
         <span className="row-title">{t("today.dose.noPlanTitle")}</span>
-        <span>{t("today.dose.noPlanBody")}</span>
         <Link href="/consultation" className="button button-primary">
           <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("today.dose.startConsultation")}
@@ -195,30 +203,27 @@ export function TodayDoses() {
     o.medicalTime
       ? t("today.dose.atMedical", { time: o.medicalTime })
       : fmtMeal(o.mealTiming, t);
-  const next = nextDose(occ);
-  const nextPlan = next ? byId.get(next.planId) : undefined;
   const dayState = todayState({ activePlans: data.plans.length, occurrences: occ });
+  const openAskAyu = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("sva:open-ask-ayu"));
+    }
+    if (typeof document !== "undefined") {
+      const trigger = document.querySelector<HTMLButtonElement>('button[aria-controls="ayu-sheet"]:not(:disabled)');
+      if (trigger && trigger.getAttribute("aria-expanded") !== "true") {
+        trigger.click();
+      }
+    }
+  };
   const askAyu = (
-    <Link href="/consultation" className="button button-glass button-small">
+    <button type="button" className="button button-glass button-small" onClick={openAskAyu}>
       {t("today.empty.askAyu")}
-    </Link>
+    </button>
   );
 
   return (
     <>
       <h3 className="section-heading">{t("today.dose.heading")}</h3>
-      {next && nextPlan && (
-        <div className="next-dose">
-          <span className="row-meta">{t("today.next.heading")}</span>
-          <span className="row-title">
-            {nextPlan.nameRaw}
-            {nextPlan.strength ? ` ${fmtQty(nextPlan.strength)}` : ""}
-          </span>
-          <span className="row-meta">
-            {[fmtQty(nextPlan.dose), next.mealTiming && !next.medicalTime ? t("today.next.mealReminder", { meal: fmtMeal(next.mealTiming, t) ?? "", time: next.reminderTime }) : next.medicalTime ? t("today.dose.atMedical", { time: next.medicalTime }) : t("today.next.reminder", { time: next.reminderTime })].filter(Boolean).join(" · ")}
-          </span>
-        </div>
-      )}
       {dayState === "all_reported" && (
         <>
           <p className="empty">{t("today.empty.allReported")}</p>
@@ -268,11 +273,6 @@ export function TodayDoses() {
                     : t("today.dose.reminderLine", {
                         meal: fmtMeal(o.mealTiming, t) ?? "",
                         time: o.reminderTime ?? "",
-                        choice: t(
-                          o.reminderChosen
-                            ? "today.dose.yourChoice"
-                            : "today.dose.defaultChange",
-                        ),
                       })}
                 </span>
                 <div className="dose-actions">
@@ -546,9 +546,12 @@ export function TodayDoses() {
           {notice}
         </p>
       )}
-      <p className="hint fine-print">
-        {t("today.dose.fine", { hours: DUE_WINDOW_MIN / 60 })}
-      </p>
+      <details className="dose-fine-details">
+        <summary className="hint">{t("today.dose.howItWorks")}</summary>
+        <p className="hint fine-print">
+          {t(isNative() ? "today.dose.fineNative" : "today.dose.fine", { hours: DUE_WINDOW_MIN / 60 })}
+        </p>
+      </details>
     </>
   );
 }

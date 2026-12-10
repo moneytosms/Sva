@@ -83,7 +83,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
   const t = useT();
-  const [id] = useState(() => crypto.randomUUID());
+  const [id, setId] = useState(() => crypto.randomUUID());
   const [form, setForm] = useState<MedForm>(EMPTY_FORM);
   const [evidence, setEvidence] = useState<Partial<Record<MedField, Evidence>>>({});
   const [method, setMethod] = useState<Method | "">("");
@@ -94,10 +94,11 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const [hint, setHint] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [editingFields, setEditingFields] = useState(false);
+  const [editingFields, setEditingFields] = useState(true);
   // Version stored for this candidate once applied; a correction saves the next version.
   const [applied, setApplied] = useState<number | null>(null);
   const [correcting, setCorrecting] = useState(false);
+  const [appliedSuggestionIds, setAppliedSuggestionIds] = useState<Set<string>>(() => new Set());
   // Suggestions from the transcript (#13): values and evidence only, never a method or checks.
   const [extracted, setExtracted] = useState<{ revision: number; result: Checked } | null>(null);
   const found = extracted?.revision === transcript.revision ? extracted.result : null;
@@ -136,12 +137,18 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   };
 
   const fill = (sug: Suggestion | null) => {
-    setForm(sug?.form ?? EMPTY_FORM);
+    const nextForm = sug?.form ?? EMPTY_FORM;
+    setForm(nextForm);
     setEvidence(sug?.evidence ?? {});
     setMethod("");
     setAttested(new Set());
     setResult(null);
     setFilled(sug);
+    const needsInput = !nextForm.name.trim() || !nextForm.doseValue.trim() || !nextForm.doseUnit.trim()
+      || !nextForm.frequency || (nextForm.frequency === "weekly" && !nextForm.weekday)
+      || (!nextForm.times.trim() && (!nextForm.mealRelation || !nextForm.meal))
+      || (sug?.ambiguous.length ?? 0) > 0;
+    if (needsInput) setEditingFields(true);
   };
   const suggest = async (automatic: boolean) => {
     if (automatic && (edits.current || applied !== null || reviewedRevision.current === transcript.revision
@@ -207,8 +214,28 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const reviewing = applied === null || correcting;
   const onStep = (n: number) => !reviewing || step === n;
   const segs = new Map(transcript.segments.map((s) => [s.id, s]));
-  const pending = !!found?.suggestions.length && (applied === null || correcting);
+  const suggestions = found?.suggestions ?? [];
+  const currentSuggestionIndex = filled ? suggestions.findIndex((s) => s.id === filled.id) : -1;
+  const orderedSuggestions = currentSuggestionIndex >= 0
+    ? [...suggestions.slice(currentSuggestionIndex + 1), ...suggestions.slice(0, currentSuggestionIndex)]
+    : suggestions;
+  const nextSuggestion = suggestions.length > 1
+    ? (orderedSuggestions.find((s) => !appliedSuggestionIds.has(s.id)) ?? null)
+    : null;
+  const remainingSuggestions = suggestions.filter((s) => !appliedSuggestionIds.has(s.id)).length;
+  const pending = (suggestions.length > 0 && remainingSuggestions > 0) || (!!found?.suggestions.length && (applied === null || correcting));
   useEffect(() => onPendingChange(transcript.revision, pending), [onPendingChange, transcript.revision, pending]);
+
+  const reviewNextSuggestion = (next: Suggestion) => {
+    edits.current++;
+    setId(crypto.randomUUID());
+    setApplied(null);
+    setCorrecting(false);
+    setStep(0);
+    setEditingFields(true);
+    setSaveError(null);
+    fill(next);
+  };
 
   // A correction needs a new method and a new check of every field.
   const startCorrection = () => {
@@ -237,6 +264,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
       if (!r.created) setResult(t("receipt.common.alreadySaved"));
       else if (prev) setResult(t("receipt.med.version", { version, prev }));
       else setResult(t("receipt.med.added", { name: active.displayName }));
+      if (filled?.id) setAppliedSuggestionIds((prevIds) => new Set(prevIds).add(filled.id));
       setApplied(version);
       setCorrecting(false);
     } catch (e) {
@@ -350,6 +378,11 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
                       {sug.form.name || t("receipt.med.unnamed", { n: i + 1 })}
                     </button>
                   ))}
+                  {nextSuggestion && filled && (
+                    <button type="button" className="button button-glass" onClick={() => reviewNextSuggestion(nextSuggestion)}>
+                      {t("receipt.med.reviewNext")}
+                    </button>
+                  )}
                 </div>
               )}
               {found.skipped.length > 0 && (
@@ -587,6 +620,16 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
             </p>
           )}
           <div className="actions">
+            {applied !== null && !correcting && nextSuggestion && (
+              <button
+                type="button"
+                className="button button-primary"
+                disabled={busy}
+                onClick={() => reviewNextSuggestion(nextSuggestion)}
+              >
+                {t("receipt.med.reviewNext")}
+              </button>
+            )}
             {applied !== null && !correcting && (
               <button
                 type="button"

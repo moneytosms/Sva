@@ -85,6 +85,7 @@ describe("captions for spoken output (static)", () => {
     expect(players.map((s) => s.file).sort()).toEqual([
       "components/AyuWelcome.tsx",
       "components/ayu/AskAyu.tsx",
+      "components/blood/EligibilityCheck.tsx",
       "components/consultation/VisitQuestions.tsx",
       "components/receipt/ReadAloud.tsx",
     ]);
@@ -168,7 +169,7 @@ describe("skip link and focus return (static, #70)", () => {
     for (const f of [...dialogs, "components/DeleteData.tsx", "components/ExportProfile.tsx"]) expect(SOURCES.find((s) => s.file === f)!.text, f).toMatch(/useReturnFocus\(/);
     // Every other sheet is the shared Sheet, which restores focus itself.
     const sheets = SOURCES.filter((s) => /<Sheet\b/.test(s.text));
-    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/circle/InviteSheet.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/native/DoseActionSheet.tsx", "components/ui/HelpSheet.tsx"]);
+    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/TodayMeasurements.tsx", "components/circle/InviteSheet.tsx", "components/consultation/ConsultationWorkspace.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/inbox/InboxView.tsx", "components/native/DoseActionSheet.tsx", "components/readings/ReadingsView.tsx", "components/shell/ProfileSwitcherSheet.tsx", "components/today/TodayCustomizer.tsx", "components/today/TodayQuickActions.tsx", "components/ui/HelpSheet.tsx"]);
     for (const s of sheets) expect(s.text, s.file).toMatch(/import \{[^}]*\bSheet\b[^}]*\} from "(?:\.\/ui\/Sheet|\.\/Sheet|\.\.\/ui\/Sheet|@\/components\/ui\/Sheet)"/);
   });
 });

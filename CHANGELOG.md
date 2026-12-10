@@ -5,6 +5,19 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- `/blood` hub with an on-device blood donor eligibility self-check cited to NSBC 2022 Annexure 4, never-pay notice and official pointers (#172).
+
+- Today widgets: Readings to take, Medicine left (refill countdown), Family circle, and Renewals (documents now take an optional "Valid until" date); all customizable.
+- Add a sourced Kerala facility directory with on-device filtering and optional distance sorting (#182).
+- Emergency card QR pairs each line with English when the card is in Malayalam or Hindi.
+- Customize Today: show, hide, reorder and place sections in columns, saved on the device; Emergency card shortcut back in the Today header.
+- Add cited hospital and claim checklists with local wallet matches (#170).
+- Offer consented Microsoft Azure photo reading when enabled, with dedicated wallet review spacing (#199).
+
+- Review medicine suggestions from prescription photos with highlighted evidence and written-prescription verification (#168).
+- Confirm bill details in the wallet and see yearly spending by payer (#169).
+
+- Read and highlight printed English, Malayalam and Hindi text in wallet photos on this device (#166).
 - WhatsApp share links (`waLink`, `WhatsAppShareButton`) and an optional, off-by-default Cloud API demo channel sending a content-free template to at most 5 allowlisted testers (#161).
 - Native exact dose reminders on Android: 7-day rolling window, generic lock-screen text, and Taken or Snooze actions that open a confirm sheet before anything is recorded (#185).
 - Playwright e2e specs for onboarding, consultation verification and the caregiver link, with a CI `e2e` job against the compose stack (#163).
@@ -62,6 +75,17 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 
 ### Changed
+- Android release APK now runs only from Actions > Android > Run workflow on main with a version input; tag pushes no longer trigger it (#186).
+- Log reading offers only the units each known reading uses (BP as upper/lower boxes, sugar mg/dL or mmol/L, weight kg or lb, pulse bpm, oxygen %), a thermometer slider with a °C/°F switch for temperature, and no duplicate preset when the plan already has that reading.
+
+- Ship only English UI strings in every page; Malayalam and Hindi load on first use (catalogs split into `messages/{en,ml,hi}/`, ADR 0012 amended). First-load JS per route drops by about 400 KB raw.
+- Whole-app UI pass: Today as a configurable two-column dashboard, Records as a no-scroll tile hub with live counts, a stepped Emergency card editor with a live preview and a slim card toolbar, single-panel Readings, card-style Medicines, Upcoming-first Visits, sticky add bars on Documents and Inbox, consultation progress steps, sectioned Settings, and one Share menu for invites.
+- Remove secondary subtext and "sample data"/"fictional" labels across the app; safety, consent and processing-place copy stays.
+- Docker web build excludes Android output from its context and caches npm downloads.
+- Overhauled Emergency Card into an Apple Health Medical ID layout with a single `Share & Print` menu and clean empty state, restored the clean 4-item sidebar with a `FolderHeart` icon for Records, added a `TodayReadingsChart` sparkline on Today, and seeded rich synthetic sample records for both Meera and Arjun (`demoSeed.ts`).
+- Optimized static assets and bundle load (`copy-vad-assets.mjs` 90M to 17M, `fetch-ocr-assets.mjs` 25M to 12M, lazy-loaded `AskAyu`/`ProfileSwitcherSheet`/`CardScreen`/`DoseActionSheet`/`ReminderSync`, memoized `ProfileProvider`, cached `sw.js` shell lookup, stopped 30s IDB polling in `TodayDoses`, added `optimizePackageImports` + `browserslist`), fixed mobile tap highlights/selection, renamed History to Records, and overhauled desktop layouts and entry flows across Emergency Card, Today, Medicines, Visits, Readings, Consultation, Documents, Inbox, Care Circle, Settings, Install, and Summary.
+- Simplified Today quick actions into sheets, added a 1-tap profile switcher and mobile `Ask Ayu` pill in `AppShell`, added session turn history and listening/speaking indicators to `AskAyu`, and added calm skeleton loading placeholders to `Onboarding`.
+- Simplified Talk to Ayu (`AskAyu`) into a centered live-voice layout with an anchored bottom control dock, icon-tucked secondary actions, and matching `sva.` web app icons.
 
 - `DESIGN.md`: updated to 1.0 early-access contract for animated Ayu states, readings, adherence strip, SOS/emergency card, caregiver status pill, inbox, documents and localization (#141).
 - Product posture moves from hackathon demo to showcase product with invited testers; medical-safety rules unchanged (ADR 0001, 0014).
@@ -75,8 +99,23 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today, medicines, doses, measurements and symptoms translated (#133).
 - Visit preparation, appointments and the emergency card translated (#136).
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
+- Ayu's panel, answers and read-aloud wording now come from the i18n catalogs; approved Malayalam and Hindi read-aloud text is unchanged (#134).
+- Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+
+- Run Azure Postgres backups with container-scoped access and schedule them before VM auto-shutdown (#214).
+- Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
+- Fix the mobile header overflowing 360 px with wide fallback fonts; update the caregiver e2e to the code-and-Share invite sheet (#216).
+- Demo seed no longer marks a dose taken before its slot when seeding just after midnight; boundary tests at 00:00, 11:59, 12:00, 12:01 and 23:59 in IST and UTC.
+- Emergency card editor: live preview shows beside the form on desktop (no stray toggle), card rows stack instead of overlapping in narrow previews, and the card language picker no longer clips Malayalam.
+- Android app: the top bar no longer sits under the status bar, and status bar icons stay dark (#184).
+- Long Malayalam and Hindi labels wrap inside buttons, tabs and the sidebar instead of spilling over the page.
+- Android app: the launcher icon, splash screen and notification icon now use the `sva.` wordmark instead of the Capacitor defaults (#184).
+- Android app: reminders now reschedule as soon as a change is saved, and the Today footnote no longer says reminders only work while Sva is open (#185).
+- Android app: opening a page address such as `/medicines/` directly now shows that page instead of Today (#184).
+- Fix production PostgreSQL startup and remove privacy-check violations in WhatsApp test fixtures and demo CLI output (#206).
+- Refill card: count and question no longer mix an untranslated unit into the sentence, and focus returns to Set/Update after saving (#171).
 
 - Update the Caddy edge check to expect the CSP token required by local Silero VAD.
 - Publish runtime images with tags and revision metadata derived from the tested commit, including detached checkouts (#204).

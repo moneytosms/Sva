@@ -1,9 +1,10 @@
 "use client";
 
 import "@/lib/zodConfig";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { PreparedQuestionChange } from "@/lib/consultation/questions";
 import { ConsultationRepository } from "@/lib/db/consultations";
+import { seedDemoSamples } from "@/lib/db/demoSeed";
 import { openDb } from "@/lib/db/idb";
 import { PlanRepository } from "@/lib/db/plans";
 import { DoseRepository } from "@/lib/db/doses";
@@ -11,13 +12,15 @@ import { NoteRepository } from "@/lib/db/notes";
 import { ObservationRepository } from "@/lib/db/observations";
 import { ExportRepository } from "@/lib/db/export";
 import { confirmDeletion, type DeletionPreview, DeletionRepository } from "@/lib/db/deletion";
+import { BillRepository } from "@/lib/db/bills";
 import { DocumentRepository } from "@/lib/db/documents";
 import { InboxRepository } from "@/lib/db/inbox";
 import { SymptomRepository } from "@/lib/db/symptoms";
 import { RefillRepository } from "@/lib/db/refills";
 import { SharingRepository } from "@/lib/db/sharing";
-import { type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
+import { DEMO_PROFILES, type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
 import { type Session, SessionManager } from "@/lib/session/session";
+import { createT } from "@/lib/i18n/t";
 import type { EmergencyCardDetails, VisitTaskChange } from "@/lib/plan/visitPreparation";
 
 type Status = "loading" | "ready" | "unavailable";
@@ -36,6 +39,7 @@ type ProfileState = {
   exporter: ExportRepository | null;
   symptoms: SymptomRepository | null;
   documents: DocumentRepository | null;
+  bills: BillRepository | null;
   inbox: InboxRepository | null;
   sharing: SharingRepository | null;
   refills: RefillRepository | null;
@@ -56,20 +60,23 @@ type ProfileState = {
 
 const Ctx = createContext<ProfileState | null>(null);
 
-const SAVE_FAILED = "Couldn't save this change. Nothing else was changed.";
-
 // Records saved before voice language existed have no voiceLocale and use the screen language.
 export const voiceLocaleFor = (p: Pick<Profile, "locale" | "voiceLocale"> | null): LocaleCode => p?.voiceLocale ?? p?.locale ?? "en-IN";
 
 async function load() {
   const db = await openDb();
   const repo = new ProfileRepository(db);
-  const [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
-  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), documents: new DocumentRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
+  let [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
+  if (profiles.length > 0 && profiles.every((p) => DEMO_PROFILES.some((d) => d.id === p.id))) {
+    await seedDemoSamples(db);
+    [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
+  }
+  return { db, repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), documents: new DocumentRepository(db), bills: new BillRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [session] = useState(() => new SessionManager(null));
+  const [db, setDb] = useState<IDBDatabase | null>(null);
   const [repo, setRepo] = useState<ProfileRepository | null>(null);
   const [consultations, setConsultations] = useState<ConsultationRepository | null>(null);
   const [plans, setPlans] = useState<PlanRepository | null>(null);
@@ -78,6 +85,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [observations, setObservations] = useState<ObservationRepository | null>(null);
   const [exporter, setExporter] = useState<ExportRepository | null>(null);
   const [symptoms, setSymptoms] = useState<SymptomRepository | null>(null);
+  const [bills, setBills] = useState<BillRepository | null>(null);
   const [documents, setDocuments] = useState<DocumentRepository | null>(null);
   const [inbox, setInbox] = useState<InboxRepository | null>(null);
   const [sharing, setSharing] = useState<SharingRepository | null>(null);
@@ -94,6 +102,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     load().then(
       (r) => {
         if (!live) return;
+        setDb(r.db);
         setRepo(r.repo);
         setConsultations(r.consultations);
         setPlans(r.plans);
@@ -103,6 +112,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         setExporter(r.exporter);
         setSymptoms(r.symptoms);
         setDocuments(r.documents);
+        setBills(r.bills);
         setInbox(r.inbox);
         setSharing(r.sharing);
         setRefills(r.refills);
@@ -119,22 +129,136 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     };
   }, [session]);
 
-  const run = async (fn: (r: ProfileRepository) => Promise<void>) => {
-    if (!repo) return;
-    setError(null);
-    try {
-      await fn(repo);
-    } catch {
-      setError(SAVE_FAILED);
-    }
-  };
+  const value = useMemo<ProfileState>(() => {
+    const run = async (fn: (r: ProfileRepository) => Promise<void>) => {
+      if (!repo) return;
+      setError(null);
+      try {
+        await fn(repo);
+      } catch {
+        setError(createT(active?.locale ?? "en-IN")("settings.profile.saveFailed"));
+      }
+    };
 
-  const value: ProfileState = {
+    return {
+      status,
+      profiles,
+      active,
+      error,
+      session,
+      consultations,
+      plans,
+      doses,
+      notes,
+      observations,
+      exporter,
+      symptoms,
+      documents,
+      bills,
+      inbox,
+      sharing,
+      refills,
+      deletion,
+      deleted,
+      // Cancels the profile's in-flight work, deletes through `commit` (#26), then
+      // reloads profiles. After a profile delete no profile is active; after a reset
+      // the first demo profile is, as after "Open sample profiles" on a fresh install.
+      confirmDelete: async (s, preview, done) => {
+        if (!repo || !deletion) return;
+        try {
+          await confirmDeletion(session, s, (pid) => deletion.remove(preview, pid));
+          if (preview.scope.kind === "reset" && db) await seedDemoSamples(db);
+          const [list, act] = await Promise.all([repo.list(), repo.getActive()]);
+          setProfiles(list);
+          setActive(act);
+          session.switchTo(act?.id ?? null);
+          setDeleted({ sid: session.current().id, text: done });
+        } catch (e) {
+          // A switch during the delete may have let it commit; show the stored list either way.
+          repo.list().then(setProfiles, () => undefined);
+          throw e;
+        }
+      },
+      // Resolves true only when this call activated the profile; a failed save reports through `error`.
+      openDemo: async (locales) => {
+        let activated = false;
+        await run(async (r) => {
+          let list = await r.seedDemo();
+          if (db) {
+            await seedDemoSamples(db);
+            list = await r.list();
+          }
+          if (!active && list[0]) {
+            // The languages chosen during onboarding are saved on the profile this activates.
+            if (locales) {
+              const chosen = await r.setLocales(list[0].id, locales);
+              list = list.map((p) => (p.id === chosen.id ? chosen : p));
+            }
+            const p = await r.setActive(list[0].id);
+            session.switchTo(p?.id ?? null);
+            setActive(p);
+            activated = true;
+          } else if (active && db) {
+            const p = await r.get(active.id);
+            if (p) setActive(p);
+          }
+          setProfiles(list);
+        });
+        return activated;
+      },
+      switchProfile: (id) =>
+        run(async (r) => {
+          const p = await r.setActive(id);
+          session.switchTo(p?.id ?? null);
+          setActive(p);
+        }),
+      setLocale: (locale) =>
+        run(async (r) => {
+          if (!active) return;
+          const p = await r.setLocale(active.id, locale);
+          setActive(p);
+          setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
+        }),
+      voiceLocale: voiceLocaleFor(active),
+      setVoiceLocale: (locale) =>
+        run(async (r) => {
+          if (!active) return;
+          const p = await r.setVoiceLocale(active.id, locale);
+          setActive(p);
+          setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
+        }),
+      changePreparedQuestions: async (s, change) => {
+        if (!repo) throw new Error("Profile storage is unavailable.");
+        const saved = await session.commit(s, (id) => repo.changePreparedQuestions(id, change));
+        const mergeQuestions = (profile: Profile) => profile.id === saved.id
+          ? { ...profile, preparedQuestions: saved.preparedQuestions }
+          : profile;
+        setActive((profile) => profile && mergeQuestions(profile));
+        setProfiles((list) => list.map(mergeQuestions));
+      },
+      changeVisitTask: async (s, change) => {
+        if (!repo) throw new Error("Profile storage is unavailable.");
+        const saved = await session.commit(s, (id) => repo.changeVisitTask(id, change));
+        const update = (p: Profile) => p.id === saved.id ? { ...p, visitTasks: saved.visitTasks } : p;
+        setActive((p) => p && update(p));
+        setProfiles((list) => list.map(update));
+      },
+      saveEmergencyCard: async (s, details) => {
+        if (!repo) throw new Error("Profile storage is unavailable.");
+        const saved = await session.commit(s, (id) => repo.saveEmergencyCard(id, details));
+        const update = (p: Profile) => p.id === saved.id ? { ...p, emergencyCard: saved.emergencyCard } : p;
+        setActive((p) => p && update(p));
+        setProfiles((list) => list.map(update));
+      },
+    };
+  }, [
     status,
     profiles,
     active,
     error,
     session,
+    db,
+    repo,
     consultations,
     plans,
     doses,
@@ -143,94 +267,13 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     exporter,
     symptoms,
     documents,
+    bills,
     inbox,
     sharing,
     refills,
     deletion,
     deleted,
-    // Cancels the profile's in-flight work, deletes through `commit` (#26), then
-    // reloads profiles. After a profile delete no profile is active; after a reset
-    // the first demo profile is, as after "Open sample profiles" on a fresh install.
-    confirmDelete: async (s, preview, done) => {
-      if (!repo || !deletion) return;
-      try {
-        await confirmDeletion(session, s, (pid) => deletion.remove(preview, pid));
-        const [list, act] = await Promise.all([repo.list(), repo.getActive()]);
-        setProfiles(list);
-        setActive(act);
-        session.switchTo(act?.id ?? null);
-        setDeleted({ sid: session.current().id, text: done });
-      } catch (e) {
-        // A switch during the delete may have let it commit; show the stored list either way.
-        repo.list().then(setProfiles, () => undefined);
-        throw e;
-      }
-    },
-    // Resolves true only when this call activated the profile; a failed save reports through `error`.
-    openDemo: async (locales) => {
-      let activated = false;
-      await run(async (r) => {
-        let list = await r.seedDemo();
-        if (!active && list[0]) {
-          // The languages chosen during onboarding are saved on the profile this activates.
-          if (locales) {
-            const chosen = await r.setLocales(list[0].id, locales);
-            list = list.map((p) => (p.id === chosen.id ? chosen : p));
-          }
-          const p = await r.setActive(list[0].id);
-          session.switchTo(p?.id ?? null);
-          setActive(p);
-          activated = true;
-        }
-        setProfiles(list);
-      });
-      return activated;
-    },
-    switchProfile: (id) =>
-      run(async (r) => {
-        const p = await r.setActive(id);
-        session.switchTo(p?.id ?? null);
-        setActive(p);
-      }),
-    setLocale: (locale) =>
-      run(async (r) => {
-        if (!active) return;
-        const p = await r.setLocale(active.id, locale);
-        setActive(p);
-        setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
-      }),
-    voiceLocale: voiceLocaleFor(active),
-    setVoiceLocale: (locale) =>
-      run(async (r) => {
-        if (!active) return;
-        const p = await r.setVoiceLocale(active.id, locale);
-        setActive(p);
-        setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
-      }),
-    changePreparedQuestions: async (s, change) => {
-      if (!repo) throw new Error("Profile storage is unavailable.");
-      const saved = await session.commit(s, (id) => repo.changePreparedQuestions(id, change));
-      const mergeQuestions = (profile: Profile) => profile.id === saved.id
-        ? { ...profile, preparedQuestions: saved.preparedQuestions }
-        : profile;
-      setActive((profile) => profile && mergeQuestions(profile));
-      setProfiles((list) => list.map(mergeQuestions));
-    },
-    changeVisitTask: async (s, change) => {
-      if (!repo) throw new Error("Profile storage is unavailable.");
-      const saved = await session.commit(s, (id) => repo.changeVisitTask(id, change));
-      const update = (p: Profile) => p.id === saved.id ? { ...p, visitTasks: saved.visitTasks } : p;
-      setActive((p) => p && update(p));
-      setProfiles((list) => list.map(update));
-    },
-    saveEmergencyCard: async (s, details) => {
-      if (!repo) throw new Error("Profile storage is unavailable.");
-      const saved = await session.commit(s, (id) => repo.saveEmergencyCard(id, details));
-      const update = (p: Profile) => p.id === saved.id ? { ...p, emergencyCard: saved.emergencyCard } : p;
-      setActive((p) => p && update(p));
-      setProfiles((list) => list.map(update));
-    },
-  };
+  ]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

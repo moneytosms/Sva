@@ -11,6 +11,8 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { formatTime } from "@/lib/i18n/t";
 import { StaleSessionError } from "@/lib/session/session";
 import { DEFAULT_SCOPES, ScopeToggles } from "./ScopeToggles";
+import { ShareMenu } from "../share/ShareMenu";
+import styles from "./Circle.module.css";
 import { QrSvg } from "./QrSvg";
 
 type Invite = { code: string; expiresAt: string; link: string };
@@ -24,15 +26,14 @@ export function InviteSheet({ subjectId, timezone, onClose }: { subjectId: strin
   const [invite, setInvite] = useState<Invite | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<MessageKey | null>(null);
-  const [copy, setCopy] = useState<"copied" | "failed" | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const copyRef = useRef<HTMLButtonElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  // The Create button unmounts once the code appears, so focus moves to the next useful control.
+  // The Create button unmounts once the code appears, so focus moves to Share.
   useEffect(() => {
-    if (invite) copyRef.current?.focus();
+    if (invite) resultRef.current?.querySelector<HTMLElement>("button")?.focus();
   }, [invite]);
 
   const create = () => {
@@ -58,27 +59,11 @@ export function InviteSheet({ subjectId, timezone, onClose }: { subjectId: strin
       });
   };
 
-  const copyLink = () => {
-    if (!invite || !navigator.clipboard) {
-      setCopy("failed");
-      return;
-    }
-    navigator.clipboard.writeText(invite.link).then(
-      () => setCopy("copied"),
-      () => setCopy("failed"),
-    );
-  };
-
-  // Sharing is only offered where the platform has a share sheet; the copy button always works.
-  const share = () => {
-    if (!invite || typeof navigator.share !== "function") return;
-    navigator.share({ title: t("circle.invite.shareTitle"), url: invite.link }).catch(() => undefined);
-  };
-
   return (
     <Sheet title={t("circle.invite.title")} onClose={onClose}>
       {!invite ? (
         <>
+          <p className={styles.step}>{t("circle.invite.step1")}</p>
           <ScopeToggles idPrefix="invite" value={scopes} onChange={setScopes} />
           {scopes.length === 0 && <p className="hint">{t("circle.invite.scopesNeeded")}</p>}
           {notice && (
@@ -93,31 +78,20 @@ export function InviteSheet({ subjectId, timezone, onClose }: { subjectId: strin
           </div>
         </>
       ) : (
-        <>
-          <p className="field-label">{t("circle.invite.codeLabel")}</p>
-          <p role="img" aria-label={spokenCode(invite.code)} style={{ fontSize: 32, fontWeight: 600, letterSpacing: 4, fontVariantNumeric: "tabular-nums" }}>
-            {invite.code}
-          </p>
-          <p className="hint">{t("circle.invite.expires", { time: formatTime(invite.expiresAt, locale, timezone) })}</p>
-          <QrSvg text={invite.link} label={t("circle.invite.qrLabel")} />
-          <label className="field">
-            <span className="field-label">{t("circle.invite.linkLabel")}</span>
-            <input className="input" readOnly value={invite.link} onFocus={(e) => e.currentTarget.select()} style={{ overflowWrap: "anywhere" }} />
-          </label>
-          <div className="actions">
-            <button ref={copyRef} type="button" className="button button-primary" onClick={copyLink}>
-              {t("circle.invite.copyLink")}
-            </button>
-            {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-              <button type="button" className="button button-ghost" onClick={share}>
-                {t("circle.invite.share")}
-              </button>
-            )}
+        <div ref={resultRef} className={styles.result}>
+          <p className={styles.step}>{t("circle.invite.step2")}</p>
+          <div className={styles.codeRow}>
+            <div>
+              <p className="field-label">{t("circle.invite.codeLabel")}</p>
+              <p role="img" aria-label={spokenCode(invite.code)} className={styles.code}>
+                {invite.code}
+              </p>
+              <p className="hint">{t("circle.invite.expires", { time: formatTime(invite.expiresAt, locale, timezone) })}</p>
+            </div>
+            <QrSvg text={invite.link} label={t("circle.invite.qrLabel")} />
           </div>
-          <p role="status" aria-live="polite" className="hint">
-            {copy === "copied" ? t("circle.invite.copied") : copy === "failed" ? t("circle.invite.copyFailed") : ""}
-          </p>
-        </>
+          <ShareMenu url={invite.link} title={t("circle.invite.shareTitle")} message={`${t("circle.invite.shareTitle")}\n${invite.link}`} />
+        </div>
       )}
     </Sheet>
   );

@@ -1,18 +1,20 @@
 "use client";
 
-import { ArrowRight, BookOpenCheck, Mic, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Mic, type LucideIcon, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { type LocaleCode } from "@/lib/db/profiles";
 import { useI18n } from "@/lib/i18n/context";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { AyuAvatar } from "./ayu/AyuAvatar";
 import { useProfiles } from "./ProfileProvider";
 import { LANGUAGES } from "./settings/LanguageSection";
+import { SkeletonCard } from "./ui/Skeleton";
 
-const STEPS = [
-  { icon: Mic, title: "Record the visit", text: "With everyone's agreement, Ayu transcribes what the doctor said." },
-  { icon: BookOpenCheck, title: "Check every detail", text: "Each instruction stays a proposal until you match it to the prescription." },
-  { icon: ShieldCheck, title: "Follow your day", text: "Verified medicines become a calm daily plan, kept only on this device." },
+const STEPS: { icon: LucideIcon; titleKey: MessageKey }[] = [
+  { icon: Mic, titleKey: "settings.onboarding.record" },
+  { icon: BookOpenCheck, titleKey: "settings.onboarding.check" },
+  { icon: ShieldCheck, titleKey: "settings.onboarding.follow" },
 ];
 
 // Pages that need a profile show the welcome until the sample profiles exist.
@@ -25,17 +27,19 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
 
   if (status === "loading")
     return (
-      <div className="card glass loading-card" aria-busy="true" aria-label="Loading">
-        <AyuAvatar state="thinking" size={64} />
-        <div className="skeleton skeleton-line" style={{ width: "40%" }} />
-        <div className="skeleton skeleton-line" />
-        <div className="skeleton skeleton-line" style={{ width: "70%" }} />
+      <div style={{ display: "grid", gap: "16px" }}>
+        <SkeletonCard
+          header={<AyuAvatar state="thinking" size={64} />}
+          lines={3}
+          widths={["40%", "100%", "70%"]}
+        />
+        <SkeletonCard lines={2} widths={["55%", "85%"]} decorative />
       </div>
     );
   if (status === "unavailable")
     return (
       <p className="notice" role="alert">
-        This browser could not open local storage, so profiles cannot be saved. Try a normal (not private) window.
+        {t("settings.profile.storageUnavailable")}
       </p>
     );
   if (profiles.length > 0 && active) return <>{children}</>;
@@ -43,22 +47,19 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
   return (
     <section className="welcome glass-strong" aria-labelledby="welcome-heading">
       <div className="welcome-ayu">
-        <AyuAvatar state="happy" size={120} label="Ayu, Sva's voice companion, an axolotl" />
+        <AyuAvatar state="happy" size={120} label={t("settings.onboarding.avatarLabel")} />
       </div>
-      <p className="eyebrow">Sva and Ayu</p>
       <h2 id="welcome-heading" className="welcome-heading">
-        Your health, in your words.
+        {t("settings.onboarding.tagline")}
       </h2>
-      <p className="welcome-lead">Turn your doctor&apos;s spoken instructions into a care plan you can follow. Sva keeps your records on this device. The sample people are fictional.</p>
       <ol className="welcome-steps">
-        {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <li key={title} className="welcome-step">
+        {STEPS.map(({ icon: Icon, titleKey }, i) => (
+          <li key={titleKey} className="welcome-step">
             <span className="welcome-step-icon" aria-hidden="true">
               <Icon size={20} strokeWidth={1.75} />
             </span>
             <span className="welcome-step-num">{i + 1}</span>
-            <span className="row-title">{title}</span>
-            <span className="row-meta">{text}</span>
+            <span className="row-title">{t(titleKey)}</span>
           </li>
         ))}
       </ol>
@@ -98,17 +99,17 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
               });
             }}
           >
-            Meet the sample profiles
+            {t("settings.onboarding.meet")}
             <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
         ) : (
           <Link href="/settings" className="button button-primary button-large">
-            Choose a profile
+            {t("settings.onboarding.choose")}
             <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         )}
       </div>
-      <p className="hint">Early access: do not rely on Sva for medical decisions. No account needed.</p>
+      <p className="hint">{t("settings.onboarding.early")}</p>
       <p className="hint">
         <Link href="/account">{t("account.onboardingLink")}</Link>
       </p>

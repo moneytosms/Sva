@@ -44,6 +44,8 @@ export const StoredDocument = z
     docDate: z.string().refine(isLocalDate).nullable(),
     facility: z.string().max(MAX_FACILITY_CHARS).nullable(),
     notes: z.string().max(MAX_NOTES_CHARS).nullable(),
+    // User-entered renewal or expiry date (insurance, scheme card). Absent on rows saved before it existed.
+    validUntil: z.string().refine(isLocalDate).nullable().optional(),
     mime: z.enum(["image/jpeg", "application/pdf"]),
     byteSize: z.number().int().positive().max(MAX_FILE_BYTES),
     width: Dim,
@@ -69,6 +71,7 @@ export type NewDocument = {
   docDate: string | null;
   facility: string | null;
   notes: string | null;
+  validUntil?: string | null;
   blob: Blob;
   mime: "image/jpeg" | "application/pdf";
   width: number | null;
@@ -76,13 +79,14 @@ export type NewDocument = {
   id?: string;
 };
 
-export type DocumentPatch = Partial<Pick<StoredDocument, "type" | "docDate" | "facility" | "notes">>;
+export type DocumentPatch = Partial<Pick<StoredDocument, "type" | "docDate" | "facility" | "notes" | "validUntil">>;
 
 const Patch = z.strictObject({
   type: DocumentType.optional(),
   docDate: z.string().refine(isLocalDate).nullable().optional(),
   facility: z.string().max(MAX_FACILITY_CHARS).nullable().optional(),
   notes: z.string().max(MAX_NOTES_CHARS).nullable().optional(),
+  validUntil: z.string().refine(isLocalDate).nullable().optional(),
 });
 
 export class DocumentRejected extends Error {
@@ -160,6 +164,7 @@ export class DocumentRepository {
           docDate: input.docDate,
           facility: input.facility,
           notes: input.notes,
+          validUntil: input.validUntil ?? null,
           mime: input.mime,
           byteSize: input.blob.size,
           width: input.width,
@@ -178,7 +183,7 @@ export class DocumentRepository {
     }
   }
 
-  // Type, date, facility and notes only. Everything else, including the OCR result, is kept.
+  // Type, date, facility, notes and valid-until only. Everything else, including the OCR result, is kept.
   async update(profileId: string, id: string, patch: DocumentPatch): Promise<StoredDocument> {
     const p = Patch.safeParse(patch);
     if (!p.success) throw new DocumentRejected("invalid");
@@ -194,6 +199,10 @@ export class DocumentRepository {
     const o = OcrResult.safeParse(ocr);
     if (!o.success) throw new DocumentRejected("invalid");
     return this.rewrite(profileId, id, (prev) => ({ ...prev, ocr: o.data }));
+  }
+
+  async clearOcr(profileId: string, id: string): Promise<StoredDocument> {
+    return this.rewrite(profileId, id, (prev) => ({ ...prev, ocr: null }));
   }
 
   private async rewrite(

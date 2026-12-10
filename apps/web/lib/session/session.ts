@@ -28,6 +28,7 @@ export class SessionManager {
   private ctl = new AbortController();
   private session: Session;
   private readonly listeners = new Set<Listener>();
+  private readonly commitListeners = new Set<() => void>();
 
   constructor(profileId: string | null = null) {
     this.session = this.make(profileId, 0);
@@ -68,6 +69,12 @@ export class SessionManager {
     return () => this.listeners.delete(fn);
   }
 
+  // Called after every successful commit, so views of the records (native reminders) update at once.
+  onCommit(fn: () => void): () => void {
+    this.commitListeners.add(fn);
+    return () => this.commitListeners.delete(fn);
+  }
+
   // Resolves only if `s` is still current when `work` settles.
   async guard<T>(s: Session, work: Promise<T>): Promise<T> {
     const value = await work;
@@ -85,7 +92,9 @@ export class SessionManager {
   async commit<T>(s: Session, write: (profileId: string) => Promise<T>): Promise<T> {
     if (s.profileId === null || !this.isCurrent(s)) throw new StaleSessionError(reasonOf(s.signal));
     try {
-      return await this.guard(s, write(s.profileId));
+      const value = await this.guard(s, write(s.profileId));
+      for (const fn of this.commitListeners) fn();
+      return value;
     } catch (e) {
       if (!this.isCurrent(s)) throw new StaleSessionError(reasonOf(s.signal));
       throw e;

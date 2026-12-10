@@ -198,6 +198,8 @@ export class PlanRepository {
     if (!rec.success) throw new ApplyRejected(rec.error.issues[0]?.message ?? "invalid candidate");
     const r = rec.data;
     if (r.state !== "verified" || r.proposal.kind !== kind) throw new ApplyRejected(`only a verified ${kind.replace("_", "-")} can be applied`);
+    if (transcript?.source === "ocr" && r.verification?.method !== "prescription_checked")
+      throw new ApplyRejected("OCR evidence requires prescription verification");
     if (r.profileId !== activeProfileId) throw new ApplyRejected("candidate belongs to another profile");
     const profile = Profile.safeParse(await request(t.objectStore("profiles").get(r.profileId)));
     if (!profile.success) throw new ApplyRejected("profile does not exist");
@@ -236,6 +238,8 @@ export class PlanRepository {
       source = transcript;
     }
     if (!source) throw new ApplyRejected("transcript not available");
+    if (source.source === "ocr" && r.verification?.method !== "prescription_checked")
+      throw new ApplyRejected("OCR evidence requires prescription verification");
     const review = ConsultationReview.safeParse({ consultationId: r.consultationId, profileId: r.profileId, transcript: source, candidates: [r] });
     if (!review.success) throw new ApplyRejected(review.error.issues[0]?.message ?? "evidence check failed");
     return { r, id, source, retained, timezone: profile.data.timezone, consultationAt };

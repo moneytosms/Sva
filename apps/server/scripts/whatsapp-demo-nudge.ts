@@ -28,7 +28,7 @@ try {
     console.error(`Not queued: ${r.reason}. The tester needs an allowlisted phone and the whatsapp_demo flag must be on.`);
     process.exit(1);
   }
-  console.log(`demo channel, content-free. ${r.created ? "queued" : "already queued this hour"}: ${r.id}`);
+  process.stdout.write(r.created ? "Demo nudge queued.\n" : "Demo nudge already queued this hour.\n");
 } finally {
   await close();
 }
