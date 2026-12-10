@@ -29,11 +29,19 @@ export function useSos(): SosController {
   const [location, setLocation] = useState<LocationStatus>("idle");
   const ref = useRef<SosState>(IDLE);
   const sendCtl = useRef<AbortController | null>(null);
-  const live = useRef({ session, subjectId: active?.id ?? null });
+  const live = useRef({
+    session,
+    subjectId: active?.id ?? null,
+    locale: active?.locale ?? "en-IN",
+  });
   const locationAsked = useRef(false);
 
   useEffect(() => {
-    live.current = { session, subjectId: active?.id ?? null };
+    live.current = {
+      session,
+      subjectId: active?.id ?? null,
+      locale: active?.locale ?? "en-IN",
+    };
   });
 
   const dispatchRef = useRef<(event: SosEvent) => void>(() => {});
@@ -42,13 +50,19 @@ export function useSos(): SosController {
     (effect: SosEffect) => {
       if (effect.type === "dropQueued") return dropQueued(effect.clientEventId);
       if (effect.type === "startScript") return; // the card and script panel show as soon as the state is active
-      const { session: s, subjectId } = live.current;
+      const { session: s, subjectId, locale } = live.current;
       const eventId = effect.clientEventId;
       if (!subjectId) return dispatchRef.current({ type: "sendResult", eventId, result: { status: "not_signed_in" } });
       const mine = new AbortController();
       sendCtl.current = mine;
       const signal = AbortSignal.any([s.signal, mine.signal]);
-      const req = { clientEventId: eventId, subjectId, triggeredAt: new Date(effect.triggeredAt).toISOString(), location: effect.location };
+      const req = {
+        clientEventId: eventId,
+        subjectId,
+        triggeredAt: new Date(effect.triggeredAt).toISOString(),
+        location: effect.location,
+        locale,
+      };
       void sendSos(req, signal).then((result) => {
         if (signal.aborted || !manager.isCurrent(s)) return;
         dispatchRef.current({ type: "sendResult", eventId, result });

@@ -12,6 +12,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { MedicationPlan } from "@/lib/db/plans";
 import { cardRows } from "@/lib/emergency/card";
 import { useT, useTFor } from "@/lib/i18n/context";
+import { syncEmergencyCard } from "@/lib/sharing/emergencyCard";
 import { EXTRA_MAX, buildScript } from "@/lib/sos/script";
 import { WINDOW_MS, type SosAlert } from "@/lib/sos/machine";
 import { LocationChoice } from "./LocationChoice";
@@ -31,10 +32,11 @@ const STATUS: Partial<Record<SosAlert["kind"], MessageKey>> = {
 
 export function SosScreen({ sos }: { sos: SosController }) {
   const t = useT();
-  const { active, plans } = useProfiles();
+  const { active, plans, session: manager } = useProfiles();
   const session = useSession();
   const readAloud = useReadAloud();
   const root = useRef<HTMLDivElement>(null);
+  const cardSynced = useRef<string | null>(null);
   const { state, now, dispatch } = sos;
   const alert = state.phase === "active" ? state.alert : null;
   const kind = alert?.kind;
@@ -57,6 +59,19 @@ export function SosScreen({ sos }: { sos: SosController }) {
       live = false;
     };
   }, [plans, active, session]);
+
+  // Keep the family's copy of the card current once per profile when SOS opens. Skips itself when offline, signed out or unlinked.
+  useEffect(() => {
+    if (!plans || !active || cardSynced.current === active.id) return;
+    cardSynced.current = active.id;
+    const profile = active;
+    void plans.listActive(profile.id).then(
+      (medicines) => {
+        if (!session.signal.aborted) void syncEmergencyCard({ manager, session, profile, medicines }, session.signal);
+      },
+      () => {},
+    );
+  }, [plans, active, manager, session]);
 
   // Focus Cancel in the window, otherwise the screen itself, so focus is never lost when Cancel disappears.
   useEffect(() => {
