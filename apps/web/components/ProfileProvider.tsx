@@ -18,7 +18,7 @@ import { InboxRepository } from "@/lib/db/inbox";
 import { SymptomRepository } from "@/lib/db/symptoms";
 import { RefillRepository } from "@/lib/db/refills";
 import { SharingRepository } from "@/lib/db/sharing";
-import { DEMO_PROFILES, type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
+import { DEMO_PROFILES, type LocaleCode, type NewProfile, type Profile, ProfileRepository } from "@/lib/db/profiles";
 import { type Session, SessionManager } from "@/lib/session/session";
 import { createT } from "@/lib/i18n/t";
 import type { EmergencyCardDetails, VisitTaskChange } from "@/lib/plan/visitPreparation";
@@ -50,6 +50,8 @@ type ProfileState = {
   // Ayu's voice language; equals the screen language until the profile sets its own.
   voiceLocale: LocaleCode;
   openDemo: (locales?: { locale: LocaleCode; voiceLocale?: LocaleCode }) => Promise<boolean>;
+  // Saves a local synthetic profile and makes it the active one. Rejects when it cannot be saved.
+  createProfile: (input: NewProfile) => Promise<Profile>;
   switchProfile: (id: string) => Promise<void>;
   setLocale: (locale: LocaleCode) => Promise<void>;
   setVoiceLocale: (locale: LocaleCode) => Promise<void>;
@@ -205,6 +207,15 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
           setProfiles(list);
         });
         return activated;
+      },
+      createProfile: async (input) => {
+        if (!repo) throw new Error("Profile storage is unavailable.");
+        const created = await repo.create(input);
+        const p = (await repo.setActive(created.id)) ?? created;
+        session.switchTo(p.id);
+        setProfiles((list) => [...list, p]);
+        setActive(p);
+        return p;
       },
       switchProfile: (id) =>
         run(async (r) => {
