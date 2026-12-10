@@ -14,6 +14,7 @@ import { shell } from "./shell";
 import { today } from "./today";
 import { ux } from "./ux";
 import { visit } from "./visit";
+import { voice } from "./voice";
 
 // Register each feature catalog here; feature keys are prefixed with the feature name so spreads never collide.
 const CATALOGS = [
@@ -32,6 +33,7 @@ const CATALOGS = [
   circleView,
   consultationFlow,
   dosesNudge,
+  voice,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;

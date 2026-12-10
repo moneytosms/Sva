@@ -118,3 +118,13 @@ Manual checks for the install flow. Web install cannot guarantee closed-app alar
 | Keyboard access | Desktop browser, keyboard only | Install, storage check and links reach focus and activate | Not run |
 
 | Ayu animation (#128): states with `prefers-reduced-motion` on and off, 60 fps at 4x CPU throttle | |
+
+## Silero VAD manual check (#121)
+
+Manual checks for hands-free end-of-turn in Ask Ayu across target devices (not yet run).
+
+| Device | Browser | End-of-turn works | First syllable clipped | Notes |
+| --- | --- | --- | --- | --- |
+| Android phone | Android Chrome | Not run | Not run | |
+| iPhone | iPhone PWA | Not run | Not run | |
+| Laptop | Desktop browser | Not run | Not run | |
