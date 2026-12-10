@@ -65,7 +65,7 @@ jobs:
         run: npm test
       - name: Assemble debug APK
         working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v7
         with:
           name: sva-debug
