@@ -22,6 +22,7 @@ import { askAyu, checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, 
 import { isUrgent } from "@/lib/plan/urgent";
 import { type PlayerState, SpeechPlayer, VOICE_LABEL, type Voice } from "@/lib/voice/player";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, ConsultationRecorder, type Failure } from "@/lib/voice/recorder";
+import { useT } from "@/lib/i18n/context";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { UrgentHelp } from "./UrgentHelp";
 
@@ -62,6 +63,7 @@ const noopSubscribe = () => () => {};
 export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   const { active, plans, doses, consultations, session: manager, voiceLocale } = useProfiles();
   const session = useSession();
+  const t = useT();
   const [step, setStep] = useState<Step>({ kind: "ready" });
   const [text, setText] = useState("");
   // Ayu's "which consultation?" waits here, tied to this session and profile.
@@ -224,7 +226,12 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     phase === "requesting"
       ? { label: "Allow microphone access to speak", hint: "Your browser is asking for the microphone. You can type instead." }
       : phase === "listening"
-        ? { label: "Listening", hint: `${clock(elapsed)} of ${clock(COMMAND_LIMIT_MS)}. Press Stop when you have finished.` }
+        ? {
+            label: t("voice.listening.label"),
+            hint: snap?.autoEndUnavailable
+              ? t("voice.listening.manual", { elapsed: clock(elapsed), limit: clock(COMMAND_LIMIT_MS) })
+              : t("voice.listening.autoEnd", { elapsed: clock(elapsed), limit: clock(COMMAND_LIMIT_MS) }),
+          }
         : phase === "stopping" || phase === "transcribing"
           ? { label: "Thinking", hint: "Preparing a reply." }
           : step.kind === "thinking"

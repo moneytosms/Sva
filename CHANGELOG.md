@@ -40,6 +40,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Guided `StepFlow` and `StateView` experience kit across consultation recording and medication, follow-up, measurement, and note receipts (#145).
 - Missed-dose caregiver nudges: device dose schedule sync with per-medicine mute switches on `/circle/sharing` and server scan job enqueuing `missed_dose` outbox rows (#153).
 - Rebuilt emergency card with per-field visibility switches, contacts list, age/hospital/notes, card language, UTF-8 QR code, PNG/PDF export and share, A6/wallet print, `/emergency` route, and `/#emergency` shortcut (#157).
+- Sentence-chunked `SpeechPlayer` playback with sequential `/api/speak` synthesis, `BUSY` retry, `piper`/`azure` voice header labels, and `splitSentences` helper (#124).
+- Client-side Silero VAD v5 hands-free end-of-turn for Ask Ayu commands with same-origin `/vad/` assets, MediaRecorder push-to-talk fallback, and `'wasm-unsafe-eval'` CSP token (#121).
 
 ### Removed
 
