@@ -58,6 +58,11 @@ export function createAudioLevelMeter(opts: { source: MediaStream | HTMLAudioEle
         shared = known;
       } else {
         const c = new Ctor();
+        // A suspended context (iOS Safari, WebViews without a gesture) would silence the element once routed through it.
+        if (c.state !== "running") {
+          void c.close().catch(() => {});
+          return null;
+        }
         const el = c.createMediaElementSource(source);
         el.connect(c.destination);
         shared = { ctx: c, node: el, users: 0 };

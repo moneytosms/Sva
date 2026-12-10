@@ -1,4 +1,4 @@
-import { ChevronRight, FileText, Inbox, MessagesSquare } from "lucide-react";
+import { ChartLine, ChevronRight, FileText, Inbox, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Onboarding } from "@/components/Onboarding";
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/consultation", icon: MessagesSquare, title: "Consultations", meta: "Transcripts, reviews and care receipts" },
   { href: "/inbox", icon: Inbox, title: "Inbox", meta: "Voice notes, audio files and messages to check" },
   { href: "/summary", icon: FileText, title: "Pre-visit summary", meta: "A printable copy of saved records for your next visit" },
+  { href: "/readings", icon: ChartLine, title: "Readings", meta: "Your own entries, by metric" },
 ];
 
 export default function HistoryPage() {

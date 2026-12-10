@@ -25,7 +25,10 @@ from sva_contracts import (
 from .whisper import SAMPLE_RATE, SpeechFailure, decode_audio, timed_out
 
 API_URL = "https://api.sarvam.ai/speech-to-text"
+# Verified 2026-12-10 at docs.sarvam.ai (speech-to-text): saaras:v4 accepts mode transcribe, translate,
+# verbatim, translit and codemix (English words stay in Latin script inside Indic speech).
 MODEL = "saaras:v4"
+CODEMIX_LOCALES = ("ml-IN", "hi-IN")
 # Sync REST accepts short clips only; 29 s keeps each request under the assumed 30 s cap.
 CHUNK_SAMPLES = 29 * SAMPLE_RATE
 LANGUAGES: dict[str, Locale] = {"en-IN": "en-IN", "ml-IN": "ml-IN", "hi-IN": "hi-IN"}
@@ -50,9 +53,17 @@ def _unavailable(retryable: bool) -> SpeechFailure:
     return SpeechFailure("PROVIDER_UNAVAILABLE", "External voice processing is unavailable. Try again or use local speech.", 503, retryable)
 
 
+def stt_mode(locale_hint: Locale | None) -> str:
+    return "codemix" if locale_hint in CODEMIX_LOCALES else "transcribe"
+
+
 def request_key(headers, server_key: str) -> str:
     """The user's X-Sarvam-Key (kept in client memory) replaces the server key when non-empty. Never echoed."""
-    supplied = headers.get(KEY_HEADER, "").strip()
+    return choose_key(headers.get(KEY_HEADER, ""), server_key)
+
+
+def choose_key(supplied: str, server_key: str) -> str:
+    supplied = supplied.strip()
     if not supplied:
         return server_key
     if _KEY_FORMAT.fullmatch(supplied) is None:
@@ -105,7 +116,7 @@ class SarvamSTT:
         remaining = deadline - monotonic()
         if remaining <= 0:
             raise timed_out()
-        data = {"model": MODEL, "mode": "transcribe", "language_code": locale_hint or "unknown"}
+        data = {"model": MODEL, "mode": stt_mode(locale_hint), "language_code": locale_hint or "unknown"}
         files = {"file": ("clip.wav", _wav16(chunk), "audio/wav")}
         try:
             response = await client.post(

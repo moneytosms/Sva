@@ -1,0 +1,17 @@
+[Unit]
+Description=Refresh Sva from its main branch and pull runtime images
+Wants=network-online.target
+Requires=docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sva
+TimeoutStartSec=30min
+ExecCondition=/bin/sh -c 'if [ ! -f /etc/sva/.env ]; then echo "Sva environment file is missing; skipping image refresh."; exit 1; fi'
+ExecCondition=/usr/bin/git diff --quiet HEAD --
+ExecStart=/usr/bin/git fetch origin main
+ExecStart=/usr/bin/git merge --ff-only FETCH_HEAD
+ExecStart=/usr/bin/docker compose --env-file /etc/sva/.env -f compose.yaml -f compose.prod.yaml pull
+ExecStart=/usr/bin/docker compose --env-file /etc/sva/.env -f compose.yaml -f compose.prod.yaml up -d --no-build --remove-orphans --wait --wait-timeout 300
+ExecStart=/usr/bin/docker image prune -f --filter until=24h

@@ -10,6 +10,9 @@ import { LocaleProvider, useLocaleState, useT } from "@/lib/i18n/context";
 import { useCapability } from "@/lib/status/useCapability";
 import { AskAyu } from "../ayu/AskAyu";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { SharingSync } from "@/components/circle/SharingSync";
+import { DoseActionSheet } from "@/components/native/DoseActionSheet";
+import { ReminderSync } from "@/components/native/ReminderSync";
 
 const NAV = [
   { href: "/", label: "shell.nav.today", icon: House },
@@ -55,13 +58,18 @@ function ProfileButton() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname() ?? "/";
-  const { active } = useProfiles();
+  const { active, voiceLocale } = useProfiles();
   const session = useSession();
   const cap = useCapability();
   const [ayuOpen, setAyuOpen] = useState(false);
   const i18n = useLocaleState();
   const { t } = i18n;
   useReturnFocus(ayuOpen && !!active);
+
+  // html lang follows the screen language, including the onboarding override, not the saved profile alone.
+  useEffect(() => {
+    document.documentElement.lang = i18n.locale;
+  }, [i18n.locale]);
 
   useEffect(() => {
     if (!ayuOpen) return;
@@ -130,6 +138,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="content" id="main" tabIndex={-1}>
         {children}
       </main>
+      <SharingSync />
+      <ReminderSync />
+      <DoseActionSheet />
 
       <nav className="tab-bar glass" aria-label={t("shell.nav.ariaMain")}>
         {NAV.slice(0, 2).map(({ href, label, icon: Icon }) => (
@@ -153,7 +164,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setAyuOpen(false)}>
           <div id="ayu-sheet" className="sheet glass-strong" role="dialog" aria-modal="true" aria-label={t("shell.ayu.sheetAria")}>
             {/* Keyed by session and language: a profile switch remounts the panel, which stops capture, requests and speech. */}
-            <AskAyu key={`${session.id}:${active.locale}`} sttReady={cap.stt} ttsReady={cap.tts} onClose={() => setAyuOpen(false)} />
+            <AskAyu key={`${session.id}:${active.locale}:${voiceLocale}`} sttReady={cap.stt} ttsReady={cap.tts} onClose={() => setAyuOpen(false)} />
           </div>
         </div>
       )}
@@ -162,12 +173,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, children }: { eyebrow?: React.ReactNode; title: string; children?: React.ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  children,
+  headingRef,
+}: {
+  eyebrow?: React.ReactNode;
+  title: string;
+  children?: React.ReactNode;
+  headingRef?: React.Ref<HTMLHeadingElement>;
+}) {
   return (
     <div className="page-head">
       <div>
         {eyebrow}
-        <h1 className="page-heading">{title}</h1>
+        <h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="page-heading">
+          {title}
+        </h1>
       </div>
       {children && <div className="page-head-actions">{children}</div>}
     </div>

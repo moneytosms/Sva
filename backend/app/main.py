@@ -15,6 +15,7 @@ from starlette.requests import ClientDisconnect
 
 from sva_contracts import (
     Capabilities,
+    CloudCapability,
     ErrorBody,
     ErrorEnvelope,
     Health,
@@ -27,11 +28,12 @@ from sva_contracts import (
 from . import config
 from .extract import add_extract_route
 from .intent import IntentFailure, read_intent_request, respond
+from .providers.cloud import active_provider, build_cloud, user_keys_allowed
 from .providers.espeak import LocalEspeak, SpeakFailure
 from .providers.indic import LocalIndic
 from .providers.piper import LocalSpeech
 from .providers.registry import Provider, resolve, status
-from .providers.sarvam import SarvamSTT, SarvamTTS, request_key
+from .providers.sarvam import KEY_HEADER
 from .providers.whisper import LocalWhisper, SpeechFailure, busy, timed_out
 from .question_matches import add_question_matches_route
 from .speak import read_speak_request
@@ -49,7 +51,7 @@ LIMITS = Limits(maxUploadBytes=MAX_UPLOAD_BYTES, maxConsultationSeconds=MAX_CONS
                 maxCommandSeconds=MAX_COMMAND_SECONDS, maxSpeakChars=500)
 NO_STORE = {"Cache-Control": "no-store"}
 CONSENT_HEADER = "x-sva-external-consent"
-VOICE_HEADER = "X-Sva-Voice"  # engine that spoke: "piper", "espeak" or "sarvam"
+VOICE_HEADER = "X-Sva-Voice"  # engine that spoke: "piper", "espeak", "sarvam" or "azure"
 HTTP_CODES = {400: "INVALID_INPUT", 404: "INVALID_INPUT", 405: "INVALID_INPUT", 413: "AUDIO_TOO_LONG", 415: "UNSUPPORTED_MEDIA", 422: "INVALID_INPUT", 429: "BUSY"}
 
 
@@ -77,6 +79,7 @@ def build_capabilities(health: Health, s: config.Settings) -> Capabilities:
         extraction=ext,
         fixturesAvailable=False,
         externalProvidersAllowed=s.allow_external,
+        cloud=CloudCapability(provider=active_provider(s), userKeysAllowed=user_keys_allowed(s)),
         limits=LIMITS,
     )
 
@@ -149,13 +152,13 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
             if upload_slot.locked() or indic.is_busy() or (isinstance(stt, LocalWhisper) and stt.is_busy()):
                 raise busy()
             async with upload_slot, asyncio.timeout(REQUEST_TIMEOUT_SECONDS):
-                key = request_key(request.headers, s.sarvam_api_key)
+                cloud = build_cloud(s, request.headers.get(KEY_HEADER, ""))
                 metadata, media_type, audio = await read_upload(request)
                 max_seconds = MAX_COMMAND_SECONDS if metadata.purpose == "command" else MAX_CONSULTATION_SECONDS
                 result = None
-                if metadata.processing == "cloud" and s.allow_external and key:
+                if metadata.processing == "cloud" and cloud is not None:
                     try:
-                        result = await SarvamSTT(key).transcribe(audio, media_type, max_seconds, metadata.localeHint, deadline)
+                        result = await cloud.transcribe(audio, media_type, max_seconds, metadata.localeHint, deadline)
                     except SpeechFailure as failure:
                         # Auth, credit, rate-limit and outage errors fall back to local; other failures are returned.
                         if failure.code != "PROVIDER_UNAVAILABLE":
@@ -178,14 +181,16 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     async def speak(request: Request) -> Response:
         try:
             req = await read_speak_request(request)
-            key = request_key(request.headers, s.sarvam_api_key)
-            # Sarvam voice needs this request's consent header; any Sarvam failure falls back to local speech.
-            if request.headers.get(CONSENT_HEADER) == "true" and s.allow_external and key:
+            cloud = build_cloud(s, request.headers.get(KEY_HEADER, ""))
+            # Cloud voice needs this request's consent header. An outage falls back to local speech and
+            # X-Sva-Voice then names the local engine that spoke; other failures are returned.
+            if request.headers.get(CONSENT_HEADER) == "true" and cloud is not None:
                 try:
-                    wav = await SarvamTTS(key).synthesize(req.text, req.locale)
-                    return Response(wav, media_type="audio/wav", headers={**NO_STORE, VOICE_HEADER: "sarvam"})
-                except SpeechFailure:
-                    pass
+                    wav = await cloud.synthesize(req.text, req.locale)
+                    return Response(wav, media_type="audio/wav", headers={**NO_STORE, VOICE_HEADER: cloud.name})
+                except SpeechFailure as failure:
+                    if failure.code != "PROVIDER_UNAVAILABLE":
+                        raise
             if isinstance(tts, LocalSpeech):
                 wav, engine = await tts.synthesize(req.text, req.locale)
             elif isinstance(tts, LocalEspeak):

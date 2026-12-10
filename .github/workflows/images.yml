@@ -1,0 +1,95 @@
+name: Runtime images
+
+on:
+  workflow_run:
+    workflows: [ci]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep prod tags from two main revisions from being updated concurrently.
+concurrency:
+  group: runtime-images-${{ github.event_name == 'workflow_run' && 'main' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: caddy
+            dockerfile: deploy/caddy/Dockerfile
+          - name: server
+            dockerfile: apps/server/Dockerfile
+          - name: api
+            dockerfile: backend/Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Read the checked-out revision and decide whether to publish
+        id: release
+        shell: bash
+        run: |
+          revision=$(git rev-parse HEAD)
+          {
+            printf 'revision=%s\n' "$revision"
+            printf 'short_revision=%s\n' "${revision:0:7}"
+          } >> "$GITHUB_OUTPUT"
+
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+            if [[ "$main" == "$revision" ]]; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "Skipping a superseded main commit."
+            fi
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: github.event_name == 'workflow_dispatch' || steps.release.outputs.publish == 'true'
+      - uses: docker/login-action@v3
+        if: steps.release.outputs.publish == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: metadata
+        if: github.event_name == 'workflow_dispatch' || steps.release.outputs.publish == 'true'
+        with:
+          # The exact tested checkout may have a detached HEAD without a branch.
+          context: workflow
+          images: ghcr.io/moneytosms/sva-${{ matrix.name }}
+          tags: |
+            type=raw,value=sha-${{ steps.release.outputs.revision }}
+            type=raw,value=sha-${{ steps.release.outputs.short_revision }}
+            type=raw,value=prod,priority=300,enable=${{ steps.release.outputs.publish == 'true' }}
+          labels: |
+            org.opencontainers.image.revision=${{ steps.release.outputs.revision }}
+      - uses: docker/build-push-action@v6
+        if: github.event_name == 'workflow_dispatch' || steps.release.outputs.publish == 'true'
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: ${{ steps.release.outputs.publish == 'true' }}
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          cache-from: type=gha,scope=sva-${{ matrix.name }}-${{ github.event_name }}
+          cache-to: type=gha,mode=max,scope=sva-${{ matrix.name }}-${{ github.event_name }}

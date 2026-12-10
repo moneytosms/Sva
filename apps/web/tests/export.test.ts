@@ -150,6 +150,8 @@ describe("profile export", () => {
       observations: 0,
       symptoms: 0,
       inbox: 0,
+      sharing: 0,
+      refills: 0,
     });
     for (const { store } of EXPORT_STORES) expect(e.counts[store]).toBe(e.records[store].length);
   });

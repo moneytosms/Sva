@@ -5,6 +5,7 @@ import { ErrorEnvelope, TranscribeResponse } from "@sva/contracts";
 import { cleanText } from "@/lib/consultation/segments";
 import type { LocaleCode } from "@/lib/db/profiles";
 import { MAX_INBOX_CHARS } from "@/lib/db/inbox";
+import { apiUrl } from "@/lib/platform/api";
 import type { Session } from "@/lib/session/session";
 import { sarvamKeyHeaders } from "@/lib/voice/cloudSpeech";
 
@@ -97,7 +98,7 @@ export async function transcribeInboxFile(file: File, o: IngestOptions): Promise
   let status: number;
   let body: unknown;
   try {
-    const r = await o.fetch("/api/transcribe", { method: "POST", headers: cloud ? sarvamKeyHeaders() : {}, body: form, signal: o.session.signal });
+    const r = await o.fetch(apiUrl("/api/transcribe"), { method: "POST", headers: cloud ? sarvamKeyHeaders() : {}, body: form, signal: o.session.signal });
     status = r.status;
     body = await r.json().catch(() => null);
   } catch {
