@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Blood requests: background donor matching in batches of 10 (up to 50) with outbox notification, contact revealed to both sides only after a donor accepts, 24 h expiry and rate limits (#175).
 - `/blood/ask` composer: build a blood request in English, Malayalam or Hindi with a preview, then copy or share it yourself; nothing is stored or sent by Sva (#178).
 - Donor circle API: opt-in with consent, self-reported donation log, one-call withdraw and erase, rate limited and audited (#174).
 - `/blood` hub with an on-device blood donor eligibility self-check cited to NSBC 2022 Annexure 4, never-pay notice and official pointers (#172).

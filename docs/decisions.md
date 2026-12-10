@@ -241,3 +241,16 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - `PUT /donor` returns the same body as `GET /donor`; `GET` and the donation log endpoints (`POST /donor/donations`, `DELETE /donor/donations/:id`) are additions to SPEC 5.4 recorded here. Consent missing or false returns `CONSENT_REQUIRED` before schema validation.
 - Deleting a log entry does not lower `lastDonationDate`; the donor edits it with `PUT`.
 - Account erasure needs no donor hook: the `@sva/db` erasure registry already deletes `donor_profiles`, `donation_logs` and `blood_request_matches`.
+
+## 2026-12-11: Blood request matching (#175)
+
+- Contact comes from the account, not the request body: the frozen `CreateBloodRequest` has no `contactName` or `contactPhone`, and `blood_requests` has no contact columns (lead decision from #174). First name is the first word of `user.name`; phone is `user.phone`. Create and accept return `INVALID_INPUT` if the account has no valid `+91` mobile, so a reveal can never be empty.
+- Wire shapes follow the frozen contract: field is `hospital` (2 to 120), respond body is `{ response: "accepted" | "declined" }`, donor contact is `contact: { name, phone }`. New `bloodRequestViews.ts` adds the requester detail view (`counts`, `acceptedDonors`), list response and an optional close body `{ fulfilled?: boolean }` (empty body closes as `closed`).
+- Limits: 3 requests per account per rolling 24 h (`RATE_LIMITED`), 2 open at once (`CONFLICT`), 1 to 6 units, `neededBy` 1 h to 72 h ahead, `expiresAt = min(now + 24 h, neededBy)`.
+- Notification cap: a donor gets at most 3 request notifications per 24 h; batches are 10 every 15 min up to 50 per request.
+- Cooldown for every component is the whole-blood interval from `nextEligibleDate` (conservative).
+- One channel per donor (push, else Telegram) so the dedupe key stays `blood:<requestId>:<donorUserId>`. A donor with no linked channel allowed by their flags is not selected.
+- Notification text carries group, component, units, district and the deep link only. No hospital name, patient name or phone; the hospital is shown after the donor opens the request.
+- Match rows are never listed per donor to anyone; counts are computed live from rows, so a donor withdrawing shrinks them (the 50 cap is also counted on live rows).
+- `runBloodMatchTick(db, now)` takes the db handle like `runMissedDoseScan`; registered on the scheduler as `blood_match` every 60 s.
+- Responding on an expired, closed or fulfilled request returns `REQUEST_EXPIRED`; an accept that fails the donor's availability or cooldown re-check returns `CONFLICT`.

@@ -102,3 +102,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-11: Turbopack does not split a module's exports across chunks.** A catalog exporting `en`, `ml` and `hi` from one file shipped all three in the shell even when only `en` was used eagerly. Separate files per locale are the only reliable split. Also, a top-level `Object.assign(...)` export is never tree-shaken, so keep three-locale aggregates (`lib/i18n/all.ts`) out of client imports.
 - **2026-12-11: The privacy gate forbids localStorage entirely.** UI preferences go in the IndexedDB `meta` store under their own key (see `lib/ux/coach.ts`, `lib/today/layout.ts`) and must be excluded from deletion counts in `lib/db/deletion.ts`.
 
+
+## Blood request tests need their own districts
+
+Donor matching is by district, so integration tests that share one database must use a different district per scenario or donors from earlier tests join later batches. Also `signInTestUser` shares one OTP rate-limit bucket: at most about 5 sign-ins per test file; create other users with `createTestUser`.
