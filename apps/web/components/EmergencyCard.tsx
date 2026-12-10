@@ -4,20 +4,22 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { MedicationPlan } from "@/lib/db/plans";
 import type { LocaleCode, Profile } from "@/lib/db/profiles";
 import { commandText } from "@/lib/ayu/ask";
-import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
+import { useI18n, useT } from "@/lib/i18n/context";
+import { localDateIn } from "@/lib/plan/dates";
 import { fmtQty } from "@/lib/plan/format";
 import { EMPTY_EMERGENCY_CARD, type EmergencyCardDetails } from "@/lib/plan/visitPreparation";
 import { useCapability } from "@/lib/status/useCapability";
 import { SpeechPlayer, type PlayerState } from "@/lib/voice/player";
 import { attachLifecycle, browserDeps, COMMAND, ConsultationRecorder } from "@/lib/voice/recorder";
+import { longDate } from "./VisitPreparation";
 import { useProfiles, useSession } from "./ProfileProvider";
 
 const fields = [
-  { key: "bloodGroup", label: "Blood group", max: 20 },
-  { key: "allergies", label: "Allergies", max: 160 },
-  { key: "conditions", label: "Conditions", max: 160 },
-  { key: "contactName", label: "Emergency contact", max: 60 },
-  { key: "contactPhone", label: "Contact phone", max: 40 },
+  { key: "bloodGroup", label: "visit.emergency.field.bloodGroup", max: 20 },
+  { key: "allergies", label: "visit.emergency.field.allergies", max: 160 },
+  { key: "conditions", label: "visit.emergency.field.conditions", max: 160 },
+  { key: "contactName", label: "visit.emergency.field.contact", max: 60 },
+  { key: "contactPhone", label: "visit.emergency.field.phone", max: 40 },
 ] as const;
 type Field = (typeof fields)[number]["key"];
 const medLabel = (plan: MedicationPlan) => [plan.nameRaw, fmtQty(plan.strength)].filter(Boolean).join(" ");
@@ -29,9 +31,10 @@ export function EmergencyCardShortcut() {
 }
 
 function EmergencyCardDisclosure() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return <details className="visit-disclosure emergency-shortcut" onToggle={(event) => setOpen(event.currentTarget.open)}>
-    <summary className="visit-disclosure-summary">Open emergency card</summary>
+    <summary className="visit-disclosure-summary">{t("visit.emergency.shortcut")}</summary>
     {open && <EmergencyCard />}
   </details>;
 }
@@ -39,17 +42,19 @@ function EmergencyCardDisclosure() {
 export function EmergencyCard() {
   const { active } = useProfiles();
   const session = useSession();
+  const t = useT();
   return <section id="emergency-card" className="card glass" aria-labelledby="emergency-heading">
-    <h2 id="emergency-heading" className="section-heading">Emergency card</h2>
+    <h2 id="emergency-heading" className="section-heading">{t("visit.emergency.heading")}</h2>
     {active && session.profileId === active.id
       ? <EmergencyCardContent key={`${session.id}:${active.locale}`} profile={active} />
-      : <p className="hint">Choose a profile to open its card.</p>}
+      : <p className="hint">{t("visit.emergency.noProfile")}</p>}
   </section>;
 }
 
 function EmergencyCardContent({ profile }: { profile: Profile }) {
   const { plans } = useProfiles();
   const session = useSession();
+  const { locale, t } = useI18n();
   const [medicines, setMedicines] = useState<MedicationPlan[] | null>(null);
   const [medicinesFailed, setMedicinesFailed] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -64,19 +69,19 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
   }, [plans, profile.id, session, editing]);
   const saved = profile.emergencyCard;
   const rows = saved ? [
-    ...(saved.showName ? [{ label: "Name", value: profile.displayName }] : []),
-    ...fields.flatMap(({ key, label }) => saved[key] ? [{ label, value: saved[key] }] : []),
+    ...(saved.showName ? [{ label: t("visit.emergency.nameRow"), value: profile.displayName }] : []),
+    ...fields.flatMap(({ key, label }) => saved[key] ? [{ label: t(label), value: saved[key] }] : []),
     ...(medicines ?? []).filter((med) => saved.medicationIds.includes(med.id))
-      .map((med) => ({ label: "Verified medicine", value: medLabel(med) })),
+      .map((med) => ({ label: t("visit.emergency.medicineRow"), value: medLabel(med) })),
   ] : [];
 
   return editing ? <EmergencyCardEditor profile={profile} medicines={medicines} onClose={() => setEditing(false)} /> : (
     <>
       {saved && rows.length ? <EmergencyReadout rows={rows} locale={profile.locale} /> :
-        <p className="hint">Choose which details to show on this device.</p>}
-      {medicinesFailed && !!saved?.medicationIds.length && <p role="status">Couldn’t load selected medicines.</p>}
-      {saved && <p className="row-meta">Reviewed on {fmtDateLong(localDateIn(saved.reviewedAt, profile.timezone))}</p>}
-      <button type="button" className="button" onClick={() => setEditing(true)}>{saved ? "Edit emergency card" : "Set up emergency card"}</button>
+        <p className="hint">{t("visit.emergency.chooseDetails")}</p>}
+      {medicinesFailed && !!saved?.medicationIds.length && <p role="status">{t("visit.emergency.errors.medicinesLoad")}</p>}
+      {saved && <p className="row-meta">{t("visit.emergency.reviewed", { date: longDate(localDateIn(saved.reviewedAt, profile.timezone), locale) })}</p>}
+      <button type="button" className="button" onClick={() => setEditing(true)}>{saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}</button>
     </>
   );
 }
@@ -86,6 +91,7 @@ function EmergencyCardEditor({ profile, medicines, onClose }: {
 }) {
   const { saveEmergencyCard } = useProfiles();
   const session = useSession();
+  const { t } = useI18n();
   const [draft, setDraft] = useState<EmergencyCardDetails>(() => {
     const saved = profile.emergencyCard;
     if (!saved) return EMPTY_EMERGENCY_CARD;
@@ -108,7 +114,7 @@ function EmergencyCardEditor({ profile, medicines, onClose }: {
       await saveEmergencyCard(session, draft);
       if (!session.signal.aborted) onClose();
     } catch {
-      if (!session.signal.aborted) setError("Couldn’t save the emergency card.");
+      if (!session.signal.aborted) setError(t("visit.emergency.errors.save"));
     } finally {
       if (!session.signal.aborted) setSaving(false);
     }
@@ -116,32 +122,32 @@ function EmergencyCardEditor({ profile, medicines, onClose }: {
   return <form className="form" onSubmit={save}>
     <label className="choice">
       <input type="checkbox" checked={draft.showName} onChange={(event) => setDraft({ ...draft, showName: event.target.checked })} />
-      Show profile name ({profile.displayName})
+      {t("visit.emergency.showName", { name: profile.displayName })}
     </label>
-    <label htmlFor="emergency-voice-field" className="field-label">Field to dictate</label>
+    <label htmlFor="emergency-voice-field" className="field-label">{t("visit.emergency.dictateField")}</label>
     <select id="emergency-voice-field" className="select" disabled={recording || saving} value={field}
       onChange={(event) => setField(event.target.value as Field)}>
-      {fields.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+      {fields.map(({ key, label }) => <option key={key} value={key}>{t(label)}</option>)}
     </select>
     <EmergencyDictation locale={profile.locale} disabled={saving} onActive={setRecording}
       onText={(text) => {
         const max = fields.find((item) => item.key === field)!.max;
         if (text.length > max) {
-          setError("That recording was too long for this field. Dictate a shorter value or type it.");
+          setError(t("visit.emergency.errors.tooLong"));
           return;
         }
         setDraft((current) => ({ ...current, [field]: text }));
         setError("");
       }} />
-    <p className="hint">Check the transcribed value before saving.</p>
+    <p className="hint">{t("visit.emergency.checkValue")}</p>
     {fields.map(({ key, label, max }) => <div key={key} className="field">
-      <label className="field-label" htmlFor={`emergency-${key}`}>{label}</label>
+      <label className="field-label" htmlFor={`emergency-${key}`}>{t(label)}</label>
       <input id={`emergency-${key}`} className="input" type={key === "contactPhone" ? "tel" : "text"}
         disabled={recording} maxLength={max} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
     </div>)}
     <fieldset className="field">
-      <legend className="field-label">Verified medicines to show</legend>
-      {!medicines?.length && <p className="hint">No active medicines available to select.</p>}
+      <legend className="field-label">{t("visit.emergency.medicinesLegend")}</legend>
+      {!medicines?.length && <p className="hint">{t("visit.emergency.noMedicines")}</p>}
       {medicines?.map((med) => <label key={med.id} className="choice">
         <input type="checkbox" checked={draft.medicationIds.includes(med.id)}
           disabled={draft.medicationIds.length >= 20 && !draft.medicationIds.includes(med.id)}
@@ -152,8 +158,8 @@ function EmergencyCardEditor({ profile, medicines, onClose }: {
     </fieldset>
     {error && <p className="notice" role="alert">{error}</p>}
     <div className="actions">
-      <button className="button button-primary" type="submit" disabled={saving || recording}>Save emergency card</button>
-      <button className="button" type="button" disabled={saving} onClick={onClose}>Cancel editing</button>
+      <button className="button button-primary" type="submit" disabled={saving || recording}>{t("visit.emergency.save")}</button>
+      <button className="button" type="button" disabled={saving} onClick={onClose}>{t("visit.emergency.cancel")}</button>
     </div>
   </form>;
 }
@@ -164,6 +170,7 @@ function EmergencyDictation({ locale, disabled, onActive, onText }: {
   const { session: manager } = useProfiles();
   const session = useSession();
   const capability = useCapability();
+  const t = useT();
   const [recorder] = useState(() => {
     const deps = browserDeps();
     return deps && new ConsultationRecorder(session, (s) => manager.isCurrent(s), locale, deps, COMMAND);
@@ -183,20 +190,21 @@ function EmergencyDictation({ locale, disabled, onActive, onText }: {
 
   return <div className="actions">
     {!active && <button type="button" className="button" disabled={!recorder || !capability.stt || disabled}
-      onClick={() => { onActive(true); recorder?.begin(); void recorder?.start(); }}>Dictate field</button>}
+      onClick={() => { onActive(true); recorder?.begin(); void recorder?.start(); }}>{t("visit.emergency.dictate")}</button>}
     {(phase === "listening" || phase === "paused") && <button type="button" className="button button-primary"
-      onClick={() => recorder?.stop()}>Stop and transcribe</button>}
-    {active && <button type="button" className="button" onClick={() => recorder?.cancel()}>Discard recording</button>}
+      onClick={() => recorder?.stop()}>{t("visit.emergency.stop")}</button>}
+    {active && <button type="button" className="button" onClick={() => recorder?.cancel()}>{t("visit.emergency.discard")}</button>}
     <p role="status" className="hint">
-      {phase === "listening" ? "Recording. Speak only the value for this field."
-        : phase === "error" ? "Couldn’t transcribe. Try again or type the value."
-          : active ? "Preparing voice input…" : !capability.stt ? "Voice input requires the Sva speech service." : ""}
+      {phase === "listening" ? t("visit.emergency.recording")
+        : phase === "error" ? t("visit.emergency.errors.transcribe")
+          : active ? t("visit.emergency.preparing") : !capability.stt ? t("visit.emergency.needsSpeech") : ""}
     </p>
   </div>;
 }
 
 function EmergencyReadout({ rows, locale }: { rows: { label: string; value: string }[]; locale: LocaleCode }) {
   const session = useSession();
+  const t = useT();
   const [state, setState] = useState<PlayerState>("idle");
   const [deviceSpeech, setDeviceSpeech] = useState(false);
   const [player] = useState(() => new SpeechPlayer({
@@ -238,16 +246,16 @@ function EmergencyReadout({ rows, locale }: { rows: { label: string; value: stri
         <dd className="emergency-caption" lang={locale}>{value}</dd>
         <dd className="emergency-play"><button type="button" className="link-button"
           disabled={deviceSpeech || state === "playing" || state === "loading" || state === "blocked"}
-          aria-label={`Read ${label} aloud`} onClick={() => play(`${label}. ${value}`)}>Read aloud</button></dd>
+          aria-label={t("visit.emergency.readAloudAria", { label })} onClick={() => play(t("visit.emergency.spoken", { label, value }))}>{t("visit.emergency.readAloud")}</button></dd>
       </div>
     ))}</dl>
-    {state === "blocked" && <button type="button" className="button" onClick={() => void player.resume()}>Play audio</button>}
+    {state === "blocked" && <button type="button" className="button" onClick={() => void player.resume()}>{t("visit.emergency.playAudio")}</button>}
     {(deviceSpeech || state === "playing" || state === "loading") && <button type="button" className="button"
       onClick={() => {
         if (deviceSpeech) window.speechSynthesis.cancel();
         setDeviceSpeech(false);
         player.stop();
-      }}>Stop audio</button>}
-    {state === "error" && <p role="status">Audio unavailable. Offline playback needs a device voice for this language.</p>}
+      }}>{t("visit.emergency.stopAudio")}</button>}
+    {state === "error" && <p role="status">{t("visit.emergency.errors.noDeviceVoice")}</p>}
   </>;
 }

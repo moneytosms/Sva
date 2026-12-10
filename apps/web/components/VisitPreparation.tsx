@@ -1,13 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
+import { useI18n, useT } from "@/lib/i18n/context";
+import type { LocaleCode } from "@/lib/i18n/types";
+import { localDateIn } from "@/lib/plan/dates";
 import type { VisitTaskChange } from "@/lib/plan/visitPreparation";
+import { PageHeader } from "./shell/AppShell";
 import { useProfiles, useSession } from "./ProfileProvider";
+
+// en-IN keeps the en-GB layout the app has always shown; ml and hi use their own calendars and names.
+export function longDate(d: string, locale: LocaleCode): string {
+  return new Intl.DateTimeFormat(locale === "en-IN" ? "en-GB" : locale, {
+    weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(new Date(`${d}T00:00:00Z`));
+}
+
+export function VisitsHeading() {
+  const t = useT();
+  return <PageHeader title={t("visit.page.title")} />;
+}
 
 export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
   const { active, changeVisitTask } = useProfiles();
   const session = useSession();
+  const { locale, t } = useI18n();
   const [text, setText] = useState("");
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,18 +40,20 @@ export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
         setDate("");
       }
     } catch {
-      if (!session.signal.aborted) setError("Couldn’t save this checklist change.");
+      if (!session.signal.aborted) setError(t("visit.prep.saveError"));
     } finally {
       if (!session.signal.aborted) setBusy(false);
     }
   };
   return (
     <section className="card glass" aria-labelledby="before-visit-heading">
-      <h2 id="before-visit-heading" className="section-heading">Before your next visit</h2>
-      <p className="hint">{nextDate ? `Next follow-up reminder · ${fmtDateLong(nextDate)}` : "Add the tests, reports, or other tasks you want ready for your next visit."}</p>
-      {tasks.length > 0 && <p className="row-meta">{tasks.filter((task) => task.completed).length} of {tasks.length} complete</p>}
+      <h2 id="before-visit-heading" className="section-heading">{t("visit.prep.beforeHeading")}</h2>
+      <p className="hint">{nextDate ? t("visit.prep.nextReminder", { date: longDate(nextDate, locale) }) : t("visit.prep.beforeEmpty")}</p>
+      {tasks.length > 0 && <p className="row-meta">{t("visit.prep.progress", { done: tasks.filter((task) => task.completed).length, total: tasks.length })}</p>}
       <ol className="visits-history before-visit-tasks">
-        {tasks.map((task) => (
+        {tasks.map((task) => {
+          const due = task.dueDate ? longDate(task.dueDate, locale) : t("visit.prep.noDue");
+          return (
           <li key={task.id} className={task.completed ? "visits-history-entry visit-task-complete" : "visits-history-entry"}>
             <span className="visits-history-marker" aria-hidden="true">{task.completed ? "✓" : "·"}</span>
             <div>
@@ -44,25 +62,26 @@ export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
                   onChange={(event) => void save({ kind: "check", id: task.id, completed: event.target.checked })} />
                 {task.text}
               </label>
-              <span className="row-meta">{task.completed ? "Completed · " : ""}{task.dueDate ? fmtDateLong(task.dueDate) : "No due date set"}</span>
-              <button type="button" className="link-button" disabled={busy} aria-label={`Remove ${task.text}`}
-                onClick={() => void save({ kind: "remove", id: task.id })}>Remove</button>
+              <span className="row-meta">{task.completed ? t("visit.prep.completed", { due }) : due}</span>
+              <button type="button" className="link-button" disabled={busy} aria-label={t("visit.prep.removeAria", { task: task.text })}
+                onClick={() => void save({ kind: "remove", id: task.id })}>{t("visit.prep.remove")}</button>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ol>
-      {tasks.length >= 50 ? <p className="hint">Remove an item to add another.</p> : (
+      {tasks.length >= 50 ? <p className="hint">{t("visit.prep.limit")}</p> : (
         <form className="form" onSubmit={(event) => {
           event.preventDefault();
           if (!text.trim() || busy) return;
           void save({ kind: "add", task: { id: crypto.randomUUID(), text: text.trim(), dueDate: date || null, completed: false } });
         }}>
-          <label className="field-label" htmlFor="visit-task-text">Task</label>
-          <input id="visit-task-text" className="input" placeholder="Bring the lab report" maxLength={300} required
+          <label className="field-label" htmlFor="visit-task-text">{t("visit.prep.taskLabel")}</label>
+          <input id="visit-task-text" className="input" placeholder={t("visit.prep.taskPlaceholder")} maxLength={300} required
             value={text} onChange={(event) => setText(event.target.value)} />
-          <label className="field-label" htmlFor="visit-task-date">Due date (optional)</label>
+          <label className="field-label" htmlFor="visit-task-date">{t("visit.prep.dueLabel")}</label>
           <input id="visit-task-date" className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-          <div className="actions"><button className="button button-primary" type="submit" disabled={busy || !text.trim()}>Add task</button></div>
+          <div className="actions"><button className="button button-primary" type="submit" disabled={busy || !text.trim()}>{t("visit.prep.addTask")}</button></div>
         </form>
       )}
       {error && <p role="alert" className="notice">{error}</p>}
@@ -75,6 +94,7 @@ type LogEntry = { id: string; at: string; label: string; text: string; note?: st
 export function SinceVisit({ visitAt }: { visitAt: string }) {
   const { active, observations, symptoms } = useProfiles();
   const session = useSession();
+  const { locale, t } = useI18n();
   const [entries, setEntries] = useState<LogEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
   const profileId = active?.id;
@@ -91,24 +111,24 @@ export function SinceVisit({ visitAt }: { visitAt: string }) {
           id: `m:${row.id}`, at: row.measuredAt, label: row.metric, text: `${row.valueRaw} ${row.unit}`, note: row.context ?? undefined,
         })),
         ...reports.map((row) => ({
-          id: `s:${row.id}`, at: row.recordedAt, label: "Symptom", text: row.description, note: `Reported onset: ${row.onset.raw}`,
+          id: `s:${row.id}`, at: row.recordedAt, label: t("visit.prep.symptomLabel"), text: row.description, note: t("visit.prep.reportedOnset", { onset: row.onset.raw }),
         })),
       ];
       setEntries(logs.filter((row) => Date.parse(row.at) >= since && Date.parse(row.at) <= until)
         .sort((a, b) => b.at.localeCompare(a.at)));
     }, () => { if (live && !session.signal.aborted) setFailed(true); });
     return () => { live = false; };
-  }, [observations, profileId, session, symptoms, visitAt]);
+  }, [observations, profileId, session, symptoms, t, visitAt]);
 
   return (
     <section className="card glass visit-review-shell" aria-labelledby="since-visit-heading">
-      <h2 id="since-visit-heading" className="section-heading">Since this visit</h2>
-      <p className="hint">Self-reported symptoms and measurements since {fmtDateLong(localDateIn(visitAt, timeZone))}.</p>
-      {failed ? <p role="alert">Couldn’t load this profile’s records.</p> : entries === null ? <p role="status">Loading records…</p>
-        : entries.length === 0 ? <p>No symptoms or measurements recorded since this visit.</p> : (
+      <h2 id="since-visit-heading" className="section-heading">{t("visit.prep.sinceHeading")}</h2>
+      <p className="hint">{t("visit.prep.sinceHint", { date: longDate(localDateIn(visitAt, timeZone), locale) })}</p>
+      {failed ? <p role="alert">{t("visit.prep.loadError")}</p> : entries === null ? <p role="status">{t("visit.prep.loading")}</p>
+        : entries.length === 0 ? <p>{t("visit.prep.sinceEmpty")}</p> : (
           <ol className="rows">{entries.map((entry) => (
             <li className="row" key={entry.id}>
-              <time className="row-meta" dateTime={entry.at}>{fmtDateLong(localDateIn(entry.at, timeZone))}</time>
+              <time className="row-meta" dateTime={entry.at}>{longDate(localDateIn(entry.at, timeZone), locale)}</time>
               <span className="row-title">{entry.label}</span>
               <span>{entry.text}</span>
               {entry.note && <span className="row-meta">{entry.note}</span>}

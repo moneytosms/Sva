@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { VisitsTimeline } from "@/components/FollowUps";
 import { Onboarding } from "@/components/Onboarding";
-import { PageHeader } from "@/components/shell/AppShell";
+import { VisitsHeading } from "@/components/VisitPreparation";
 
 export const metadata: Metadata = { title: "Visits · Sva" };
 
 export default function AppointmentsPage() {
   return (
     <>
-      <PageHeader title="Visits" />
+      <VisitsHeading />
       <Onboarding>
         <VisitsTimeline />
       </Onboarding>

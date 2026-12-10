@@ -9,7 +9,7 @@ const WEB = join(ROOT, "apps/web");
 const ts = createRequire(join(WEB, "package.json"))("typescript");
 
 // Directories whose TSX must render every user-visible string through t(). Feature i18n tickets append here.
-const MIGRATED_DIRS = ["apps/web/components/shell"];
+const MIGRATED_DIRS = ["apps/web/components/shell", "apps/web/app/appointments", "apps/web/components/VisitPreparation.tsx", "apps/web/components/EmergencyCard.tsx"];
 const ATTRS = new Set(["aria-label", "placeholder", "title", "alt"]);
 // Brand names stay untranslated.
 const ALLOWED = new Set(["sva", "Sva", "Ayu"]);
@@ -91,7 +91,7 @@ function checkTsx(file) {
 }
 
 for (const [f, c] of await loadCatalogs()) checkCatalog(f, c);
-for (const d of MIGRATED_DIRS) for (const f of tsxFiles(join(ROOT, d))) checkTsx(f);
+for (const d of MIGRATED_DIRS) for (const f of statSync(join(ROOT, d)).isDirectory() ? tsxFiles(join(ROOT, d)) : [join(ROOT, d)]) checkTsx(f);
 
 if (errors.length) {
   console.error(`check-i18n: ${errors.length} problem(s)\n` + errors.map((e) => `  ${e}`).join("\n"));
