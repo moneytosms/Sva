@@ -82,27 +82,32 @@ export function AdminDelivery() {
 
   return (
     <>
-      <h3 className={styles.subhead}>{t("admin.delivery.byStatus")}</h3>
       <dl className={styles.rows}>
-        {STATUSES.map(([status, key]) => (
-          <Row key={status} label={t(key)}>
-            {s.byStatus[status]}
-          </Row>
-        ))}
-      </dl>
-
-      <h3 className={styles.subhead}>{t("admin.delivery.byChannel")}</h3>
-      <dl className={styles.rows}>
-        {CHANNELS.map(([channel, key]) => (
-          <Row key={channel} label={t(key)}>
-            {s.byChannel[channel]}
-          </Row>
-        ))}
         <Row label={t("admin.delivery.oldest")}>
           {s.oldestPendingAt
             ? formatDateTime(s.oldestPendingAt, locale)
             : t("admin.delivery.none")}
         </Row>
+      </dl>
+
+      <h3 className={styles.subhead}>{t("admin.delivery.byStatus")}</h3>
+      <dl className={styles.tiles}>
+        {STATUSES.map(([status, key]) => (
+          <div key={status} className={styles.tile}>
+            <dt>{t(key)}</dt>
+            <dd>{s.byStatus[status]}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h3 className={styles.subhead}>{t("admin.delivery.byChannel")}</h3>
+      <dl className={styles.tiles}>
+        {CHANNELS.map(([channel, key]) => (
+          <div key={channel} className={styles.tile}>
+            <dt>{t(key)}</dt>
+            <dd>{s.byChannel[channel]}</dd>
+          </div>
+        ))}
       </dl>
 
       {s.channels && (

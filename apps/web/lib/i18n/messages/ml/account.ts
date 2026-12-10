@@ -23,6 +23,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
     reviewed: false,
   },
   "account.signedIn.admin": { text: "അഡ്മിൻ", reviewed: false },
+  "account.signedIn.adminConsole": { text: "അഡ്മിൻ കൺസോൾ തുറക്കുക", reviewed: false },
   "account.signedIn.signOut": { text: "സൈൻ ഔട്ട് ചെയ്യുക", reviewed: false },
   "account.signedIn.signingOut": { text: "സൈൻ ഔട്ട് ചെയ്യുന്നു", reviewed: false },
   "account.delete.start": {

@@ -6,6 +6,7 @@ import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
 import { PageHeader } from "@/components/shell/AppShell";
 import { SkeletonLines } from "@/components/ui/Skeleton";
+import styles from "./Admin.module.css";
 import { AdminAccounts } from "./AdminAccounts";
 import { AdminAudit } from "./AdminAudit";
 import { AdminDelivery } from "./AdminDelivery";
@@ -37,7 +38,7 @@ export function AdminConsole() {
   return (
     <>
       <PageHeader title={t("admin.title")} />
-      <div className="stack">
+      <div className={styles.grid}>
         <section className="card glass" aria-labelledby="admin-health-title">
           <h2 id="admin-health-title">{t("admin.section.health")}</h2>
           <AdminHealth />
@@ -54,11 +55,17 @@ export function AdminConsole() {
           <h2 id="admin-invite-title">{t("admin.section.invite")}</h2>
           <AdminInvite />
         </section>
-        <section className="card glass" aria-labelledby="admin-accounts-title">
+        <section
+          className={`card glass ${styles.wide}`}
+          aria-labelledby="admin-accounts-title"
+        >
           <h2 id="admin-accounts-title">{t("admin.section.accounts")}</h2>
           <AdminAccounts />
         </section>
-        <section className="card glass" aria-labelledby="admin-audit-title">
+        <section
+          className={`card glass ${styles.wide}`}
+          aria-labelledby="admin-audit-title"
+        >
           <h2 id="admin-audit-title">{t("admin.section.audit")}</h2>
           <AdminAudit />
         </section>
