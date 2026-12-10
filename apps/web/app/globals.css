@@ -2173,7 +2173,7 @@ h3.section-heading {
   display: flex;
   flex-direction: column;
   padding: 20px 20px 16px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .ayu-panel {
@@ -2219,6 +2219,17 @@ h3.section-heading {
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+}
+
+.ayu-head-actions .tooltip {
+  top: 100%;
+  bottom: auto;
+  left: auto;
+  right: 0;
+  margin-top: 6px;
+  margin-bottom: 0;
+  width: max-content;
+  max-width: 220px;
 }
 
 .sheet > .section {
