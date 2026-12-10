@@ -1,6 +1,6 @@
 import { TranscribeMetadata } from "@sva/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { writeSarvamKey } from "../lib/voice/cloudSpeech";
+import { cloudAvailable, writeSarvamKey } from "../lib/voice/cloudSpeech";
 import { SessionManager } from "../lib/session/session";
 import {
   attachLifecycle,
@@ -675,10 +675,27 @@ describe("ConsultationRecorder with Silero VAD (#121)", () => {
   });
 });
 
-describe("cloud key and local fallback", () => {
-  afterEach(() => writeSarvamKey(""));
+const capsFetcher = (userKeysAllowed: boolean) =>
+  (async () =>
+    Response.json({
+      schemaVersion: "1.0",
+      stt: { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] },
+      tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] },
+      extraction: { provider: "rules", mode: "local", state: "ready" },
+      fixturesAvailable: true,
+      externalProvidersAllowed: true,
+      cloud: { provider: "sarvam", userKeysAllowed },
+      limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
+    })) as unknown as typeof fetch;
 
-  it("sends the user's key only when cloud is on", async () => {
+describe("cloud key and local fallback", () => {
+  afterEach(async () => {
+    writeSarvamKey("");
+    await cloudAvailable((async () => Response.json({ nope: true })) as unknown as typeof fetch);
+  });
+
+  it("sends the user's key only when cloud is on and the server allows user keys", async () => {
+    await cloudAvailable(capsFetcher(true));
     writeSarvamKey("sk-test-key");
     const off = setup({ cloud: () => false });
     await off.recording();
@@ -691,6 +708,14 @@ describe("cloud key and local fallback", () => {
     await on.recording();
     on.rec.stop();
     expect(on.fetchMock.mock.calls[0][1]?.headers).toEqual({ "X-Sarvam-Key": "sk-test-key" });
+    on.replies[0].resolve(Response.json(transcript));
+    await flush();
+
+    await cloudAvailable(capsFetcher(false));
+    const serverOnly = setup({ cloud: () => true });
+    await serverOnly.recording();
+    serverOnly.rec.stop();
+    expect(serverOnly.fetchMock.mock.calls[0][1]?.headers).toEqual({});
   });
 
   it("accepts a local reply when cloud was requested, but a local request must get local", async () => {
@@ -711,6 +736,40 @@ describe("cloud key and local fallback", () => {
 
   it("opens a cloud reply as a Sarvam draft", () => {
     expect(draftFromTranscript({ ...transcript, source: "cloud" } as never, "p1", "hi-IN")).toMatchObject({ source: "cloud" });
+  });
+});
+
+describe("liveStream tap (#129)", () => {
+  it("returns the one opened stream only while listening", async () => {
+    const a = setup();
+    expect(a.rec.liveStream()).toBeNull();
+    await a.recording();
+    expect(a.rec.liveStream()).not.toBeNull();
+    expect(a.deps.getUserMedia).toHaveBeenCalledTimes(1);
+    a.rec.pause();
+    expect(a.rec.liveStream()).toBeNull();
+    a.rec.resume();
+    expect(a.rec.liveStream()).not.toBeNull();
+    a.rec.stop();
+    expect(a.rec.liveStream()).toBeNull();
+  });
+
+  it("is null after cancel, a recorder error and a profile switch", async () => {
+    const a = setup();
+    await a.recording();
+    a.rec.cancel();
+    expect(a.rec.liveStream()).toBeNull();
+
+    const b = setup();
+    await b.recording();
+    b.recorders[0].onerror?.({} as ErrorEvent);
+    expect(b.rec.snapshot().phase).toBe("error");
+    expect(b.rec.liveStream()).toBeNull();
+
+    const c = setup();
+    await c.recording();
+    c.m.switchTo("b");
+    expect(c.rec.liveStream()).toBeNull();
   });
 });
 

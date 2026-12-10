@@ -1,0 +1,49 @@
+{
+  "schema": "Capabilities",
+  "valid": true,
+  "why": "Azure named while external providers are allowed",
+  "data": {
+    "schemaVersion": "1.0",
+    "stt": {
+      "status": {
+        "provider": "faster-whisper",
+        "mode": "local",
+        "state": "ready"
+      },
+      "locales": [
+        "en-IN",
+        "ml-IN",
+        "hi-IN"
+      ]
+    },
+    "tts": {
+      "status": {
+        "provider": "espeak-ng",
+        "mode": "local",
+        "state": "ready"
+      },
+      "locales": [
+        "en-IN",
+        "ml-IN",
+        "hi-IN"
+      ]
+    },
+    "extraction": {
+      "provider": "rules",
+      "mode": "local",
+      "state": "ready"
+    },
+    "fixturesAvailable": true,
+    "externalProvidersAllowed": true,
+    "cloud": {
+      "provider": "azure",
+      "userKeysAllowed": false
+    },
+    "limits": {
+      "maxUploadBytes": 20971520,
+      "maxConsultationSeconds": 120,
+      "maxCommandSeconds": 30,
+      "maxSpeakChars": 500
+    }
+  }
+}

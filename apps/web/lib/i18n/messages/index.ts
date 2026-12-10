@@ -1,4 +1,7 @@
 import type { FeatureCatalog } from "../types";
+import { documents } from "./documents";
+import { inbox } from "./inbox";
+import { cloudSpeech } from "./cloudSpeech";
 import { account } from "./account";
 import { ayuHelp } from "./ayu-help";
 import { circle } from "./circle";
@@ -11,6 +14,7 @@ import { adherence } from "./adherence";
 import { readings } from "./readings";
 import { receipt } from "./receipt";
 import { refills } from "./refills";
+import { reminders } from "./reminders";
 import { sharing } from "./sharing";
 import { shell } from "./shell";
 import { today } from "./today";
@@ -38,6 +42,10 @@ const CATALOGS = [
   voice,
   ayuHelp,
   refills,
+  cloudSpeech,
+  reminders,
+  inbox,
+  documents,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;

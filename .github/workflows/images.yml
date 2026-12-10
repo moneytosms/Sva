@@ -43,15 +43,23 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
-      - name: Check that the tested commit is still main
+      - name: Read the checked-out revision and decide whether to publish
         id: release
-        if: github.event_name == 'workflow_run'
+        shell: bash
         run: |
-          main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [[ "$main" == "$(git rev-parse HEAD)" ]]; then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Skipping a superseded main commit."
+          revision=$(git rev-parse HEAD)
+          {
+            printf 'revision=%s\n' "$revision"
+            printf 'short_revision=%s\n' "${revision:0:7}"
+          } >> "$GITHUB_OUTPUT"
+
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+            if [[ "$main" == "$revision" ]]; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "Skipping a superseded main commit."
+            fi
           fi
       - uses: docker/setup-buildx-action@v3
         if: github.event_name == 'workflow_dispatch' || steps.release.outputs.publish == 'true'
@@ -65,12 +73,15 @@ jobs:
         id: metadata
         if: github.event_name == 'workflow_dispatch' || steps.release.outputs.publish == 'true'
         with:
-          context: git
+          # The exact tested checkout may have a detached HEAD without a branch.
+          context: workflow
           images: ghcr.io/moneytosms/sva-${{ matrix.name }}
           tags: |
-            type=sha,format=long
-            type=sha,format=short
-            type=raw,value=prod,enable=${{ steps.release.outputs.publish == 'true' }}
+            type=raw,value=sha-${{ steps.release.outputs.revision }}
+            type=raw,value=sha-${{ steps.release.outputs.short_revision }}
+            type=raw,value=prod,priority=300,enable=${{ steps.release.outputs.publish == 'true' }}
+          labels: |
+            org.opencontainers.image.revision=${{ steps.release.outputs.revision }}
       - uses: docker/build-push-action@v6
         if: github.event_name == 'workflow_dispatch' || steps.release.outputs.publish == 'true'
         with:
