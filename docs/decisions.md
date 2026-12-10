@@ -232,3 +232,11 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - The read-aloud fallback note ("<language> voice is not available here. Reading in English.") is shown in the user's language.
 - Sample names Meera and Arjun stay in Latin script in every language.
 - Left in English on purpose: Ayu's `SUPPORTED` example questions (they must match the English rule matcher), capability summary text in `lib/status/capability.ts`, and page metadata titles.
+
+## 2026-12-11: Donor circle API scope (#174)
+
+- Phone and first name are not stored in the donor profile; the lead dropped them from this ticket. Contact comes from the account at reveal time (later ticket). The frozen contract shapes in `contracts/ts/src/server/donors.ts` are used unchanged (channels array, quietStart/quietEnd, sexAtBirth incl. "other", consent with noticeLocale).
+- `other` sex at birth has no NSBC interval, so `nextEligibleDate` uses the longer 120 days (never shows eligibility earlier than defined).
+- `PUT /donor` returns the same body as `GET /donor`; `GET` and the donation log endpoints (`POST /donor/donations`, `DELETE /donor/donations/:id`) are additions to SPEC 5.4 recorded here. Consent missing or false returns `CONSENT_REQUIRED` before schema validation.
+- Deleting a log entry does not lower `lastDonationDate`; the donor edits it with `PUT`.
+- Account erasure needs no donor hook: the `@sva/db` erasure registry already deletes `donor_profiles`, `donation_logs` and `blood_request_matches`.

@@ -8,7 +8,8 @@ import { AppError } from "../errors";
 // Actions only the subject's owner may take, on top of every care scope.
 export const OWNER_ACTIONS = ["manage_circle", "subject.update", "subject.erase", "sos.trigger", "sos.cancel", "summary.publish"] as const;
 export type OwnerAction = (typeof OWNER_ACTIONS)[number];
-export type AuthAction = CareScope | OwnerAction | "admin.manage";
+// "donor.manage" is self-service on the caller's own donor data: never another user, never an admin.
+export type AuthAction = CareScope | OwnerAction | "admin.manage" | "donor.manage";
 
 const isScope = (a: AuthAction): a is CareScope => (CARE_SCOPES as readonly string[]).includes(a);
 
@@ -16,6 +17,7 @@ const isScope = (a: AuthAction): a is CareScope => (CARE_SCOPES as readonly stri
 export async function can(db: DbTx, u: AuthUser | null, action: AuthAction, subjectId?: string): Promise<boolean> {
   if (!u) return false;
   if (action === "admin.manage") return u.role === "admin";
+  if (action === "donor.manage") return u.role !== "admin" && (subjectId === undefined || subjectId === u.id);
   if (u.role === "admin" || !subjectId) return false;
 
   const [s] = await db
