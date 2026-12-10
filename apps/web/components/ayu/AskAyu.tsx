@@ -36,8 +36,11 @@ import { AyuCoachMarks } from "./CoachMarks";
 import { AyuHelpSheet } from "./HelpSheet";
 import { Suggestions, useSuggestionChips } from "./Suggestions";
 import { UrgentHelp } from "./UrgentHelp";
+import styles from "./AskAyuEnhancements.module.css";
 
 type Props = { sttReady: boolean; ttsReady: boolean; onClose: () => void; initialQuestion?: string };
+
+type TurnHistory = { id: string; question: string; caption: string };
 
 type Step =
   | { kind: "ready" }
@@ -76,6 +79,9 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
   const session = useSession();
   const t = useT();
   const [step, setStep] = useState<Step>({ kind: "ready" });
+  const [history, setHistory] = useState<TurnHistory[]>([]);
+  const lastAnsweredRef = useRef<TurnHistory | null>(null);
+  const turnIdRef = useRef(0);
   // An inbox question only fills the box; nothing is asked until the user presses Ask.
   const [text, setText] = useState(initialQuestion ?? "");
   // Ayu's "which consultation?" waits here, tied to this session and profile.
@@ -244,6 +250,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
     ctl.current?.abort();
     ctl.current = null;
     setPending(null);
+    lastAnsweredRef.current = null;
+    setHistory([]);
     setStep({ kind: "urgent" });
   };
 
@@ -277,6 +285,13 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
     if (a.kind === "urgent") return interrupt();
     ctl.current = null;
     setPending(a.kind === "choose" ? { sessionId: session.id, profileId: active.id, options: a.options } : null);
+    const previous = lastAnsweredRef.current;
+    if (previous) setHistory((prev) => [...prev, previous].slice(-3));
+    lastAnsweredRef.current = {
+      id: `turn-${++turnIdRef.current}`,
+      question,
+      caption: ttsReady ? a.spoken : a.caption,
+    };
     setStep({ kind: "answered", question, answer: a, offline });
     setVoice(null);
     // Started by the user's Ask, Stop or option press. Captions are English, so the voice is too.
@@ -417,7 +432,9 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
         <>
           <div className="ayu-body">
             <div className={listening ? "ayu-stage ayu-stage-live" : "ayu-stage"}>
-              <AyuAvatar state={mood} size={96} avatarRef={avatarRef} liveLevel={Boolean(activeSource)} />
+              <div className={listening ? styles.avatarListening : styles.avatarWrap}>
+                <AyuAvatar state={mood} size={96} avatarRef={avatarRef} liveLevel={Boolean(activeSource)} />
+              </div>
               <div className="ayu-status" role="status" aria-live="polite">
                 <p className="ayu-status-label">
                   {listening && <Mic size={16} aria-hidden="true" />}
@@ -427,6 +444,14 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
                   {bargeHint || (bargeArmed ? t("voice.bargeIn.micOn") : strip.hint)}
                 </p>
               </div>
+              {speaking && (
+                <div className={styles.speakingPill} aria-hidden="true">
+                  <span className={styles.speakingBar} />
+                  <span className={styles.speakingBar} />
+                  <span className={styles.speakingBar} />
+                  <span className={styles.speakingText}>Speaking</span>
+                </div>
+              )}
             </div>
 
             {step.kind === "ready" && (
@@ -436,6 +461,22 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
                   <Suggestions chips={chips} locale={locale} hidden={capturing} disabled={false} onSelect={(q) => void run(q)} />
                 )}
               </div>
+            )}
+
+            {history.length > 0 && (
+              <details className={styles.history}>
+                <summary className={styles.historySummary}>Earlier in this chat ({history.length})</summary>
+                <ul className={styles.historyList}>
+                  {history.map((item) => (
+                    <li key={item.id} className={styles.historyItem}>
+                      <p className={styles.historyQuestion}>{item.question}</p>
+                      <p className={styles.historyCaption} lang={locale}>
+                        {item.caption}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
 
             {(step.kind === "thinking" || step.kind === "answered") && (

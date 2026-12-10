@@ -68,6 +68,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 
+- Simplified Today quick actions into sheets, added a 1-tap profile switcher and mobile `Ask Ayu` pill in `AppShell`, added session turn history and listening/speaking indicators to `AskAyu`, and added calm skeleton loading placeholders to `Onboarding`.
 - Simplified Talk to Ayu (`AskAyu`) into a centered live-voice layout with an anchored bottom control dock, icon-tucked secondary actions, and matching `sva.` web app icons.
 
 - `DESIGN.md`: updated to 1.0 early-access contract for animated Ayu states, readings, adherence strip, SOS/emergency card, caregiver status pill, inbox, documents and localization (#141).

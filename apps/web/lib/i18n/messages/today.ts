@@ -294,6 +294,9 @@ const en = {
   "today.empty.noDoses": "No doses scheduled today.",
   "today.empty.allReported": "No more scheduled doses today.",
   "today.empty.askAyu": "Ask Ayu",
+  "today.quick.aria": "Quick log",
+  "today.quick.logReading": "Log reading",
+  "today.quick.logSymptom": "Log symptom",
 } as const;
 
 type K = keyof typeof en;
@@ -915,6 +918,9 @@ export const today: FeatureCatalog<K> = {
     "today.empty.noDoses": { text: "ഇന്ന് ഡോസുകളൊന്നും ഷെഡ്യൂൾ ചെയ്തിട്ടില്ല.", reviewed: false },
     "today.empty.allReported": { text: "ഇന്ന് ഷെഡ്യൂൾ ചെയ്ത ഡോസുകൾ ഇനി ബാക്കിയില്ല.", reviewed: false },
     "today.empty.askAyu": { text: "ആയുവിനോട് ചോദിക്കുക", reviewed: false },
+    "today.quick.aria": { text: "വേഗത്തിൽ രേഖപ്പെടുത്തുക", reviewed: false },
+    "today.quick.logReading": { text: "അളവ് രേഖപ്പെടുത്തുക", reviewed: false },
+    "today.quick.logSymptom": { text: "ലക്ഷണം രേഖപ്പെടുത്തുക", reviewed: false },
   },
   hi: {
     "today.title": { text: "आज", reviewed: false },
@@ -1477,5 +1483,8 @@ export const today: FeatureCatalog<K> = {
     "today.empty.noDoses": { text: "आज के लिए कोई खुराक तय नहीं है।", reviewed: false },
     "today.empty.allReported": { text: "आज की और कोई निर्धारित खुराक नहीं है।", reviewed: false },
     "today.empty.askAyu": { text: "आयु से पूछें", reviewed: false },
+    "today.quick.aria": { text: "त्वरित लॉग", reviewed: false },
+    "today.quick.logReading": { text: "रीडिंग दर्ज करें", reviewed: false },
+    "today.quick.logSymptom": { text: "लक्षण दर्ज करें", reviewed: false },
   },
 };
