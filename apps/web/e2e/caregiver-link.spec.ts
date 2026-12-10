@@ -50,15 +50,13 @@ test("Meera invites Arjun, Arjun joins from the link, Meera removes access", asy
   await startSharingIfNeeded(meera);
   await meera.getByRole("button", { name: "Invite someone", exact: true }).click();
   await meera.getByRole("button", { name: "Create invite code" }).click();
-  const link = await meera.getByRole("textbox", { name: "Invite link" }).inputValue();
-  const url = new URL(link);
-  expect(url.pathname).toMatch(/\/join\/?$/);
-  expect(url.search).toBe("");
-  expect(url.hash).toMatch(/^#code=\d{6}$/);
+  // The sheet shows the code and a Share menu, not the raw link; tests/circle-invite.test.ts covers the link's fragment-only shape.
+  const code = (await meera.getByRole("img", { name: /^\d( \d){5}$/ }).textContent())?.trim() ?? "";
+  expect(code).toMatch(/^\d{6}$/);
 
   // Arjun opens the link; the code arrives in the fragment, never the query.
-  await arjun.goto(`/join${url.hash}`);
-  await expect(arjun.getByLabel("6-digit code")).toHaveValue(url.hash.slice("#code=".length));
+  await arjun.goto(`/join#code=${code}`);
+  await expect(arjun.getByLabel("6-digit code")).toHaveValue(code);
   await arjun.getByRole("button", { name: "Join", exact: true }).click();
   await expect(arjun.getByRole("status")).toContainText("You joined");
 
