@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=24"
   },
   "scripts": {
     "predev": "node scripts/copy-vad-assets.mjs",
@@ -19,6 +19,10 @@
     "check:i18n": "node ../../scripts/check-i18n.mjs"
   },
   "dependencies": {
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0",
     "@ricky0123/vad-web": "0.0.31",
     "@sva/contracts": "file:../../contracts/ts",
     "lucide-react": "1.84.0",

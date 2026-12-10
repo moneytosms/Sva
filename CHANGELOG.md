@@ -5,6 +5,10 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- "Let me interrupt Ayu" setting (off by default, detect-only barge-in with a self-trigger guard) and a silence-length setting for hands-free listening (#122).
+- Ask Ayu suggestion chips from the active profile's records, a help sheet of supported questions, first-run coach marks and mic tooltips (#127).
+- Optional tablets-on-hand count per medicine on /medicines with a calm refill reminder when fewer than 5 days remain at the current schedule (#171).
+- Capacitor 9 Android app (`apps/mobile`, `in.sva.app`) bundling the static UI with stage-time CSP injection, and the `apps/web/lib/platform` seam (`isNative`, `onAppResume`, `tap`) (#184).
 - Add VM bootstrap, scheduled image refresh, encrypted Postgres backups, restore checks, and a cost guard (#113).
 - Add Postgres verification and a privacy gate to CI, and publish runtime images from tested main revisions (#111).
 - Run the static app, speech API, account server, Postgres and migrations together with keyless Docker Compose and an HTTPS smoke test (#110).

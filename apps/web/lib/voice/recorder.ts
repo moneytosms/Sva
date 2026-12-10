@@ -85,6 +85,8 @@ export type Deps = {
   getUserMedia: (c: MediaStreamConstraints) => Promise<MediaStream>;
   createRecorder: (stream: MediaStream) => RecorderLike;
   createVad?: (opts: VadOptions) => Promise<VadHandle>;
+  // Read at each start so a changed setting applies to the next turn (#122).
+  vadOptions?: () => Pick<VadOptions, "endSilenceMs">;
   fetch: typeof fetch;
   now: () => number;
   setTimer: (fn: () => void, ms: number) => () => void;
@@ -209,6 +211,7 @@ export class ConsultationRecorder {
       const token = ++this.vadToken;
       try {
         const vad = await this.deps.createVad({
+          ...this.deps.vadOptions?.(),
           stream,
           onSpeechStart: () => {
             if (this.vadToken !== token || !this.live()) return;

@@ -71,3 +71,10 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: `qrcode-generator` does not encode UTF-8 by default.** Malayalam and Hindi text need UTF-8 bytes (`TextEncoder` / `stringToBytesFuncs["UTF-8"]`) or scanned QR text corrupts non-ASCII characters (#157).
 - **2026-12-10: The interim Caddy edge returns 503 for `/api/v1`.** Circle flows are tested with a stubbed `fetch` only until the account server sits behind the edge, so two-browser checks wait for that.
 - **2026-12-10: `tests/a11y-gate.test.ts` pins the exact list of files that render `Sheet`.** A new sheet must be added to that list, or the gate does not cover it.
+
+## Voice, refills and Android (Wave of #122, #127, #171, #184)
+
+- **2026-12-10: vad-web reports an utterance only after speech plus the end-silence wait.** Barge-in starts its own minimum-speech timer from `onSpeechStart` and cancels it on `onMisfire`. Browsers without `permissions.query({ name: "microphone" })` (iOS Safari) never arm barge-in, by design (#122).
+- **2026-12-10: A new store in `EXPORT_STORES` also needs a label in `components/ExportProfile.tsx` `LABELS`**, or typecheck fails (#171).
+- **2026-12-10: `apps/mobile` needs `typescript` installed or `cap` cannot read `capacitor.config.ts`.** The generated Android template has CRLF and trailing whitespace, so `apps/mobile/.gitattributes` sets `android/** -whitespace` to keep `git diff --check` clean (#184).
+
