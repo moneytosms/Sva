@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NudgeSettings } from "@/components/circle/NudgeSettings";
 import { SharingHeader, WhatFamilySees } from "@/components/circle/WhatFamilySees";
 import { Onboarding } from "@/components/Onboarding";
 
@@ -10,6 +11,7 @@ export default function SharingPage() {
       <SharingHeader />
       <Onboarding>
         <WhatFamilySees />
+        <NudgeSettings />
       </Onboarding>
     </>
   );

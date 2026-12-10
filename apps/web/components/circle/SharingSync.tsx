@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { useAccount } from "@/lib/account/useAccount";
 import type { SyncContext } from "@/lib/sharing/publish";
+import { clearDoseSyncState } from "@/lib/sharing/doses";
 import { SYNC_TASKS } from "@/lib/sharing/tasks";
 
 const INTERVAL_MS = 60_000;
@@ -16,7 +17,11 @@ export function SharingSync() {
   const { status } = useAccount();
 
   useEffect(() => {
-    if (status !== "signed_in" || !active || !plans || !doses || !observations || !sharing) return;
+    if (status !== "signed_in") {
+      clearDoseSyncState();
+      return;
+    }
+    if (!active || !plans || !doses || !observations || !sharing) return;
     const ac = new AbortController();
     const ctx: SyncContext = {
       manager,

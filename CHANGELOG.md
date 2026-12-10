@@ -34,6 +34,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Care circle: invite family by link, QR code or code, join from an invite, and manage what each person sees or revoke their access (#147).
 - Device builds and publishes the shared summary, and a "What your family sees" page shows what is shared, with readings as an opt-in (#148).
 - Caregiver status pill on Today and on the person summary view (#150).
+- Guided `StepFlow` and `StateView` experience kit across consultation recording and medication, follow-up, measurement, and note receipts (#145).
+- Missed-dose caregiver nudges: device dose schedule sync with per-medicine mute switches on `/circle/sharing` and server scan job enqueuing `missed_dose` outbox rows (#153).
+- Rebuilt emergency card with per-field visibility switches, contacts list, age/hospital/notes, card language, UTF-8 QR code, PNG/PDF export and share, A6/wallet print, `/emergency` route, and `/#emergency` shortcut (#157).
 
 ### Removed
 

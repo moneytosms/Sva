@@ -154,3 +154,10 @@ Index of the decisions made when moving from hackathon demo to showcase product.
 ## 2026-12-10: Caddy edge rate limits (#105)
 
 Caddy applies request body limits. Request rate limiting stays in the account server (#107) because stock Caddy does not include a rate-limiting module.
+
+## 2026-12-10: Guided receipts, dose nudges, and emergency card (#145, #153, #157)
+
+- **Emergency card `show` defaults (#157):** `show` booleans default to shown (`!== false`) when absent so v1 emergency cards keep displaying existing fields without migration, and legacy `contactName`/`contactPhone` migrate into `contacts[0]` via `z.preprocess`.
+- **Emergency card QR UTF-8 (#157):** `emergencyQrMatrix` overrides `qrcode-generator`'s `stringToBytes` with UTF-8 encoding (`TextEncoder`) in a `try`/`finally` so Malayalam and Hindi cards encode and decode cleanly.
+- **Missed-dose dedupe and routes (#153):** `runMissedDoseScan` derives the `<occurrenceId>` segment of `dedupeKey` from `sha256(planKey, slotKey, localDate)` because the scan runs without client occurrence IDs. `PUT /dose-schedule` and `POST /dose-events` return `FORBIDDEN` for non-owners (`subject.update`), and `GET /dose-schedule` parses items with `PutDoseScheduleRequest` (404 maps to empty mutes; other read errors block `PUT` so saved mutes are never overwritten).
+- **Receipt steps (#145):** `MedicationReceipt`, `FollowUpReceipt`, `MeasurementReceipt`, and `NoteReceipt` keep all form, evidence, method, and check state in the receipt component across `StepFlow` steps so `Back` never discards inputs, and verification/edit invalidation rules remain unchanged.
