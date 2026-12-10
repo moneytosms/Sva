@@ -77,4 +77,6 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: vad-web reports an utterance only after speech plus the end-silence wait.** Barge-in starts its own minimum-speech timer from `onSpeechStart` and cancels it on `onMisfire`. Browsers without `permissions.query({ name: "microphone" })` (iOS Safari) never arm barge-in, by design (#122).
 - **2026-12-10: A new store in `EXPORT_STORES` also needs a label in `components/ExportProfile.tsx` `LABELS`**, or typecheck fails (#171).
 - **2026-12-10: `apps/mobile` needs `typescript` installed or `cap` cannot read `capacitor.config.ts`.** The generated Android template has CRLF and trailing whitespace, so `apps/mobile/.gitattributes` sets `android/** -whitespace` to keep `git diff --check` clean (#184).
+- **2026-12-10: Ayu's level meter has two taps only: `recorder.liveStream()` and `player.onAudioElement`.** It reuses the recorder's `MediaStream`, so never call `getUserMedia` again for it; barge-in's stream must not feed the avatar, and the device voice (`speechSynthesis`) has no audio node, so `liveLevel` stays false (#129).
+- **2026-12-10: Release APKs are signed with `apksigner` after `zipalign` in the workflow, not in Gradle,** so no signing secret reaches Gradle (#186).
 
