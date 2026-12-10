@@ -8,7 +8,7 @@ import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { LANGUAGES } from "@/components/settings/LanguageSection";
 import type { MedicationPlan } from "@/lib/db/plans";
 import type { LocaleCode, Profile } from "@/lib/db/profiles";
-import { cardRows, cardText } from "@/lib/emergency/card";
+import { cardRows, cardText, qrCardText } from "@/lib/emergency/card";
 import { renderCardImage, renderCardPdf } from "@/lib/emergency/image";
 import { emergencyQrMatrix, fitQrText } from "@/lib/emergency/qr";
 import { shareCard } from "@/lib/emergency/share";
@@ -134,7 +134,11 @@ function CardScreenContent({
     [saved, profile, medicines, cardT],
   );
   const fullText = useMemo(() => cardText(rows), [rows]);
-  const qrFit = useMemo(() => fitQrText(fullText), [fullText]);
+  const englishT = useTFor("en-IN");
+  const qrFit = useMemo(() => {
+    const englishRows = saved && cardLocale !== "en-IN" ? cardRows(saved, { profile, medicines, now: new Date(), t: englishT }) : null;
+    return fitQrText(qrCardText(rows, englishRows));
+  }, [rows, saved, cardLocale, profile, medicines, englishT]);
   const qrMatrix = useMemo(() => (qrFit.text ? emergencyQrMatrix(qrFit.text) : []), [qrFit.text]);
   const qrPath = useMemo(() => buildQrPath(qrMatrix), [qrMatrix]);
   const qrSize = qrMatrix.length + QR_QUIET * 2;

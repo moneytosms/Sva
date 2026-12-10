@@ -59,3 +59,17 @@ export function cardRows(card: EmergencyCardDetails, input: CardRowsInput): Card
 }
 
 export const cardText = (rows: CardRow[]): string => rows.map((row) => `${row.label}: ${row.value}`).join("\n");
+
+// The QR is for whoever scans it, who may not read the card language, so non-English cards pair each
+// line with English. Both row sets come from the same card, so they line up one to one; only labels
+// and the age phrase are translated, so a value is doubled only when it differs.
+export function qrCardText(rows: CardRow[], englishRows: CardRow[] | null): string {
+  if (!englishRows) return cardText(rows);
+  return rows
+    .map((row, i) => {
+      const en = englishRows[i];
+      const value = en.value === row.value ? row.value : `${row.value} / ${en.value}`;
+      return `${row.label} / ${en.label}: ${value}`;
+    })
+    .join("\n");
+}

@@ -130,6 +130,9 @@
 
   .details.details {
     display: grid;
+    /* One row per line: the global two-column grid would put the term/value/play row layout below into half the width. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
     container-type: inline-size;
     padding: 6px 16px 10px;
   }
