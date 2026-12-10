@@ -1,6 +1,6 @@
 "use client";
 
-import { HelpCircle, Mic, SendHorizontal, Square, Volume2 } from "lucide-react";
+import { FileAudio, HelpCircle, Keyboard, Mic, RotateCcw, SendHorizontal, Square, Volume2, X } from "lucide-react";
 import Link from "next/link";
 import { AyuAvatar } from "./AyuAvatar";
 import { HAPPY_DURATION_MS, mapVoiceToAyuState } from "./AyuState";
@@ -112,6 +112,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
   const locale = active?.locale ?? "en-IN";
   const chips = useSuggestionChips();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [typing, setTyping] = useState(() => Boolean(initialQuestion));
   const { settings, loaded } = useVoiceSettings();
   const settingsRef = useRef(settings);
   useEffect(() => {
@@ -375,226 +376,298 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
     stepError: step.kind === "error",
   });
 
+  const showInput = typing || !micReady;
+
   return (
     <section id="ask-ayu" className="section ayu-panel" aria-labelledby="ask-ayu-heading">
-      <div className="ayu-panel-head">
-        <h3 id="ask-ayu-heading" className="section-heading">
-          Ask Ayu
-        </h3>
-        <Tooltip label={t("ayuHelp.tip.help")}>
-          <button type="button" className="icon-button" aria-label={t("ayuHelp.openHelp")} onClick={() => setHelpOpen(true)}>
-            <HelpCircle size={18} aria-hidden="true" />
-          </button>
-        </Tooltip>
-        <button type="button" className="link-button" onClick={onClose}>
-          Close
-        </button>
-      </div>
-      {step.kind !== "urgent" && <AyuCoachMarks />}
-      <p className="row-meta">
-        Asking for <strong>{active.displayName}</strong>. Ayu reads only this profile&apos;s verified records and changes nothing.
-      </p>
+      <header className="ayu-panel-head">
+        <div className="ayu-head-title">
+          <h3 id="ask-ayu-heading" className="section-heading">
+            Ask Ayu
+          </h3>
+          <span className="ayu-profile-pill" title="Active profile. Ayu reads only this profile's verified records and changes nothing.">
+            {active.displayName}
+          </span>
+        </div>
+        <div className="ayu-head-actions">
+          <Tooltip label="Add by voice note or file">
+            <Link href="/inbox" className="icon-button" aria-label="Add by voice note or file" onClick={onClose}>
+              <FileAudio size={18} aria-hidden="true" />
+            </Link>
+          </Tooltip>
+          <Tooltip label={t("ayuHelp.tip.help")}>
+            <button type="button" className="icon-button" aria-label={t("ayuHelp.openHelp")} onClick={() => setHelpOpen(true)}>
+              <HelpCircle size={18} aria-hidden="true" />
+            </button>
+          </Tooltip>
+          <Tooltip label="Close">
+            <button type="button" className="icon-button" aria-label="Close" onClick={onClose}>
+              <X size={18} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        </div>
+      </header>
+
       {step.kind === "urgent" ? (
-        <>
+        <div className="ayu-body ayu-body-urgent">
           <UrgentHelp onBack={() => setStep({ kind: "ready" })} />
           <AyuAvatar state="concerned" size={64} />
-        </>
+        </div>
       ) : (
         <>
-          <div className={listening ? "ayu-stage ayu-stage-live" : "ayu-stage"}>
-            <AyuAvatar state={mood} size={88} avatarRef={avatarRef} liveLevel={Boolean(activeSource)} />
-            <div className="listening-strip" role="status" aria-live="polite">
-              <p className="record-state">
-                {listening && <Mic size={18} aria-hidden="true" />}
-                {strip.label}
-              </p>
-              <p className="hint">{strip.hint}</p>
-              {bargeArmed && <p className="hint" role="status">{t("voice.bargeIn.micOn")}</p>}
-              {bargeHint && <p className="hint" role="status">{bargeHint}</p>}
+          <div className="ayu-body">
+            <div className={listening ? "ayu-stage ayu-stage-live" : "ayu-stage"}>
+              <AyuAvatar state={mood} size={96} avatarRef={avatarRef} liveLevel={Boolean(activeSource)} />
+              <div className="ayu-status" role="status" aria-live="polite">
+                <p className="ayu-status-label">
+                  {listening && <Mic size={16} aria-hidden="true" />}
+                  {strip.label}
+                </p>
+                <p className="hint ayu-status-hint">
+                  {bargeHint || (bargeArmed ? t("voice.bargeIn.micOn") : strip.hint)}
+                </p>
+              </div>
             </div>
-            {listening && (
-              <Tooltip label={t("ayuHelp.tip.stop")}>
-                <button type="button" className="button button-danger ayu-stop" onClick={() => rec?.stop()}>
-                  <Square size={16} aria-hidden="true" /> Stop
-                </button>
-              </Tooltip>
-            )}
-          </div>
-          <div className="actions">
-            {capturing ? (
-              <button type="button" className="button" onClick={() => rec?.cancel()} aria-label="Cancel and discard the audio">
-                Cancel
-              </button>
-            ) : speaking ? (
-              <Tooltip label={t("ayuHelp.tip.stopSpeaking")}>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    barge.current?.disarm();
-                    stopSpeech();
-                  }}
-                >
-                  Stop speaking
-                </button>
-              </Tooltip>
-            ) : playing.state === "blocked" ? (
-              <Tooltip label={t("ayuHelp.tip.play")}>
-                <button type="button" className="button button-primary" onClick={() => void player.resume()}>
-                  Play response
-                </button>
-              </Tooltip>
-            ) : (
-              <Tooltip label={t("ayuHelp.tip.speak")}>
-                <button
-                  type="button"
-                  className="button button-primary"
-                  disabled={!micReady}
-                  onClick={() => {
-                    setBargedIn(false);
-                    startListening();
-                  }}
-                >
-                  <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
-                  Speak
-                </button>
-              </Tooltip>
-            )}
-          </div>
-          <Suggestions chips={chips} locale={locale} hidden={capturing} disabled={step.kind === "thinking"} onSelect={(q) => void run(q)} />
-          <form
-            className="ayu-ask"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = typedQuestion(field.current, text);
-              setText(q);
-              void run(q);
-            }}
-          >
-            <label className="field-label" htmlFor="ayu-question">
-              Or type your question
-            </label>
-            <span className="inline">
-              <input
-                id="ayu-question"
-                ref={field}
-                className="input"
-                type="text"
-                autoComplete="off"
-                value={text}
-                onChange={(e) => {
-                  edited.current = true;
-                  setText(e.target.value);
-                }}
-                placeholder={SUPPORTED[0]}
-              />
-              <button type="submit" className="button button-primary">
-                <SendHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
-                Ask
-              </button>
-            </span>
-          </form>
-          <p>
-            <Link href="/inbox" className="link-button">
-              Add by voice note or file
-            </Link>
-          </p>
-          {(step.kind === "thinking" || step.kind === "answered") && (
-            <div className="ayu-turn">
-              <p className="row-meta">You asked</p>
-              <p className="segment-text">{step.question}</p>
-            </div>
-          )}
-          {step.kind === "answered" && (
-            <div className="ayu-turn ayu-response" role="region" aria-label="Ayu’s response">
-              <div className="ayu-response-head">
-                <span className="row-title"><Volume2 size={18} aria-hidden="true" /> Ayu</span>
-                {ttsReady && !capturing && !speaking && playing.state !== "blocked" && (
-                  <button type="button" className="link-button" onClick={() => void player.speak(step.answer.spoken, voiceLocale, session.signal)}>
-                    Play again
-                  </button>
+
+            {step.kind === "ready" && (
+              <div className="ayu-ready-extras">
+                <AyuCoachMarks />
+                {!showInput && (
+                  <Suggestions chips={chips} locale={locale} hidden={capturing} disabled={false} onSelect={(q) => void run(q)} />
                 )}
               </div>
-              <p className="ayu-caption" lang={locale} aria-live="polite">{ttsReady ? step.answer.spoken : step.answer.caption}</p>
-              {ttsReady && step.answer.caption !== step.answer.spoken && !step.answer.spoken.startsWith(step.answer.caption) && (
-                <p className="row-meta" lang={locale}>{step.answer.caption}</p>
-              )}
-              {step.answer.kind === "follow_up" &&
-                step.answer.quotes.map((q) => (
-                  <blockquote key={q} className="evidence" lang={locale}>
-                    {q}
-                  </blockquote>
-                ))}
-              {step.answer.kind === "choose" && (
-                <ul className="rows">
-                  {step.answer.options.map((o, i) => (
-                    <li key={o.id} className="row">
-                      <button type="button" className="link-button" onClick={() => select(o, o.label)}>
-                        {i + 1}. {o.label}
-                      </button>
-                      {i === 0 && <span className="row-meta">Most recent</span>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {step.answer.kind === "consultation" && step.answer.consultationId !== "" && (
-                <>
-                  <h4 className="field-label">
-                    <span className="state state-ready">Verified instructions</span>
-                  </h4>
-                  {step.answer.verified.length === 0 ? (
-                    <p className="hint">None were saved from this consultation.</p>
-                  ) : (
-                    <ul className="rows">
-                      {step.answer.verified.map((v) => (
-                        <li key={v.id} className="row">
-                          <span className="row-title">{v.title}</span>
-                          <span className="row-meta">{v.detail}</span>
-                          {v.quotes.map((q) => (
-                            <blockquote key={q} className="evidence row-meta" lang={locale}>
-                              {q}
-                            </blockquote>
-                          ))}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {step.answer.heard && (
-                    <>
-                      <h4 className="field-label">
-                        <span className="state state-pending">From the transcript, not verified</span>
-                      </h4>
-                      <p className="hint">Exact words from lines labeled as the doctor. They were not checked against a prescription.</p>
-                      {step.answer.heard.map((h, i) => (
-                        <blockquote key={i} className="evidence" lang={locale}>
-                          {h}
+            )}
+
+            {(step.kind === "thinking" || step.kind === "answered") && (
+              <div className="ayu-turn-area">
+                <div className="ayu-you">
+                  <span className="ayu-you-label">You</span>
+                  <p className="segment-text">{step.question}</p>
+                </div>
+                {step.kind === "answered" && (
+                  <div className="ayu-turn ayu-response" role="region" aria-label="Ayu’s response">
+                    <div className="ayu-response-head">
+                      <span className="row-title">
+                        <Volume2 size={16} aria-hidden="true" /> Ayu
+                      </span>
+                      {ttsReady && !capturing && !speaking && playing.state !== "blocked" && (
+                        <button
+                          type="button"
+                          className="link-button ayu-replay"
+                          onClick={() => void player.speak(step.answer.spoken, voiceLocale, session.signal)}
+                        >
+                          <RotateCcw size={14} aria-hidden="true" /> Play again
+                        </button>
+                      )}
+                    </div>
+                    <p className="ayu-caption" lang={locale} aria-live="polite">
+                      {ttsReady ? step.answer.spoken : step.answer.caption}
+                    </p>
+                    {ttsReady && step.answer.caption !== step.answer.spoken && !step.answer.spoken.startsWith(step.answer.caption) && (
+                      <p className="row-meta" lang={locale}>
+                        {step.answer.caption}
+                      </p>
+                    )}
+                    {step.answer.kind === "follow_up" &&
+                      step.answer.quotes.map((q) => (
+                        <blockquote key={q} className="evidence" lang={locale}>
+                          {q}
                         </blockquote>
                       ))}
-                      {step.answer.more > 0 && (
-                        <p className="hint">
-                          {step.answer.more} more doctor line{step.answer.more === 1 ? " is" : "s are"} in the transcript.
-                        </p>
-                      )}
-                    </>
-                  )}
-                </>
+                    {step.answer.kind === "choose" && (
+                      <ul className="rows">
+                        {step.answer.options.map((o, i) => (
+                          <li key={o.id} className="row">
+                            <button type="button" className="link-button" onClick={() => select(o, o.label)}>
+                              {i + 1}. {o.label}
+                            </button>
+                            {i === 0 && <span className="row-meta">Most recent</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {step.answer.kind === "consultation" && step.answer.consultationId !== "" && (
+                      <>
+                        <h4 className="field-label">
+                          <span className="state state-ready">Verified instructions</span>
+                        </h4>
+                        {step.answer.verified.length === 0 ? (
+                          <p className="hint">None were saved from this consultation.</p>
+                        ) : (
+                          <ul className="rows">
+                            {step.answer.verified.map((v) => (
+                              <li key={v.id} className="row">
+                                <span className="row-title">{v.title}</span>
+                                <span className="row-meta">{v.detail}</span>
+                                {v.quotes.map((q) => (
+                                  <blockquote key={q} className="evidence row-meta" lang={locale}>
+                                    {q}
+                                  </blockquote>
+                                ))}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {step.answer.heard && (
+                          <>
+                            <h4 className="field-label">
+                              <span className="state state-pending">From the transcript, not verified</span>
+                            </h4>
+                            <p className="hint">Exact words from lines labeled as the doctor. They were not checked against a prescription.</p>
+                            {step.answer.heard.map((h, i) => (
+                              <blockquote key={i} className="evidence" lang={locale}>
+                                {h}
+                              </blockquote>
+                            ))}
+                            {step.answer.more > 0 && (
+                              <p className="hint">
+                                {step.answer.more} more doctor line{step.answer.more === 1 ? " is" : "s are"} in the transcript.
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                    {step.answer.kind === "today" && step.answer.lines.length > 0 && (
+                      <ul className="rows">
+                        {step.answer.lines.map((l) => (
+                          <li key={l.id} className="row">
+                            <span className="row-title">{l.medicine}</span>
+                            <span className="state">{l.state}</span>
+                            <span className="row-meta">{l.when}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {(step.offline || playing.message || voice) && (
+                      <p className="row-meta ayu-response-meta">
+                        {step.offline && "Answered on this device. "}
+                        {playing.message && `${playing.message} `}
+                        {voice && VOICE_LABEL[voice]}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="ayu-dock">
+            {showInput && (
+              <form
+                className="ayu-ask"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = typedQuestion(field.current, text);
+                  setText(q);
+                  void run(q);
+                }}
+              >
+                <label className="sr-only" htmlFor="ayu-question">
+                  Type your question
+                </label>
+                <span className="inline">
+                  <input
+                    id="ayu-question"
+                    ref={field}
+                    className="input"
+                    type="text"
+                    autoComplete="off"
+                    value={text}
+                    onChange={(e) => {
+                      edited.current = true;
+                      setText(e.target.value);
+                    }}
+                    placeholder={SUPPORTED[0]}
+                  />
+                  <button type="submit" className="button button-primary" aria-label="Ask">
+                    <SendHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </span>
+              </form>
+            )}
+
+            <div className="ayu-dock-bar">
+              {micReady && (
+                <Tooltip label={typing ? "Use voice" : "Type instead"}>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={typing ? "Use voice" : "Type instead"}
+                    aria-pressed={typing}
+                    onClick={() => {
+                      const next = !typing;
+                      setTyping(next);
+                      if (next) requestAnimationFrame(() => field.current?.focus());
+                    }}
+                  >
+                    {typing ? <Mic size={18} aria-hidden="true" /> : <Keyboard size={18} aria-hidden="true" />}
+                  </button>
+                </Tooltip>
               )}
-              {step.answer.kind === "today" && step.answer.lines.length > 0 && (
-                <ul className="rows">
-                  {step.answer.lines.map((l) => (
-                    <li key={l.id} className="row">
-                      <span className="row-title">{l.medicine}</span>
-                      <span className="state">{l.state}</span>
-                      <span className="row-meta">{l.when}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {step.offline && <p className="hint">The Sva server could not be reached, so Sva answered on this device with the same basic rules.</p>}
-              {playing.message && <p className="hint">{playing.message}</p>}
-              {voice && <p className="row-meta">{VOICE_LABEL[voice]}</p>}
+
+              <div className="ayu-dock-primary">
+                {listening ? (
+                  <>
+                    <Tooltip label={t("ayuHelp.tip.stop")}>
+                      <button type="button" className="button button-danger ayu-pill" onClick={() => rec?.stop()}>
+                        <Square size={16} aria-hidden="true" /> Stop
+                      </button>
+                    </Tooltip>
+                    <Tooltip label="Cancel and discard the audio">
+                      <button
+                        type="button"
+                        className="icon-button"
+                        onClick={() => rec?.cancel()}
+                        aria-label="Cancel and discard the audio"
+                      >
+                        <X size={18} aria-hidden="true" />
+                      </button>
+                    </Tooltip>
+                  </>
+                ) : capturing ? (
+                  <button type="button" className="button ayu-pill" onClick={() => rec?.cancel()} aria-label="Cancel and discard the audio">
+                    <X size={16} aria-hidden="true" /> Cancel
+                  </button>
+                ) : speaking ? (
+                  <Tooltip label={t("ayuHelp.tip.stopSpeaking")}>
+                    <button
+                      type="button"
+                      className="button ayu-pill"
+                      onClick={() => {
+                        barge.current?.disarm();
+                        stopSpeech();
+                      }}
+                    >
+                      <Square size={16} aria-hidden="true" /> Stop speaking
+                    </button>
+                  </Tooltip>
+                ) : playing.state === "blocked" ? (
+                  <Tooltip label={t("ayuHelp.tip.play")}>
+                    <button type="button" className="button button-primary ayu-pill" onClick={() => void player.resume()}>
+                      <Volume2 size={18} aria-hidden="true" /> Play response
+                    </button>
+                  </Tooltip>
+                ) : (
+                  <Tooltip label={t("ayuHelp.tip.speak")}>
+                    <button
+                      type="button"
+                      className="button button-primary ayu-pill"
+                      disabled={!micReady}
+                      onClick={() => {
+                        setBargedIn(false);
+                        setTyping(false);
+                        startListening();
+                      }}
+                    >
+                      <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
+                      Speak
+                    </button>
+                  </Tooltip>
+                )}
+              </div>
             </div>
-          )}
+          </div>
         </>
       )}
       {helpOpen && <AyuHelpSheet locale={locale} onClose={() => setHelpOpen(false)} onAsk={(q) => void run(q)} />}
