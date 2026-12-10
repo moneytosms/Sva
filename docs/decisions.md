@@ -254,3 +254,10 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - Match rows are never listed per donor to anyone; counts are computed live from rows, so a donor withdrawing shrinks them (the 50 cap is also counted on live rows).
 - `runBloodMatchTick(db, now)` takes the db handle like `runMissedDoseScan`; registered on the scheduler as `blood_match` every 60 s.
 - Responding on an expired, closed or fulfilled request returns `REQUEST_EXPIRED`; an accept that fails the donor's availability or cooldown re-check returns `CONFLICT`.
+
+## 2026-12-11: Donor screens (#176)
+
+- Screens follow the frozen contract, not the issue text: no phone or first name is asked (contact comes from the account, #174). Sex at birth has Male, Female and Other (contract enum). Channels are push and Telegram checkboxes with at least one required; `available` is sent as true on join. Quiet hours are optional and set as a pair.
+- The thank-you card uses the first word of the account name when the account has one, else no name line. It is an SVG data URL image, converted to PNG on a canvas on download; Malayalam and Hindi in the PNG use system fonts because page fonts are not available inside an SVG image.
+- No edit screen yet: changing details means withdrawing and joining again (PUT needs fresh consent each time).
+- Badges show only earned ones; nothing is shown for 0 donations.
