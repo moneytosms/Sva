@@ -55,6 +55,11 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "today.measure.preset.weight": { text: "ഭാരം", reviewed: false },
   "today.measure.preset.temperature": { text: "ശരീരതാപനില", reviewed: false },
   "today.measure.preset.pulse": { text: "നാഡിമിടിപ്പ്", reviewed: false },
+  "today.measure.preset.oxygen": { text: "ഓക്സിജൻ", reviewed: false },
+  "today.measure.systolic": { text: "മുകളിലെ (സിസ്റ്റോളിക്)", reviewed: false },
+  "today.measure.diastolic": { text: "താഴത്തെ (ഡയസ്റ്റോളിക്)", reviewed: false },
+  "today.measure.tempSlider": { text: "താപനില സജ്ജമാക്കാൻ നീക്കുക", reviewed: false },
+  "today.measure.exactTemp": { text: "°C, °F മാറ്റുമ്പോൾ സംഖ്യയും മാറും. നിങ്ങൾ പരിശോധിക്കുന്നത് അതേപടി Sva സൂക്ഷിക്കും.", reviewed: false },
   "today.measure.fallback": { text: "അളവ്", reviewed: false },
   "today.measure.loadError": {
     text: "അളവുകൾ വായിക്കാനായില്ല.",
