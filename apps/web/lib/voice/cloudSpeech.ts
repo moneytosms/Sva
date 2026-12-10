@@ -1,6 +1,7 @@
 // Per-tab opt-ins for Sarvam recording and playback. Both are memory-only and
 // require the server to allow external providers.
 import { Capabilities } from "@sva/contracts";
+import { apiUrl } from "@/lib/platform/api";
 
 export type CloudProvider = "sarvam" | "azure" | null;
 
@@ -78,7 +79,7 @@ export async function cloudAvailable(fetcher: typeof fetch, signal?: AbortSignal
   let name: CloudProvider = null;
   let keys = false;
   try {
-    const r = await fetcher("/api/capabilities", { cache: "no-store", signal });
+    const r = await fetcher(apiUrl("/api/capabilities"), { cache: "no-store", signal });
     const c = Capabilities.safeParse(await r.json());
     if (c.success && c.data.externalProvidersAllowed && c.data.cloud.provider !== null) {
       ok = true;

@@ -5,6 +5,14 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- "Let me interrupt Ayu" setting (off by default, detect-only barge-in with a self-trigger guard) and a silence-length setting for hands-free listening (#122).
+- Ask Ayu suggestion chips from the active profile's records, a help sheet of supported questions, first-run coach marks and mic tooltips (#127).
+- Optional tablets-on-hand count per medicine on /medicines with a calm refill reminder when fewer than 5 days remain at the current schedule (#171).
+- Capacitor 9 Android app (`apps/mobile`, `in.sva.app`) bundling the static UI with stage-time CSP injection, and the `apps/web/lib/platform` seam (`isNative`, `onAppResume`, `tap`) (#184).
+- Add VM bootstrap, scheduled image refresh, encrypted Postgres backups, restore checks, and a cost guard (#113).
+- Add Postgres verification and a privacy gate to CI, and publish runtime images from tested main revisions (#111).
+- Run the static app, speech API, account server, Postgres and migrations together with keyless Docker Compose and an HTTPS smoke test (#110).
+- Caddy edge image with the static web export, HTTPS, API routing, request limits, and local integration checks (#105).
 - Piper local voices for en-IN, ml-IN and hi-IN in the speech API, with eSpeak NG fallback and an `X-Sva-Voice` header naming the engine that spoke (#123).
 - Opt-in cloud voice: Azure Speech (F0) beside Sarvam, Sarvam `codemix` mode for Malayalam and Hindi, `Capabilities.cloud`, `ALLOW_USER_PROVIDER_KEYS` gate for bring-your-own keys, and `X-Sva-Voice: azure` (#126).
 
@@ -22,9 +30,23 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - `apps/server`: SOS trigger and cancel (`POST /api/v1/subjects/:id/sos`, `POST /api/v1/sos/:id/cancel`) with a 5 s cancel hold, outbox fan-out to `receive_sos` caregivers, rate limits and audit, and `PUT /api/v1/subjects/:id/emergency-card` (#159).
 - `apps/server`: shared summaries (`PUT`/`GET /api/v1/subjects/:id/summary`) and `GET /api/v1/circle` with per-scope field filtering, 24 h stale flag, active SOS, audit rows; `packages/db`: RLS backstop migration with the `sva_app` role on `shared_summaries`, `emergency_cards` and `care_links` (#149).
 - `apps/server/src/notify`: notification outbox with idempotent enqueue, `SKIP LOCKED` worker with backoff and dead-lettering, channel registry, en/ml/hi templates, advisory-locked `scheduleEvery` and `outboxStats` (#151).
+- Sva can be installed as an app, with an install guide and storage check (#118).
 - `scripts/llm-eval`: reproducible Tier 0 vs Gemma 4 E2B eval harness (schema, evidence, field F1, null fidelity, intent safety, latency) with Tier 0 baseline in `docs/research/llm-eval.md`; Tier 1 outcome deferred until a device run (#188).
 - `apps/web/lib/i18n`: typed per-feature catalogs, `t`/`createT`, `Intl` formatters, `LocaleProvider`; app shell strings in en/ml/hi (ml/hi unreviewed drafts), "Early access" tags replace "Demo"; `scripts/check-i18n.mjs` (#116).
 - `contracts/ts/src/blood/compatibility.ts`: cited ABO/RhD donor compatibility table per component (`donorGroupsFor`) for donor matching, verified against NSBC 2022 and Lifeblood, with `docs/research/blood-compatibility.md` (#173).
+- Choose screen and Ayu voice language at onboarding and in Settings (#117).
+- Optional sign-in with an email code and a server account section; health records stay on the device (#119).
+- Readings view with a plain line chart of your own entries (#139).
+- 14-day per-medicine strip of reported doses (#140).
+- Experience kit: steps, state views, coach marks, help sheet and motion tokens (#143).
+- Care circle: invite family by link, QR code or code, join from an invite, and manage what each person sees or revoke their access (#147).
+- Device builds and publishes the shared summary, and a "What your family sees" page shows what is shared, with readings as an opt-in (#148).
+- Caregiver status pill on Today and on the person summary view (#150).
+- Guided `StepFlow` and `StateView` experience kit across consultation recording and medication, follow-up, measurement, and note receipts (#145).
+- Missed-dose caregiver nudges: device dose schedule sync with per-medicine mute switches on `/circle/sharing` and server scan job enqueuing `missed_dose` outbox rows (#153).
+- Rebuilt emergency card with per-field visibility switches, contacts list, age/hospital/notes, card language, UTF-8 QR code, PNG/PDF export and share, A6/wallet print, `/emergency` route, and `/#emergency` shortcut (#157).
+- Sentence-chunked `SpeechPlayer` playback with sequential `/api/speak` synthesis, `BUSY` retry, `piper`/`azure` voice header labels, and `splitSentences` helper (#124).
+- Client-side Silero VAD v5 hands-free end-of-turn for Ask Ayu commands with same-origin `/vad/` assets, MediaRecorder push-to-talk fallback, and `'wasm-unsafe-eval'` CSP token (#121).
 
 ### Removed
 
@@ -35,7 +57,15 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - `DESIGN.md`: updated to 1.0 early-access contract for animated Ayu states, readings, adherence strip, SOS/emergency card, caregiver status pill, inbox, documents and localization (#141).
 - Product posture moves from hackathon demo to showcase product with invited testers; medical-safety rules unchanged (ADR 0001, 0014).
 - Hackathon-era `AGENTS.md` issue protocol replaced by the cold-start ticket workflow (ADR 0015).
+- The interim web edge sets the CSP and security headers, returns JSON errors for oversized requests and compresses responses (#104).
 - Python CI, Dockerfile, and gates (`contracts/python`, `backend`) switched from `pip` to `uv` with `ruff` and `pyright`.
+- The UI builds as a static export and calls the speech API through `apiUrl()`; Next.js proxy routes removed (#104).
+- Onboarding, Settings and About copy moves from demo and hackathon wording to early access: "Early access: do not rely on Sva for medical decisions" on Onboarding and Settings, sample profiles labelled fictional, and About rewritten to list only shipped features and real limits (#103).
+- Consultation screens translated into English, Malayalam and Hindi drafts (#131).
+- Review and receipt screens translated, blocker messages included (#132).
+- Today, medicines, doses, measurements and symptoms translated (#133).
+- Visit preparation, appointments and the emergency card translated (#136).
+- Today shows the next dose, a since-yesterday line and clearer empty states (#138).
 
 ## [1.0.0-hackathon] - 2026-12-01
 

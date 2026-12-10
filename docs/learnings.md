@@ -19,6 +19,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Server and database
 
+- **2026-12-10: `scheduleEvery` job names allow lowercase alphanumeric and underscores only.** Hyphenated ids (like `"missed-dose"`) throw `job name must be lowercase ids` on server startup when `NODE_ENV !== "test"` (#153).
 - **2026-12-10: The Better Auth CLI moved to the `auth` package.** `@better-auth/cli` is deprecated and stuck at 1.4; use `npx -y auth@<better-auth version> generate --config ... --output ... -y` (#106).
 - **2026-12-10: Integration tests should not assume port 5432 is free.** Other local stacks often hold it; run the test container on another host port and point `DATABASE_URL` at it (#106).
 
@@ -27,6 +28,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Web app
 
+- **2026-12-10: `MicVAD.destroy()` calls `pauseStream` which stops caller tracks unless overridden.** Pass `pauseStream: async () => {}` and wrap `vad.destroy()` with an idempotent guard (`MicVAD.destroy()` throws if called twice or after failed init) (#121).
 - **2026-11-30: This is not the Next.js in model training data.** Next 16 changed APIs. Read `apps/web/node_modules/next/dist/docs/` for the relevant guide before writing Next code.
 - **2026-11-30: `react-hooks/set-state-in-effect` is enforced.** Set state in event handlers or promise callbacks, not synchronously in effects.
 - **2026-11-30: CSP blocks `eval`.** Zod runs `jitless` (`lib/zodConfig.ts`, imported first). New browser code must not need `eval`, `new Function` or a third-party origin.
@@ -36,9 +38,13 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: `db.execute<T>()` needs a `type`, not an `interface`.** Drizzle constrains `T` to `Record<string, unknown>`; an interface has no index signature and fails typecheck, a type alias passes. Alias raw-SQL columns to camelCase in `RETURNING` because `execute` skips Drizzle's mapping.
 - **2026-12-10: RLS tests must drop superuser.** The test connection `sva` is a superuser and bypasses RLS even with `FORCE`. Use `SET LOCAL ROLE sva_app` inside a transaction (and roll it back), and set `app.user_id` with `set_config(..., true)`. Roles are cluster-wide, so the role-creating migration must tolerate a concurrent create from another test database.
 - **2026-12-10: Better Auth lowercases emails.** Test sign-in helpers that look up the captured OTP by a mixed-case email find nothing; use lowercase test emails.
+- **2026-12-10: Machine-drafted ml/hi strings ship `reviewed: false`.** They stay drafts until the human review in #137 sets the flag; `check:i18n` only requires the flag to be a boolean, so it will not catch an unreviewed string.
+- **2026-12-10: Pure modules take `t: TFunction = createT("en-IN")`.** English output and existing tests stay unchanged with no caller change. Logic keys (enum values, ids, status codes) never pass through `t()`; only display text does.
 
 ## Hosting
 
+- **2026-12-10: A static export plus no proxy moves security to the edge.** Next cannot set headers, body caps or error envelopes for `/api` once the UI is `output: "export"` (ADR 0002). Caddy (#105) owns them, so a request that skips the edge skips them too.
+- **2026-12-10: Callers validate replies themselves.** With no Next route in between, nothing on the server checks the speech API's reply. Every browser caller parses the reply with the contract schema (`@sva/contracts`) before using it.
 - **2026-11-30: Hugging Face Spaces sleep and need keepalive workflows.** The free Space needed a keepalive cron and a Gradio wrapper, and every hosting difference leaked into UI code (`isHostedDemo`). Sva 1.0 moves to one Azure VM with the same Compose file as local (ADR 0006).
 - **2026-11-30: API image size is dominated by models.** 1.61 GB API image with Whisper base + IndicConformer ml/hi. Budget RAM and disk for every model added; the 4 GB VM is the hard ceiling.
 - **2026-12-10: jsonb reorders object keys.** Comparing a stored jsonb value with the request body by `JSON.stringify` reports false changes; compare with keys sorted.
@@ -58,3 +64,23 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: `Capabilities.cloud` is a required key.** Any web test or fixture that builds a `Capabilities` object fails the zod parse without it (`cloud: { provider: null, userKeysAllowed: false }`); `cloudAvailable()` then silently reports false.
 - **2026-12-10: Azure Learn pages now show custom-subdomain hosts** (`<name>.cognitiveservices.azure.com`). The regional `<region>.stt.speech.microsoft.com` and `<region>.tts.speech.microsoft.com` hosts used here were not re-confirmed against a live key; verify on the first real call.
 - **2026-12-10: Sandbox tests without jsdom** can still render a client component: mock `react` `useState`/`useEffect` and use `renderToStaticMarkup` (see `apps/web/tests/cloud-speech-ui.test.ts`).
+- **2026-12-10: `beforeinstallprompt` fires once at page load.** Capture it app-wide in `lib/platform/install.ts`, not in the component that shows the install button; a component mounted later misses the event.
+- **2026-12-10: Account tokens live in their own IndexedDB database.** They sit in `sva-auth`, separate from `sva`, so health resets never sign out and account deletion never touches health records.
+
+## Copy and wording gates
+
+- **2026-12-10: Copy greps match code comments.** The #103 acceptance grep (`rg -i "open demo|this demo|..." apps/web/app apps/web/components`) also hits `//` comments, so `components/ProfileProvider.tsx` (line 131, "Open demo profiles") fails it even though no user sees it. Reword such comments in the ticket that owns the file, or exclude comments from the grep.
+- **2026-12-10: `EXPORT_NOTICE` is asserted by tests.** `lib/db/export.ts` still says "Fictional demo data" and `tests/export.test.ts` asserts it, so copy tickets for the UI leave that string alone.
+
+## Care circle and sharing
+
+- **2026-12-10: `qrcode-generator` does not encode UTF-8 by default.** Malayalam and Hindi text need UTF-8 bytes (`TextEncoder` / `stringToBytesFuncs["UTF-8"]`) or scanned QR text corrupts non-ASCII characters (#157).
+- **2026-12-10: The interim Caddy edge returns 503 for `/api/v1`.** Circle flows are tested with a stubbed `fetch` only until the account server sits behind the edge, so two-browser checks wait for that.
+- **2026-12-10: `tests/a11y-gate.test.ts` pins the exact list of files that render `Sheet`.** A new sheet must be added to that list, or the gate does not cover it.
+
+## Voice, refills and Android (Wave of #122, #127, #171, #184)
+
+- **2026-12-10: vad-web reports an utterance only after speech plus the end-silence wait.** Barge-in starts its own minimum-speech timer from `onSpeechStart` and cancels it on `onMisfire`. Browsers without `permissions.query({ name: "microphone" })` (iOS Safari) never arm barge-in, by design (#122).
+- **2026-12-10: A new store in `EXPORT_STORES` also needs a label in `components/ExportProfile.tsx` `LABELS`**, or typecheck fails (#171).
+- **2026-12-10: `apps/mobile` needs `typescript` installed or `cap` cannot read `capacitor.config.ts`.** The generated Android template has CRLF and trailing whitespace, so `apps/mobile/.gitattributes` sets `android/** -whitespace` to keep `git diff --check` clean (#184).
+
