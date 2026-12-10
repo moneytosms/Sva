@@ -3,6 +3,8 @@ import { account } from "./account";
 import { circle } from "./circle";
 import { circleView } from "./circleView";
 import { consultation } from "./consultation";
+import { consultationFlow } from "./consultation-flow";
+import { dosesNudge } from "./dosesNudge";
 import { language } from "./language";
 import { adherence } from "./adherence";
 import { readings } from "./readings";
@@ -28,6 +30,8 @@ const CATALOGS = [
   circle,
   sharing,
   circleView,
+  consultationFlow,
+  dosesNudge,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
