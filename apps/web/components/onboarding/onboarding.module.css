@@ -1,0 +1,102 @@
+/* One idea per screen. Same big tiles and slim progress bar as the blood check. */
+.progress {
+  height: 6px;
+  margin: 0 0 20px;
+  border-radius: 3px;
+  background: rgba(23, 43, 64, 0.1);
+  overflow: hidden;
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--sva-primary);
+  transition: width 0.2s var(--sva-ease);
+}
+
+.ayu {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 12px;
+}
+
+.question {
+  margin: 0 0 16px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.question:focus {
+  outline: none;
+}
+
+.line {
+  margin: 0 0 16px;
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+}
+
+.choices {
+  display: grid;
+  gap: 10px;
+}
+
+.big {
+  width: 100%;
+  min-height: 64px;
+  font-size: 20px;
+}
+
+.name {
+  margin-top: 16px;
+}
+
+.name input {
+  min-height: 56px;
+  font-size: 20px;
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.nav > :global(.button) {
+  min-height: 56px;
+  font-size: 17px;
+  margin: 0;
+}
+
+.nav > :global(.button):only-child {
+  grid-column: 1 / -1;
+}
+
+.skip {
+  display: block;
+  margin: 16px auto 0;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--sva-muted);
+  font: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.skip:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+.status {
+  margin: 12px 0 0;
+  text-align: center;
+}
