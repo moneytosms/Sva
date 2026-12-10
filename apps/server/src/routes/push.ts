@@ -82,6 +82,8 @@ export function pushRoutes(
             auth: p.data.keys.auth,
             platform: p.data.platform,
             revokedAt: null,
+            // A re-assigned endpoint counts as new for the 5-subscription cap.
+            createdAt: now,
             lastSeenAt: now,
           },
         })
