@@ -12,6 +12,7 @@ import { PlanRepository } from "../lib/db/plans";
 import { ProfileRepository } from "../lib/db/profiles";
 import { SymptomRepository } from "../lib/db/symptoms";
 import { buildProposal, EMPTY_FORM, type MedForm, type MedicationProposal as Proposal } from "../lib/plan/medication";
+import { createT } from "../lib/i18n/t";
 import { readback, readbackKey, type ReadbackLocale } from "../lib/plan/readback";
 import { SessionManager } from "../lib/session/session";
 import { type AudioLike } from "../lib/voice/player";
@@ -207,7 +208,7 @@ describe("ReadAloud playback", () => {
     const t = setup({ locales: ["en-IN"] });
     const p = prop(FULL);
     await t.ra.play(p, "ml-IN", 2, t.m.current(), t.guard);
-    expect(t.view().note).toBe("Malayalam voice is not available here. Reading in English.");
+    expect(t.view().note).toBe(createT("ml-IN")("ayu.readaloud.fallback", { language: createT("ml-IN")("ayu.readaloud.lang.ml") }));
     expect(t.view().caption).toEqual(readback(p, "en-IN", 2));
     while (t.view().state === "playing") {
       t.audios.at(-1)!.onended!(new Event("ended"));

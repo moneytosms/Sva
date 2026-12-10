@@ -22,4 +22,4 @@ Typed per-feature message catalogs and `Intl` helpers (ADR 0012). No external i1
 
 ## Check
 
-`node scripts/check-i18n.mjs` from the repo root, or `npm run check:i18n` from `apps/web`. It checks key parity, placeholder parity and boolean `reviewed` for every catalog, and fails on English prose in JSX text or `aria-label`/`placeholder`/`title`/`alt` literals under `MIGRATED_DIRS` (in the script; currently `apps/web/components/shell`). Feature migration tickets append their directory there. Tests: `npx vitest run tests/i18n.test.ts`.
+`node scripts/check-i18n.mjs` from the repo root, or `npm run check:i18n` from `apps/web`. It checks key parity, placeholder parity and boolean `reviewed` for every catalog, and fails on English prose in JSX text or `aria-label`/`placeholder`/`title`/`alt` literals under `MIGRATED_DIRS` (in the script). Feature migration tickets append their directory there. Tests: `npx vitest run tests/i18n.test.ts`.

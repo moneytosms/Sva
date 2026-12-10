@@ -20,6 +20,7 @@ import { RefillRepository } from "@/lib/db/refills";
 import { SharingRepository } from "@/lib/db/sharing";
 import { DEMO_PROFILES, type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
 import { type Session, SessionManager } from "@/lib/session/session";
+import { createT } from "@/lib/i18n/t";
 import type { EmergencyCardDetails, VisitTaskChange } from "@/lib/plan/visitPreparation";
 
 type Status = "loading" | "ready" | "unavailable";
@@ -58,8 +59,6 @@ type ProfileState = {
 };
 
 const Ctx = createContext<ProfileState | null>(null);
-
-const SAVE_FAILED = "Couldn't save this change. Nothing else was changed.";
 
 // Records saved before voice language existed have no voiceLocale and use the screen language.
 export const voiceLocaleFor = (p: Pick<Profile, "locale" | "voiceLocale"> | null): LocaleCode => p?.voiceLocale ?? p?.locale ?? "en-IN";
@@ -137,7 +136,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       try {
         await fn(repo);
       } catch {
-        setError(SAVE_FAILED);
+        setError(createT(active?.locale ?? "en-IN")("settings.profile.saveFailed"));
       }
     };
 

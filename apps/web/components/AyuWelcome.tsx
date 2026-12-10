@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/context";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { type PlayerState, SpeechPlayer, type Voice } from "@/lib/voice/player";
 import { MMS_ATTRIBUTION, prerendered, WELCOME } from "@/lib/voice/welcome";
 import { AyuAvatar } from "./ayu/AyuAvatar";
 import { useProfiles, useSession } from "./ProfileProvider";
 
-const STATUS: Record<PlayerState, string> = {
-  idle: "",
-  loading: "Preparing Ayu's voice.",
-  playing: "Ayu is speaking.",
-  blocked: "",
-  error: "",
+const STATUS: Partial<Record<PlayerState, MessageKey>> = {
+  loading: "receipt.read.loading",
+  playing: "settings.welcome.speaking",
 };
 
 export function AyuWelcome() {
+  const t = useT();
   const { active } = useProfiles();
   const session = useSession();
   const locale = active?.locale ?? "en-IN";
@@ -49,6 +49,7 @@ export function AyuWelcome() {
 
   const busy = state === "loading" || state === "playing";
   const natural = voice ? voice === "prerendered" : prerendered(welcome.text, locale) !== null;
+  const statusKey = STATUS[state];
   return (
     <section className="section" aria-labelledby="ayu-heading">
       <div className="record-head">
@@ -60,15 +61,15 @@ export function AyuWelcome() {
       <p className="ayu-caption" lang={welcome.lang}>
         {welcome.text}
       </p>
-      <p className="hint">{natural ? MMS_ATTRIBUTION : "Voice: eSpeak NG on this device (robotic)."}</p>
+      <p className="hint">{natural ? MMS_ATTRIBUTION : t("settings.welcome.espeak")}</p>
       <div className="actions">
         {busy ? (
           <button type="button" className="button" onClick={() => player.stop()}>
-            Stop
+            {t("receipt.read.stop")}
           </button>
         ) : state === "blocked" ? (
           <button type="button" className="button button-primary" onClick={() => void player.resume()}>
-            Play
+            {t("receipt.read.play")}
           </button>
         ) : (
           <button
@@ -76,12 +77,12 @@ export function AyuWelcome() {
             className="button button-primary"
             onClick={() => void player.speak(welcome.text, locale, session.signal)}
           >
-            Play welcome
+            {t("settings.welcome.play")}
           </button>
         )}
       </div>
       <p className="hint" role="status" aria-live="polite">
-        {message || STATUS[state]}
+        {message || (statusKey ? t(statusKey) : "")}
       </p>
     </section>
   );
