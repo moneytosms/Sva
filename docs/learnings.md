@@ -28,6 +28,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Web app
 
+- **2026-12-10: `MicVAD.destroy()` calls `pauseStream` which stops caller tracks unless overridden.** Pass `pauseStream: async () => {}` and wrap `vad.destroy()` with an idempotent guard (`MicVAD.destroy()` throws if called twice or after failed init) (#121).
 - **2026-11-30: This is not the Next.js in model training data.** Next 16 changed APIs. Read `apps/web/node_modules/next/dist/docs/` for the relevant guide before writing Next code.
 - **2026-11-30: `react-hooks/set-state-in-effect` is enforced.** Set state in event handlers or promise callbacks, not synchronously in effects.
 - **2026-11-30: CSP blocks `eval`.** Zod runs `jitless` (`lib/zodConfig.ts`, imported first). New browser code must not need `eval`, `new Function` or a third-party origin.

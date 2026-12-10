@@ -99,6 +99,7 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "react.dev": "documentation links inside React error messages",
   "github.com": "core-js polyfill license string",
   "json-schema.org": "zod JSON Schema $schema identifiers",
+  "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
   a: "core-js URL feature-detection with a dummy base",
   x: "URL parsing with a dummy base",
   n: "Next.js server-side dummy base for new URL()",
