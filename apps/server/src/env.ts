@@ -23,6 +23,9 @@ const Raw = z.object({
   WHATSAPP_TEMPLATE_LANG: z.string().regex(/^[a-z]{2,3}(_[A-Z]{2})?$/).default("en_US"),
   WHATSAPP_GRAPH_VERSION: z.string().regex(/^v\d{1,2}\.\d$/).optional(),
   WHATSAPP_ALLOWLIST: z.string().default(""),
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.union([z.literal(""), z.string().regex(/^(mailto:|https:)/)]).optional(),
 });
 
 // Meta's test number reaches at most 5 verified recipients (ADR 0010).
@@ -50,6 +53,10 @@ export const ServerEnv = Raw.superRefine((e, ctx) => {
     const need = ["WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_TEMPLATE_NAME", "WHATSAPP_GRAPH_VERSION"] as const;
     for (const k of need) if (!e[k]) ctx.addIssue({ code: "custom", path: [k], message: `${k} is required when WHATSAPP_ENABLED=true` });
     if (!wa.length) ctx.addIssue({ code: "custom", path: ["WHATSAPP_ALLOWLIST"], message: "WHATSAPP_ALLOWLIST is required when WHATSAPP_ENABLED=true" });
+  }
+  const vapid = ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"] as const;
+  if (vapid.some((k) => e[k])) {
+    for (const k of vapid) if (!e[k]) ctx.addIssue({ code: "custom", path: [k], message: `${k} is required when any VAPID_* is set` });
   }
   if (!keyless && !e.BETTER_AUTH_SECRET) {
     ctx.addIssue({ code: "custom", path: ["BETTER_AUTH_SECRET"], message: "BETTER_AUTH_SECRET is required (at least 32 characters)" });
@@ -79,6 +86,14 @@ let cached: ServerEnv | undefined;
 export function getEnv(): ServerEnv {
   cached ??= loadEnv();
   return cached;
+}
+
+export type VapidEnv = Pick<ServerEnv, "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY" | "VAPID_SUBJECT">;
+
+// Web Push is configured only when all three VAPID values are set; otherwise null.
+export function pushConfig(env: VapidEnv): { publicKey: string; privateKey: string; subject: string } | null {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || !env.VAPID_SUBJECT) return null;
+  return { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT };
 }
 
 // Lowercased, de-duplicated admin emails from the comma-separated SVA_ADMIN_EMAILS.
