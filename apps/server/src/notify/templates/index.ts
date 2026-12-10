@@ -17,6 +17,7 @@ export const TEMPLATE_VARS: Record<TemplateId, readonly string[]> = {
   sos_alert: ["name", "time"],
   daily_digest: ["name", "taken", "total"],
   link_joined: ["name"],
+  blood_request: ["group", "component", "units", "district", "requestId"],
 };
 
 export class TemplateError extends Error {}
