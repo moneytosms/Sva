@@ -150,3 +150,7 @@ Index of the decisions made when moving from hackathon demo to showcase product.
 - **Synthetic flag:** `PutSubjectRequest.synthetic` is always `true` during early access, because only made-up data is shared.
 - **Entry point:** the circle is reached from a Settings card, not a fifth bottom-bar item, because the bar is laid out for four items.
 - **Sharing store:** `sharing` moved from wipe-only to `EXPORT_STORES`, and `WIPE_STORES` is deduplicated so the store is listed once.
+
+## 2026-12-10: Caddy edge rate limits (#105)
+
+Caddy applies request body limits. Request rate limiting stays in the account server (#107) because stock Caddy does not include a rate-limiting module.
