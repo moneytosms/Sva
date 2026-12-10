@@ -59,6 +59,11 @@ const en = {
   "visit.emergency.playAudio": "Play audio",
   "visit.emergency.stopAudio": "Stop audio",
   "visit.emergency.audioUnavailable": "Audio unavailable. Offline playback needs a device voice for this language.",
+  "visit.emergency.field.age": "Age",
+  "visit.emergency.value.age": "about {years} years",
+  "visit.emergency.field.hospital": "Preferred hospital",
+  "visit.emergency.field.notes": "Notes",
+  "visit.emergency.field.contact": "Emergency contact",
 } as const;
 
 type K = keyof typeof en;
@@ -124,6 +129,11 @@ export const visit: FeatureCatalog<K> = {
     "visit.emergency.playAudio": { text: "ഓഡിയോ പ്ലേ ചെയ്യുക", reviewed: false },
     "visit.emergency.stopAudio": { text: "ഓഡിയോ നിർത്തുക", reviewed: false },
     "visit.emergency.audioUnavailable": { text: "ഓഡിയോ ലഭ്യമല്ല. ഓഫ്‌ലൈൻ പ്ലേബാക്കിന് ഈ ഭാഷയ്ക്കുള്ള ഉപകരണ ശബ്ദം വേണം.", reviewed: false },
+    "visit.emergency.field.age": { text: "പ്രായം", reviewed: false },
+    "visit.emergency.value.age": { text: "ഏകദേശം {years} വയസ്സ്", reviewed: false },
+    "visit.emergency.field.hospital": { text: "ഇഷ്ട ആശുപത്രി", reviewed: false },
+    "visit.emergency.field.notes": { text: "കുറിപ്പുകൾ", reviewed: false },
+    "visit.emergency.field.contact": { text: "അടിയന്തര സമ്പർക്കം", reviewed: false },
   },
   hi: {
     "visit.title": { text: "विज़िट", reviewed: false },
@@ -184,5 +194,10 @@ export const visit: FeatureCatalog<K> = {
     "visit.emergency.playAudio": { text: "ऑडियो चलाएँ", reviewed: false },
     "visit.emergency.stopAudio": { text: "ऑडियो रोकें", reviewed: false },
     "visit.emergency.audioUnavailable": { text: "ऑडियो उपलब्ध नहीं है। ऑफ़लाइन चलाने के लिए इस भाषा की डिवाइस आवाज़ चाहिए।", reviewed: false },
+    "visit.emergency.field.age": { text: "उम्र", reviewed: false },
+    "visit.emergency.value.age": { text: "लगभग {years} साल", reviewed: false },
+    "visit.emergency.field.hospital": { text: "पसंदीदा अस्पताल", reviewed: false },
+    "visit.emergency.field.notes": { text: "नोट्स", reviewed: false },
+    "visit.emergency.field.contact": { text: "आपातकालीन संपर्क", reviewed: false },
   },
 };

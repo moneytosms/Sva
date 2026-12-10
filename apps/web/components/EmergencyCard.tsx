@@ -22,6 +22,20 @@ const fields = [
   { key: "contactPhone", labelKey: "visit.emergency.field.contactPhone", max: 40 },
 ] as const;
 type Field = (typeof fields)[number]["key"];
+// The editor's two contact inputs map onto the first contact; any further contacts are kept as they are.
+const readField = (card: EmergencyCardDetails, key: Field): string => {
+  if (key === "contactName") return card.contacts[0]?.name ?? "";
+  if (key === "contactPhone") return card.contacts[0]?.phone ?? "";
+  return card[key];
+};
+const writeField = (card: EmergencyCardDetails, key: Field, value: string): EmergencyCardDetails => {
+  if (key === "contactName" || key === "contactPhone") {
+    const first = card.contacts[0] ?? { name: "", phone: "", relation: "" };
+    const contact = key === "contactName" ? { ...first, name: value } : { ...first, phone: value };
+    return { ...card, contacts: [contact, ...card.contacts.slice(1)] };
+  }
+  return { ...card, [key]: value };
+};
 const medLabel = (plan: MedicationPlan) => [plan.nameRaw, fmtQty(plan.strength)].filter(Boolean).join(" ");
 const noopSubscribe = () => () => {};
 
@@ -70,7 +84,7 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
   const saved = profile.emergencyCard;
   const rows = saved ? [
     ...(saved.showName ? [{ label: t("visit.emergency.name"), value: profile.displayName }] : []),
-    ...fields.flatMap(({ key, labelKey }) => saved[key] ? [{ label: t(labelKey), value: saved[key] }] : []),
+    ...fields.flatMap(({ key, labelKey }) => readField(saved, key) ? [{ label: t(labelKey), value: readField(saved, key) }] : []),
     ...(medicines ?? []).filter((med) => saved.medicationIds.includes(med.id))
       .map((med) => ({ label: t("visit.emergency.medicine"), value: medLabel(med) })),
   ] : [];
@@ -97,8 +111,9 @@ function EmergencyCardEditor({ profile, medicines, onClose }: {
     if (!saved) return EMPTY_EMERGENCY_CARD;
     return {
       showName: saved.showName, bloodGroup: saved.bloodGroup, allergies: saved.allergies,
-      conditions: saved.conditions, contactName: saved.contactName, contactPhone: saved.contactPhone,
-      medicationIds: saved.medicationIds,
+      conditions: saved.conditions, birthYear: saved.birthYear, contacts: saved.contacts,
+      preferredHospital: saved.preferredHospital, notes: saved.notes, cardLocale: saved.cardLocale,
+      show: saved.show, medicationIds: saved.medicationIds,
     };
   });
   const [field, setField] = useState<Field>("allergies");
@@ -136,14 +151,14 @@ function EmergencyCardEditor({ profile, medicines, onClose }: {
           setError("visit.emergency.tooLong");
           return;
         }
-        setDraft((current) => ({ ...current, [field]: text }));
+        setDraft((current) => writeField(current, field, text));
         setError("");
       }} />
     <p className="hint">{t("visit.emergency.checkValue")}</p>
     {fields.map(({ key, labelKey, max }) => <div key={key} className="field">
       <label className="field-label" htmlFor={`emergency-${key}`}>{t(labelKey)}</label>
       <input id={`emergency-${key}`} className="input" type={key === "contactPhone" ? "tel" : "text"}
-        disabled={recording} maxLength={max} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
+        disabled={recording} maxLength={max} value={readField(draft, key)} onChange={(event) => setDraft(writeField(draft, key, event.target.value))} />
     </div>)}
     <fieldset className="field">
       <legend className="field-label">{t("visit.emergency.medicinesLegend")}</legend>
