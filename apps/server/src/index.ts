@@ -5,6 +5,7 @@ import { closeDb, initDb } from "./db";
 import { getEnv } from "./env";
 import { createLogger } from "./log";
 import { selectMailer } from "./mail/mailer";
+import { registerOptionalChannels } from "./notify/index";
 import { startNotifyRuntime } from "./notify/scheduler";
 
 const env = getEnv();
@@ -12,6 +13,7 @@ const logger = createLogger(undefined, env.LOG_LEVEL);
 const db = initDb(env.DATABASE_URL);
 const auth = createAuth(db, env, selectMailer(env, logger), logger);
 const app = createApp({ db, logger, auth, secret: env.BETTER_AUTH_SECRET });
+registerOptionalChannels({ db, env, logger });
 const notify = startNotifyRuntime({ db, logger, env });
 
 const server = serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {

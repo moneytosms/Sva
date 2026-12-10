@@ -52,3 +52,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: Committed ml/hi extraction fixtures are Tier 0 output.** `extract-ml-hi.json` and `extract-followups.json` are regenerated from the rules, so any eval on them scores Tier 0 at 100% by construction. A model can only tie or lose there; add independently labelled cases before trusting a Tier 0 vs Tier 1 comparison.
 - **2026-12-10: Ollama 0.30.8 cannot pull `gemma4:e2b`** (registry 412, newer client required). The tag is 3.5 GB of weights plus a 0.99 GB vision projector.
 - **2026-12-10: Closing the `AudioContext` behind `createMediaElementSource` silences that element for good.** The element stays routed into the closed context, so never replay an `<audio>` after its `useAyuLevel` cleanup; create one element per chunk.
+
+## WhatsApp demo
+- **2026-12-10: The log redactor hides keys, not values.** `createLogger` redacts keys such as `token` or `phone`, but a token or number inside a string value is logged as is. The WhatsApp adapter logs only status, provider code and a reason enum; never pass provider error text or `error.message` to the logger.
+- **2026-12-10: `wa.me` needs digits only.** `+`, spaces and leading zeros break the link; `waLink` strips them and drops numbers outside 10 to 15 digits rather than sending a half-valid link.

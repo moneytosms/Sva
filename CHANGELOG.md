@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- WhatsApp share links (`waLink`, `WhatsAppShareButton`) and an optional, off-by-default Cloud API demo channel sending a content-free template to at most 5 allowlisted testers (#161).
 - Piper local voices for en-IN, ml-IN and hi-IN in the speech API, with eSpeak NG fallback and an `X-Sva-Voice` header naming the engine that spoke (#123).
 
 - IndexedDB v8 (sync-ready records): 8 pre-created 1.0 stores, `STORE_REGISTRY` with sync modes, UUIDv7 `newId()`, per-device `deviceId` in `meta`, and `stamp()` (`createdAt`, `updatedAt`, `rev`, `deviceId`) on every repository write; v7 rows read unchanged (`apps/web/lib/db`).
