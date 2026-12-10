@@ -16,6 +16,7 @@ import {
 
 type View =
   | "loading"
+  | "native"
   | "devBuild"
   | "unsupported"
   | "needsInstall"
@@ -36,6 +37,7 @@ export function NotificationsSection() {
     if (status !== "signed_in") return;
     let live = true;
     void (async () => {
+      if (pushSupport() === "native") return setView("native");
       const reg = await getRegistration().catch(() => null);
       if (!live) return;
       if (!reg) return setView("devBuild");
@@ -87,6 +89,7 @@ export function NotificationsSection() {
   }
 
   const messages: Partial<Record<View, MessageKey>> = {
+    native: "notifications.native",
     devBuild: "notifications.devBuild",
     unsupported: "notifications.unsupported",
     denied: "notifications.denied",

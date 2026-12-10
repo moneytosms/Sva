@@ -8,12 +8,13 @@ import {
   type AccountErrorCode,
   type AccountResult,
 } from "@/lib/account/client";
+import { isNative } from "./runtime";
 
 // Web Push for the installed or production web app. The server sends only a generic
 // "Sva: you have an update." notification; nothing about health is ever in a push.
 
 export type PushSupport =
-  "supported" | "unsupported" | "needs_install" | "denied";
+  "supported" | "unsupported" | "needs_install" | "denied" | "native";
 
 export type EnableResult =
   | { status: "on" }
@@ -65,6 +66,8 @@ function platformName(): Subscription["platform"] {
 }
 
 export function pushSupport(): PushSupport {
+  // The Capacitor app has its own alarms and Telegram alerts, so it never touches the web worker.
+  if (isNative()) return "native";
   if (typeof navigator === "undefined" || typeof window === "undefined")
     return "unsupported";
   // iPhone and iPad only offer web push to installed apps, so say so before any capability check.
@@ -82,6 +85,7 @@ export function pushSupport(): PushSupport {
 
 // Null in development, because OfflineShellStatus registers the worker only in production.
 export async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
+  if (isNative()) return null;
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator))
     return null;
   return (await navigator.serviceWorker.getRegistration()) ?? null;
@@ -132,6 +136,7 @@ async function registerSubscription(
 
 // Must only be called from a click handler: browsers refuse the permission prompt otherwise.
 export async function enablePush(signal?: AbortSignal): Promise<EnableResult> {
+  if (isNative()) return { status: "failed", code: "UNSUPPORTED" };
   const support = pushSupport();
   if (support === "unsupported" || support === "needs_install") {
     return { status: "failed", code: "UNSUPPORTED" };
@@ -180,6 +185,7 @@ export async function enablePush(signal?: AbortSignal): Promise<EnableResult> {
 export async function disablePush(
   signal?: AbortSignal,
 ): Promise<DisableResult> {
+  if (isNative()) return { status: "failed", code: "UNSUPPORTED" };
   const registration = await getRegistration();
   const subscription = registration
     ? await registration.pushManager.getSubscription()
