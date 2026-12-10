@@ -1,13 +1,17 @@
 import { cpLen, type Evidence, NoteProposal, type TranscriptRevision } from "@sva/contracts";
 import type { z } from "zod";
+import type { MessageKey } from "../i18n/messages";
+import { createT, type TFunction } from "../i18n/t";
+
+const en = createT("en");
 
 export type NoteProposal = z.infer<typeof NoteProposal>;
 export type NoteKind = NoteProposal["noteKind"];
 
-export const NOTE_KINDS: Record<NoteKind, string> = {
-  lifestyle: "Lifestyle advice",
-  patient_statement: "Patient's own statement",
-  uncertain: "Uncertain or unresolved instruction",
+export const NOTE_KINDS: Record<NoteKind, MessageKey> = {
+  lifestyle: "receipt.note.kind.lifestyle",
+  patient_statement: "receipt.note.kind.patient_statement",
+  uncertain: "receipt.note.kind.uncertain",
 };
 
 // The note text is the exact quote, never a paraphrase, so it must fit the contract's 200 code points.
@@ -43,20 +47,20 @@ export function noteRecord(t: TranscriptRevision, p: NoteProposal) {
 export const PATIENT_LABEL_NEEDED = "a patient statement needs a patient-labeled paragraph";
 
 // Reasons the note can't be kept yet, in plain language. Empty list = ready.
-export function noteBlockers(t: TranscriptRevision, kind: NoteKind | "", e: Evidence | null): string[] {
+export function noteBlockers(t: TranscriptRevision, kind: NoteKind | "", e: Evidence | null, tr: TFunction = en): string[] {
   const out: string[] = [];
-  if (!e) out.push("Select the exact words in the transcript, then press Use selected words.");
-  else if (cpLen(e.quote) > NOTE_MAX) out.push(`Select ${NOTE_MAX} characters or fewer for one note.`);
-  if (!kind) out.push("Choose what kind of note this is.");
+  if (!e) out.push(tr("receipt.blockers.noteSelect"));
+  else if (cpLen(e.quote) > NOTE_MAX) out.push(tr("receipt.blockers.noteMax", { max: NOTE_MAX }));
+  if (!kind) out.push(tr("receipt.blockers.noteKind"));
   if (e && kind === "patient_statement" && t.segments.find((s) => s.id === e.segmentId)?.speaker !== "patient")
-    out.push(explainNote(PATIENT_LABEL_NEEDED));
+    out.push(explainNote(PATIENT_LABEL_NEEDED, tr));
   return out;
 }
 
-const EXPLAIN: [RegExp, string][] = [
-  [/patient-labeled/, "Label the paragraph as Patient in the transcript to keep it as the patient's own statement."],
-  [/quote does not match|different transcript revision|unknown segment|current transcript revision/, "The selected text no longer matches the transcript. Select it again."],
-  [/another profile/, "This note belongs to another profile. Nothing was saved."],
+const EXPLAIN: [RegExp, MessageKey][] = [
+  [/patient-labeled/, "receipt.blockers.notePatientLabel"],
+  [/quote does not match|different transcript revision|unknown segment|current transcript revision/, "receipt.blockers.quoteMismatch"],
+  [/another profile/, "receipt.blockers.noteOtherProfile"],
 ];
 
-export const explainNote = (msg: string) => EXPLAIN.find(([re]) => re.test(msg))?.[1] ?? "This note couldn't be kept. Nothing was saved.";
+export const explainNote = (msg: string, tr: TFunction = en) => tr(EXPLAIN.find(([re]) => re.test(msg))?.[1] ?? "receipt.blockers.noteFallback");

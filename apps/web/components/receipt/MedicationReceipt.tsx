@@ -4,6 +4,8 @@ import type { Evidence, TranscriptRevision } from "@sva/contracts";
 import { ArrowRight, CalendarDays, Check, ChevronDown, Clock, FileText, PencilLine, Pill, Wand } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { type Checked, ExtractUnavailable, type Suggestion, suggestMedications } from "@/lib/consultation/extract";
+import { useT } from "@/lib/i18n/context";
+import type { TFunction } from "@/lib/i18n/t";
 import { ApplyRejected } from "@/lib/db/plans";
 import { fieldValue } from "@/lib/plan/format";
 import { StaleSessionError } from "@/lib/session/session";
@@ -19,12 +21,14 @@ import {
   type MedField,
   MED_FIELDS,
   type MedForm,
+  type MedicationProposal,
   type Method,
 } from "@/lib/plan/medication";
 import { speakerLabel } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { AyuAvatar } from "../ayu/AyuAvatar";
 import { IconInput } from "../ui/Sheet";
+import { Fill } from "./Fill";
 import { ReadAloudButton } from "./ReadAloud";
 import { selectionIn } from "./selection";
 
@@ -39,6 +43,29 @@ type Props = {
   onShowTranscript: () => void;
   onPendingChange: (revision: number, pending: boolean) => void;
 };
+
+const FREQ_KEY = { daily: "receipt.frequency.daily", twice_daily: "receipt.frequency.twice_daily", weekly: "receipt.frequency.weekly" } as const;
+const REL_KEY = { before: "receipt.relation.before", after: "receipt.relation.after", with: "receipt.relation.with" } as const;
+const MEAL_LOWER = { breakfast: "receipt.mealLower.breakfast", lunch: "receipt.mealLower.lunch", dinner: "receipt.mealLower.dinner", food: "receipt.mealLower.food" } as const;
+const DAY_SHORT = {
+  mon: "receipt.weekday.mon", tue: "receipt.weekday.tue", wed: "receipt.weekday.wed", thu: "receipt.weekday.thu",
+  fri: "receipt.weekday.fri", sat: "receipt.weekday.sat", sun: "receipt.weekday.sun",
+} as const;
+const DAY_LONG = {
+  mon: "receipt.weekdayLong.mon", tue: "receipt.weekdayLong.tue", wed: "receipt.weekdayLong.wed", thu: "receipt.weekdayLong.thu",
+  fri: "receipt.weekdayLong.fri", sat: "receipt.weekdayLong.sat", sun: "receipt.weekdayLong.sun",
+} as const;
+
+// Display values for the verification list; lib/plan/format.ts keeps English, so the receipt localizes these itself.
+function medValue(p: MedicationProposal, k: MedField, t: TFunction): string | null {
+  if (k === "frequency") return p.frequency.value ? t(FREQ_KEY[p.frequency.value]) : null;
+  if (k === "weekday") return p.weekday.value ? t(DAY_LONG[p.weekday.value]) : null;
+  if (k === "mealTiming") {
+    const m = p.mealTiming.value;
+    return m ? t("receipt.medication.mealTiming", { relation: t(REL_KEY[m.relation]), meal: t(MEAL_LOWER[m.meal]) }) : null;
+  }
+  return fieldValue(p, k);
+}
 
 function MedicationChoices<V extends string>({ label, current, onChange, options }: {
   label: string;
@@ -60,6 +87,7 @@ function MedicationChoices<V extends string>({ label, current, onChange, options
 export function MedicationReceipt({ transcript, retained, lang, consultationAt, hidden = false, overview, onReview, onShowTranscript, onPendingChange }: Props) {
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
+  const t = useT();
   const [id] = useState(() => crypto.randomUUID());
   const [form, setForm] = useState<MedForm>(EMPTY_FORM);
   const [evidence, setEvidence] = useState<Partial<Record<MedField, Evidence>>>({});
@@ -96,7 +124,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   };
   const link = (k: MedField) => {
     const e = selectionIn(transcript);
-    if (!e) return setHint("Select words inside one paragraph of the transcript above, then press the button again.");
+    if (!e) return setHint(t("receipt.common.selectInParagraph"));
     setHint(null);
     edits.current++;
     setEvidence((ev) => ({ ...ev, [k]: e }));
@@ -152,7 +180,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
     } catch (e) {
       if (signal.aborted || !manager.isCurrent(s)) return;
       setExtracted(null);
-      setSuggestError(e instanceof ExtractUnavailable ? e.message : "Suggestions are unavailable right now.");
+      setSuggestError(e instanceof ExtractUnavailable ? e.message : t("receipt.common.suggestUnavailable"));
     } finally {
       if (suggestionRequest.current === controller) {
         suggestionRequest.current = null;
@@ -174,7 +202,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const parsed = buildProposal(id, form, linked);
   const proposal = parsed.success ? parsed.data : null;
   const verification = method && attested.size === MED_FIELDS.length ? { method, verifiedAt: new Date().toISOString(), attestedFields: [...attested] } : null;
-  const problems = proposal ? blockers(transcript, proposal, verification) : ["Check the values: numbers must be positive, times like 08:00."];
+  const problems = proposal ? blockers(transcript, proposal, verification, t) : [t("receipt.medication.checkValues")];
   const ready = !!proposal && !!verification && problems.length === 0;
   const verified = ready || (applied !== null && !correcting);
   const segs = new Map(transcript.segments.map((s) => [s.id, s]));
@@ -203,14 +231,14 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
         };
         return prev ? plans.correctMedication(input) : plans.applyMedication(input);
       });
-      if (!r.created) setResult("Already in the care plan. Nothing was added twice.");
-      else if (prev) setResult(`Version ${version} is now active. Version ${prev} is kept in history.`);
-      else setResult(`1 medication added to ${active.displayName}'s care plan.`);
+      if (!r.created) setResult(t("receipt.common.alreadyIn"));
+      else if (prev) setResult(t("receipt.medication.versionActive", { version, prev }));
+      else setResult(t("receipt.medication.added", { name: active.displayName }));
       setApplied(version);
       setCorrecting(false);
     } catch (e) {
       if (e instanceof StaleSessionError) return;
-      setResult(e instanceof ApplyRejected ? explain(e.reason) : "Couldn't save. Nothing was added.");
+      setResult(e instanceof ApplyRejected ? explain(e.reason, t) : t("receipt.common.couldntSaveAdded"));
     } finally {
       setBusy(false);
     }
@@ -220,16 +248,16 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
     const e = linked[k];
     return (
       <div className="evidence-row">
-        <button type="button" className="button" onClick={() => link(k)} aria-label={`Use selected words for ${FIELD_LABELS[k]}`}>
-          Use selected words
+        <button type="button" className="button" onClick={() => link(k)} aria-label={t("receipt.medication.useWordsFor", { field: t(FIELD_LABELS[k]) })}>
+          {t("receipt.common.useSelectedWords")}
         </button>
         {e && (
           <>
             <q className="evidence-quote" lang={lang}>
               {e.quote}
             </q>
-            <button type="button" className="link-button" onClick={() => unlink(k)} aria-label={`Remove words for ${FIELD_LABELS[k]}`}>
-              Remove
+            <button type="button" className="link-button" onClick={() => unlink(k)} aria-label={t("receipt.medication.removeWordsFor", { field: t(FIELD_LABELS[k]) })}>
+              {t("receipt.common.remove")}
             </button>
           </>
         )}
@@ -239,32 +267,32 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
 
 
   const missing = [
-    !form.name.trim() && "medicine name",
-    (!form.doseValue.trim() || !form.doseUnit.trim()) && "dose",
-    !form.frequency && "frequency",
-    form.frequency === "weekly" && !form.weekday && "day of the week",
-    !form.times.trim() && (!form.mealRelation || !form.meal) && "timing",
+    !form.name.trim() && t("receipt.missing.name"),
+    (!form.doseValue.trim() || !form.doseUnit.trim()) && t("receipt.missing.dose"),
+    !form.frequency && t("receipt.missing.frequency"),
+    form.frequency === "weekly" && !form.weekday && t("receipt.missing.weekday"),
+    !form.times.trim() && (!form.mealRelation || !form.meal) && t("receipt.missing.timing"),
   ].filter(Boolean);
 
   if (overview) {
     const count = found?.suggestions.length ?? 0;
     return (
       <section className="visit-medicine-summary" aria-labelledby="med-summary-heading" hidden={hidden}>
-        <h3 id="med-summary-heading" className="visit-label">Medicine to review</h3>
+        <h3 id="med-summary-heading" className="visit-label">{t("receipt.medication.heading")}</h3>
         <div className="visit-medicine-row">
           <div className="visit-medicine-copy">
             <span className="visit-medicine-icon"><Pill size={19} aria-hidden="true" /></span>
             <div>
-              <p className="row-title">{form.name.trim() || (count > 1 ? `${count} possible medicines` : "Medication")}</p>
+              <p className="row-title">{form.name.trim() || (count > 1 ? t("receipt.medication.possible", { count }) : t("receipt.medication.title"))}</p>
               <p className="row-meta">
-                {applied !== null && !correcting ? "In the care plan" : suggesting ? "Checking the transcript…" : form.name.trim()
-                  ? missing.length ? `Still needed: ${missing.join(", ")}` : "Needs verification"
-                  : count > 1 ? "Choose one to review" : "Review or add details from the transcript"}
+                {applied !== null && !correcting ? t("receipt.medication.inPlan") : suggesting ? t("receipt.medication.checking") : form.name.trim()
+                  ? missing.length ? t("receipt.medication.stillNeeded", { fields: missing.join(", ") }) : t("receipt.status.needsVerification")
+                  : count > 1 ? t("receipt.medication.chooseOne") : t("receipt.medication.reviewOrAdd")}
               </p>
             </div>
           </div>
           <button id="visit-open-medication" type="button" className="link-button visit-secondary-action" onClick={onReview}>
-            {found && !count && !form.name.trim() ? "Add medicine" : "Review medicine"} <ArrowRight size={17} aria-hidden="true" />
+            {found && !count && !form.name.trim() ? t("receipt.medication.addMedicine") : t("receipt.medication.reviewMedicine")} <ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>
       </section>
@@ -275,21 +303,21 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
     <section className="visit-medicine-detail receipt" aria-labelledby="visit-detail-heading" hidden={hidden}>
           {suggestError && (
             <p className="notice" role="alert">
-              {suggestError} Select the words in the transcript yourself.
+              {suggestError} {t("receipt.common.selectYourself")}
             </p>
           )}
           {found && (
             <div role="status">
               {found.dropped > 0 && (
                 <p className="notice">
-                  {found.dropped === 1 ? "1 suggestion was" : `${found.dropped} suggestions were`} left out because the quoted words do not match this revision of the transcript.
+                  {t("receipt.common.droppedSuggestions", { count: found.dropped })}
                 </p>
               )}
               {found.suggestions.length === 0 ? (
-                <p className="hint">No medication was found. You can enter the details and link the transcript words.</p>
+                <p className="hint">{t("receipt.medication.noneFound")}</p>
               ) : (
                 <p className="notice">
-                  {found.suggestions.length > 1 && !filled ? "Choose a medicine to review." : "Suggested from the transcript. Check every field."}
+                  {found.suggestions.length > 1 && !filled ? t("receipt.medication.chooseReview") : t("receipt.medication.suggested")}
                 </p>
               )}
               {found.suggestions.length > 1 && (
@@ -299,22 +327,23 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
                       edits.current++;
                       fill(sug);
                     }}>
-                      {sug.form.name || `Unnamed medicine ${i + 1}`}
+                      {sug.form.name || t("receipt.medication.unnamed", { n: i + 1 })}
                     </button>
                   ))}
                 </div>
               )}
               {found.skipped.length > 0 && (
                 <p className="notice">
-                  Some words in paragraph{found.skipped.length > 1 ? "s" : ""} {found.skipped.join(", ")} were not used for suggestions (not a supported
-                  instruction, or text addressed to the app). Read {found.skipped.length > 1 ? "them" : "it"} yourself.
+                  {t("receipt.common.skippedParagraphs", { count: found.skipped.length, ids: found.skipped.join(", ") })}
                 </p>
               )}
               {filled && filled.ambiguous.length > 0 && (
                 <ul className="problems">
                   {filled.ambiguous.map((a) => (
                     <li key={a.field}>
-                      {FIELD_LABELS[a.field]} is unclear in the transcript (<q lang={lang}>{a.quote}</q>). It was left empty. Check the prescription.
+                      <Fill text={t("receipt.medication.ambiguous", { field: t(FIELD_LABELS[a.field]) })} token="{quote}">
+                        <q lang={lang}>{a.quote}</q>
+                      </Fill>
                     </li>
                   ))}
                 </ul>
@@ -326,48 +355,48 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
         <details className="visit-disclosure visit-edit-fields" open={editingFields}
           onToggle={(event) => setEditingFields(event.currentTarget.open)}>
           <summary className="visit-disclosure-summary">
-            <span className="visit-icon-label"><PencilLine size={16} aria-hidden="true" /> Edit medicine details</span>
+            <span className="visit-icon-label"><PencilLine size={16} aria-hidden="true" /> {t("receipt.medication.editDetails")}</span>
             <ChevronDown size={17} aria-hidden="true" />
           </summary>
           <div className="visit-disclosure-body">
-          <p className="hint">Enter missing details and link the exact words in the transcript.</p>
+          <p className="hint">{t("receipt.medication.enterMissing")}</p>
           <div className="actions">
             <button type="button" className="button button-glass" disabled={suggesting || !canSuggest || (applied !== null && !correcting)} onClick={() => void suggest(false)}>
               <Wand size={16} strokeWidth={1.75} aria-hidden="true" />
-              {suggesting ? "Reading the transcript" : "Suggest from transcript"}
+              {suggesting ? t("receipt.common.readingTranscript") : t("receipt.common.suggestFromTranscript")}
             </button>
             <button type="button" className="button button-ghost" onClick={onShowTranscript}>
-              <FileText size={16} aria-hidden="true" /> Open transcript
+              <FileText size={16} aria-hidden="true" /> {t("receipt.common.openTranscript")}
             </button>
           </div>
           <div className="form">
             <div className="field">
               <label className="field-label" htmlFor="med-name">
-                Medicine name, exactly as said
+                {t("receipt.medication.nameLabel")}
               </label>
               <IconInput icon={<Pill size={18} strokeWidth={1.75} />}>
-                <input id="med-name" className="input" placeholder="Metformin" value={form.name} onChange={(e) => change({ name: e.target.value })} />
+                <input id="med-name" className="input" placeholder={t("receipt.medication.namePlaceholder")} value={form.name} onChange={(e) => change({ name: e.target.value })} />
               </IconInput>
               {evidenceRow("name")}
             </div>
             <div className="field-pair">
               <div className="field">
                 <span className="field-label" id="med-strength">
-                  Strength
+                  {t("receipt.fields.strength")}
                 </span>
                 <div className="unit-input">
-                  <input aria-label="Strength amount" className="input" inputMode="decimal" placeholder="500" value={form.strengthValue} onChange={(e) => change({ strengthValue: e.target.value })} />
-                  <input aria-label="Strength unit" className="input" placeholder="mg" value={form.strengthUnit} onChange={(e) => change({ strengthUnit: e.target.value })} />
+                  <input aria-label={t("receipt.medication.strengthAmount")} className="input" inputMode="decimal" placeholder="500" value={form.strengthValue} onChange={(e) => change({ strengthValue: e.target.value })} />
+                  <input aria-label={t("receipt.medication.strengthUnit")} className="input" placeholder={t("receipt.medication.unitMg")} value={form.strengthUnit} onChange={(e) => change({ strengthUnit: e.target.value })} />
                 </div>
                 {evidenceRow("strength")}
               </div>
               <div className="field">
                 <span className="field-label" id="med-dose">
-                  Dose each time
+                  {t("receipt.medication.doseEach")}
                 </span>
                 <div className="unit-input">
-                  <input aria-label="Dose amount" className="input" inputMode="decimal" placeholder="1" value={form.doseValue} onChange={(e) => change({ doseValue: e.target.value })} />
-                  <input aria-label="Dose unit" className="input" placeholder="tablet" value={form.doseUnit} onChange={(e) => change({ doseUnit: e.target.value })} />
+                  <input aria-label={t("receipt.medication.doseAmount")} className="input" inputMode="decimal" placeholder="1" value={form.doseValue} onChange={(e) => change({ doseValue: e.target.value })} />
+                  <input aria-label={t("receipt.medication.doseUnit")} className="input" placeholder={t("receipt.medication.placeholderTablet")} value={form.doseUnit} onChange={(e) => change({ doseUnit: e.target.value })} />
                 </div>
                 {evidenceRow("dose")}
               </div>
@@ -375,46 +404,46 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
           </div>
           <div className="form">
             <div className="field">
-              <span className="field-label">How often</span>
-              <MedicationChoices<MedForm["frequency"]> label="How often" current={form.frequency} onChange={(value) => change({ frequency: value })} options={[
-                ["", "Not said"],
-                ["daily", "Daily"],
-                ["twice_daily", "Twice daily"],
-                ["weekly", "Weekly"],
+              <span className="field-label">{t("receipt.medication.howOften")}</span>
+              <MedicationChoices<MedForm["frequency"]> label={t("receipt.medication.howOften")} current={form.frequency} onChange={(value) => change({ frequency: value })} options={[
+                ["", t("receipt.option.notSaid")],
+                ["daily", t("receipt.frequency.daily")],
+                ["twice_daily", t("receipt.frequency.twice_daily")],
+                ["weekly", t("receipt.frequency.weekly")],
               ]} />
               {evidenceRow("frequency")}
             </div>
             {form.frequency === "weekly" && (
               <div className="field">
-                <span className="field-label">Day of the week</span>
-                <MedicationChoices<MedForm["weekday"]> label="Day of the week" current={form.weekday} onChange={(value) => change({ weekday: value })} options={[
-                  ["", "Not said"],
-                  ...(["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const).map((d) => [d, d[0].toUpperCase() + d.slice(1)] as [MedForm["weekday"], string]),
+                <span className="field-label">{t("receipt.fields.weekday")}</span>
+                <MedicationChoices<MedForm["weekday"]> label={t("receipt.fields.weekday")} current={form.weekday} onChange={(value) => change({ weekday: value })} options={[
+                  ["", t("receipt.option.notSaid")],
+                  ...(["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const).map((d) => [d, t(DAY_SHORT[d])] as [MedForm["weekday"], string]),
                 ]} />
                 {evidenceRow("weekday")}
               </div>
             )}
             <div className="field">
-              <span className="field-label">With meals</span>
-              <MedicationChoices<MedForm["mealRelation"]> label="Before, after or with" current={form.mealRelation} onChange={(value) => change({ mealRelation: value })} options={[
-                ["", "Not said"],
-                ["before", "Before"],
-                ["after", "After"],
-                ["with", "With"],
+              <span className="field-label">{t("receipt.medication.withMeals")}</span>
+              <MedicationChoices<MedForm["mealRelation"]> label={t("receipt.medication.beforeAfterWith")} current={form.mealRelation} onChange={(value) => change({ mealRelation: value })} options={[
+                ["", t("receipt.option.notSaid")],
+                ["before", t("receipt.relation.before")],
+                ["after", t("receipt.relation.after")],
+                ["with", t("receipt.relation.with")],
               ]} />
               {form.mealRelation &&
-                <MedicationChoices<MedForm["meal"]> label="Meal" current={form.meal} onChange={(value) => change({ meal: value })} options={[
-                  ["breakfast", "Breakfast"],
-                  ["lunch", "Lunch"],
-                  ["dinner", "Dinner"],
-                  ["food", "Food"],
+                <MedicationChoices<MedForm["meal"]> label={t("receipt.medication.meal")} current={form.meal} onChange={(value) => change({ meal: value })} options={[
+                  ["breakfast", t("receipt.meal.breakfast")],
+                  ["lunch", t("receipt.meal.lunch")],
+                  ["dinner", t("receipt.meal.dinner")],
+                  ["food", t("receipt.meal.food")],
                 ]} />}
               {evidenceRow("mealTiming")}
             </div>
             <div className="field-pair">
               <div className="field">
                 <label className="field-label" htmlFor="med-times">
-                  Clock times, if given
+                  {t("receipt.medication.clockTimes")}
                 </label>
                 <IconInput icon={<Clock size={18} strokeWidth={1.75} />}>
                   <input id="med-times" className="input" placeholder="08:00, 20:00" value={form.times} onChange={(e) => change({ times: e.target.value })} />
@@ -423,7 +452,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
               </div>
               <div className="field">
                 <label className="field-label" htmlFor="med-start">
-                  Start date, if given
+                  {t("receipt.medication.startDateLabel")}
                 </label>
                 <IconInput icon={<CalendarDays size={18} strokeWidth={1.75} />}>
                   <input id="med-start" type="date" className="input" value={form.startDate} onChange={(e) => change({ startDate: e.target.value })} />
@@ -443,25 +472,25 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
             <div className="applied-banner" role="status">
               <AyuAvatar state="happy" size={64} />
               <span>
-                <span className="row-title">In {active?.displayName ?? "this profile"}&apos;s care plan</span>
-                <span className="row-meta">It now appears on Today and in Medicines.</span>
+                <span className="row-title">{t("receipt.medication.inCarePlan", { name: active?.displayName ?? t("receipt.common.thisProfile") })}</span>
+                <span className="row-meta">{t("receipt.medication.appearsOnToday")}</span>
               </span>
             </div>
           )}
           <div className={verified ? "visit-verification visit-verified" : "visit-verification"} aria-labelledby="receipt-heading">
             <div className="card-head">
               <h3 id="receipt-heading" className="section-heading">
-                Check each field
+                {t("receipt.common.checkEachField")}
               </h3>
               <span className={verified ? "state state-ready" : "state state-pending"}>
-                {applied !== null && !correcting ? `In the care plan · version ${applied}` : ready ? "Verified · Ready to save" : "Needs verification"}
+                {applied !== null && !correcting ? t("receipt.medication.inPlanVersion", { version: applied }) : ready ? t("receipt.status.verifiedReady") : t("receipt.status.needsVerification")}
               </span>
             </div>
-            <p className="hint">Tick each value only after you match it to the prescription or the clinician confirms it.</p>
+            <p className="hint">{t("receipt.medication.tickHint")}</p>
             <ReadAloudButton proposal={proposal} revision={transcript.revision} locale={transcript.locale} guard={(s, w) => manager.guard(s, w)} />
-            <ul className="verify-list visit-verify-list" aria-label="Check each field">
+            <ul className="verify-list visit-verify-list" aria-label={t("receipt.common.checkEachField")}>
               {MED_FIELDS.map((k) => {
-                const v = fieldValue(proposal, k);
+                const v = medValue(proposal, k, t);
                 const e = proposal[k].evidence;
                 const on = attested.has(k);
                 return (
@@ -481,15 +510,15 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
                         }}
                       />
                       <span className="verify-text">
-                        <span className="row-meta">{FIELD_LABELS[k]}</span>
-                        <span className="row-title">{v ?? <span className="muted">Not stated</span>}</span>
+                        <span className="row-meta">{t(FIELD_LABELS[k])}</span>
+                        <span className="row-title">{v ?? <span className="muted">{t("receipt.common.notStated")}</span>}</span>
                         {e && (
                           <span className="evidence" lang={lang}>
                             “{e.quote}”
                             <span className="row-meta">
                               {" "}
-                              Revision {e.revision} · {speakerLabel(segs.get(e.segmentId)!)}
-                              {segs.get(e.segmentId)?.speaker === "unknown" && <span className="visit-attribution">Confirm who said this before saving</span>}
+                              {t("receipt.common.revision", { revision: e.revision, speaker: speakerLabel(segs.get(e.segmentId)!) })}
+                              {segs.get(e.segmentId)?.speaker === "unknown" && <span className="visit-attribution">{t("receipt.common.confirmSpeaker")}</span>}
                             </span>
                           </span>
                         )}
@@ -500,13 +529,13 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
               })}
             </ul>
             <fieldset className="field" disabled={applied !== null && !correcting}>
-              <legend className="field-label">How did you verify it?</legend>
-              <MedicationChoices<Method | ""> label="How did you verify it?" current={method} onChange={(value) => {
+              <legend className="field-label">{t("receipt.medication.howVerified")}</legend>
+              <MedicationChoices<Method | ""> label={t("receipt.medication.howVerified")} current={method} onChange={(value) => {
                 setMethod(value);
                 setResult(null);
               }} options={[
-                ["prescription_checked", "Checked against the written prescription"],
-                ["clinician_confirmed", "The clinician confirmed it with me"],
+                ["prescription_checked", t("receipt.medication.methodPrescription")],
+                ["clinician_confirmed", t("receipt.common.clinicianConfirmed")],
               ]} />
             </fieldset>
           </div>
@@ -516,7 +545,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
       )}
       <div className="visit-medicine-footer">
           {missing.length > 0 && (applied === null || correcting) && (
-            <p className="visit-missing">Still needed: {missing.join(", ")}.</p>
+            <p className="visit-missing">{t("receipt.medication.stillNeededPeriod", { fields: missing.join(", ") })}</p>
           )}
           {problems.length > 0 && (applied === null || correcting) && (
             <ul className="problems" aria-live="polite">
@@ -526,18 +555,18 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
             </ul>
           )}
           {proposal && !verification && (applied === null || correcting) && (
-            <p className="hint">Confirm each field and choose how you verified it before adding this medicine.</p>
+            <p className="hint">{t("receipt.medication.confirmBeforeAdd")}</p>
           )}
           {correcting && applied && (
             <p className="notice">
-              This corrects an applied medication. Saving creates version {applied + 1} and retires version {applied}. Check every field again.
+              {t("receipt.medication.correctionNotice", { next: applied + 1, applied })}
             </p>
           )}
           <div className="actions">
             {(applied === null || correcting) && (
               <button type="button" className="button button-primary button-large" disabled={!ready || busy} onClick={() => void apply()}>
                 <Check size={18} strokeWidth={2} aria-hidden="true" />
-                {correcting && applied ? `Save correction as version ${applied + 1}` : <>Add to {active?.displayName ?? "this profile"}&apos;s care plan</>}
+                {correcting && applied ? t("receipt.medication.saveCorrection", { version: applied + 1 }) : t("receipt.medication.addToPlan", { name: active?.displayName ?? t("receipt.common.thisProfile") })}
               </button>
             )}
             {applied !== null && !correcting && (
@@ -551,7 +580,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
                 }}
               >
                 <PencilLine size={18} strokeWidth={1.75} aria-hidden="true" />
-                Correct this medication
+                {t("receipt.medication.correct")}
               </button>
             )}
           </div>

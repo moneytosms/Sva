@@ -9,21 +9,25 @@ import {
   type TranscriptRevision,
 } from "@sva/contracts";
 import type { z } from "zod";
+import type { MessageKey } from "../i18n/messages";
+import { createT, type TFunction } from "../i18n/t";
+
+const en = createT("en");
 
 export type MedicationProposal = z.infer<typeof MedicationProposal>;
 export type MedField = (typeof CRITICAL_FIELDS.medication)[number];
 export const MED_FIELDS = CRITICAL_FIELDS.medication;
 export type Method = "prescription_checked" | "clinician_confirmed";
 
-export const FIELD_LABELS: Record<MedField, string> = {
-  name: "Medicine name",
-  strength: "Strength",
-  dose: "Dose",
-  frequency: "Frequency",
-  weekday: "Day of the week",
-  mealTiming: "Timing with meals",
-  explicitTimes: "Clock times",
-  startDate: "Start date",
+export const FIELD_LABELS: Record<MedField, MessageKey> = {
+  name: "receipt.fields.name",
+  strength: "receipt.fields.strength",
+  dose: "receipt.fields.dose",
+  frequency: "receipt.fields.frequency",
+  weekday: "receipt.fields.weekday",
+  mealTiming: "receipt.fields.mealTiming",
+  explicitTimes: "receipt.fields.explicitTimes",
+  startDate: "receipt.fields.startDate",
 };
 
 // Raw form values; empty string means "not specified".
@@ -146,36 +150,36 @@ export function candidateRecord<P extends Proposal>(
 }
 
 // Reasons the user cannot verify yet, in plain language. Empty list = ready.
-export function blockers(t: TranscriptRevision, p: MedicationProposal, v: Verification | null): string[] {
+export function blockers(t: TranscriptRevision, p: MedicationProposal, v: Verification | null, tr: TFunction = en): string[] {
   const out: string[] = [];
   for (const k of MED_FIELDS)
-    if (p[k].status === "present" && !p[k].evidence) out.push(`${FIELD_LABELS[k]}: select the words in the transcript that say this.`);
+    if (p[k].status === "present" && !p[k].evidence) out.push(tr("receipt.blockers.selectWords", { field: tr(FIELD_LABELS[k]) }));
   const rec = candidateRecord(t, p, 1, v);
   if (rec.attribution !== "doctor")
-    out.push("Label the paragraphs you selected as Doctor in the transcript. Only the clinician's instructions can be verified.");
+    out.push(tr("receipt.blockers.labelDoctorVerified"));
   if (out.length || !v) return out;
   const r = CandidateRecord.safeParse(rec);
-  if (!r.success) return [explain(r.error.issues[0]?.message ?? "")];
+  if (!r.success) return [explain(r.error.issues[0]?.message ?? "", tr)];
   const review = ConsultationReview.safeParse({ consultationId: t.consultationId, profileId: t.profileId, transcript: t, candidates: [rec] });
-  if (!review.success) return [explain(review.error.issues[0]?.message ?? "")];
+  if (!review.success) return [explain(review.error.issues[0]?.message ?? "", tr)];
   return [];
 }
 
-const EXPLAIN: [RegExp, string][] = [
-  [/individually attested/, "Check every field, including the ones marked Not specified."],
-  [/missing critical field/, "Medicine name, dose and frequency are required. A weekly medicine also needs the day."],
-  [/twice daily needs explicit slots/, "Twice daily needs the two clock times from the prescription."],
-  [/explicit times must match/, "The number of clock times must match the frequency (1 for daily or weekly, 2 for twice daily)."],
-  [/timing is required/, "Add the timing with meals or the clock time from the prescription."],
-  [/ambiguous/, "A field is ambiguous. Correct it before verifying."],
-  [/unsupported/, "This schedule is not supported. Keep it pending and ask the clinician."],
-  [/clinician-labeled|attributed to the clinician/, "Only text labeled as the Doctor can support a verified instruction."],
-  [/quote does not match|different transcript revision|unknown segment/, "The selected text no longer matches the transcript. Select it again."],
-  [/current transcript revision/, "The transcript changed after this was selected. Select the words again."],
-  [/version is stale/, "This version is out of date. Nothing was changed."],
-  [/not the active profile/, "The active profile changed. Nothing was saved."],
+const EXPLAIN: [RegExp, MessageKey][] = [
+  [/individually attested/, "receipt.blockers.attested"],
+  [/missing critical field/, "receipt.blockers.medMissing"],
+  [/twice daily needs explicit slots/, "receipt.blockers.medTwiceSlots"],
+  [/explicit times must match/, "receipt.blockers.medTimesMatch"],
+  [/timing is required/, "receipt.blockers.medTimingRequired"],
+  [/ambiguous/, "receipt.blockers.ambiguous"],
+  [/unsupported/, "receipt.blockers.medUnsupported"],
+  [/clinician-labeled|attributed to the clinician/, "receipt.blockers.clinicianLabeled"],
+  [/quote does not match|different transcript revision|unknown segment/, "receipt.blockers.quoteMismatch"],
+  [/current transcript revision/, "receipt.blockers.medRevisionChanged"],
+  [/version is stale/, "receipt.blockers.medVersionStale"],
+  [/not the active profile/, "receipt.blockers.medProfile"],
 ];
 
-export function explain(msg: string): string {
-  return EXPLAIN.find(([re]) => re.test(msg))?.[1] ?? "This medication can't be verified yet. Check each field.";
+export function explain(msg: string, tr: TFunction = en): string {
+  return tr(EXPLAIN.find(([re]) => re.test(msg))?.[1] ?? "receipt.blockers.medFallback");
 }
