@@ -10,7 +10,7 @@
     "stage": "node scripts/stage-web.mjs",
     "sync": "npm run stage && cap sync android",
     "version": "node scripts/version.mjs",
-    "test": "node --test tests"
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.1.1",
