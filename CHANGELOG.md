@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Donor circle API: opt-in with consent, self-reported donation log, one-call withdraw and erase, rate limited and audited (#174).
 - `/blood` hub with an on-device blood donor eligibility self-check cited to NSBC 2022 Annexure 4, never-pay notice and official pointers (#172).
 
 - Today widgets: Readings to take, Medicine left (refill countdown), Family circle, and Renewals (documents now take an optional "Valid until" date); all customizable.

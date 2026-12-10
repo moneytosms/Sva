@@ -531,5 +531,6 @@ export const SCHEMAS = {
 } as const;
 
 export * from "./server/index";
+export * from "./server/donorLog";
 export * from "./blood/compatibility";
 export * from "./ocr";
