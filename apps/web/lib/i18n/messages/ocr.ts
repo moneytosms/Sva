@@ -2,6 +2,7 @@ import type { FeatureCatalog } from "../types";
 
 const en = {
   "ocr.title": "Text from this document",
+  "ocr.lines": "Extracted lines",
   "ocr.deviceDescription": "Read on this device. The photo does not leave your phone.",
   "ocr.device": "On this device",
   "ocr.external": "Read by an external provider",
@@ -28,6 +29,7 @@ const en = {
 export const ocr: FeatureCatalog<keyof typeof en> = {
   en,
   ml: {
+    "ocr.lines": { text: "വായിച്ച വരികൾ", reviewed: false },
     "ocr.title": { text: "ഈ രേഖയിൽ നിന്നുള്ള എഴുത്ത്", reviewed: false },
     "ocr.deviceDescription": { text: "ഈ ഉപകരണത്തിൽ തന്നെ വായിക്കുക. ഫോട്ടോ നിങ്ങളുടെ ഫോണിന് പുറത്തേക്ക് അയക്കില്ല.", reviewed: false },
     "ocr.device": { text: "ഈ ഉപകരണത്തിൽ", reviewed: false },
@@ -52,6 +54,7 @@ export const ocr: FeatureCatalog<keyof typeof en> = {
     "ocr.removeError": { text: "എഴുത്ത് നീക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.", reviewed: false },
   },
   hi: {
+    "ocr.lines": { text: "पढ़ी गई पंक्तियाँ", reviewed: false },
     "ocr.title": { text: "इस दस्तावेज़ का पाठ", reviewed: false },
     "ocr.deviceDescription": { text: "इसी डिवाइस पर पढ़ें। फ़ोटो आपके फ़ोन से बाहर नहीं भेजी जाएगी।", reviewed: false },
     "ocr.device": { text: "इसी डिवाइस पर", reviewed: false },

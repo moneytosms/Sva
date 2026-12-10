@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChecklistLink } from "@/components/checklists/ChecklistView";
 import { DocumentsHeader, DocumentWallet } from "@/components/documents/DocumentWallet";
 import { Onboarding } from "@/components/Onboarding";
 
@@ -10,6 +11,7 @@ export default function DocumentsPage() {
       <DocumentsHeader />
       <Onboarding>
         <section className="card glass" aria-label="Document wallet">
+          <ChecklistLink />
           <DocumentWallet />
         </section>
       </Onboarding>

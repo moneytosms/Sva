@@ -9,6 +9,8 @@ import { useT } from "@/lib/i18n/context";
 import { isLocalDate, localDateIn } from "@/lib/plan/dates";
 import { type Session, StaleSessionError } from "@/lib/session/session";
 
+import styles from "./documents.module.css";
+
 type Draft = { amount: string; billDate: string; facility: string; payer: Payer | ""; ocrProposed: boolean };
 
 function draftFrom(doc: StoredDocument): Draft {
@@ -91,38 +93,44 @@ export function BillFields({ doc, session, onConfirmed }: {
   }
 
   return (
-    <section aria-labelledby="bill-fields-title" className="form" style={{ minWidth: 0 }}>
+    <section aria-labelledby="bill-fields-title" className={styles.reviewPanel}>
       <h2 id="bill-fields-title">{t("bills.title")}</h2>
       {draft.ocrProposed && status !== "saved" && <p className="hint">{t("bills.suggested")}</p>}
-      <fieldset disabled={locked} className="form field" aria-labelledby="bill-fields-title">
-        <label className="field-label" htmlFor="bill-amount">{t("bills.amount")}</label>
-        <input
-          className="input"
-          id="bill-amount"
-          type="number"
-          min="0.01"
-          step="0.01"
-          value={draft.amount}
-          onChange={(event) => update({ amount: event.target.value })}
-        />
-        <label className="field-label" htmlFor="bill-date">{t("bills.date")}</label>
-        <input
-          className="input"
-          id="bill-date"
-          type="date"
-          max={today}
-          value={draft.billDate}
-          onChange={(event) => update({ billDate: event.target.value })}
-        />
-        <label className="field-label" htmlFor="bill-facility">{t("bills.facility")}</label>
-        <input
-          className="input"
-          id="bill-facility"
-          maxLength={MAX_FACILITY_CHARS}
-          value={draft.facility}
-          onChange={(event) => update({ facility: event.target.value })}
-        />
-        <fieldset className="field">
+      <fieldset disabled={locked} className={`field ${styles.billForm}`} aria-labelledby="bill-fields-title">
+        <div className={styles.billField}>
+          <label className="field-label" htmlFor="bill-amount">{t("bills.amount")}</label>
+          <input
+            className="input"
+            id="bill-amount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={draft.amount}
+            onChange={(event) => update({ amount: event.target.value })}
+          />
+        </div>
+        <div className={styles.billField}>
+          <label className="field-label" htmlFor="bill-date">{t("bills.date")}</label>
+          <input
+            className="input"
+            id="bill-date"
+            type="date"
+            max={today}
+            value={draft.billDate}
+            onChange={(event) => update({ billDate: event.target.value })}
+          />
+        </div>
+        <div className={styles.billField}>
+          <label className="field-label" htmlFor="bill-facility">{t("bills.facility")}</label>
+          <input
+            className="input"
+            id="bill-facility"
+            maxLength={MAX_FACILITY_CHARS}
+            value={draft.facility}
+            onChange={(event) => update({ facility: event.target.value })}
+          />
+        </div>
+        <fieldset className={`field ${styles.payerGroup}`}>
           <legend>{t("bills.payer")}</legend>
           {Payer.options.map((payer) => (
             <label className="choice" key={payer}>
@@ -138,7 +146,7 @@ export function BillFields({ doc, session, onConfirmed }: {
           ))}
         </fieldset>
       </fieldset>
-      <button type="button" className="button button-primary" disabled={!valid || locked || status === "saved"} onClick={() => void save()}>
+      <button type="button" className={`button button-primary ${styles.reviewAction}`} disabled={!valid || locked || status === "saved"} onClick={() => void save()}>
         {t("bills.confirm")}
       </button>
       {status === "saved" && <p role="status">{t("bills.confirmed")}</p>}

@@ -6,6 +6,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 
+- Add cited hospital and claim checklists with local wallet matches (#170).
+- Offer consented Microsoft Azure photo reading when enabled, with dedicated wallet review spacing (#199).
+
 - Review medicine suggestions from prescription photos with highlighted evidence and written-prescription verification (#168).
 - Confirm bill details in the wallet and see yearly spending by payer (#169).
 

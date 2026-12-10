@@ -1,4 +1,6 @@
 import type { FeatureCatalog } from "../types";
+import { checklists } from "./checklists";
+import { ocrExternal } from "./ocrExternal";
 import { bills } from "./bills";
 import { docProposals } from "./docProposals";
 import { ocr } from "./ocr";
@@ -52,6 +54,8 @@ const CATALOGS = [
   bills,
   docProposals,
   ocr,
+  ocrExternal,
+  checklists,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;

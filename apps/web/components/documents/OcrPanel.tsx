@@ -6,9 +6,11 @@ import type { OcrLine, StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { ShortLocale } from "@/lib/i18n/types";
+import { ExternalOcrError, extractExternalOcr, fetchOcrStatus, type OcrWarning } from "@/lib/ocr/external";
 import { languagesFor } from "@/lib/ocr/languages";
 import { OcrLineLimitError, tesseractEngine } from "@/lib/ocr/tesseract";
 import type { Session } from "@/lib/session/session";
+import { ExternalOcrConsent } from "./ExternalOcrConsent";
 import styles from "./documents.module.css";
 
 const choices = ["en", "ml", "hi"] as const;
@@ -36,7 +38,10 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
   const { active, documents, session: manager } = useProfiles();
   const [language, setLanguage] = useState<ShortLocale>(active?.locale === "ml-IN" ? "ml" : active?.locale === "hi-IN" ? "hi" : "en");
   const [saved, setSaved] = useState<StoredDocument | null>(null);
-  const [phase, setPhase] = useState<"reading" | "saving" | null>(null);
+  const [phase, setPhase] = useState<"reading" | "uploading" | "saving" | null>(null);
+  const [externalStatus, setExternalStatus] = useState<Awaited<ReturnType<typeof fetchOcrStatus>> | null>(null);
+  const [externalOpen, setExternalOpen] = useState(false);
+  const [externalWarnings, setExternalWarnings] = useState<OcrWarning[]>([]);
   const [notice, setNotice] = useState<MessageKey | null>(null);
   const [skippedLines, setSkippedLines] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -44,6 +49,18 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
   const photo = useRef<HTMLDivElement | null>(null);
   const { id, profileId, width, height } = doc;
   const ocr = saved?.ocr;
+  const isPhoto = width !== null && height !== null;
+  const azureReady = externalStatus?.external.state === "ready" && externalStatus.external.provider === "azure-document-intelligence";
+  useEffect(() => {
+    if (!isPhoto) return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([session.signal, controller.signal]);
+    void manager.guard(session, fetchOcrStatus(signal)).then(
+      (status) => { if (!signal.aborted) setExternalStatus(status); },
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, [isPhoto, manager, session]);
   useEffect(() => {
     if (!documents) return;
     let live = true;
@@ -58,10 +75,9 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
   }, [documents, id, manager, profileId, session]);
 
   const box = ocr?.lines.find((line) => line.id === selected)?.box;
-  const isPhoto = width !== null && height !== null;
 
   async function read() {
-    if (!documents || !saved || width === null || height === null || task.current || phase) return;
+    if (!documents || !saved || width === null || height === null || task.current || phase || externalOpen) return;
     const controller = new AbortController();
     task.current = controller;
     const signal = AbortSignal.any([controller.signal, session.signal]);
@@ -80,6 +96,7 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
       setSelected(null);
       onFocusBox?.(null);
       setSkippedLines(read.skippedLines);
+      setExternalWarnings([]);
       setSaved(updated);
     } catch (error) {
       if (!signal.aborted) setNotice(error instanceof OcrLineLimitError ? "ocr.limit" : "ocr.readError");
@@ -89,8 +106,48 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
     }
   }
 
+  async function upload() {
+    if (!documents || !saved || !externalStatus || !azureReady || !externalOpen || task.current || phase)
+      throw new ExternalOcrError(503);
+    const controller = new AbortController();
+    task.current = controller;
+    const signal = AbortSignal.any([controller.signal, session.signal]);
+    setPhase("uploading");
+    setNotice(null);
+    try {
+      const file = await manager.guard(session, documents.blob(profileId, id));
+      signal.throwIfAborted();
+      if (!file) throw new ExternalOcrError(404);
+      if (file.blob.size > externalStatus.maxBytes) throw new ExternalOcrError(413);
+      const { result, warnings } = await manager.guard(session, extractExternalOcr({
+        blob: file.blob,
+        sessionId: session.id,
+        externalProcessingConsent: true,
+      }, signal));
+      signal.throwIfAborted();
+      setPhase("saving");
+      const updated = await manager.commit(session, (pid) => documents.attachOcr(pid, id, result));
+      signal.throwIfAborted();
+      setSaved(updated);
+      setSelected(null);
+      onFocusBox?.(null);
+      setSkippedLines(0);
+      setExternalWarnings(warnings);
+      setExternalOpen(false);
+    } finally {
+      task.current = null;
+      if (manager.isCurrent(session)) setPhase(null);
+    }
+  }
+
+  function cancelExternal() {
+    if (phase === "saving") return;
+    task.current?.abort();
+    setExternalOpen(false);
+  }
+
   async function remove() {
-    if (!documents || phase) return;
+    if (!documents || phase || externalOpen) return;
     setPhase("saving");
     setNotice(null);
     try {
@@ -98,6 +155,7 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
       setSelected(null);
       onFocusBox?.(null);
       setSkippedLines(0);
+      setExternalWarnings([]);
       setSaved(updated);
     } catch {
       if (manager.isCurrent(session)) setNotice("ocr.removeError");
@@ -107,7 +165,7 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
   }
 
   const photoAndText = (
-    <section className="form" aria-label={t("ocr.title")} style={{ minWidth: 0, gridTemplateColumns: "minmax(0, 1fr)" }}>
+    <section className={styles.ocrSection} aria-label={t("ocr.title")}>
       {!hideImage && isPhoto && url && (
         <div ref={photo} style={{ position: "relative", justifySelf: "center", width: "fit-content", maxWidth: "100%" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -126,7 +184,7 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
       {isPhoto ? (
         <>
           <p className="hint">{t("ocr.deviceDescription")}</p>
-          <fieldset className="field" disabled={phase !== null}>
+          <fieldset className="field" disabled={phase !== null || externalOpen}>
             <legend>{t("ocr.language")}</legend>
             {choices.map((choice) => (
               <label className="choice" key={choice}>
@@ -135,57 +193,77 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
               </label>
             ))}
           </fieldset>
-          <div className="sheet-actions sheet-actions-row" style={{ flexWrap: "wrap" }}>
+          <div className={styles.controlRow}>
             {phase === "reading" ? (
               <button type="button" className="button button-glass" onClick={() => task.current?.abort()}>
                 {t("ocr.cancel")}
               </button>
             ) : (
-              <button type="button" className="button button-primary button-large" disabled={!url || !saved || phase !== null} onClick={() => void read()}>
+              <button type="button" className="button button-primary button-large" disabled={!url || !saved || phase !== null || externalOpen} onClick={() => void read()}>
                 {t(ocr ? "ocr.again" : "ocr.read")}
               </button>
             )}
             {ocr && (
-              <button type="button" className="button button-glass" disabled={phase !== null} onClick={() => void remove()}>
+              <button type="button" className="button button-glass" disabled={phase !== null || externalOpen} onClick={() => void remove()}>
                 {t("ocr.remove")}
               </button>
             )}
           </div>
+          {azureReady && externalStatus && (
+            <div className={styles.externalOption}>
+              <button type="button" className="button button-glass" aria-expanded={externalOpen}
+                disabled={!url || !saved || phase !== null || externalOpen} onClick={() => setExternalOpen(true)}>
+                {t("ocrExternal.try")}
+              </button>
+              {externalOpen && <ExternalOcrConsent status={externalStatus} onCancel={cancelExternal} onConfirm={upload} />}
+            </div>
+          )}
         </>
       ) : <p className="hint">{t("ocr.photoOnly")}</p>}
-      <div role="status">
-        {phase && t(phase === "reading" ? "ocr.reading" : "ocr.saving")}
+      <div role="status" className={styles.ocrStatus}>
+        {(phase === "reading" || (phase === "saving" && !externalOpen)) && t(phase === "reading" ? "ocr.reading" : "ocr.saving")}
         {skippedLines > 0 && !phase && <p className="hint">{t("ocr.skipped", { count: skippedLines })}</p>}
       </div>
       {notice && <p className="notice" role="alert">{t(notice)}</p>}
       {(isPhoto || ocr) && <p className="hint">{t("ocr.warning")}</p>}
       {ocr && (
         <>
-          <h3>{t("ocr.title")}</h3>
-          <p className="row-meta">{t(ocr.processingPlace === "device" ? "ocr.device" : "ocr.external")}</p>
-          {ocr.lines.length > 0 ? (
-            <ul className="rows">
-              {ocr.lines.map((line) => (
-                <li key={line.id} lang={lineLanguage(line.text)} style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-                  {isPhoto ? (
-                    <button
-                      type="button"
-                      className="button button-glass"
-                      aria-pressed={activeBox ? sameBox(activeBox, line.box) : selected === line.id}
-                      onClick={() => {
-                        const isSame = activeBox ? sameBox(activeBox, line.box) : selected === line.id;
-                        setSelected(isSame ? null : line.id);
-                        onFocusBox?.(isSame ? null : line.box, isSame ? undefined : line.text);
-                        if (!hideImage && !isSame) photo.current?.scrollIntoView({ block: "nearest" });
-                      }}
-                      style={{ maxWidth: "100%", textAlign: "start", justifyContent: "start", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-                    >
-                      {line.text}
-                    </button>
-                  ) : line.text}
-                </li>
+          <header className={styles.resultHeading}>
+            <h3>{t("ocr.title")}</h3>
+            <p className={styles.processingBadge}>{t(ocr.processingPlace === "device" ? "ocr.device" : "ocrExternal.provider")}</p>
+          </header>
+          {externalWarnings.length > 0 && (
+            <ul className={styles.ocrWarnings} role="status">
+              {externalWarnings.map((warning) => (
+                <li key={warning}>{t(warning === "PAGES_TRUNCATED" ? "ocrExternal.pagesTruncated" : "ocrExternal.linesTruncated")}</li>
               ))}
             </ul>
+          )}
+          {ocr.lines.length > 0 ? (
+            <details className={styles.ocrDisclosure}>
+              <summary>{t("ocr.lines")}</summary>
+              <ul className={styles.ocrLines}>
+                {ocr.lines.map((line) => (
+                  <li key={line.id} lang={lineLanguage(line.text)} style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
+                    {isPhoto ? (
+                      <button
+                        type="button"
+                        className={`button button-glass ${styles.ocrLine}`}
+                        aria-pressed={activeBox ? sameBox(activeBox, line.box) : selected === line.id}
+                        onClick={() => {
+                          const isSame = activeBox ? sameBox(activeBox, line.box) : selected === line.id;
+                          setSelected(isSame ? null : line.id);
+                          onFocusBox?.(isSame ? null : line.box, isSame ? undefined : line.text);
+                          if (!hideImage && !isSame) photo.current?.scrollIntoView({ block: "nearest" });
+                        }}
+                      >
+                        {line.text}
+                      </button>
+                    ) : line.text}
+                  </li>
+                ))}
+              </ul>
+            </details>
           ) : <p>{t("ocr.empty")}</p>}
         </>
       )}
