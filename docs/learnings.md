@@ -19,6 +19,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Server and database
 
+- **2026-12-10: `scheduleEvery` job names allow lowercase alphanumeric and underscores only.** Hyphenated ids (like `"missed-dose"`) throw `job name must be lowercase ids` on server startup when `NODE_ENV !== "test"` (#153).
 - **2026-12-10: The Better Auth CLI moved to the `auth` package.** `@better-auth/cli` is deprecated and stuck at 1.4; use `npx -y auth@<better-auth version> generate --config ... --output ... -y` (#106).
 - **2026-12-10: Integration tests should not assume port 5432 is free.** Other local stacks often hold it; run the test container on another host port and point `DATABASE_URL` at it (#106).
 
@@ -66,5 +67,6 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Care circle and sharing
 
+- **2026-12-10: `qrcode-generator` does not encode UTF-8 by default.** Malayalam and Hindi text need UTF-8 bytes (`TextEncoder` / `stringToBytesFuncs["UTF-8"]`) or scanned QR text corrupts non-ASCII characters (#157).
 - **2026-12-10: The interim Caddy edge returns 503 for `/api/v1`.** Circle flows are tested with a stubbed `fetch` only until the account server sits behind the edge, so two-browser checks wait for that.
 - **2026-12-10: `tests/a11y-gate.test.ts` pins the exact list of files that render `Sheet`.** A new sheet must be added to that list, or the gate does not cover it.
