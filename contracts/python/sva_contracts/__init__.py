@@ -7,3 +7,7 @@ from .models import (  # noqa: F401
     can_transition,
     check_evidence,
 )
+from .ocr import *  # noqa: F401,F403
+from .ocr import OCR_SCHEMAS
+
+SCHEMAS = {**SCHEMAS, **{m.__name__: m for m in OCR_SCHEMAS}}

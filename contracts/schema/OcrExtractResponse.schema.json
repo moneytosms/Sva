@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "OcrBox": {
+      "additionalProperties": false,
+      "properties": {
+        "h": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "H",
+          "type": "number"
+        },
+        "w": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "W",
+          "type": "number"
+        },
+        "x": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "title": "OcrBox",
+      "type": "object"
+    },
+    "OcrLineOut": {
+      "additionalProperties": false,
+      "properties": {
+        "box": {
+          "$ref": "#/$defs/OcrBox"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "box"
+      ],
+      "title": "OcrLineOut",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "engine": {
+      "const": "azure-document-intelligence",
+      "title": "Engine",
+      "type": "string"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/OcrLineOut"
+      },
+      "maxItems": 500,
+      "title": "Lines",
+      "type": "array"
+    },
+    "pageCount": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Pagecount",
+      "type": "integer"
+    },
+    "pagesRead": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Pagesread",
+      "type": "integer"
+    },
+    "processingPlace": {
+      "const": "external",
+      "title": "Processingplace",
+      "type": "string"
+    },
+    "requestId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "title": "Requestid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "enum": [
+          "PAGES_TRUNCATED",
+          "LINES_TRUNCATED"
+        ],
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "engine",
+    "processingPlace",
+    "pageCount",
+    "pagesRead",
+    "lines",
+    "warnings"
+  ],
+  "title": "OcrExtractResponse",
+  "type": "object"
+}

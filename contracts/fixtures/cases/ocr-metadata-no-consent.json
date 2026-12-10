@@ -1,0 +1,9 @@
+{
+  "schema": "OcrMetadata",
+  "valid": false,
+  "why": "consent must be true",
+  "data": {
+    "sessionId": "00000001-0000-4000-8000-000000000001",
+    "externalProcessingConsent": false
+  }
+}

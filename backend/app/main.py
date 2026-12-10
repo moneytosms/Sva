@@ -28,6 +28,7 @@ from sva_contracts import (
 from . import config
 from .extract import add_extract_route
 from .intent import IntentFailure, read_intent_request, respond
+from .ocr import add_ocr_route
 from .providers.cloud import active_provider, build_cloud, user_keys_allowed
 from .providers.espeak import LocalEspeak, SpeakFailure
 from .providers.indic import LocalIndic
@@ -211,6 +212,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
 
     add_extract_route(app, extraction, error)
     add_question_matches_route(app, s.answer_model_dir, error)
+    add_ocr_route(app, s, error)
     return app
 
 

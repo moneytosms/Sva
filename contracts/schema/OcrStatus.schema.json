@@ -1,0 +1,62 @@
+{
+  "$defs": {
+    "OcrExternalStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "azure-document-intelligence",
+            "none"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "ready",
+            "disabled"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "state"
+      ],
+      "title": "OcrExternalStatus",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "external": {
+      "$ref": "#/$defs/OcrExternalStatus"
+    },
+    "maxBytes": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Maxbytes",
+      "type": "integer"
+    },
+    "maxPages": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Maxpages",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "external",
+    "maxBytes",
+    "maxPages"
+  ],
+  "title": "OcrStatus",
+  "type": "object"
+}

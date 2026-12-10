@@ -1,0 +1,10 @@
+{
+  "schema": "OcrMetadata",
+  "valid": false,
+  "why": "unknown key",
+  "data": {
+    "sessionId": "00000001-0000-4000-8000-000000000001",
+    "externalProcessingConsent": true,
+    "profileId": "00000001-0000-4000-8000-000000000001"
+  }
+}

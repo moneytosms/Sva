@@ -58,4 +58,5 @@ npm run typecheck && npm test
 - Server entity ids use `AnyUuid` (v4 or v7, lowercase); the root `Uuid` stays v4-only.
 - Files under `server/` must not import `../index.ts` at module load: the root re-exports this folder, so hoisting would evaluate them first. `ServerLocale` and the first twelve `SERVER_ERROR_CODES` duplicate root values and a test keeps them equal.
 - Readings, labels and card fields are carried as the user entered them. There is no field for ranges, flags or interpretation, and dose status uses `not_reported`, never `missed`.
+- `python/sva_contracts/ocr.py` and `ts/src/ocr.ts` hold the external OCR contracts (`OcrMetadata`, `OcrBox`, `OcrLineOut`, `OcrExtractResponse`, `OcrStatus`). They are added to `SCHEMAS` from `__init__.py` / `index.ts` (not `models.py`) to avoid a circular import; `ocr.ts` must not import `./index`. Boxes are fractions 0..1 with a top-left origin; line ids are assigned by the web app, not the wire.
 - `src/blood/compatibility.ts` is reference data with a lookup function, not a wire contract; it lives here so the server and web share one copy.

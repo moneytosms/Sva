@@ -1,0 +1,14 @@
+{
+  "schema": "OcrStatus",
+  "valid": true,
+  "why": "external tier ready",
+  "data": {
+    "schemaVersion": "1.0",
+    "external": {
+      "provider": "azure-document-intelligence",
+      "state": "ready"
+    },
+    "maxBytes": 4194304,
+    "maxPages": 1
+  }
+}
