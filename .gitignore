@@ -16,3 +16,6 @@ bench/human/
 
 # Agent worktrees
 .claude/worktrees/
+
+apps/web/playwright-report/
+apps/web/test-results/
