@@ -12,6 +12,7 @@ import { ObservationRepository } from "@/lib/db/observations";
 import { ExportRepository } from "@/lib/db/export";
 import { confirmDeletion, type DeletionPreview, DeletionRepository } from "@/lib/db/deletion";
 import { SymptomRepository } from "@/lib/db/symptoms";
+import { RefillRepository } from "@/lib/db/refills";
 import { SharingRepository } from "@/lib/db/sharing";
 import { type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
 import { type Session, SessionManager } from "@/lib/session/session";
@@ -33,6 +34,7 @@ type ProfileState = {
   exporter: ExportRepository | null;
   symptoms: SymptomRepository | null;
   sharing: SharingRepository | null;
+  refills: RefillRepository | null;
   deletion: DeletionRepository | null;
   // What the last delete or reset removed, shown only in the session it finished in.
   deleted: { sid: string; text: string } | null;
@@ -59,7 +61,7 @@ async function load() {
   const db = await openDb();
   const repo = new ProfileRepository(db);
   const [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
-  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), sharing: new SharingRepository(db), deletion: new DeletionRepository(db), profiles, active };
+  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
@@ -73,6 +75,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [exporter, setExporter] = useState<ExportRepository | null>(null);
   const [symptoms, setSymptoms] = useState<SymptomRepository | null>(null);
   const [sharing, setSharing] = useState<SharingRepository | null>(null);
+  const [refills, setRefills] = useState<RefillRepository | null>(null);
   const [deletion, setDeletion] = useState<DeletionRepository | null>(null);
   const [deleted, setDeleted] = useState<{ sid: string; text: string } | null>(null);
   const [status, setStatus] = useState<Status>("loading");
@@ -94,6 +97,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         setExporter(r.exporter);
         setSymptoms(r.symptoms);
         setSharing(r.sharing);
+        setRefills(r.refills);
         setDeletion(r.deletion);
         setProfiles(r.profiles);
         setActive(r.active);
@@ -131,6 +135,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     exporter,
     symptoms,
     sharing,
+    refills,
     deletion,
     deleted,
     // Cancels the profile's in-flight work, deletes through `commit` (#26), then
