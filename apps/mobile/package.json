@@ -1,0 +1,25 @@
+{
+  "name": "@sva/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "stage": "node scripts/stage-web.mjs",
+    "sync": "npm run stage && cap sync android",
+    "test": "node --test tests"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1",
+    "typescript": "5.9.3"
+  }
+}

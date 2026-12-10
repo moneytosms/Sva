@@ -3,10 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AyuWelcome } from "@/components/AyuWelcome";
 import { ExportProfile } from "@/components/ExportProfile";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { EmergencyCard } from "@/components/EmergencyCard";
 import { ProfileSection } from "@/components/ProfileControls";
 import { ServiceStatus } from "@/components/ServiceStatus";
 import { PageHeader } from "@/components/shell/AppShell";
+import { AccountSection } from "@/components/account/AccountSection";
+import { LanguageSection } from "@/components/settings/LanguageSection";
+import { VoiceSection } from "@/components/settings/VoiceSection";
 import { CloudSpeechSection } from "./CloudSpeechSection";
 
 export const metadata: Metadata = { title: "Settings · Sva" };
@@ -18,6 +22,25 @@ export default function SettingsPage() {
       <EmergencyCard />
       <div className="settings-grid">
         <div className="card glass">
+          <h2 className="section-heading">Early access</h2>
+          <p>Early access: do not rely on Sva for medical decisions.</p>
+          <p className="hint">Use only made-up information. Sva has not been clinically validated.</p>
+        </div>
+        <div className="card glass">
+          <LanguageSection />
+        </div>
+        <div className="card glass">
+          <AccountSection />
+        </div>
+        <div className="card glass">
+          <h2 className="section-heading">Family circle</h2>
+          <p className="hint">Invite family to see your doses and follow-ups.</p>
+          <Link href="/circle">Open family circle</Link>
+        </div>
+        <div className="card glass">
+          <InstallPrompt />
+        </div>
+        <div className="card glass">
           <ProfileSection />
         </div>
         <div className="card glass">
@@ -26,6 +49,7 @@ export default function SettingsPage() {
         <div className="card glass">
           <ServiceStatus />
         </div>
+        <VoiceSection />
         <CloudSpeechSection />
         <div className="card glass">
           <ExportProfile />

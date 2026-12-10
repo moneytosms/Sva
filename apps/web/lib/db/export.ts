@@ -5,6 +5,8 @@ import { FollowUp, MeasurementTask, MedicationPlan } from "./plans";
 import { Observation } from "./observations";
 import { Profile, ProfileNotFound } from "./profiles";
 import { request, type StoreName, transact } from "./idb";
+import { RefillRecord } from "./refills";
+import { SharingRecord } from "./sharing";
 import { StoredSnooze } from "./snoozes";
 import { StoredSymptom } from "./symptoms";
 
@@ -25,6 +27,8 @@ export const EXPORT_STORES = [
   { store: "snoozes", via: "profileId", schema: StoredSnooze },
   { store: "observations", via: "profileId", schema: Observation },
   { store: "symptoms", via: "profileId", schema: StoredSymptom },
+  { store: "sharing", via: "profileId", schema: SharingRecord },
+  { store: "refills", via: "profileId", schema: RefillRecord },
 ] as const satisfies readonly { store: StoreName; via: "profileId" | "consultation"; schema: ZodType | null }[];
 
 export type ExportStore = (typeof EXPORT_STORES)[number]["store"];

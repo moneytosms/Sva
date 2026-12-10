@@ -3,9 +3,11 @@
 import { ArrowLeft, ChevronDown, FileText, Keyboard } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
 import { MemoryDraftStore } from "@/lib/consultation/memoryStore";
 import type { ConsultationDraft, DraftStore, NewDraft } from "@/lib/consultation/model";
 import type { PreparedQuestion, PreparedQuestionChange } from "@/lib/consultation/questions";
+import { useLocale, useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
 import { DeleteAction, DeletedNotice } from "../DeleteData";
 import { useProfiles, useSession } from "../ProfileProvider";
@@ -18,18 +20,21 @@ import { PrepareQuestions } from "./VisitQuestions";
 export function ConsultationWorkspace() {
   const { status, active, consultations, session: manager, changePreparedQuestions } = useProfiles();
   const session = useSession();
-  if (status === "loading") return <p className="hint">Loading.</p>;
+  const t = useT();
+  if (status === "loading") return <LoadingState lines={3} />;
   if (status === "unavailable" || !consultations)
     return (
       <p className="notice" role="alert">
-        This browser could not open local storage. Try a normal (not private) window.
+        {t("consultation.storageUnavailable")}
       </p>
     );
   if (!active)
     return (
-      <p className="empty">
-        Choose a profile first. <Link href="/">Go to Today</Link>
-      </p>
+      <EmptyState
+        title={t("consultation.chooseProfile")}
+        body={t("consultationFlow.empty.profileBody")}
+        action={<Link href="/">{t("consultation.goToToday")}</Link>}
+      />
     );
   // A new session (profile switch) remounts everything and drops session-only drafts.
   return (
@@ -63,7 +68,9 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const [drafts, setDrafts] = useState<ConsultationDraft[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"load" | null>(null);
+  const t = useT();
+  const uiLocale = useLocale();
   const [preparing, setPreparing] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [captureActive, setCaptureActive] = useState(false);
@@ -72,7 +79,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
     let live = true;
     Promise.all([repo.list(profileId), memory.list(profileId)]).then(
       ([kept, temp]) => live && setDrafts([...temp, ...kept].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))),
-      () => live && setError("Couldn't load transcripts."),
+      () => live && setError("load"),
     );
     return () => {
       live = false;
@@ -101,18 +108,14 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
 
   return (
     <>
-      {error && (
-        <p className="notice" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ErrorState />}
       <DeletedNotice />
       {current ? (
         <>
           <div className="actions back-row">
             <button type="button" className="button button-ghost" onClick={() => setSelected(null)}>
               <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
-              Back to transcripts
+              {t("consultation.backToTranscripts")}
             </button>
           </div>
           <div className="card glass visit-review-shell">
@@ -151,9 +154,9 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
               <section className="card glass-strong consultation-option consultation-option-manual" aria-labelledby="manual-entry-heading">
                 <div className="consultation-option-heading">
                   <span className="consultation-option-icon"><Keyboard size={23} strokeWidth={1.75} aria-hidden="true" /></span>
-                  <h2 id="manual-entry-heading" className="section-heading">Enter a transcript</h2>
+                  <h2 id="manual-entry-heading" className="section-heading">{t("consultation.enter.title")}</h2>
                 </div>
-                <p className="hint">Paste what was said or try a fictional consultation.</p>
+                <p className="hint">{t("consultation.enter.hint")}</p>
                 <button
                   type="button"
                   className="button button-glass button-large consultation-manual-toggle"
@@ -162,7 +165,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                   disabled={captureActive}
                   onClick={() => setManualOpen((open) => !open)}
                 >
-                  Type or use a demo <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
+                  {t("consultation.enter.toggle")} <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </section>
             </div>
@@ -171,28 +174,29 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
             </section>
             <section className="card glass consultation-saved" aria-labelledby="drafts-heading">
               <h2 id="drafts-heading" className="section-heading">
-                Saved transcripts
+                {t("consultation.saved.title")}
               </h2>
               {savedDrafts.length === 0 ? (
-                <p className="empty-state">
-                  <FileText size={28} strokeWidth={1.5} aria-hidden="true" />
-                  <span>No saved transcripts for {profileName} yet. Turn on “Keep on this device” when adding one.</span>
-                </p>
+                <EmptyState
+                  icon={<FileText size={28} strokeWidth={1.5} aria-hidden="true" />}
+                  title={t("consultation.saved.empty", { name: profileName })}
+                  body={t("consultationFlow.empty.savedBody")}
+                />
               ) : (
                 <ul className="rows">
                   {savedDrafts.map((d) => (
                     <li key={d.id}>
                       <button type="button" className="row row-button" onClick={() => setSelected(d.id)}>
                         <span className="row-title">
-                          {sourceLabel(d)} · <span lang={LANG[d.locale]}>{LOCALE_NAMES[d.locale]}</span>
+                          {sourceLabel(d, t)} · <span lang={LANG[d.locale]}>{LOCALE_NAMES[d.locale]}</span>
                         </span>
-                        <span className="state">Revision {d.latestRevision}</span>
+                        <span className="state">{t("consultation.revision", { n: d.latestRevision })}</span>
                         <span className="row-meta">
-                          {retentionLabel(d)} · Updated {formatTime(d.updatedAt)}
+                          {t("consultation.saved.meta", { retention: retentionLabel(d, t), time: formatTime(d.updatedAt, uiLocale) })}
                         </span>
                       </button>
                       <div className="row-meta row-extra">
-                        <DeleteAction scope={{ kind: "consultation", profileId, consultationId: d.id }} label="Delete this consultation" />
+                        <DeleteAction scope={{ kind: "consultation", profileId, consultationId: d.id }} label={t("consultation.saved.delete")} />
                       </div>
                     </li>
                   ))}

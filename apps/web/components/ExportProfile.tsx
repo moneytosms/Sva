@@ -18,6 +18,8 @@ export const LABELS: Record<ExportStore, string> = {
   snoozes: "Snoozed reminders",
   observations: "Measurements you recorded",
   symptoms: "Symptoms you recorded",
+  sharing: "Family sharing settings",
+  refills: "Tablets on hand",
 };
 
 // The preview is tied to the session it was built in. Switching profile starts a
@@ -92,7 +94,7 @@ export function ExportProfile() {
             ))}
           </ul>
           <p className="hint">Not included: other profiles, transcripts you did not keep, audio (never stored).</p>
-          <p className="hint">Fictional demo data. Not medical records. The file is not encrypted.</p>
+          <p className="hint">Fictional sample data. Not medical records. The file is not encrypted.</p>
           <div className="actions">
             <button type="button" className="button button-primary" onClick={() => download(open)}>
               Download JSON

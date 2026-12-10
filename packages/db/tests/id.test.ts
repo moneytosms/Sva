@@ -1,9 +1,16 @@
-import { describe, expect, it } from "vitest";
-import { newId } from "../src/id";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe("newId", () => {
+  let newId: typeof import("../src/id").newId;
+
+  beforeEach(async () => {
+    // Each test starts with an empty monotonic clock and counter.
+    vi.resetModules();
+    ({ newId } = await import("../src/id"));
+  });
+
   it("returns a lowercase RFC 9562 version 7 UUID", () => {
     const id = newId();
     expect(id).toHaveLength(36);

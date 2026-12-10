@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic, SendHorizontal, Square, Volume2 } from "lucide-react";
+import { HelpCircle, Mic, SendHorizontal, Square, Volume2 } from "lucide-react";
 import { AyuAvatar, type AyuState } from "./AyuAvatar";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -23,7 +23,14 @@ import { isUrgent } from "@/lib/plan/urgent";
 import { prerenderedFor } from "@/lib/voice/phrases";
 import { type PlayerState, SpeechPlayer, VOICE_LABEL, type Voice } from "@/lib/voice/player";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, ConsultationRecorder, type Failure } from "@/lib/voice/recorder";
+import { useT } from "@/lib/i18n/context";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { createBargeIn, getGrantedMicStream, type BargeInHandle } from "@/lib/voice/bargein";
+import { useVoiceSettings } from "@/lib/voice/settings";
+import { Tooltip } from "../ui/Tooltip";
+import { AyuCoachMarks } from "./CoachMarks";
+import { AyuHelpSheet } from "./HelpSheet";
+import { Suggestions, useSuggestionChips } from "./Suggestions";
 import { UrgentHelp } from "./UrgentHelp";
 
 type Props = { sttReady: boolean; ttsReady: boolean; onClose: () => void };
@@ -61,8 +68,9 @@ const noopSubscribe = () => () => {};
 // switch unmounts it, which stops capture and audio; the session signal aborts
 // any request.
 export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
-  const { active, plans, doses, consultations, session: manager } = useProfiles();
+  const { active, plans, doses, consultations, session: manager, voiceLocale } = useProfiles();
   const session = useSession();
+  const t = useT();
   const [step, setStep] = useState<Step>({ kind: "ready" });
   const [text, setText] = useState("");
   // Ayu's "which consultation?" waits here, tied to this session and profile.
@@ -75,10 +83,25 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   // Set when the box is edited after Speak; a late voice result then does not replace it.
   const edited = useRef(false);
   const locale = active?.locale ?? "en-IN";
+  const chips = useSuggestionChips();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const { settings, loaded } = useVoiceSettings();
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+  // Barge-in (#122): off for the rest of this panel's life after a self-trigger; the saved setting is untouched.
+  const [bargeOff, setBargeOff] = useState(false);
+  const [bargeArmed, setBargeArmed] = useState(false);
+  const [bargedIn, setBargedIn] = useState(false);
+  const [bargeHint, setBargeHint] = useState("");
+  const barge = useRef<BargeInHandle | null>(null);
+  const bargeStrikes = useRef({ early: 0 });
   // Same opt-in as consultations: cloud only when this tab opted in and the server has a provider.
   const [rec] = useState(() => {
-    const deps = browserDeps();
-    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), locale, deps, COMMAND, cloudSpeechActive) : null;
+    const base = browserDeps();
+    const deps = base && { ...base, vadOptions: () => ({ endSilenceMs: settingsRef.current.endSilenceMs }) };
+    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), voiceLocale, deps, COMMAND, cloudSpeechActive) : null;
   });
   useEffect(() => {
     const ac = new AbortController();
@@ -115,6 +138,58 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   );
 
   const listening = snap?.phase === "listening";
+  const micOk = !!rec && sttReady;
+
+  // Starts a fresh listening turn. Shared by Speak and barge-in; nothing from before it is reused.
+  const startListening = () => {
+    player.stop();
+    setStep({ kind: "ready" });
+    edited.current = false;
+    rec?.reset();
+    rec?.begin();
+    void rec?.start();
+  };
+
+  // Listens for the user talking over Ayu only while she speaks, with the setting on and mic permission already
+  // granted. Detect only: the interrupting audio is dropped inside bargein.ts and never reaches the recorder,
+  // transcribe or fetch. The words are not kept, so the user repeats the question.
+  useEffect(() => {
+    if (!loaded || !settings.bargeIn || bargeOff || !micOk || playing.state !== "playing") return;
+    let live = true;
+    const h = createBargeIn({
+      getStream: getGrantedMicStream,
+      now: () => performance.now(),
+      strikes: bargeStrikes.current,
+      onBargeIn: () => {
+        if (!live || !manager.isCurrent(session)) return;
+        setBargeArmed(false);
+        startListening();
+        setBargedIn(true);
+      },
+      onSelfTrigger: () => {
+        if (!live || !manager.isCurrent(session)) return;
+        setBargeArmed(false);
+        setBargeOff(true);
+        setBargeHint(t("voice.bargeIn.selfTrigger"));
+      },
+    });
+    barge.current = h;
+    void h.arm().then((ok) => live && ok && setBargeArmed(true));
+    const off = () => {
+      h.disarm();
+      setBargeArmed(false);
+    };
+    window.addEventListener("pagehide", off);
+    return () => {
+      live = false;
+      window.removeEventListener("pagehide", off);
+      h.disarm();
+      if (barge.current === h) barge.current = null;
+      setBargeArmed(false);
+    };
+    // startListening and t are stable enough per render; re-arming on them would reopen the mic every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing.state, settings.bargeIn, loaded, bargeOff, micOk, session]);
   useEffect(() => {
     if (!listening) return;
     const id = window.setInterval(() => setTick((n) => n + 1), 250);
@@ -123,6 +198,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
 
   // Urgent help stops everything: capture, any request and any speech.
   const interrupt = () => {
+    barge.current?.disarm();
     rec?.cancel();
     player.stop();
     ctl.current?.abort();
@@ -133,6 +209,9 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
 
   // Stops capture, speech and any earlier request, and returns a check that this turn is still the current one.
   const begin = () => {
+    barge.current?.disarm();
+    setBargedIn(false);
+    setBargeHint("");
     rec?.cancel();
     player.stop();
     ctl.current?.abort();
@@ -160,7 +239,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     setStep({ kind: "answered", question, answer: a, offline });
     setVoice(null);
     // Started by the user's Ask, Stop or option press. Captions are English, so the voice is too.
-    if (ttsReady) void player.speak(a.spoken, locale, session.signal);
+    if (ttsReady) void player.speak(a.spoken, voiceLocale, session.signal);
   };
 
   // A tapped option, or a typed or spoken reply that names exactly one, is resolved here without any request.
@@ -219,14 +298,19 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   const phase = snap?.phase ?? "idle";
   const capturing = phase === "requesting" || phase === "listening" || phase === "stopping" || phase === "transcribing";
   const speaking = playing.state === "loading" || playing.state === "playing";
-  const micReady = !!rec && sttReady;
+  const micReady = micOk;
   const elapsed = rec && snap ? rec.elapsed() : 0;
 
-  const strip =
+  const base =
     phase === "requesting"
       ? { label: "Allow microphone access to speak", hint: "Your browser is asking for the microphone. You can type instead." }
       : phase === "listening"
-        ? { label: "Listening", hint: `${clock(elapsed)} of ${clock(COMMAND_LIMIT_MS)}. Press Stop when you have finished.` }
+        ? {
+            label: t("voice.listening.label"),
+            hint: snap?.autoEndUnavailable
+              ? t("voice.listening.manual", { elapsed: clock(elapsed), limit: clock(COMMAND_LIMIT_MS) })
+              : t("voice.listening.autoEnd", { elapsed: clock(elapsed), limit: clock(COMMAND_LIMIT_MS) }),
+          }
         : phase === "stopping" || phase === "transcribing"
           ? { label: "Thinking", hint: "Preparing a reply." }
           : step.kind === "thinking"
@@ -238,6 +322,8 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
                 : phase === "error" && snap?.failure
                   ? { label: "Couldn't hear that", hint: MIC_FAILURE[snap.failure] }
                   : { label: "Ready", hint: micReady ? "Type a question or press Speak." : "Type a question. Speaking is not available right now." };
+
+  const strip = bargedIn && (phase === "requesting" || phase === "listening") ? { ...base, label: t("voice.bargeIn.go") } : base;
 
   const mood: AyuState =
     phase === "listening"
@@ -258,10 +344,16 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
         <h3 id="ask-ayu-heading" className="section-heading">
           Ask Ayu
         </h3>
+        <Tooltip label={t("ayuHelp.tip.help")}>
+          <button type="button" className="icon-button" aria-label={t("ayuHelp.openHelp")} onClick={() => setHelpOpen(true)}>
+            <HelpCircle size={18} aria-hidden="true" />
+          </button>
+        </Tooltip>
         <button type="button" className="link-button" onClick={onClose}>
           Close
         </button>
       </div>
+      <AyuCoachMarks />
       <p className="row-meta">
         Asking for <strong>{active.displayName}</strong>. Ayu reads only this profile&apos;s verified records and changes nothing.
       </p>
@@ -277,11 +369,15 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
                 {strip.label}
               </p>
               <p className="hint">{strip.hint}</p>
+              {bargeArmed && <p className="hint" role="status">{t("voice.bargeIn.micOn")}</p>}
+              {bargeHint && <p className="hint" role="status">{bargeHint}</p>}
             </div>
             {listening && (
-              <button type="button" className="button button-danger ayu-stop" onClick={() => rec?.stop()}>
-                <Square size={16} aria-hidden="true" /> Stop
-              </button>
+              <Tooltip label={t("ayuHelp.tip.stop")}>
+                <button type="button" className="button button-danger ayu-stop" onClick={() => rec?.stop()}>
+                  <Square size={16} aria-hidden="true" /> Stop
+                </button>
+              </Tooltip>
             )}
           </div>
           <div className="actions">
@@ -290,32 +386,42 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
                 Cancel
               </button>
             ) : speaking ? (
-              <button type="button" className="button" onClick={() => player.stop()}>
-                Stop speaking
-              </button>
+              <Tooltip label={t("ayuHelp.tip.stopSpeaking")}>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    barge.current?.disarm();
+                    player.stop();
+                  }}
+                >
+                  Stop speaking
+                </button>
+              </Tooltip>
             ) : playing.state === "blocked" ? (
-              <button type="button" className="button button-primary" onClick={() => void player.resume()}>
-                Play response
-              </button>
+              <Tooltip label={t("ayuHelp.tip.play")}>
+                <button type="button" className="button button-primary" onClick={() => void player.resume()}>
+                  Play response
+                </button>
+              </Tooltip>
             ) : (
-              <button
-                type="button"
-                className="button button-primary"
-                disabled={!micReady}
-                onClick={() => {
-                  player.stop();
-                  setStep({ kind: "ready" });
-                  edited.current = false;
-                  rec?.reset();
-                  rec?.begin();
-                  void rec?.start();
-                }}
-              >
-                <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
-                Speak
-              </button>
+              <Tooltip label={t("ayuHelp.tip.speak")}>
+                <button
+                  type="button"
+                  className="button button-primary"
+                  disabled={!micReady}
+                  onClick={() => {
+                    setBargedIn(false);
+                    startListening();
+                  }}
+                >
+                  <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
+                  Speak
+                </button>
+              </Tooltip>
             )}
           </div>
+          <Suggestions chips={chips} locale={locale} hidden={capturing} disabled={step.kind === "thinking"} onSelect={(q) => void run(q)} />
           <form
             className="ayu-ask"
             onSubmit={(e) => {
@@ -359,7 +465,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
               <div className="ayu-response-head">
                 <span className="row-title"><Volume2 size={18} aria-hidden="true" /> Ayu</span>
                 {ttsReady && !capturing && !speaking && playing.state !== "blocked" && (
-                  <button type="button" className="link-button" onClick={() => void player.speak(step.answer.spoken, locale, session.signal)}>
+                  <button type="button" className="link-button" onClick={() => void player.speak(step.answer.spoken, voiceLocale, session.signal)}>
                     Play again
                   </button>
                 )}
@@ -446,6 +552,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
           )}
         </>
       )}
+      {helpOpen && <AyuHelpSheet locale={locale} onClose={() => setHelpOpen(false)} onAsk={(q) => void run(q)} />}
     </section>
   );
 }
