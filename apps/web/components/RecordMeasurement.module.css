@@ -1,0 +1,107 @@
+.bp {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 8px;
+}
+
+.bpField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bpSlash {
+  padding-bottom: 14px;
+  color: var(--sva-muted);
+  font-size: 32px;
+  font-weight: 300;
+}
+
+.unitFixed {
+  margin: -4px 0 0;
+  color: var(--sva-muted);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Thermometer: a round bulb and a tube whose fill follows the reading. One neutral colour, no bands. */
+.thermo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+  padding: 4px 0 18px;
+}
+
+.bulb {
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sva-primary);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9);
+}
+
+.range {
+  --fill: 50%;
+  width: calc(100% + 8px);
+  height: 44px;
+  margin: 0 0 0 -8px;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 1px solid var(--sva-hairline, rgba(18, 34, 52, 0.12));
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(to right, var(--sva-primary) var(--fill), rgba(255, 255, 255, 0.85) var(--fill));
+}
+
+.range::-moz-range-track {
+  height: 14px;
+  border: 1px solid var(--sva-hairline, rgba(18, 34, 52, 0.12));
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(to right, var(--sva-primary) var(--fill), rgba(255, 255, 255, 0.85) var(--fill));
+}
+
+.range::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -8px;
+  border: 3px solid var(--sva-primary);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(18, 34, 52, 0.2);
+  -webkit-appearance: none;
+}
+
+.range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--sva-primary);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.range:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.scale {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 40px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--sva-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

@@ -49,6 +49,11 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "today.measure.preset.weight": { text: "वज़न", reviewed: false },
   "today.measure.preset.temperature": { text: "तापमान", reviewed: false },
   "today.measure.preset.pulse": { text: "नाड़ी", reviewed: false },
+  "today.measure.preset.oxygen": { text: "ऑक्सीजन", reviewed: false },
+  "today.measure.systolic": { text: "ऊपर वाला (सिस्टोलिक)", reviewed: false },
+  "today.measure.diastolic": { text: "नीचे वाला (डायस्टोलिक)", reviewed: false },
+  "today.measure.tempSlider": { text: "तापमान चुनने के लिए खिसकाएँ", reviewed: false },
+  "today.measure.exactTemp": { text: "°C और °F बदलने पर संख्या बदल जाती है। आप जो जाँचते हैं, Sva वही सहेजता है।", reviewed: false },
   "today.measure.fallback": { text: "माप", reviewed: false },
   "today.measure.loadError": { text: "माप नहीं पढ़े जा सके।", reviewed: false },
   "today.measure.saved": {

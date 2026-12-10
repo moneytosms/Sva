@@ -1,22 +1,23 @@
 "use client";
 
 import { Activity, ArrowRight, CalendarDays, Check, Clock, Droplet, Heart, HeartPulse, PencilLine, Plus, Ruler, Scale, Tag, Thermometer, Wind } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { type Observation, ObservationRejected } from "@/lib/db/observations";
 import type { MeasurementTask } from "@/lib/db/plans";
 import { addDays, fmtDate, localDateIn } from "@/lib/plan/dates";
-import { draftObservation, fmtValue, type ObservationDraft, OTHER, UNITS } from "@/lib/plan/observation";
+import { convertTemp, draftObservation, fmtValue, KIND_UNITS, type MetricKind, metricKind, type ObservationDraft, OTHER, UNITS } from "@/lib/plan/observation";
 import { localTimeIn } from "@/lib/plan/occurrences";
 import { type Session, StaleSessionError } from "@/lib/session/session";
 import { useProfiles } from "./ProfileProvider";
 import { IconInput, Sheet, Steps } from "./ui/Sheet";
+import styles from "./RecordMeasurement.module.css";
 
 const RECENT_DAYS = 7;
 // Quick picks for common home readings; the user still enters the value and unit exactly.
-const PRESETS = ["Blood pressure", "Blood sugar", "Weight", "Temperature", "Pulse"];
+const PRESETS = ["Blood pressure", "Blood sugar", "Weight", "Temperature", "Pulse", "Oxygen"];
 // Stored metric names stay English; only the quick-pick label is translated.
 const PRESET_KEY: Record<string, MessageKey> = {
   "Blood pressure": "today.measure.preset.bloodPressure",
@@ -24,21 +25,32 @@ const PRESET_KEY: Record<string, MessageKey> = {
   Weight: "today.measure.preset.weight",
   Temperature: "today.measure.preset.temperature",
   Pulse: "today.measure.preset.pulse",
+  Oxygen: "today.measure.preset.oxygen",
 };
+// Thermometer slider span per scale; the same body range in both units.
+const TEMP_RANGE = { "°C": [34, 42, 37], "°F": [93.2, 107.6, 98.6] } as const;
 
-type Form = { what: string; metricOther: string; valueRaw: string; unit: string; unitOther: string; date: string; time: string; context: string };
+type Form = { what: string; metricOther: string; valueRaw: string; sys: string; dia: string; unit: string; unitOther: string; date: string; time: string; context: string };
 type Data = { profileId: string; tasks: MeasurementTask[]; recent: Observation[] };
 
 const blank = (tz: string, now: Date): Form => ({
   what: "",
   metricOther: "",
   valueRaw: "",
+  sys: "",
+  dia: "",
   unit: "",
   unitOther: "",
   date: localDateIn(now, tz),
   time: localTimeIn(now, tz),
   context: "",
 });
+
+// Choosing a metric resets the reading and preselects the unit its devices show.
+const forMetric = (name: string): Partial<Form> => {
+  const k = metricKind(name);
+  return { valueRaw: "", sys: "", dia: "", unit: k ? KIND_UNITS[k][0] : "", unitOther: "" };
+};
 
 const fmtWhen = (o: { measuredAt: string; measuredLocalDate: string }, tz: string) => `${fmtDate(o.measuredLocalDate)}, ${localTimeIn(new Date(o.measuredAt), tz)}`;
 
@@ -87,7 +99,8 @@ export function RecordMeasurement({
         setData(d);
         if (embeddedFormOnly && active && d.profileId === active.id) {
           const hasTask = Boolean(initialTaskId && d.tasks.some((x) => x.id === initialTaskId));
-          setForm((prev) => prev ?? { ...blank(active.timezone, new Date()), what: hasTask && initialTaskId ? initialTaskId : "" });
+          const task = hasTask ? d.tasks.find((x) => x.id === initialTaskId) : undefined;
+          setForm((prev) => prev ?? { ...blank(active.timezone, new Date()), ...(task ? { what: task.id, ...forMetric(task.metric) } : {}) });
           if (hasTask) setStep(2);
         }
       },
@@ -104,14 +117,19 @@ export function RecordMeasurement({
   const recent = data.recent.filter((o) => o.measuredLocalDate >= since);
   const change = (p: Partial<Form>) => form && setForm({ ...form, ...p });
 
+  const task = form ? (data.tasks.find((x) => x.id === form.what) ?? null) : null;
+  const metricName = task
+    ? task.metric
+    : form?.metricOther.trim() || t("today.measure.fallback");
+  const kind: MetricKind | null = form && form.what !== "" ? metricKind(task ? task.metric : form.metricOther) : null;
+
   const check = () => {
     if (!form) return;
-    const task = data.tasks.find((x) => x.id === form.what) ?? null;
     const r = draftObservation(
       {
         metric: task ? task.metric : form.metricOther,
         taskId: task?.id ?? null,
-        valueRaw: form.valueRaw,
+        valueRaw: kind === "bp" ? `${form.sys.trim()}/${form.dia.trim()}` : form.valueRaw,
         unit: form.unit,
         unitOther: form.unitOther,
         date: form.date,
@@ -162,12 +180,12 @@ export function RecordMeasurement({
     setForm(null);
     setIssues([]);
   };
-  const task = form ? (data.tasks.find((x) => x.id === form.what) ?? null) : null;
   const step1Ok = !!form && form.what !== "" && (form.what !== OTHER || form.metricOther.trim() !== "");
-  const step2Ok = !!form && form.valueRaw.trim() !== "" && form.unit !== "" && (form.unit !== OTHER || form.unitOther.trim() !== "");
-  const metricName = task
-    ? task.metric
-    : form?.metricOther.trim() || t("today.measure.fallback");
+  const step2Ok =
+    !!form &&
+    (kind === "bp" ? form.sys.trim() !== "" && form.dia.trim() !== "" : form.valueRaw.trim() !== "") &&
+    form.unit !== "" &&
+    (form.unit !== OTHER || form.unitOther.trim() !== "");
 
   const formContent = form && (
     <>
@@ -181,19 +199,19 @@ export function RecordMeasurement({
             aria-label={t("today.measure.whatMeasured")}
           >
             {data.tasks.map((x) => (
-              <button key={x.id} type="button" role="radio" aria-checked={form.what === x.id} className="option-tile" onClick={() => change({ what: x.id })}>
+              <button key={x.id} type="button" role="radio" aria-checked={form.what === x.id} className="option-tile" onClick={() => change({ what: x.id, ...forMetric(x.metric) })}>
                 {metricIcon(x.metric)}
                 <span>{x.metric}</span>
               </button>
             ))}
-            {PRESETS.map((m) => (
+            {PRESETS.filter((m) => !data.tasks.some((x) => x.metric.trim().toLowerCase() === m.toLowerCase())).map((m) => (
               <button
                 key={m}
                 type="button"
                 role="radio"
                 aria-checked={form.what === OTHER && form.metricOther === m}
                 className="option-tile"
-                onClick={() => change({ what: OTHER, metricOther: m })}
+                onClick={() => change({ what: OTHER, metricOther: m, ...forMetric(m) })}
               >
                 {metricIcon(m)}
                 <span>{t(PRESET_KEY[m])}</span>
@@ -204,7 +222,7 @@ export function RecordMeasurement({
               role="radio"
               aria-checked={form.what === OTHER && !PRESETS.includes(form.metricOther)}
               className="option-tile"
-              onClick={() => change({ what: OTHER, metricOther: "" })}
+              onClick={() => change({ what: OTHER, metricOther: "", ...forMetric("") })}
             >
               <PencilLine size={20} strokeWidth={1.75} aria-hidden="true" />
               <span>{t("today.measure.other")}</span>
@@ -234,45 +252,71 @@ export function RecordMeasurement({
           <p className="step-question">
             {t("today.measure.readingFor", { metric: metricName })}
           </p>
-          <input
-            id="obs-value"
-            // Focus the reading as soon as the step opens, so typing goes straight in.
-            autoFocus
-            className="input input-hero"
-            inputMode="decimal"
-            autoComplete="off"
-            aria-label={t("today.measure.valueAria")}
-            placeholder="0"
-            value={form.valueRaw}
-            onChange={(e) => change({ valueRaw: e.target.value })}
-          />
-          <p className="field-label">{t("today.measure.unitLabel")}</p>
-          <div
-            className="chip-row"
-            role="radiogroup"
-            aria-label={t("today.measure.unitAria")}
-          >
-            {UNITS.map((u) => (
-              <button key={u} type="button" role="radio" aria-checked={form.unit === u} className="chip" onClick={() => change({ unit: u })}>
-                {u}
-              </button>
-            ))}
-            <button type="button" role="radio" aria-checked={form.unit === OTHER} className="chip" onClick={() => change({ unit: OTHER })}>
-              {t("today.measure.unitOther")}
-            </button>
-          </div>
-          {form.unit === OTHER && (
-            <IconInput icon={<Ruler size={18} strokeWidth={1.75} />}>
-              <input
-                className="input"
-                aria-label={t("today.measure.unitExactAria")}
-                placeholder={t("today.measure.unitExactPlaceholder")}
-                value={form.unitOther}
-                onChange={(e) => change({ unitOther: e.target.value })}
-              />
-            </IconInput>
+{kind === "bp" ? (
+            <div className={styles.bp}>
+              <label className={styles.bpField}>
+                <span className="field-label">{t("today.measure.systolic")}</span>
+                <input autoFocus className="input input-hero" inputMode="numeric" autoComplete="off" placeholder="0" value={form.sys} onChange={(e) => change({ sys: e.target.value })} />
+              </label>
+              <span className={styles.bpSlash} aria-hidden="true">/</span>
+              <label className={styles.bpField}>
+                <span className="field-label">{t("today.measure.diastolic")}</span>
+                <input className="input input-hero" inputMode="numeric" autoComplete="off" placeholder="0" value={form.dia} onChange={(e) => change({ dia: e.target.value })} />
+              </label>
+            </div>
+          ) : (
+            <input
+              id="obs-value"
+              // Focus the reading as soon as the step opens, so typing goes straight in.
+              autoFocus
+              className="input input-hero"
+              inputMode="decimal"
+              autoComplete="off"
+              aria-label={t("today.measure.valueAria")}
+              placeholder="0"
+              value={form.valueRaw}
+              onChange={(e) => change({ valueRaw: e.target.value })}
+            />
           )}
-          <p className="hint">{t("today.measure.exact")}</p>
+          {kind === "temp" && (form.unit === "°C" || form.unit === "°F") && <TempSlider form={form} change={change} label={t("today.measure.tempSlider")} />}
+          {kind && KIND_UNITS[kind].length === 1 ? (
+            <p className={styles.unitFixed}>{form.unit}</p>
+          ) : (
+            <>
+              <p className="field-label">{t("today.measure.unitLabel")}</p>
+              <div className="chip-row" role="radiogroup" aria-label={t("today.measure.unitAria")}>
+                {(kind ? KIND_UNITS[kind] : UNITS).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.unit === u}
+                    className="chip"
+                    onClick={() => change(kind === "temp" && form.unit !== u && (u === "°C" || u === "°F") ? { unit: u, valueRaw: convertTemp(form.valueRaw, u) } : { unit: u })}
+                  >
+                    {u}
+                  </button>
+                ))}
+                {!kind && (
+                  <button type="button" role="radio" aria-checked={form.unit === OTHER} className="chip" onClick={() => change({ unit: OTHER })}>
+                    {t("today.measure.unitOther")}
+                  </button>
+                )}
+              </div>
+              {form.unit === OTHER && (
+                <IconInput icon={<Ruler size={18} strokeWidth={1.75} />}>
+                  <input
+                    className="input"
+                    aria-label={t("today.measure.unitExactAria")}
+                    placeholder={t("today.measure.unitExactPlaceholder")}
+                    value={form.unitOther}
+                    onChange={(e) => change({ unitOther: e.target.value })}
+                  />
+                </IconInput>
+              )}
+            </>
+          )}
+          <p className="hint">{t(kind === "temp" ? "today.measure.exactTemp" : "today.measure.exact")}</p>
           <div className="sheet-actions sheet-actions-row">
             <button type="button" className="button button-ghost" onClick={() => setStep(1)}>
               {t("today.measure.back")}
@@ -454,20 +498,38 @@ export function RecordMeasurement({
   );
 }
 
+// A thermometer-style slider that writes into the same reading box; neutral colour, no bands or labels.
+function TempSlider({ form, change, label }: { form: Form; change: (p: Partial<Form>) => void; label: string }) {
+  const [min, max, rest] = TEMP_RANGE[form.unit as "°C" | "°F"];
+  const n = Number(form.valueRaw);
+  const v = form.valueRaw.trim() !== "" && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : rest;
+  return (
+    <div className={styles.thermo}>
+      <span className={styles.bulb} aria-hidden="true" />
+      <input
+        type="range"
+        className={styles.range}
+        min={min}
+        max={max}
+        step={0.1}
+        value={v}
+        aria-label={label}
+        aria-valuetext={`${v.toFixed(1)} ${form.unit}`}
+        style={{ "--fill": `${((v - min) / (max - min)) * 100}%` } as CSSProperties}
+        onChange={(e) => change({ valueRaw: Number(e.target.value).toFixed(1) })}
+      />
+      <span className={styles.scale} aria-hidden="true">
+        <span>{min}</span>
+        <span>{max}</span>
+      </span>
+    </div>
+  );
+}
+
+const KIND_ICON: Record<MetricKind, typeof Activity> = { bp: HeartPulse, sugar: Droplet, weight: Scale, temp: Thermometer, pulse: Heart, oxygen: Wind };
+
 function metricIcon(name: string) {
-  const n = name.toLowerCase();
-  const Icon = /pressure|bp/.test(n)
-    ? HeartPulse
-    : /sugar|glucose/.test(n)
-      ? Droplet
-      : /weight/.test(n)
-        ? Scale
-        : /temp|fever/.test(n)
-          ? Thermometer
-          : /pulse|heart/.test(n)
-            ? Heart
-            : /oxygen|spo2|saturation/.test(n)
-              ? Wind
-              : Activity;
+  const k = metricKind(name);
+  const Icon = k ? KIND_ICON[k] : Activity;
   return <Icon size={20} strokeWidth={1.75} aria-hidden="true" />;
 }
