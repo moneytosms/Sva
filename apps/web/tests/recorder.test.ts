@@ -69,6 +69,7 @@ function setup(opts: {
   mode?: Mode;
   cloud?: () => boolean;
   createVad?: Deps["createVad"];
+  vadOptions?: Deps["vadOptions"];
 } = {}) {
   const m = new SessionManager("a");
   const session = m.current();
@@ -91,6 +92,7 @@ function setup(opts: {
       return r;
     }),
     ...(opts.createVad ? { createVad: opts.createVad } : {}),
+    ...(opts.vadOptions ? { vadOptions: opts.vadOptions } : {}),
     fetch: fetchMock,
     now: () => t,
     setTimer: (fn, ms) => {
@@ -460,6 +462,14 @@ describe("ConsultationRecorder with Silero VAD (#121)", () => {
     });
     return { createVad, destroy, submit, opts: () => captured! };
   }
+
+  it("passes endSilenceMs from deps.vadOptions to the VAD", async () => {
+    const vad = fakeVadFactory();
+    const { rec } = setup({ mode: COMMAND, createVad: vad.createVad, vadOptions: () => ({ endSilenceMs: 1300 }) });
+    rec.begin();
+    await rec.start();
+    expect(vad.opts().endSilenceMs).toBe(1300);
+  });
 
   it("uploads audio/wav with purpose=command on utterance and releases VAD and tracks without re-arming", async () => {
     const vad = fakeVadFactory();

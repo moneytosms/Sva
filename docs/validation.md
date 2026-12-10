@@ -128,3 +128,14 @@ Manual checks for hands-free end-of-turn in Ask Ayu across target devices (not y
 | Android phone | Android Chrome | Not run | Not run | |
 | iPhone | iPhone PWA | Not run | Not run | |
 | Laptop | Desktop browser | Not run | Not run | |
+
+## Barge-in manual check (#122)
+
+Setting "Let me interrupt Ayu" on, microphone permission already granted, ask a question with a long answer and speak over it. Results are for a human to fill in; do not infer them.
+
+| Device | Browser | Self-trigger (yes/no) | Interrupt works (yes/no) | Notes |
+| --- | --- | --- | --- | --- |
+| Laptop, speakers | Desktop browser | | | |
+| Laptop, headphones | Desktop browser | | | |
+| Android phone, speaker | Android Chrome | | | |
+| iPhone, speaker | iPhone PWA | | | Note whether opening the mic mid-playback lowers volume or changes the audio route. Safari may not report microphone permission, in which case barge-in stays off. |
