@@ -223,3 +223,4 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - 2026-12-11: The Kerala places JSON and its schema live in `apps/web/content/places/` so the static import resolves within the web app's Turbopack root. (#182)
 
 - 2026-12-11: Switching °C/°F in the reading form converts the in-progress number (one decimal) so the slider stays meaningful; the user reviews it and Sva stores exactly the confirmed value and unit, so the "no conversion of saved readings" rule holds. °F and lb were added to the unit list.
+- 2026-12-11: Documents gain an optional user-entered `validUntil` (expand-only; old rows lack it) so Today can list renewals within 30 days past to 60 days ahead. The Android release runs only from a manual workflow_dispatch on main, per the lead.

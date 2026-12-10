@@ -71,6 +71,7 @@ export type NewDocument = {
   docDate: string | null;
   facility: string | null;
   notes: string | null;
+  validUntil?: string | null;
   blob: Blob;
   mime: "image/jpeg" | "application/pdf";
   width: number | null;
@@ -163,6 +164,7 @@ export class DocumentRepository {
           docDate: input.docDate,
           facility: input.facility,
           notes: input.notes,
+          validUntil: input.validUntil ?? null,
           mime: input.mime,
           byteSize: input.blob.size,
           width: input.width,
