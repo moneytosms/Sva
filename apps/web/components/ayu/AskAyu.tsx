@@ -1,7 +1,8 @@
 "use client";
 
 import { HelpCircle, Mic, SendHorizontal, Square, Volume2 } from "lucide-react";
-import { AyuAvatar, type AyuState } from "./AyuAvatar";
+import { AyuAvatar } from "./AyuAvatar";
+import { HAPPY_DURATION_MS, mapVoiceToAyuState } from "./AyuState";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   type Answer,
@@ -26,6 +27,8 @@ import { useT } from "@/lib/i18n/context";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { createBargeIn, getGrantedMicStream, type BargeInHandle } from "@/lib/voice/bargein";
 import { useVoiceSettings } from "@/lib/voice/settings";
+import { useAyuLevel } from "@/lib/voice/level";
+import { useCapability } from "@/lib/status/useCapability";
 import { Tooltip } from "../ui/Tooltip";
 import { AyuCoachMarks } from "./CoachMarks";
 import { AyuHelpSheet } from "./HelpSheet";
@@ -76,6 +79,23 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   const [pending, setPending] = useState<PendingChoice | null>(null);
   const [playing, setPlaying] = useState<{ state: PlayerState; message: string }>({ state: "idle", message: "" });
   const [voice, setVoice] = useState<Voice | null>(null);
+  const cap = useCapability();
+  const avatarRef = useRef<SVGSVGElement>(null);
+  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
+  // One-shot happy pulse after an answer finishes (#129).
+  const [confirmed, setConfirmed] = useState(false);
+  const happyTimer = useRef<number | null>(null);
+  const wasPlaying = useRef(false);
+  const clearHappy = () => {
+    if (happyTimer.current !== null) window.clearTimeout(happyTimer.current);
+    happyTimer.current = null;
+    setConfirmed(false);
+  };
+  const pulseHappy = () => {
+    clearHappy();
+    setConfirmed(true);
+    happyTimer.current = window.setTimeout(clearHappy, HAPPY_DURATION_MS);
+  };
   const [, setTick] = useState(0);
   const ctl = useRef<AbortController | null>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -114,7 +134,13 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
         createAudio: () => new Audio(),
         createUrl: (b) => URL.createObjectURL(b),
         revokeUrl: (u) => URL.revokeObjectURL(u),
-        onState: (state, message) => setPlaying({ state, message: message ?? "" }),
+        onState: (state, message) => {
+          if (state === "idle" && wasPlaying.current) pulseHappy();
+          wasPlaying.current = state === "playing";
+          setPlaying({ state, message: message ?? "" });
+        },
+        // Only a real element can feed the meter; the device voice reports null, so Ayu holds the static pose.
+        onAudioElement: (el) => setAudioEl(typeof HTMLAudioElement !== "undefined" && el instanceof HTMLAudioElement ? el : null),
         speechHeaders: cloudSpeechHeaders,
         preferDeviceVoice: true,
         onVoice: setVoice,
@@ -131,12 +157,17 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     () => () => {
       player.stop();
       ctl.current?.abort();
+      if (happyTimer.current !== null) window.clearTimeout(happyTimer.current);
     },
     [player],
   );
 
   const listening = snap?.phase === "listening";
   const micOk = !!rec && sttReady;
+  // The mic stream is the recorder's own (no second getUserMedia); barge-in audio is never wired here.
+  const micStream = listening ? (rec?.liveStream() ?? null) : null;
+  const activeSource = micStream ?? (playing.state === "playing" ? audioEl : null);
+  useAyuLevel(avatarRef, activeSource, Boolean(activeSource));
 
   // Starts a fresh listening turn. Shared by Speak and barge-in; nothing from before it is reused.
   const startListening = () => {
@@ -212,6 +243,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     setBargeHint("");
     rec?.cancel();
     player.stop();
+    clearHappy();
     ctl.current?.abort();
     const mine = new AbortController();
     ctl.current = mine;
@@ -238,6 +270,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     setVoice(null);
     // Started by the user's Ask, Stop or option press. Captions are English, so the voice is too.
     if (ttsReady) void player.speak(a.spoken, voiceLocale, session.signal);
+    else pulseHappy();
   };
 
   // A tapped option, or a typed or spoken reply that names exactly one, is resolved here without any request.
@@ -323,18 +356,14 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
 
   const strip = bargedIn && (phase === "requesting" || phase === "listening") ? { ...base, label: t("voice.bargeIn.go") } : base;
 
-  const mood: AyuState =
-    phase === "listening"
-      ? "listening"
-      : phase === "stopping" || phase === "transcribing" || step.kind === "thinking"
-        ? "thinking"
-        : speaking
-          ? "speaking"
-          : step.kind === "error" || phase === "error"
-            ? "error"
-            : step.kind === "answered"
-              ? "happy"
-              : "idle";
+  const mood = mapVoiceToAyuState({
+    phase: step.kind === "thinking" ? "thinking" : phase,
+    playerState: playing.state,
+    urgent: false,
+    offline: cap.state !== "checking" && !cap.stt && !cap.tts,
+    confirmed,
+    stepError: step.kind === "error",
+  });
 
   return (
     <section id="ask-ayu" className="section ayu-panel" aria-labelledby="ask-ayu-heading">
@@ -356,11 +385,14 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
         Asking for <strong>{active.displayName}</strong>. Ayu reads only this profile&apos;s verified records and changes nothing.
       </p>
       {step.kind === "urgent" ? (
-        <UrgentHelp onBack={() => setStep({ kind: "ready" })} />
+        <>
+          <UrgentHelp onBack={() => setStep({ kind: "ready" })} />
+          <AyuAvatar state="concerned" size={64} />
+        </>
       ) : (
         <>
           <div className={listening ? "ayu-stage ayu-stage-live" : "ayu-stage"}>
-            <AyuAvatar state={mood} size={88} />
+            <AyuAvatar state={mood} size={88} avatarRef={avatarRef} liveLevel={Boolean(activeSource)} />
             <div className="listening-strip" role="status" aria-live="polite">
               <p className="record-state">
                 {listening && <Mic size={18} aria-hidden="true" />}
