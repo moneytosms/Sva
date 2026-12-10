@@ -98,6 +98,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Fixed
 - Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
+- Fix the mobile header overflowing 360 px with wide fallback fonts; update the caregiver e2e to the code-and-Share invite sheet (#216).
 - Demo seed no longer marks a dose taken before its slot when seeding just after midnight; boundary tests at 00:00, 11:59, 12:00, 12:01 and 23:59 in IST and UTC.
 - Emergency card editor: live preview shows beside the form on desktop (no stray toggle), card rows stack instead of overlapping in narrow previews, and the card language picker no longer clips Malayalam.
 - Android app: the top bar no longer sits under the status bar, and status bar icons stay dark (#184).
