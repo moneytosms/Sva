@@ -91,7 +91,7 @@ az role assignment create --assignee-object-id $PID --assignee-principal-type Se
 az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal --role "Virtual Machine Contributor" --scope /subscriptions/$SUB/resourceGroups/$RG
 SA=svabackup$RANDOM
 az storage account create -g $RG -n $SA --sku Standard_LRS --access-tier Cool --min-tls-version TLS1_2 --allow-blob-public-access false
-az storage container create --account-name $SA -n pg --auth-mode login
+az storage container-rm create -g $RG --storage-account $SA --name postgres-backups --public-access off
 az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal --role "Storage Blob Data Contributor" --scope $(az storage account show -n $SA --query id -o tsv)
 az storage account management-policy create --account-name $SA -g $RG --policy @deploy/blob-lifecycle.json   # delete after 30 days
 

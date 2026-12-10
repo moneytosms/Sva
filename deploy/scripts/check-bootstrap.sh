@@ -46,7 +46,7 @@ assert cloud["runcmd"] == [["/usr/local/sbin/sva-bootstrap"]]
 
 rule, = json.loads((deploy / "blob-lifecycle.json").read_text(encoding="utf-8"))["rules"]
 assert rule["enabled"] is True and rule["type"] == "Lifecycle"
-assert rule["definition"]["filters"] == {"blobTypes": ["blockBlob"], "prefixMatch": ["pg/"]}
+assert rule["definition"]["filters"] == {"blobTypes": ["blockBlob"], "prefixMatch": ["postgres-backups/"]}
 assert rule["definition"]["actions"]["baseBlob"]["delete"]["daysAfterModificationGreaterThan"] == 30
 print("PASS cloud-init, bootstrap shell, and blob retention policy")
 
