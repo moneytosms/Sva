@@ -19,7 +19,8 @@ class FakeAudio implements AudioLike {
 
 const wavResponse = () => new Response(new Uint8Array([82, 73, 70, 70]), { headers: { "content-type": "audio/wav" } });
 
-function setup(play: () => Promise<void> = () => Promise.resolve(), lookup?: (t: string, l: string) => string | null) {
+function setup(play: () => Promise<void> = () => Promise.resolve(), lookup?: (t: string, l: string) => string | null, preferDeviceVoice = false) {
+  const taps: (AudioLike | null)[] = [];
   const states: [PlayerState, string | undefined][] = [];
   const audios: FakeAudio[] = [];
   const revoked: string[] = [];
@@ -29,6 +30,8 @@ function setup(play: () => Promise<void> = () => Promise.resolve(), lookup?: (t:
   const p = new SpeechPlayer({
     fetch: fetchMock,
     lookup,
+    preferDeviceVoice,
+    onAudioElement: (el) => taps.push(el),
     onVoice: (v) => voices.push(v),
     createAudio: () => {
       const a = new FakeAudio(play);
@@ -39,7 +42,7 @@ function setup(play: () => Promise<void> = () => Promise.resolve(), lookup?: (t:
     revokeUrl: (u) => revoked.push(u),
     onState: (s, m) => states.push([s, m]),
   });
-  return { p, states, audios, revoked, fetchMock, voices, last: () => states.at(-1)?.[0] };
+  return { p, taps, states, audios, revoked, fetchMock, voices, last: () => states.at(-1)?.[0] };
 }
 
 describe("SpeechPlayer", () => {
@@ -454,5 +457,50 @@ describe("SpeechPlayer sentence chunks", () => {
     t.audios[0].onended!(new Event("ended"));
     await flush();
     expect(t.audios).toHaveLength(2);
+  });
+
+  it("taps each chunk's audio on play and null on ended, error, stop and session abort (#129)", async () => {
+    const t = setup();
+    t.fetchMock.mockResolvedValue(wavResponse());
+    await t.p.speak("Hello", "en-IN");
+    expect(t.taps).toEqual([t.audios[0]]);
+    t.audios[0].onended!(new Event("ended"));
+    expect(t.taps).toEqual([t.audios[0], null]);
+
+    const e = setup();
+    e.fetchMock.mockResolvedValue(wavResponse());
+    await e.p.speak("Hello", "en-IN");
+    e.audios[0].onerror!("boom");
+    expect(e.taps).toEqual([e.audios[0], null]);
+
+    const s = setup();
+    s.fetchMock.mockResolvedValue(wavResponse());
+    await s.p.speak("Hello", "en-IN");
+    s.p.stop();
+    expect(s.taps).toEqual([s.audios[0], null]);
+
+    const a = setup();
+    const session = new AbortController();
+    a.fetchMock.mockResolvedValue(wavResponse());
+    await a.p.speak("Hello", "en-IN", session.signal);
+    session.abort("profile_switch");
+    expect(a.taps).toEqual([a.audios[0], null]);
+  });
+
+  it("reports null, never an element, when the device voice speaks (#129)", async () => {
+    const speech = { cancel: vi.fn(), speak: vi.fn(), getVoices: () => [{ localService: true, lang: "en-IN" }] };
+    vi.stubGlobal("window", { speechSynthesis: speech });
+    vi.stubGlobal("SpeechSynthesisUtterance", vi.fn());
+    try {
+      const t = setup(undefined, undefined, true);
+      await t.p.speak("Hello", "en-IN");
+      (speech.speak.mock.calls[0][0] as { onstart: () => void }).onstart();
+      expect(t.states.map((x) => x[0])).toEqual(["loading", "playing"]);
+      expect(t.taps).toEqual([null]);
+      expect(t.audios).toHaveLength(0);
+      t.p.stop();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

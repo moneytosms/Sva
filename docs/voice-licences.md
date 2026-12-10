@@ -24,3 +24,7 @@ There is no `en_IN` Piper voice, so `en-IN` speaks with the British alba voice w
 ## Use
 
 Showcase use only (ADR 0001) until the lead clears commercial use. Do not describe these voices as cleared for commercial use anywhere.
+
+## Pre-rendered phrases
+
+Files in `apps/web/public/audio/phrases/` are synthetic speech from the Piper voices above, rendered by `assets/pipeline/voice/render.sh`. The Meta MMS-TTS clips and their CC BY-NC 4.0 note were removed. The en-IN clips follow CC BY 4.0 (attribution in the app), the hi-IN clips are non-commercial (CC BY-NC-SA 4.0), and the ml-IN clips are unverified. Showcase use only until the lead clears commercial use.

@@ -125,6 +125,7 @@ Index of the decisions made when moving from hackathon demo to showcase product.
 - **Sources:** NSBC 2022 clause 8.12 and Australian Red Cross Lifeblood "Component compatibility" (the UK Transfusion Handbook could not be read). Where they differ, the narrower donor set is encoded: platelets exact ABO and RhD only, whole blood same ABO, no low-titre plasma exceptions.
 - **Correction:** the ticket's plasma example was reversed; the sources say an O patient accepts any ABO plasma and an AB patient only AB plasma, which is what is encoded and tested.
 - **2026-12-10, Ayu levels (#128):** without a live level, `speaking` holds `scaleY(0.6)` and `listening` holds raised gills; the old fixed talk, gill pulse and frond flutter loops were removed so no motion is invented. `phase: "paused"` maps to `idle` (or `sleeping` when offline). Meters on one `HTMLAudioElement` share its source node and the last to stop closes the `AudioContext`. `apps/web/AGENTS.md` still says the avatar is never a level meter; that line needs updating by its owner.
+- **2026-12-10, pre-rendered phrases (#125):** the render moved from MMS-TTS to the Piper voices pinned in `backend/Dockerfile` (#123). Output is AAC-LC mono 32 kbps MP4 at the voice's 22.05 kHz, about 0.66 MB for 27 clips. The ml-IN and hi-IN welcome keeps sentences 1 and 2 as approved; the demo sentence is dropped because the app is no longer a demo. The `MMS_ATTRIBUTION` export name stays so `AyuWelcome.tsx` needs no edit; its value is now the Piper line. Its owner should rename it. The render cache is git-ignored by a nested `assets/pipeline/voice/.gitignore`, not the root `.gitignore`, because the root file is outside this ticket.
 
 ## 2026-12-10: Cloud voice providers (#126)
 
@@ -197,3 +198,10 @@ A barge-in that fires within 600 ms of arming counts as early. The second early 
 
 `apps/mobile` adds `typescript@5.9.3` as a dev dependency (matching `apps/web`) because the Capacitor CLI loads `capacitor.config.ts`. The staged WebView CSP copies `deploy/Caddyfile`, adds the API origin to `connect-src`, and drops `frame-ancestors`, which a meta tag ignores. The API origin stays the placeholder `https://sva.example.test` until production is live.
 
+## 2026-12-10: Level meter skips a suspended AudioContext (#129)
+
+Review of #129 found that routing Ayu's playback element into a suspended `AudioContext` (iOS Safari, a WebView without a fresh gesture) silences the reply. `lib/voice/level.ts` belongs to #128, which is closed, so the integrator added a four-line guard there: an element meter is created only when the new context is already `running`; otherwise it returns `null` and Ayu holds the static pose while the audio plays normally. Covered by `tests/level-meter.test.ts`.
+
+## 2026-12-10: Native reminder behaviour (#185)
+
+Only the active profile's doses are scheduled, one notification per occurrence. Taken and Snooze open a confirm sheet instead of writing directly, which keeps preview then confirm and drops a confirm that arrives after a profile switch. When exact alarms are denied, reminders are scheduled inexact with a visible warning, so there is no settings prompt loop. Notification permission is requested at the first sync that has reminders to schedule. The manifest is unchanged because the plugin's own manifest declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` and the boot receiver; the merged manifest still needs a Gradle check.

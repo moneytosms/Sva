@@ -43,6 +43,8 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Hosting
 
+- **2026-12-10: Image metadata git mode can fail on shallow detached commits.** For exact-SHA checkouts in `workflow_run`, use workflow context and derive the SHA tags and OCI revision label from `git rev-parse HEAD` (#204).
+
 - **2026-12-10: A static export plus no proxy moves security to the edge.** Next cannot set headers, body caps or error envelopes for `/api` once the UI is `output: "export"` (ADR 0002). Caddy (#105) owns them, so a request that skips the edge skips them too.
 - **2026-12-10: Callers validate replies themselves.** With no Next route in between, nothing on the server checks the speech API's reply. Every browser caller parses the reply with the contract schema (`@sva/contracts`) before using it.
 - **2026-11-30: Hugging Face Spaces sleep and need keepalive workflows.** The free Space needed a keepalive cron and a Gradio wrapper, and every hosting difference leaked into UI code (`isHostedDemo`). Sva 1.0 moves to one Azure VM with the same Compose file as local (ADR 0006).
@@ -58,14 +60,16 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: Committed ml/hi extraction fixtures are Tier 0 output.** `extract-ml-hi.json` and `extract-followups.json` are regenerated from the rules, so any eval on them scores Tier 0 at 100% by construction. A model can only tie or lose there; add independently labelled cases before trusting a Tier 0 vs Tier 1 comparison.
 - **2026-12-10: Ollama 0.30.8 cannot pull `gemma4:e2b`** (registry 412, newer client required). The tag is 3.5 GB of weights plus a 0.99 GB vision projector.
 - **2026-12-10: Closing the `AudioContext` behind `createMediaElementSource` silences that element for good.** The element stays routed into the closed context, so never replay an `<audio>` after its `useAyuLevel` cleanup; create one element per chunk.
+- **2026-12-10: Piper renders are not byte-stable across runs.** Two `assets/pipeline/voice/render.sh` runs gave the same text and different `.m4a` hashes, so the committed `phrases.manifest.json` hashes are the only reproducibility check. Re-render only when phrases or voices change, and commit the new files with their manifest.
+- **2026-12-10: `piper-tts` 1.9.0 installs the module as `piper_tts`.** `import piper` works but raises a deprecation warning; the render script imports `piper_tts`.
+- **2026-12-10: `beforeinstallprompt` fires once at page load.** Capture it app-wide in `lib/platform/install.ts`, not in the component that shows the install button; a component mounted later misses the event.
+- **2026-12-10: Account tokens live in their own IndexedDB database.** They sit in `sva-auth`, separate from `sva`, so health resets never sign out and account deletion never touches health records.
 
 ## Cloud speech
 
 - **2026-12-10: `Capabilities.cloud` is a required key.** Any web test or fixture that builds a `Capabilities` object fails the zod parse without it (`cloud: { provider: null, userKeysAllowed: false }`); `cloudAvailable()` then silently reports false.
 - **2026-12-10: Azure Learn pages now show custom-subdomain hosts** (`<name>.cognitiveservices.azure.com`). The regional `<region>.stt.speech.microsoft.com` and `<region>.tts.speech.microsoft.com` hosts used here were not re-confirmed against a live key; verify on the first real call.
 - **2026-12-10: Sandbox tests without jsdom** can still render a client component: mock `react` `useState`/`useEffect` and use `renderToStaticMarkup` (see `apps/web/tests/cloud-speech-ui.test.ts`).
-- **2026-12-10: `beforeinstallprompt` fires once at page load.** Capture it app-wide in `lib/platform/install.ts`, not in the component that shows the install button; a component mounted later misses the event.
-- **2026-12-10: Account tokens live in their own IndexedDB database.** They sit in `sva-auth`, separate from `sva`, so health resets never sign out and account deletion never touches health records.
 
 ## Copy and wording gates
 
@@ -83,4 +87,8 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: vad-web reports an utterance only after speech plus the end-silence wait.** Barge-in starts its own minimum-speech timer from `onSpeechStart` and cancels it on `onMisfire`. Browsers without `permissions.query({ name: "microphone" })` (iOS Safari) never arm barge-in, by design (#122).
 - **2026-12-10: A new store in `EXPORT_STORES` also needs a label in `components/ExportProfile.tsx` `LABELS`**, or typecheck fails (#171).
 - **2026-12-10: `apps/mobile` needs `typescript` installed or `cap` cannot read `capacitor.config.ts`.** The generated Android template has CRLF and trailing whitespace, so `apps/mobile/.gitattributes` sets `android/** -whitespace` to keep `git diff --check` clean (#184).
-
+- **2026-12-10: Ayu's level meter has two taps only: `recorder.liveStream()` and `player.onAudioElement`.** It reuses the recorder's `MediaStream`, so never call `getUserMedia` again for it; barge-in's stream must not feed the avatar, and the device voice (`speechSynthesis`) has no audio node, so `liveLevel` stays false (#129).
+- **2026-12-10: Release APKs are signed with `apksigner` after `zipalign` in the workflow, not in Gradle,** so no signing secret reaches Gradle (#186).
+- **2026-12-10: e2e must use `https://localhost`, not `127.0.0.1`.** Caddy serves host `localhost` only. OTP sends are limited to 5 per 15 minutes per IP, so one stack allows about two caregiver-spec runs; reset with `docker compose down -v`. An erased subject id cannot be registered again (403), so the spec leaves Meera's circle in place (#163).
+- **2026-12-10: `npm run lint` scans `playwright-report/` after a local e2e run** because `eslint.config.mjs` does not ignore it; delete the report or add the ignore in the ticket that owns the config (#163).
+- **2026-12-10: `LocalNotifications.schedule()` opens the Android "Alarms and reminders" settings on every call unless the notification is inexact.** Check the exact-alarm setting first and schedule inexact with a warning when it is denied (#185).

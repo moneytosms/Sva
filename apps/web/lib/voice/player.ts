@@ -60,6 +60,8 @@ export type PlayerDeps = {
   preferDeviceVoice?: boolean;
   // Called as each chunk starts playing (index from 0).
   onChunk?: (index: number, total: number) => void;
+  // The element now playing, for a level meter (#129); null when it ends, stops or the device voice speaks.
+  onAudioElement?: (el: AudioLike | null) => void;
 };
 
 const FAILED = "Ayu could not speak just now. The text is shown above.";
@@ -141,6 +143,7 @@ export class SpeechPlayer {
       clearTimeout(timeout);
       if (token !== this.token) return;
       this.d.onVoice?.("device");
+      this.d.onAudioElement?.(null);
       this.d.onState("playing");
     };
     speech.onend = () => {
@@ -223,6 +226,7 @@ export class SpeechPlayer {
       this.audio.onended = null;
       this.audio.onerror = null;
       this.audio = null;
+      this.d.onAudioElement?.(null);
     }
     if (this.url) {
       this.d.revokeUrl(this.url);
@@ -312,6 +316,7 @@ export class SpeechPlayer {
     try {
       await audio.play();
       if (token !== this.token) return;
+      this.d.onAudioElement?.(audio);
       const emitPlaying = this.blocked;
       this.blocked = false;
       const q = this.q;
@@ -356,6 +361,7 @@ export class SpeechPlayer {
       this.audio.onerror = null;
       this.audio.pause();
       this.audio = null;
+      this.d.onAudioElement?.(null);
     }
     if (this.url) {
       this.d.revokeUrl(this.url);

@@ -131,3 +131,35 @@ jobs:
         run: |
           docker compose logs --tail=100 || true
           docker compose down -v
+
+  e2e:
+    runs-on: ubuntu-24.04
+    needs: [web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: cd apps/web && npm ci --no-audit --no-fund
+      - name: Start the stack (keyless, dev mailer)
+        run: |
+          test ! -e .env
+          docker compose up --build -d --wait --wait-timeout 300
+      - run: npx --prefix apps/web playwright install chromium --with-deps
+      - name: Playwright specs
+        run: npm --prefix apps/web run test:e2e
+        env:
+          E2E_BASE_URL: https://localhost
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
+      - name: Show Compose logs and remove test volumes
+        if: always()
+        run: |
+          docker compose logs --tail=100 || true
+          docker compose down -v
