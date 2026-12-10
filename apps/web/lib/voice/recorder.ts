@@ -159,6 +159,11 @@ export class ConsultationRecorder {
     };
   };
 
+  // The open mic stream for a level meter (#129): only while listening, so pause, stop, cancel, error and release give null.
+  liveStream(): MediaStream | null {
+    return this.snap.phase === "listening" ? this.stream : null;
+  }
+
   elapsed(): number {
     const s = this.snap;
     return Math.min(this.mode.limitMs, s.elapsedMs + (s.since === null ? 0 : this.deps.now() - s.since));
