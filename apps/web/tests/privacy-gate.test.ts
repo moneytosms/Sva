@@ -100,7 +100,7 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "github.com": "core-js polyfill license string",
   "json-schema.org": "zod JSON Schema $schema identifiers",
   "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
-  "wa.me": "WhatsApp link the user taps to send their own message (ADR 0010); Sva never requests it",
+  "wa.me": "user-opened WhatsApp share link built in lib/platform/share.ts; nothing is fetched (ADR 0010)",
   a: "core-js URL feature-detection with a dummy base",
   x: "URL parsing with a dummy base",
   n: "Next.js server-side dummy base for new URL()",
