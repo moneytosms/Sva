@@ -57,6 +57,12 @@ describe("instantFor", () => {
     expect(instantFor("2026-11-01", "12:00", NY).toISOString()).toBe("2026-11-01T17:00:00.000Z"); // EST again
     expect(instantFor("2026-11-01", "00:30", NY).toISOString()).toBe("2026-11-01T04:30:00.000Z");
   });
+  it("moves a time inside the spring-forward gap to after the gap, never earlier", () => {
+    expect(instantFor("2026-03-08", "02:30", NY).toISOString()).toBe("2026-03-08T07:30:00.000Z"); // 03:30 EDT
+  });
+  it("picks the first occurrence of a repeated fall-back time", () => {
+    expect(instantFor("2026-11-01", "01:30", NY).toISOString()).toBe("2026-11-01T05:30:00.000Z"); // 01:30 EDT
+  });
 });
 
 describe("notificationIdFor", () => {

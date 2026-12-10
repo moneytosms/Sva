@@ -31,8 +31,9 @@ export function ReminderSync() {
     if (!isNative() || status !== "ready" || !plans || !doses) return;
     const scheduler = reminderScheduler();
     const copy = { title, body, takenLabel, snoozeLabel };
+    // Bound to this effect's session, so a queued run from a previous profile is dropped by guard.
+    const s = manager.current();
     const once = async () => {
-      const s = manager.current();
       try {
         const entries = active
           ? await manager.guard(
@@ -42,7 +43,9 @@ export function ReminderSync() {
               ),
             )
           : [];
-        const key = JSON.stringify({ entries, copy });
+        // Permission state is part of the key: granting notifications or exact alarms later must resync now.
+        const perms = await scheduler.permissions().catch(() => null);
+        const key = JSON.stringify({ entries, copy, perms });
         if (key === last.current) return;
         await manager.guard(s, scheduler.sync(entries, copy));
         last.current = key;

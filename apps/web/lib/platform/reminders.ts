@@ -35,7 +35,14 @@ const none: ReminderScheduler = {
 };
 
 let native: Promise<ReminderScheduler> | null = null;
-const loadNative = () => (native ??= import("./reminders.native").then((m) => m.createNativeScheduler()));
+const loadNative = () =>
+  (native ??= import("./reminders.native")
+    .then((m) => m.createNativeScheduler())
+    .catch((e: unknown) => {
+      // Do not cache a failed load; the next call retries.
+      native = null;
+      throw e;
+    }));
 
 // The Capacitor plugin is imported only on the native build, so the web bundle never loads it.
 const lazyNative: ReminderScheduler = {
@@ -45,9 +52,11 @@ const lazyNative: ReminderScheduler = {
   onAction(cb) {
     let cancelled = false;
     let off: (() => void) | undefined;
-    void loadNative().then((s) => {
-      if (!cancelled) off = s.onAction(cb);
-    });
+    void loadNative()
+      .then((s) => {
+        if (!cancelled) off = s.onAction(cb);
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
       off?.();

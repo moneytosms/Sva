@@ -13,13 +13,16 @@ function offsetAt(ms: number, timeZone: string): number {
 }
 
 // The UTC instant at which the wall clock in `timeZone` reads `date` `hhmm`. In a spring-forward gap
-// it lands after the gap; in a fall-back repeat it picks the first occurrence.
+// it lands after the gap (02:30 becomes 03:30); in a fall-back repeat it picks the first occurrence.
 export function instantFor(date: string, hhmm: string, timeZone: string): Date {
   const [y, mo, d] = date.split("-").map(Number);
   const [h, mi] = hhmm.split(":").map(Number);
   const wall = Date.UTC(y, mo - 1, d, h, mi);
   const guess = wall - offsetAt(wall, timeZone);
-  return new Date(wall - offsetAt(guess, timeZone));
+  const a = wall - offsetAt(guess, timeZone);
+  if (a + offsetAt(a, timeZone) === wall) return new Date(a);
+  // The wall time does not exist: use the offset in force after the gap.
+  return new Date(Math.max(a, wall - offsetAt(a, timeZone)));
 }
 
 const fnv1a = (s: string) => {
