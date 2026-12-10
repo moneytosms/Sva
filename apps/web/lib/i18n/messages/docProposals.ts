@@ -1,60 +1,7 @@
 import type { FeatureCatalog } from "../types";
+import { en, type K } from "./en/docProposals";
+import { hi } from "./hi/docProposals";
+import { ml } from "./ml/docProposals";
 
-const en = {
-  "docProposals.title": "Suggestions from this prescription",
-  "docProposals.place": "With your permission, all saved text from this document is sent to the Sva server for rules-based extraction.",
-  "docProposals.consent": "I agree to send this document text to the Sva server.",
-  "docProposals.read": "Suggest medicines from text",
-  "docProposals.reading": "Reading text…",
-  "docProposals.empty": "No medicine suggestions found. Check the prescription and enter details in the care receipt.",
-  "docProposals.failed": "Could not read suggestions. Try again.",
-  "docProposals.dropped": "Some suggestions could not be matched to the text and were removed: {count}.",
-  "docProposals.warning": "These are unverified suggestions. Check every detail against the written prescription.",
-  "docProposals.source": "I confirm these lines are from a clinician’s written prescription.",
-  "docProposals.method": "I checked the written prescription.",
-  "docProposals.notStated": "Not specified",
-  "docProposals.add": "Add to care plan",
-  "docProposals.saved": "Added to the care plan.",
-  "docProposals.saveFailed": "Could not add this medicine. Check the details and try again.",
-  "docProposals.ambiguous": "Unclear {field}: {quote}. Use the care receipt to enter details from the prescription.",
-} as const;
-
-export const docProposals: FeatureCatalog<keyof typeof en> = {
-  en,
-  ml: {
-    "docProposals.title": { text: "കുറിപ്പടിയിലെ നിർദ്ദേശങ്ങൾ", reviewed: false },
-    "docProposals.place": { text: "നിങ്ങളുടെ അനുമതിയോടെ ഈ രേഖയിലെ മുഴുവൻ എഴുത്തും വിശകലനത്തിനായി Sva സെർവറിലേക്ക് അയക്കും.", reviewed: false },
-    "docProposals.consent": { text: "ഈ രേഖയിലെ എഴുത്ത് Sva സെർവറിലേക്ക് അയയ്ക്കാൻ ഞാൻ സമ്മതിക്കുന്നു.", reviewed: false },
-    "docProposals.read": { text: "എഴുത്തിൽ നിന്ന് മരുന്നുകൾ നിർദ്ദേശിക്കുക", reviewed: false },
-    "docProposals.reading": { text: "എഴുത്ത് വായിക്കുന്നു…", reviewed: false },
-    "docProposals.empty": { text: "മരുന്ന് നിർദ്ദേശങ്ങൾ കണ്ടെത്തിയില്ല. കുറിപ്പടി പരിശോധിച്ച് വിവരങ്ങൾ രേഖപ്പെടുത്തുക.", reviewed: false },
-    "docProposals.failed": { text: "നിർദ്ദേശങ്ങൾ വായിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.", reviewed: false },
-    "docProposals.dropped": { text: "എഴുത്തുമായി പൊരുത്തപ്പെടാത്ത നിർദ്ദേശങ്ങൾ നീക്കി: {count}.", reviewed: false },
-    "docProposals.warning": { text: "ഇവ പരിശോധിക്കാത്ത നിർദ്ദേശങ്ങളാണ്. ഓരോ വിവരവും കുറിപ്പടിയിൽ നോക്കുക.", reviewed: false },
-    "docProposals.source": { text: "ഈ വരികൾ ചികിത്സകന്റെ എഴുതിയ കുറിപ്പടിയിൽ നിന്നാണെന്ന് ഞാൻ സ്ഥിരീകരിക്കുന്നു.", reviewed: false },
-    "docProposals.method": { text: "എഴുതിയ കുറിപ്പടി ഞാൻ പരിശോധിച്ചു.", reviewed: false },
-    "docProposals.notStated": { text: "പറഞ്ഞിട്ടില്ല", reviewed: false },
-    "docProposals.add": { text: "പരിചരണ പദ്ധതിയിൽ ചേർക്കുക", reviewed: false },
-    "docProposals.saved": { text: "പരിചരണ പദ്ധതിയിൽ ചേർത്തു.", reviewed: false },
-    "docProposals.saveFailed": { text: "മരുന്ന് ചേർക്കാനായില്ല. വിവരങ്ങൾ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.", reviewed: false },
-    "docProposals.ambiguous": { text: "വ്യക്തമല്ലാത്ത {field}: {quote}. കുറിപ്പടി പരിശോധിക്കുക.", reviewed: false },
-  },
-  hi: {
-    "docProposals.title": { text: "पर्चे से सुझाव", reviewed: false },
-    "docProposals.place": { text: "आपकी अनुमति से इस दस्तावेज़ का पूरा पाठ नियमों से पढ़ने के लिए Sva सर्वर पर भेजा जाएगा।", reviewed: false },
-    "docProposals.consent": { text: "मैं इस दस्तावेज़ का पाठ Sva सर्वर पर भेजने की अनुमति देता या देती हूँ।", reviewed: false },
-    "docProposals.read": { text: "पाठ से दवाओं के सुझाव देखें", reviewed: false },
-    "docProposals.reading": { text: "पाठ पढ़ा जा रहा है…", reviewed: false },
-    "docProposals.empty": { text: "दवा का कोई सुझाव नहीं मिला। पर्चा देखकर विवरण दर्ज करें।", reviewed: false },
-    "docProposals.failed": { text: "सुझाव पढ़े नहीं जा सके। फिर कोशिश करें।", reviewed: false },
-    "docProposals.dropped": { text: "पाठ से मेल न खाने वाले सुझाव हटाए गए: {count}।", reviewed: false },
-    "docProposals.warning": { text: "ये अप्रमाणित सुझाव हैं। हर विवरण लिखित पर्चे से जाँचें।", reviewed: false },
-    "docProposals.source": { text: "मैं पुष्टि करता या करती हूँ कि ये पंक्तियाँ चिकित्सक के लिखित पर्चे से हैं।", reviewed: false },
-    "docProposals.method": { text: "मैंने लिखित पर्चा जाँच लिया है।", reviewed: false },
-    "docProposals.notStated": { text: "नहीं बताया गया", reviewed: false },
-    "docProposals.add": { text: "देखभाल योजना में जोड़ें", reviewed: false },
-    "docProposals.saved": { text: "देखभाल योजना में जोड़ दिया गया।", reviewed: false },
-    "docProposals.saveFailed": { text: "दवा नहीं जोड़ी जा सकी। विवरण जाँचकर फिर कोशिश करें।", reviewed: false },
-    "docProposals.ambiguous": { text: "अस्पष्ट {field}: {quote}। पर्चा जाँचें।", reviewed: false },
-  },
-};
+// Strings live in en/, ml/ and hi/ so the app bundles English only and loads ml or hi on demand (ADR 0012).
+export const docProposals: FeatureCatalog<K> = { en, ml, hi };

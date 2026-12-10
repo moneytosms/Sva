@@ -29,9 +29,9 @@ const keptText = (p: DeletionPreview) =>
 function title(p: DeletionPreview): { confirm: string; question: string; done: string } {
   if (p.scope.kind === "reset")
     return {
-      confirm: "Reset sample data",
-      question: "Reset the sample data?",
-      done: `Sample data reset. Removed ${summary(p)}. Meera and Arjun are back with no records, and Meera is selected.`,
+      confirm: "Restore Meera and Arjun",
+      question: "Restore Meera and Arjun?",
+      done: `Restored. Removed ${summary(p)}. Meera and Arjun are back with fresh records, and Meera is selected.`,
     };
   const name = p.profileName ?? "this profile";
   if (p.scope.kind === "profile")
@@ -60,7 +60,7 @@ function failure(e: unknown): string | null {
 // Opens a preview of exactly what a scope removes and what stays. The preview is
 // tied to the session it was built in, so a profile switch closes it, and the
 // confirmation runs through `confirmDelete` (session commit, one transaction).
-export function DeleteAction({ scope, label, hint }: { scope: DeletionScope; label: string; hint?: string }) {
+export function DeleteAction({ scope, label }: { scope: DeletionScope; label: string }) {
   const { deletion, session, confirmDelete } = useProfiles();
   const s = useSession();
   const [preview, setPreview] = useState<{ sid: string; data: DeletionPreview } | null>(null);
@@ -105,7 +105,6 @@ export function DeleteAction({ scope, label, hint }: { scope: DeletionScope; lab
   if (!open)
     return (
       <div className="delete-action">
-        {hint && <p className="hint">{hint}</p>}
         <div className="actions">
           <button ref={startRef} type="button" className="button" disabled={busy} onClick={start}>
             {label}
@@ -161,11 +160,11 @@ export function DeleteAction({ scope, label, hint }: { scope: DeletionScope; lab
             <li>No profile will be selected afterwards. You choose the next one at the top of the page.</li>
           </>
         )}
-        {open.scope.kind === "reset" && <li>Nothing stays. The fictional sample profiles Meera and Arjun are created again with no records, and Meera is selected.</li>}
+        {open.scope.kind === "reset" && <li>Nothing stays. Meera and Arjun are created again with fresh records, and Meera is selected.</li>}
       </ul>
       <p className="hint">Any recording, upload, read aloud or open preview for {who} stops now, and a transcript that was not kept is discarded.</p>
       <p className="notice">
-        <strong>This cannot be undone.</strong> <Link href="/#export-heading">Export first</Link> if you want a copy. Files you already exported and browser or system backups are not affected.
+        <strong>This cannot be undone.</strong> <Link href="/settings#export-heading">Export first</Link> if you want a copy. Files you already exported and browser or system backups are not affected.
       </p>
       <div className="actions">
         <button type="button" className="button button-danger" disabled={busy} onClick={() => confirm(open)}>
@@ -205,15 +204,13 @@ export function DeleteAndReset() {
           key={`profile-${active.id}`}
           scope={{ kind: "profile", profileId: active.id }}
           label="Delete this profile's data"
-          hint={`Removes ${active.displayName} and every record saved for this profile on this device. You will see what is removed first.`}
         />
       )}
       {profiles.length > 0 && (
         <DeleteAction
           key="reset"
           scope={{ kind: "reset" }}
-          label="Reset sample data"
-          hint="Removes every profile and record on this device and starts again with the fictional sample profiles."
+          label="Restore Meera and Arjun"
         />
       )}
     </div>

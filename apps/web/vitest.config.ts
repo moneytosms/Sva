@@ -3,5 +3,5 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
-  test: { exclude: ["e2e/**", "node_modules/**"], environment: "node", server: { deps: { inline: ["@sva/contracts"] } } },
+  test: { exclude: ["e2e/**", "node_modules/**"], environment: "node", setupFiles: ["tests/setup-locales.ts"], server: { deps: { inline: ["@sva/contracts"] } } },
 });

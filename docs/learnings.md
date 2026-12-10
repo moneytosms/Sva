@@ -99,3 +99,6 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 ## WhatsApp demo
 - **2026-12-10: The log redactor hides keys, not values.** `createLogger` redacts keys such as `token` or `phone`, but a token or number inside a string value is logged as is. The WhatsApp adapter logs only status, provider code and a reason enum; never pass provider error text or `error.message` to the logger.
 - **2026-12-10: `wa.me` needs digits only.** `+`, spaces and leading zeros break the link; `waLink` strips them and drops numbers outside 10 to 15 digits rather than sending a half-valid link.
+- **2026-12-11: Turbopack does not split a module's exports across chunks.** A catalog exporting `en`, `ml` and `hi` from one file shipped all three in the shell even when only `en` was used eagerly. Separate files per locale are the only reliable split. Also, a top-level `Object.assign(...)` export is never tree-shaken, so keep three-locale aggregates (`lib/i18n/all.ts`) out of client imports.
+- **2026-12-11: The privacy gate forbids localStorage entirely.** UI preferences go in the IndexedDB `meta` store under their own key (see `lib/ux/coach.ts`, `lib/today/layout.ts`) and must be excluded from deletion counts in `lib/db/deletion.ts`.
+

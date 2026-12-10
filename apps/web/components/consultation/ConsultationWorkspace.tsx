@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, FileText, Keyboard } from "lucide-react";
+import { ArrowLeft, FileText, Keyboard } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Sheet } from "@/components/ui/Sheet";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
 import { MemoryDraftStore } from "@/lib/consultation/memoryStore";
 import type { ConsultationDraft, DraftStore, NewDraft } from "@/lib/consultation/model";
@@ -11,6 +12,7 @@ import { useLocale, useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
 import { DeleteAction, DeletedNotice } from "../DeleteData";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { ConsultationJourney } from "./ConsultationJourney";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel } from "./labels";
 import { NewTranscriptForm } from "./NewTranscriptForm";
 import { RecordConsultation } from "./RecordConsultation";
@@ -74,17 +76,57 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const [preparing, setPreparing] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [captureActive, setCaptureActive] = useState(false);
+  const syncedUrl = useRef(false);
+
+  const syncUrl = useCallback((id: string | null) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("id", id);
+    else url.searchParams.delete("id");
+    const next = `${url.pathname}${url.search}${url.hash}`;
+    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(null, "", next);
+    }
+  }, []);
+
+  const selectDraft = useCallback((id: string | null) => {
+    setSelected(id);
+    syncUrl(id);
+  }, [syncUrl]);
 
   useEffect(() => {
     let live = true;
     Promise.all([repo.list(profileId), memory.list(profileId)]).then(
-      ([kept, temp]) => live && setDrafts([...temp, ...kept].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))),
+      ([kept, temp]) => {
+        if (!live) return;
+        const sorted = [...temp, ...kept].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        setDrafts(sorted);
+        if (!syncedUrl.current && typeof window !== "undefined") {
+          syncedUrl.current = true;
+          const qId = new URLSearchParams(window.location.search).get("id");
+          if (qId && sorted.some((d) => d.id === qId)) {
+            setSelected(qId);
+          } else if (qId) {
+            syncUrl(null);
+          }
+        }
+      },
       () => live && setError("load"),
     );
     return () => {
       live = false;
     };
-  }, [repo, memory, profileId, version]);
+  }, [repo, memory, profileId, version, syncUrl]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      const qId = new URLSearchParams(window.location.search).get("id");
+      setSelected(qId);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   useEffect(() => () => memory.clear(), [memory]);
 
@@ -92,7 +134,10 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const current = drafts.find((d) => d.id === selected) ?? null;
   const savedDrafts = drafts.filter((d) => d.retained);
   const showManual = manualOpen && !captureActive;
-  const refresh = () => setVersion((v) => v + 1);
+  const refresh = () => {
+    setError(null);
+    setVersion((v) => v + 1);
+  };
 
   const create = async (input: NewDraft, retain: boolean) => {
     const { draft } = await (retain ? repo : memory).create({
@@ -100,7 +145,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
       questions: questions.length ? questions : undefined,
     });
     if (!isCurrent(session)) return;
-    setSelected(draft.id);
+    selectDraft(draft.id);
     setManualOpen(false);
     setCaptureActive(false);
     refresh();
@@ -108,17 +153,18 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
 
   return (
     <>
-      {error && <ErrorState />}
+      {error && <ErrorState onRetry={refresh} />}
+      <ConsultationJourney at={current ? 2 : preparing ? 0 : 1} />
       <DeletedNotice />
       {current ? (
         <>
           <div className="actions back-row">
-            <button type="button" className="button button-ghost" onClick={() => setSelected(null)}>
+            <button type="button" className="button button-ghost" onClick={() => selectDraft(null)}>
               <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
               {t("consultation.backToTranscripts")}
             </button>
           </div>
-          <div className="card glass visit-review-shell">
+          <div className="card glass visit-review-shell" style={{ maxWidth: "none" }}>
             <TranscriptEditor
               store={storeFor(current)}
               draft={current}
@@ -126,7 +172,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
               onChanged={refresh}
               onQuestionSaved={(updated) => setDrafts((all) => all.map((draft) => draft.id === updated.id ? updated : draft))}
               onDiscarded={() => {
-                setSelected(null);
+                selectDraft(null);
                 refresh();
               }}
             />
@@ -156,22 +202,22 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                   <span className="consultation-option-icon"><Keyboard size={23} strokeWidth={1.75} aria-hidden="true" /></span>
                   <h2 id="manual-entry-heading" className="section-heading">{t("consultation.enter.title")}</h2>
                 </div>
-                <p className="hint">{t("consultation.enter.hint")}</p>
                 <button
                   type="button"
                   className="button button-glass button-large consultation-manual-toggle"
-                  aria-controls="consultation-manual"
-                  aria-expanded={showManual}
+                  aria-haspopup="dialog"
                   disabled={captureActive}
-                  onClick={() => setManualOpen((open) => !open)}
+                  onClick={() => setManualOpen(true)}
                 >
-                  {t("consultation.enter.toggle")} <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
+                  {t("consultation.enter.toggle")}
                 </button>
               </section>
             </div>
-            <section id="consultation-manual" className="card glass" hidden={!showManual} aria-labelledby="new-transcript-heading">
-              <NewTranscriptForm profileId={profileId} defaultLocale={locale} onCreate={create} />
-            </section>
+            {showManual && (
+              <Sheet title={t("consultation.enter.title")} icon={<Keyboard size={20} strokeWidth={1.75} />} onClose={() => setManualOpen(false)}>
+                <NewTranscriptForm profileId={profileId} defaultLocale={locale} onCreate={create} />
+              </Sheet>
+            )}
             <section className="card glass consultation-saved" aria-labelledby="drafts-heading">
               <h2 id="drafts-heading" className="section-heading">
                 {t("consultation.saved.title")}
@@ -186,7 +232,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 <ul className="rows">
                   {savedDrafts.map((d) => (
                     <li key={d.id}>
-                      <button type="button" className="row row-button" onClick={() => setSelected(d.id)}>
+                      <button type="button" className="row row-button" onClick={() => selectDraft(d.id)}>
                         <span className="row-title">
                           {sourceLabel(d, t)} · <span lang={LANG[d.locale]}>{LOCALE_NAMES[d.locale]}</span>
                         </span>

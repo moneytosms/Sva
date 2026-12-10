@@ -5,7 +5,7 @@ import { openDb, request, transact } from "../lib/db/idb";
 import type { MedicationPlan } from "../lib/db/plans";
 import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
 import { RefillRepository, type RefillRecord } from "../lib/db/refills";
-import { MESSAGES } from "../lib/i18n/messages";
+import { MESSAGES } from "../lib/i18n/all";
 import { computeRefillStatus, countTakenSince, dailyUsage } from "../lib/plan/refill";
 
 const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);

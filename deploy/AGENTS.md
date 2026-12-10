@@ -7,6 +7,8 @@ Caddy is the entry point for the static web export and the account and speech se
 | `/api/telegram/*` | `server:4000`, path unchanged | 64 KiB |
 | `/api/auth/*`, `/api/v1/*` | `server:4000`, path unchanged | 256 KiB |
 | `/api/transcribe` | `api:8000/v1/transcribe` | 21 MiB |
+| `/api/ocr/status` | `api:8000/v1/ocr/status` | 256 KiB |
+| `/api/ocr/extract` | `api:8000/v1/ocr/extract` | 5 MB |
 | `/api/health`, `/api/livez` | `api:8000/health`, `api:8000/livez` | 256 KiB |
 | `/api/capabilities`, `/api/extract`, `/api/intent`, `/api/question-matches`, `/api/speak` | Corresponding `/v1/<name>` path on `api:8000` | 256 KiB |
 | Other `/api/*` | JSON 404 response | 256 KiB |

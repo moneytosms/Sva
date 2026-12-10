@@ -1,7 +1,7 @@
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 import type { MedicationPlan } from "../lib/db/plans";
-import { cardRows, cardText, EMERGENCY_FIELDS, type CardRowsInput } from "../lib/emergency/card";
+import { cardRows, cardText, EMERGENCY_FIELDS, qrCardText, type CardRowsInput } from "../lib/emergency/card";
 import { fitQrText } from "../lib/emergency/qr";
 import { qrMatrix } from "../lib/circle/qr";
 import { createT } from "../lib/i18n/t";
@@ -113,6 +113,19 @@ describe("QR text fitting", () => {
     expect(fit.shown).toBeLessThan(40);
     expect(fit.text.split("\n")).toEqual(lines.slice(0, fit.shown));
     expect(utf8(lines.slice(0, fit.shown + 1).join("\n"))).toBeGreaterThan(900);
+  });
+
+  it("pairs every QR line with English for a non-English card", () => {
+    const ml = rowsFor(FULL, "ml-IN");
+    const en = rowsFor(FULL);
+    const lines = qrCardText(ml, en).split("\n");
+    expect(lines).toHaveLength(en.length);
+    lines.forEach((line, i) => {
+      expect(line.startsWith(`${ml[i].label} / ${en[i].label}: `)).toBe(true);
+      expect(line).toContain(en[i].value);
+    });
+    expect(qrCardText(en, null)).toBe(cardText(en));
+    expect(fitQrText(qrCardText(ml, en)).shown).toBe(en.length);
   });
 
   it("counts bytes, not characters", () => {

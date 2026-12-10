@@ -5,8 +5,40 @@ import { localTimeIn } from "./occurrences";
 
 // A self-reported measurement (#24). The value and unit are kept exactly as the
 // user gave them: no conversion, no inferred unit, no "high"/"normal" label, no target.
-export const UNITS = ["mg/dL", "mmol/L", "mmHg", "kg", "°C", "bpm", "%"] as const;
+export const UNITS = ["mg/dL", "mmol/L", "mmHg", "kg", "lb", "°C", "°F", "bpm", "%"] as const;
+
+// Known home readings offer only the units their devices show; the first is the default.
+export const KIND_UNITS = {
+  bp: ["mmHg"],
+  sugar: ["mg/dL", "mmol/L"],
+  weight: ["kg", "lb"],
+  temp: ["°C", "°F"],
+  pulse: ["bpm"],
+  oxygen: ["%"],
+} as const satisfies Record<string, readonly (typeof UNITS)[number][]>;
+export type MetricKind = keyof typeof KIND_UNITS;
+
+export function metricKind(name: string): MetricKind | null {
+  const n = name.toLowerCase();
+  if (/pressure|\bbp\b/.test(n)) return "bp";
+  if (/sugar|glucose/.test(n)) return "sugar";
+  if (/weight/.test(n)) return "weight";
+  if (/temp|fever/.test(n)) return "temp";
+  if (/oxygen|spo2|saturation/.test(n)) return "oxygen";
+  if (/pulse|heart rate/.test(n)) return "pulse";
+  return null;
+}
+
+// Converts an in-progress temperature when the user flips °C/°F, before they review it.
+// Non-numbers pass through unchanged; the saved value is whatever the user then confirms.
+export function convertTemp(raw: string, to: "°C" | "°F"): string {
+  const s = raw.trim();
+  if (!NUM.test(s)) return raw;
+  const n = Number(s);
+  return (to === "°F" ? n * 1.8 + 32 : (n - 32) / 1.8).toFixed(1);
+}
 export const OTHER = "other";
+const NUM = /^-?(\d+(\.\d+)?|\.\d+)$/;
 const PAIR_UNIT = "mmHg";
 export const METRIC_MAX = 120;
 export const UNIT_MAX = 40;
@@ -37,7 +69,6 @@ export type ObservationDraft = {
   context: string | null;
 };
 
-const NUM = /^-?(\d+(\.\d+)?|\.\d+)$/;
 const LEAD = /^-?(\d+(\.\d+)?|\.\d+)\s*(.+)$/;
 
 type Parsed =

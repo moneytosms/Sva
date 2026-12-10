@@ -6,7 +6,7 @@ test("first visit: welcome, sample profiles, Today at 360x800", async ({ page })
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeVisible();
-  await page.getByRole("button", { name: /Meet the sample profiles/ }).click();
+  await page.getByRole("button", { name: /Meet Meera and Arjun/ }).click();
 
   // Today replaces the welcome once the sample profiles exist.
   await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeHidden();

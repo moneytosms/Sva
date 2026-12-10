@@ -38,12 +38,13 @@ export function ConsultationPanel({ item, onDone, onClose }: PanelProps) {
   const { active, consultations, inbox, session: manager } = useProfiles();
   const session = useSession();
   const [state, setState] = useState<"idle" | "done" | "error">("idle");
+  const [draftId, setDraftId] = useState<string | null>(null);
   const confirm = async () => {
     const segs = segmentsFromText(item.text);
     if (!segs.ok || !consultations || !inbox || !active) return setState("error");
     try {
-      await manager.commit(session, async (pid) => {
-        await consultations.create({
+      const createdId = await manager.commit(session, async (pid) => {
+        const { draft } = await consultations.create({
           profileId: pid,
           source: item.processingPlace === "cloud" ? "cloud" : item.source === "voice_note" || item.source === "file" ? "local" : "manual",
           fixtureId: null,
@@ -51,7 +52,9 @@ export function ConsultationPanel({ item, onDone, onClose }: PanelProps) {
           segments: segs.segments,
         });
         await inbox.markRouted(pid, item.id, "consultation");
+        return draft.id;
       });
+      setDraftId(createdId);
       setState("done");
       onDone();
     } catch (e) {
@@ -68,7 +71,8 @@ export function ConsultationPanel({ item, onDone, onClose }: PanelProps) {
       )}
       {state === "done" ? (
         <p className="hint" role="status">
-          {t("inbox.consultation.done")} <Link href="/consultation">{t("inbox.consultation.open")}</Link>
+          {t("inbox.consultation.done")}{" "}
+          <Link href={draftId ? `/consultation?id=${encodeURIComponent(draftId)}` : "/consultation"}>{t("inbox.consultation.open")}</Link>
         </p>
       ) : (
         <div className="actions">

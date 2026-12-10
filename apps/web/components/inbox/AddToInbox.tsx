@@ -1,7 +1,7 @@
 "use client";
 
 import { Mic, Square } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type DragEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cleanText } from "@/lib/consultation/segments";
 import { type InboxInput, MAX_INBOX_CHARS } from "@/lib/db/inbox";
 import type { LocaleCode } from "@/lib/db/profiles";
@@ -12,6 +12,7 @@ import { cloudAvailable, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, CONSULTATION, ConsultationRecorder, type Failure, LIMIT_MS } from "@/lib/voice/recorder";
 import { LANG, LOCALE_NAMES } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
+import styles from "./InboxOverhaul.module.css";
 
 type Mode = "record" | "upload" | "text";
 type Msg = { kind: "ok" | "error"; key: MessageKey };
@@ -48,7 +49,7 @@ const clock = (ms: number) => {
 
 // Adds one item to the active profile's inbox. Audio lives in memory only and is dropped once
 // the text comes back; the item stores text, never the recording. The parent keys this by session.
-export function AddToInbox({ onAdded }: { onAdded: () => void }) {
+export function AddToInbox({ onAdded, embedded = false }: { onAdded: () => void; embedded?: boolean }) {
   const t = useT();
   const { active, inbox, session: manager } = useProfiles();
   const session = useSession();
@@ -64,6 +65,7 @@ export function AddToInbox({ onAdded }: { onAdded: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [, setTick] = useState(0);
   const [cloud, setCloud] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -172,10 +174,12 @@ export function AddToInbox({ onAdded }: { onAdded: () => void }) {
   };
 
   return (
-    <section className="card glass form" aria-labelledby="inbox-add-heading">
-      <h2 id="inbox-add-heading" className="section-heading">
-        {t("inbox.add.heading")}
-      </h2>
+    <section className={embedded ? "form" : "card glass form"} aria-label={embedded ? t("inbox.add.heading") : undefined} aria-labelledby={embedded ? undefined : "inbox-add-heading"}>
+      {!embedded && (
+        <h2 id="inbox-add-heading" className="section-heading">
+          {t("inbox.add.heading")}
+        </h2>
+      )}
       <div className="chip-row" role="radiogroup" aria-label={t("inbox.mode.aria")}>
         {MODES.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className="chip" onClick={() => { rec?.cancel(); setMode(m.id); setMsg(null); }}>
@@ -246,12 +250,30 @@ export function AddToInbox({ onAdded }: { onAdded: () => void }) {
           <p className="hint">{t("inbox.record.unsupported")}</p>
         ))}
       {mode === "upload" && (
-        <div className="form">
+        <div
+          className={`form ${styles.dropZone} ${dragActive ? styles.dropZoneActive : ""}`}
+          onDragOver={(e: DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            if (!dragActive) setDragActive(true);
+          }}
+          onDragEnter={(e: DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            setDragActive(true);
+          }}
+          onDragLeave={(e: DragEvent<HTMLDivElement>) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragActive(false);
+          }}
+          onDrop={(e: DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            setDragActive(false);
+            const dropped = e.dataTransfer.files?.[0] ?? null;
+            if (dropped) pick(dropped);
+          }}
+        >
           <label htmlFor="inbox-file" className="field-label">
             {t("inbox.upload.choose")}
           </label>
           <input id="inbox-file" ref={input} className="input" type="file" accept=".ogg,.opus,.m4a,.mp3,.wav,.webm,audio/*" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
-          <p className="hint">{t("inbox.upload.hint")}</p>
           {file && <p className="row-meta">{t("inbox.upload.chosen", { name: file.name })}</p>}
           <button type="button" className="button button-primary button-large" disabled={!file || busy || needAttest} onClick={() => void upload()}>
             {t(busy ? "inbox.upload.working" : "inbox.upload.submit")}

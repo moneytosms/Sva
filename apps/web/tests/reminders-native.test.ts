@@ -31,7 +31,7 @@ import { DoseRepository } from "../lib/db/doses";
 import { openDb } from "../lib/db/idb";
 import type { MedicationPlan } from "../lib/db/plans";
 import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
-import { MESSAGES } from "../lib/i18n/messages";
+import { MESSAGES } from "../lib/i18n/all";
 import { createNativeScheduler } from "../lib/platform/reminders.native";
 import type { DoseAction, ReminderCopy } from "../lib/platform/reminders";
 import { type ReminderEntry } from "../lib/plan/reminderSchedule";

@@ -94,7 +94,6 @@ export function PrepareQuestions({ questions, onChangeQuestions, locale, session
         {t("consultation.question.back")}
       </button>
       <h2 className="section-heading" id="prepare-questions-heading">{t("consultation.question.title")}</h2>
-      <p className="hint">{t("consultation.question.keptHint")}</p>
       <p className="hint">{t("consultation.question.speechHint")}</p>
       {questions.length > 0 && (
         <ul className="rows">

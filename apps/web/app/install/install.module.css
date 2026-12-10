@@ -1,0 +1,33 @@
+.page {
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+}
+
+.page > :global(.card),
+.page > :global(.actions) {
+  margin-top: 0;
+}
+
+.platforms {
+  display: grid;
+  gap: 16px;
+}
+
+.platforms > :global(.card) {
+  margin-top: 0;
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+@media (min-width: 1024px) {
+  .platforms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}

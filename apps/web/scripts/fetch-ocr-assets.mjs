@@ -69,15 +69,20 @@ async function installScript(source, target) {
   await writeFile(target, runtime ? vendor + workerLifecycle : "/* eslint-disable */\n" + vendor);
 }
 
+const coreDir = resolve(output, "core");
 await Promise.all(["core", "lang"].map((dir) => mkdir(resolve(output, dir), { recursive: true })));
+// Tesseract v7 runs with OEM.LSTM_ONLY, so only the -lstm cores are needed.
+const coreFiles = (await readdir(core)).filter((file) => /^tesseract-core.*-lstm\.wasm\.js$/.test(file));
+const keepCore = new Set(coreFiles);
 await Promise.all([
   installScript(worker, resolve(output, "worker.min.js")),
   installScript(resolve(dist, "tesseract.esm.min.js"), resolve(output, "tesseract.esm.min.js")),
   copyFile(resolve(dist, "../LICENSE.md"), resolve(output, "LICENSE.txt")),
   copyFile(resolve(dist, "tesseract.min.js.LICENSE.txt"), resolve(output, "tesseract.min.js.LICENSE.txt")),
   copyFile(resolve(dist, "worker.min.js.LICENSE.txt"), resolve(output, "worker.min.js.LICENSE.txt")),
-  ...(await readdir(core))
-    .filter((file) => /^tesseract-core.*\.wasm\.js$/.test(file))
-    .map((file) => installScript(resolve(core, file), resolve(output, "core", file))),
+  ...(await readdir(coreDir))
+    .filter((file) => !keepCore.has(file))
+    .map((file) => rm(resolve(coreDir, file), { force: true })),
+  ...coreFiles.map((file) => installScript(resolve(core, file), resolve(coreDir, file))),
   ...Object.entries(hashes).map(installLanguage),
 ]);

@@ -44,15 +44,11 @@ function Row({ f, featured = false }: { f: FollowUp; featured?: boolean }) {
       </span>
       <span>
         <span className="row-title">{fmtDateLong(f.localDate)}</span>
-        <span className="row-meta">
-          {f.localTime ?? t("today.followUp.noTime")}
-          {f.facility ? ` · ${f.facility}` : ""}
-        </span>
+        <span className="row-meta">{[f.localTime, f.facility].filter(Boolean).join(" · ")}</span>
         <span className="row-meta">
           <span className="state state-pending">
             {t("today.followUp.reminder")}
-          </span>{" "}
-          {t("today.followUp.notConfirmed")}
+          </span>
         </span>
         {f.resolvedFrom && (
           <span className="row-meta">
@@ -111,10 +107,13 @@ function UpcomingVisits({ upcoming, loaded }: { upcoming: FollowUp[]; loaded: bo
           )}
         </>
       ) : (
-        <p className="visit-empty">
-          <CalendarDays size={19} aria-hidden="true" />{" "}
-          {t("today.followUp.noUpcoming")}
-        </p>
+        <div className="visit-empty">
+          <CalendarDays size={19} aria-hidden="true" />
+          <span>{t("today.followUp.noUpcoming")}</span>
+          <Link href="/consultation" className="button button-primary">
+            {t("today.followUp.recordConsultation")}
+          </Link>
+        </div>
       )}
     </section>
   );
@@ -208,83 +207,88 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
           )}
         </>
       )}
-      <div className="visits-timeline" hidden={!!visit}>
-        <UpcomingVisits upcoming={upcoming} loaded={loaded} />
-        <BeforeNextVisit nextDate={upcoming[0]?.localDate} />
-        <section className="card glass" aria-labelledby="past-consultations">
-          <h2
-            ref={timelineHeading}
-            id="past-consultations"
-            tabIndex={-1}
-            className="section-heading"
-          >
-            {t("today.followUp.pastConsultations")}
-          </h2>
-          {failed ? (
-            <p className="hint" role="status">
-              {t("today.followUp.loadError")}
-            </p>
-          ) : visits === null ? (
-            <p className="hint" role="status">
-              {t("today.followUp.loadingVisits")}
-            </p>
-          ) : visits.length ? (
-              <ol className="visits-history">
-                {visits.map(({ draft, excerpt }) => (
-                  <li key={draft.id} className="visits-history-entry">
-                    <span className="visits-history-marker"><FileText size={18} aria-hidden="true" /></span>
-                    <div>
-                      <time className="row-title" dateTime={draft.createdAt}>{fmtDateLong(localDateIn(draft.createdAt, profile.timezone))}</time>
-                    <span className="row-meta">
-                      {t("today.followUp.keptHere", {
-                        source: sourceLabel(draft),
-                      })}
-                    </span>
-                      {excerpt && <p className="visits-excerpt"><q lang={LANG[draft.locale]}>{excerpt}</q></p>}
+      <div className="visits-timeline split" hidden={!!visit}>
+        <div className="stack">
+          <UpcomingVisits upcoming={upcoming} loaded={loaded} />
+          <BeforeNextVisit nextDate={upcoming[0]?.localDate} />
+        </div>
+        <div className="stack">
+          <section className="card glass" aria-labelledby="past-consultations">
+            <h2
+              ref={timelineHeading}
+              id="past-consultations"
+              tabIndex={-1}
+              className="section-heading"
+            >
+              {t("today.followUp.pastConsultations")}
+            </h2>
+            {failed ? (
+              <div role="alert">
+                <p className="hint">{t("today.followUp.loadError")}</p>
+                <button type="button" className="button" onClick={refresh}>{t("ux.records2.retry")}</button>
+              </div>
+            ) : visits === null ? (
+              <p className="hint" role="status">
+                {t("today.followUp.loadingVisits")}
+              </p>
+            ) : visits.length ? (
+                <ol className="visits-history">
+                  {visits.map(({ draft, excerpt }) => (
+                    <li key={draft.id} className="visits-history-entry">
+                      <span className="visits-history-marker"><FileText size={18} aria-hidden="true" /></span>
+                      <div>
+                        <time className="row-title" dateTime={draft.createdAt}>{fmtDateLong(localDateIn(draft.createdAt, profile.timezone))}</time>
+                      <span className="row-meta">
+                        {t("today.followUp.keptHere", {
+                          source: sourceLabel(draft),
+                        })}
+                      </span>
+                        {excerpt && <p className="visits-excerpt"><q lang={LANG[draft.locale]}>{excerpt}</q></p>}
+                        <button type="button" className="link-button visit-secondary-action" onClick={(event) => {
+                          opener.current = event.currentTarget;
+                          setSelected(draft.id);
+                          requestAnimationFrame(() => visitHeading.current?.focus());
+                        }}>
+                        {t("today.followUp.openSummary")}{" "}
+                        <ArrowRight size={16} aria-hidden="true" />
+                        </button>
                       <button type="button" className="link-button visit-secondary-action" onClick={(event) => {
                         opener.current = event.currentTarget;
+                        setSince(true);
                         setSelected(draft.id);
-                        requestAnimationFrame(() => visitHeading.current?.focus());
-                      }}>
-                      {t("today.followUp.openSummary")}{" "}
-                      <ArrowRight size={16} aria-hidden="true" />
+                          requestAnimationFrame(() =>
+                            visitHeading.current?.focus(),
+                          );
+                        }}
+                      >
+                        {t("today.followUp.sinceVisit")}{" "}
+                        <ArrowRight size={16} aria-hidden="true" />
                       </button>
-                    <button type="button" className="link-button visit-secondary-action" onClick={(event) => {
-                      opener.current = event.currentTarget;
-                      setSince(true);
-                      setSelected(draft.id);
-                        requestAnimationFrame(() =>
-                          visitHeading.current?.focus(),
-                        );
-                      }}
-                    >
-                      {t("today.followUp.sinceVisit")}{" "}
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </button>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <div className="visit-empty">
-                <FileText size={19} aria-hidden="true" />
-              <span>
-                {t("today.followUp.noVisits")}{" "}
-                <Link href="/consultation">
-                  {t("today.followUp.recordConsultation")}
-                </Link>
-              </span>
-              </div>
-            )}
-        </section>
-        {past.length > 0 && (
-          <section className="card glass" aria-labelledby="past-heading">
-            <h2 id="past-heading" className="section-heading">
-              {t("today.followUp.pastReminders")}
-            </h2>
-            <ul className="rows">{past.map((f) => <Row key={f.id} f={f} />)}</ul>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <div className="visit-empty">
+                  <FileText size={19} aria-hidden="true" />
+                <span>
+                  {t("today.followUp.noVisits")}{" "}
+                  <Link href="/consultation">
+                    {t("today.followUp.recordConsultation")}
+                  </Link>
+                </span>
+                </div>
+              )}
           </section>
-        )}
+          {past.length > 0 && (
+            <details className="card glass visit-disclosure">
+              <summary className="visit-disclosure-summary">
+                {t("ux.records2.pastToggle", { count: past.length })}
+              </summary>
+              <ul className="rows">{past.map((f) => <Row key={f.id} f={f} />)}</ul>
+            </details>
+          )}
+        </div>
       </div>
     </>
   );

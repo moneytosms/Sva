@@ -1,0 +1,102 @@
+.inboxSplit {
+  min-width: 0;
+}
+
+.listPane {
+  min-width: 0;
+}
+
+.composerPane {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .inboxSplit {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+
+  .composerPane {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.inboxRow {
+  row-gap: 10px;
+}
+
+.inboxRow > :global(blockquote.evidence),
+.inboxRow > .routePanel,
+.inboxRow > :global(.actions),
+.inboxRow > :global(.form),
+.inboxRow > :global(.urgent),
+.inboxRow > :global(.hint) {
+  grid-column: 1 / -1;
+}
+
+.routePanel {
+  min-width: 0;
+}
+
+.dropZone {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(46, 74, 103, 0.28);
+  background: rgba(255, 255, 255, 0.45);
+  transition: border-color 0.16s var(--sva-ease), background-color 0.16s var(--sva-ease);
+}
+
+.dropZoneActive {
+  border-color: var(--sva-primary);
+  background: var(--sva-primary-soft);
+}
+
+/* Add stays on the list bar (opens a sheet), so the list uses the full width. */
+.listBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px 0;
+  background: var(--sva-surface);
+}
+
+.listBar :global(.section-heading) {
+  margin: 0;
+}
+
+.addButton {
+  min-height: 48px;
+}
+
+.touch {
+  min-height: 44px;
+}
+
+.routeActions :global(.button) {
+  min-height: 44px;
+}
+
+.routeActions :global(.button-ghost) {
+  margin-inline-start: auto;
+}
+
+.addButton:focus-visible,
+.touch:focus-visible,
+.routeActions :global(.button):focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 719px) {
+  .addButton {
+    width: 100%;
+  }
+}
