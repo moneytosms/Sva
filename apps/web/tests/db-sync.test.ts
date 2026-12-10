@@ -1,5 +1,5 @@
 import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ConsultationDraft, RetentionConsent, StoredRevision } from "../lib/consultation/model";
 import { StoredReport } from "../lib/db/doses";
 import { DB_VERSION, DEVICE_ID_KEY, getDeviceId, newId, openDb, PRECREATED_STORES, request, STORE_REGISTRY, stamp, type StoreName, SYNC_MODE, transact } from "../lib/db/idb";
@@ -13,14 +13,21 @@ const V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
 const V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe("newId (UUIDv7)", () => {
+  const start = Date.UTC(2026, 11, 10, 9, 30);
+
   it("has version 7, variant 10 and the lowercase 36-char form", () => {
-    for (let i = 0; i < 200; i++) expect(newId()).toMatch(V7);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+    try {
+      for (let i = 0; i < 200; i++) expect(newId()).toMatch(V7);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("encodes the millisecond timestamp in the first 48 bits", () => {
-    const t = Date.UTC(2026, 11, 10, 9, 30);
-    const id = newId(t + 10_000_000);
-    expect(parseInt(id.replace(/-/g, "").slice(0, 12), 16)).toBe(t + 10_000_000);
+    const t = start + 1;
+    const id = newId(t);
+    expect(parseInt(id.replace(/-/g, "").slice(0, 12), 16)).toBe(t);
   });
 
   it("stays unique and strictly ascending for 10000 ids in one frozen millisecond", () => {

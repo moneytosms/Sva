@@ -1,0 +1,72 @@
+# Render using the explicit environment file described in deploy/AGENTS.md.
+# This configuration uses the bundled Postgres instance.
+x-rotated-logs: &rotated_logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the production environment file}
+    ports: !reset []
+    command:
+      - postgres
+      - -c
+      - shared_buffers=192MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - max_connections=30
+      - -c
+      - wal_compress=on
+    mem_limit: 512m
+    logging: *rotated_logs
+
+  migrate:
+    build: !reset null
+    image: &account_image ghcr.io/moneytosms/sva-server:${SVA_IMAGE_TAG:-prod}
+    environment:
+      DATABASE_URL: &database_url ${DATABASE_URL:?Set DATABASE_URL in the production environment file}
+    # One-shot migration runs before the memory allocated to server and caddy is needed.
+    logging: *rotated_logs
+
+  api:
+    build: !reset null
+    image: ghcr.io/moneytosms/sva-api:${SVA_IMAGE_TAG:-prod}
+    mem_limit: 2g
+    logging: *rotated_logs
+
+  server:
+    build: !reset null
+    image: *account_image
+    env_file:
+      - ${SVA_ENV_FILE:-/etc/sva/.env}
+    environment:
+      SVA_KEYLESS_DEV: "false"
+      SVA_ADMIN_EMAILS: ${SVA_ADMIN_EMAILS:?Set SVA_ADMIN_EMAILS in the production environment file}
+      SVA_DOMAIN: &domain ${SVA_DOMAIN:?Set SVA_DOMAIN in the production environment file}
+      DATABASE_URL: *database_url
+      APP_ORIGIN: https://${SVA_DOMAIN:?Set SVA_DOMAIN in the production environment file}
+    mem_limit: 512m
+    logging: *rotated_logs
+
+  caddy:
+    build: !reset null
+    image: ghcr.io/moneytosms/sva-caddy:${SVA_IMAGE_TAG:-prod}
+    environment:
+      SVA_DOMAIN: *domain
+      SVA_EXTRA_ORIGINS: ${SVA_EXTRA_ORIGINS:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports: !override
+      - "80:80"
+      - "443:443"
+    # Keep the probe on loopback while presenting the configured hostname for TLS.
+    extra_hosts:
+      - "${SVA_DOMAIN:?Set SVA_DOMAIN in the production environment file}=127.0.0.1"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null \"https://$$SVA_DOMAIN/api/livez\""]
+      start_period: 60s
+    mem_limit: 128m
+    logging: *rotated_logs
