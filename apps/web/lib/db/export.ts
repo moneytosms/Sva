@@ -2,6 +2,7 @@ import type { ZodType } from "zod";
 import { ConsultationDraft, RetentionConsent, StoredRevision } from "@/lib/consultation/model";
 import { localDateIn } from "@/lib/plan/dates";
 import { FollowUp, MeasurementTask, MedicationPlan } from "./plans";
+import { InboxItem } from "./inbox";
 import { Observation } from "./observations";
 import { Profile, ProfileNotFound } from "./profiles";
 import { request, type StoreName, transact } from "./idb";
@@ -27,6 +28,7 @@ export const EXPORT_STORES = [
   { store: "snoozes", via: "profileId", schema: StoredSnooze },
   { store: "observations", via: "profileId", schema: Observation },
   { store: "symptoms", via: "profileId", schema: StoredSymptom },
+  { store: "inbox", via: "profileId", schema: InboxItem },
   { store: "sharing", via: "profileId", schema: SharingRecord },
   { store: "refills", via: "profileId", schema: RefillRecord },
 ] as const satisfies readonly { store: StoreName; via: "profileId" | "consultation"; schema: ZodType | null }[];

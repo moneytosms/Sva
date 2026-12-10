@@ -1,6 +1,7 @@
 "use client";
 
 import { HelpCircle, Mic, SendHorizontal, Square, Volume2 } from "lucide-react";
+import Link from "next/link";
 import { AyuAvatar } from "./AyuAvatar";
 import { HAPPY_DURATION_MS, mapVoiceToAyuState } from "./AyuState";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -36,7 +37,7 @@ import { AyuHelpSheet } from "./HelpSheet";
 import { Suggestions, useSuggestionChips } from "./Suggestions";
 import { UrgentHelp } from "./UrgentHelp";
 
-type Props = { sttReady: boolean; ttsReady: boolean; onClose: () => void };
+type Props = { sttReady: boolean; ttsReady: boolean; onClose: () => void; initialQuestion?: string };
 
 type Step =
   | { kind: "ready" }
@@ -70,12 +71,13 @@ const noopSubscribe = () => () => {};
 // nothing here writes a record. The parent keys this by session, so a profile
 // switch unmounts it, which stops capture and audio; the session signal aborts
 // any request.
-export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
+export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) {
   const { active, plans, doses, consultations, session: manager, voiceLocale } = useProfiles();
   const session = useSession();
   const t = useT();
   const [step, setStep] = useState<Step>({ kind: "ready" });
-  const [text, setText] = useState("");
+  // An inbox question only fills the box; nothing is asked until the user presses Ask.
+  const [text, setText] = useState(initialQuestion ?? "");
   // Ayu's "which consultation?" waits here, tied to this session and profile.
   const [pending, setPending] = useState<PendingChoice | null>(null);
   const [playing, setPlaying] = useState<{ state: PlayerState; message: string }>({ state: "idle", message: "" });
@@ -492,6 +494,11 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
               </button>
             </span>
           </form>
+          <p>
+            <Link href="/inbox" className="link-button">
+              Add by voice note or file
+            </Link>
+          </p>
           {(step.kind === "thinking" || step.kind === "answered") && (
             <div className="ayu-turn">
               <p className="row-meta">You asked</p>

@@ -11,6 +11,7 @@ import { NoteRepository } from "@/lib/db/notes";
 import { ObservationRepository } from "@/lib/db/observations";
 import { ExportRepository } from "@/lib/db/export";
 import { confirmDeletion, type DeletionPreview, DeletionRepository } from "@/lib/db/deletion";
+import { InboxRepository } from "@/lib/db/inbox";
 import { SymptomRepository } from "@/lib/db/symptoms";
 import { RefillRepository } from "@/lib/db/refills";
 import { SharingRepository } from "@/lib/db/sharing";
@@ -33,6 +34,7 @@ type ProfileState = {
   observations: ObservationRepository | null;
   exporter: ExportRepository | null;
   symptoms: SymptomRepository | null;
+  inbox: InboxRepository | null;
   sharing: SharingRepository | null;
   refills: RefillRepository | null;
   deletion: DeletionRepository | null;
@@ -61,7 +63,7 @@ async function load() {
   const db = await openDb();
   const repo = new ProfileRepository(db);
   const [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
-  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
+  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
@@ -74,6 +76,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [observations, setObservations] = useState<ObservationRepository | null>(null);
   const [exporter, setExporter] = useState<ExportRepository | null>(null);
   const [symptoms, setSymptoms] = useState<SymptomRepository | null>(null);
+  const [inbox, setInbox] = useState<InboxRepository | null>(null);
   const [sharing, setSharing] = useState<SharingRepository | null>(null);
   const [refills, setRefills] = useState<RefillRepository | null>(null);
   const [deletion, setDeletion] = useState<DeletionRepository | null>(null);
@@ -96,6 +99,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         setObservations(r.observations);
         setExporter(r.exporter);
         setSymptoms(r.symptoms);
+        setInbox(r.inbox);
         setSharing(r.sharing);
         setRefills(r.refills);
         setDeletion(r.deletion);
@@ -134,6 +138,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     observations,
     exporter,
     symptoms,
+    inbox,
     sharing,
     refills,
     deletion,

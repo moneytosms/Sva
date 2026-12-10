@@ -149,6 +149,7 @@ describe("profile export", () => {
       snoozes: 0,
       observations: 0,
       symptoms: 0,
+      inbox: 0,
       sharing: 0,
       refills: 0,
     });
