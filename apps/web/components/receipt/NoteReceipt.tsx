@@ -9,6 +9,7 @@ import { buildNote, explainNote, NOTE_KIND_KEYS, type NoteKind, noteBlockers, no
 import { StaleSessionError } from "@/lib/session/session";
 import { speakerLabel } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { StepFlow } from "../ui/Steps";
 import { selectionIn } from "./selection";
 
 type Props = { transcript: TranscriptRevision; retained: boolean; lang: string; hidden?: boolean; onKept?: () => void };
@@ -23,6 +24,7 @@ export function NoteReceipt({ transcript, retained, lang, hidden = false, onKept
   const [hint, setHint] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
 
   const link = () => {
     const e = selectionIn(transcript);
@@ -47,6 +49,7 @@ export function NoteReceipt({ transcript, retained, lang, hidden = false, onKept
       setId(crypto.randomUUID());
       setEvidence(null);
       setKind("");
+      setStep(0);
       onKept?.();
     } catch (e) {
       if (e instanceof StaleSessionError) return;
@@ -65,6 +68,20 @@ export function NoteReceipt({ transcript, retained, lang, hidden = false, onKept
         {t("receipt.note.hint", { safe: t("receipt.note.safe") })}
       </p>
 
+      <StepFlow
+        steps={[t("consultationFlow.note.step1"), t("consultationFlow.note.step2")]}
+        currentIndex={step}
+        onBack={() => setStep(0)}
+        onNext={() => {
+          if (step === 0) setStep(1);
+          else void keep();
+        }}
+        nextLabel={step === 1 ? t("receipt.note.keepNote") : undefined}
+        nextDisabled={step === 0 ? !proposal : !proposal || busy}
+        confirmSummary={<p className="hint">{t("consultationFlow.note.neverChangesPlan")}</p>}
+      >
+      {step === 0 ? (
+        <>
       <div className="form">
         <div className="field">
           <span className="field-label">{t("receipt.note.wordsLabel")}</span>
@@ -98,7 +115,16 @@ export function NoteReceipt({ transcript, retained, lang, hidden = false, onKept
           {hint}
         </p>
       )}
-
+      {problems.length > 0 && (
+        <ul className="problems" aria-live="polite">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+        </>
+      ) : (
+        <>
       {linked && seg && (
         <div className="receipt-card">
           <h3 className="section-heading">{t("receipt.note.label")}</h3>
@@ -113,19 +139,9 @@ export function NoteReceipt({ transcript, retained, lang, hidden = false, onKept
           </blockquote>
         </div>
       )}
-
-      {problems.length > 0 && (
-        <ul className="problems" aria-live="polite">
-          {problems.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
+        </>
       )}
-      <div className="actions">
-        <button type="button" className="button button-primary" disabled={!proposal || busy} onClick={() => void keep()}>
-          {t("receipt.note.keepNote")}
-        </button>
-      </div>
+      </StepFlow>
       {result && (
         <p className="notice" role="status">
           {result}

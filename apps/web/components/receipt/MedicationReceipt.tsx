@@ -1,7 +1,7 @@
 "use client";
 
 import type { Evidence, TranscriptRevision } from "@sva/contracts";
-import { ArrowRight, CalendarDays, Check, ChevronDown, Clock, FileText, PencilLine, Pill, Wand } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, Clock, FileText, PencilLine, Pill, Wand } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { type Checked, ExtractUnavailable, type Suggestion, suggestMedications } from "@/lib/consultation/extract";
 import { ApplyRejected } from "@/lib/db/plans";
@@ -27,6 +27,9 @@ import { speakerLabel } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { AyuAvatar } from "../ayu/AyuAvatar";
 import { IconInput } from "../ui/Sheet";
+import { StepFlow } from "../ui/Steps";
+import { ErrorState } from "../ui/StateView";
+import { canAdvanceReceiptStep, RECEIPT_VERIFY_STEP } from "./receiptSteps";
 import { ReadAloudButton } from "./ReadAloud";
 import { selectionIn } from "./selection";
 
@@ -101,6 +104,9 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const canSuggest = useCapability().extraction;
   const [suggestError, setSuggestError] = useState<string | null>(null);
   const [filled, setFilled] = useState<Suggestion | null>(null);
+  // Guided steps keep all state in this component, so Back never loses a value, quote, method, or check.
+  const [step, setStep] = useState(0);
+  const [saveError, setSaveError] = useState<unknown>(null);
   const edits = useRef(0);
   const reviewedRevision = useRef<number | null>(null);
   const suggestionRequest = useRef<AbortController | null>(null);
@@ -196,6 +202,9 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const problems = proposal ? blockers(transcript, proposal, verification, t) : [t("receipt.med.problemFallback")];
   const ready = !!proposal && !!verification && problems.length === 0;
   const verified = ready || (applied !== null && !correcting);
+  // Steps apply only while a proposal is being reviewed; once saved, every block shows as before.
+  const reviewing = applied === null || correcting;
+  const onStep = (n: number) => !reviewing || step === n;
   const segs = new Map(transcript.segments.map((s) => [s.id, s]));
   const pending = !!found?.suggestions.length && (applied === null || correcting);
   useEffect(() => onPendingChange(transcript.revision, pending), [onPendingChange, transcript.revision, pending]);
@@ -203,6 +212,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   // A correction needs a new method and a new check of every field.
   const startCorrection = () => {
     setCorrecting(true);
+    setStep(0);
     setMethod("");
     setAttested(new Set());
     setResult(null);
@@ -211,6 +221,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const apply = async () => {
     if (!proposal || !verification || !plans || !active) return;
     setBusy(true);
+    setSaveError(null);
     try {
       const prev = correcting ? applied : null;
       const version = prev ? prev + 1 : 1;
@@ -229,7 +240,8 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
       setCorrecting(false);
     } catch (e) {
       if (e instanceof StaleSessionError) return;
-      setResult(e instanceof ApplyRejected ? explain(e.reason, t) : t("receipt.common.couldntSave"));
+      if (e instanceof ApplyRejected) setResult(explain(e.reason, t));
+      else setSaveError(e);
     } finally {
       setBusy(false);
     }
@@ -290,14 +302,30 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
     );
   }
 
-  return (
-    <section className="visit-medicine-detail receipt" aria-labelledby="visit-detail-heading" hidden={hidden}>
-          {suggestError && (
+  const steps = [t("consultationFlow.med.step1"), t("consultationFlow.med.step2"), t("consultationFlow.med.step3")];
+  const confirmStep = steps.length - 1;
+  const addLabel = correcting && applied ? t("receipt.med.saveCorrection", { version: applied + 1 }) : active ? t("receipt.med.addToPlan", { name: active.displayName }) : t("receipt.med.addToThisPlan");
+  const confirmSummary = proposal && (
+    <>
+      {active && <p className="hint">{t("consultationFlow.med.summaryFor", { name: active.displayName })}</p>}
+      <ul className="rows">
+        {MED_FIELDS.map((k) => (
+          <li key={k} className="row">
+            <span className="row-meta">{fieldLabel(k, t)}</span>
+            <span className="row-title">{fieldValue(proposal, k) ?? t("receipt.med.notStated")}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+  const body = (
+    <>
+          {onStep(0) && suggestError && (
             <p className="notice" role="alert">
               {t("receipt.common.selectYourself", { error: suggestError })}
             </p>
           )}
-          {found && (
+          {onStep(0) && found && (
             <div role="status">
               {found.dropped > 0 && (
                 <p className="notice">
@@ -343,7 +371,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
             </div>
           )}
 
-      {(applied === null || correcting) && (
+      {(applied === null || correcting) && onStep(0) && (
         <details className="visit-disclosure visit-edit-fields" open={editingFields}
           onToggle={(event) => setEditingFields(event.currentTarget.open)}>
           <summary className="visit-disclosure-summary">
@@ -458,7 +486,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
           </div>
         </details>
       )}
-      {proposal && (
+      {proposal && onStep(RECEIPT_VERIFY_STEP) && (
         <>
           {applied !== null && !correcting && (
             <div className="applied-banner" role="status">
@@ -555,12 +583,6 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
             </p>
           )}
           <div className="actions">
-            {(applied === null || correcting) && (
-              <button type="button" className="button button-primary button-large" disabled={!ready || busy} onClick={() => void apply()}>
-                <Check size={18} strokeWidth={2} aria-hidden="true" />
-                {correcting && applied ? t("receipt.med.saveCorrection", { version: applied + 1 }) : active ? t("receipt.med.addToPlan", { name: active.displayName }) : t("receipt.med.addToThisPlan")}
-              </button>
-            )}
             {applied !== null && !correcting && (
               <button
                 type="button"
@@ -581,8 +603,32 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
               {result}
             </p>
           )}
+          {saveError !== null && <ErrorState error={saveError} />}
 
       </div>
+    </>
+  );
+
+  return (
+    <section className="visit-medicine-detail receipt" aria-labelledby="visit-detail-heading" hidden={hidden}>
+      {reviewing ? (
+        <StepFlow
+          steps={steps}
+          currentIndex={step}
+          onBack={() => setStep(step - 1)}
+          onNext={() => {
+            if (step < confirmStep) setStep(step + 1);
+            else void apply();
+          }}
+          nextLabel={step === confirmStep ? addLabel : undefined}
+          nextDisabled={step === confirmStep ? !ready || busy : step === RECEIPT_VERIFY_STEP ? !canAdvanceReceiptStep(step, { method, attestedCount: attested.size, requiredCount: MED_FIELDS.length, blockers: problems }) : !proposal}
+          confirmSummary={confirmSummary}
+        >
+          {body}
+        </StepFlow>
+      ) : (
+        body
+      )}
     </section>
   );
 }
