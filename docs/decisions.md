@@ -254,3 +254,10 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - Match rows are never listed per donor to anyone; counts are computed live from rows, so a donor withdrawing shrinks them (the 50 cap is also counted on live rows).
 - `runBloodMatchTick(db, now)` takes the db handle like `runMissedDoseScan`; registered on the scheduler as `blood_match` every 60 s.
 - Responding on an expired, closed or fulfilled request returns `REQUEST_EXPIRED`; an accept that fails the donor's availability or cooldown re-check returns `CONFLICT`.
+
+## SOS mode (#158)
+
+- The machine adds an `openConfirm` event (keyboard path) and a `dropQueued` effect; `clientEventId` is a plain UUID made by the reducer's `newId` argument. `callCancel` is not emitted: there is no cancel after the 5 s window.
+- The SOS screen shows the card rows with `CardView` (not the full `CardScreen` toolbar) so two huge call buttons and one Cancel lead; `#emergency` opens the unchanged `CardScreen` in a sheet.
+- Closing the screen while an alert is queued drops it (honest: the queue is in memory only).
+- Each `Sos` mount owns its own state. The screen is a full-screen portal, so the Ayu panel cannot be closed under it.

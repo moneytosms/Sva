@@ -22,6 +22,7 @@ import {
 import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { askAyu, checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { isUrgent } from "@/lib/plan/urgent";
+import { isSosCommand } from "@/lib/sos/phrases";
 import { prerenderedFor } from "@/lib/voice/phrases";
 import { type PlayerState, SpeechPlayer, VOICE_LABEL, type Voice } from "@/lib/voice/player";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, ConsultationRecorder, type Failure } from "@/lib/voice/recorder";
@@ -36,6 +37,7 @@ import { Tooltip } from "../ui/Tooltip";
 import { AyuCoachMarks } from "./CoachMarks";
 import { AyuHelpSheet } from "./HelpSheet";
 import { Suggestions, useSuggestionChips } from "./Suggestions";
+import { Sos } from "@/components/sos/Sos";
 import { UrgentHelp } from "./UrgentHelp";
 import styles from "./AskAyuEnhancements.module.css";
 
@@ -313,6 +315,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
 
   const run = async (question: string) => {
     if (!active || !plans || !doses) return;
+    // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert.
+    if (isSosCommand(question)) return interrupt();
     const checked = checkQuestion(question);
     const waiting = pending;
     if (checked.ok && waiting && !isUrgent(checked.text)) {
@@ -461,6 +465,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
                 {!showInput && (
                   <Suggestions chips={chips} locale={locale} hidden={capturing} disabled={false} onSelect={(q) => void run(q)} />
                 )}
+                <Sos />
               </div>
             )}
 

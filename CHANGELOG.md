@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- SOS mode: hold 2 s (or confirm step) opens a full-screen card with Call 112 and 108, a 5 s cancel window, optional location on press, offline queue and read-aloud script; alert transport is a stub until #160 (#158).
 - Blood requests: background donor matching in batches of 10 (up to 50) with outbox notification, contact revealed to both sides only after a donor accepts, 24 h expiry and rate limits (#175).
 - `/blood/ask` composer: build a blood request in English, Malayalam or Hindi with a preview, then copy or share it yourself; nothing is stored or sent by Sva (#178).
 - Donor circle API: opt-in with consent, self-reported donation log, one-call withdraw and erase, rate limited and audited (#174).

@@ -1,0 +1,260 @@
+/* SOS (#158). Big targets, high contrast, almost no text: built for a shaking hand at 360 px. */
+
+.holdWrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.sosButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  min-width: 56px;
+  min-height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sva-danger);
+  color: var(--sva-on-primary);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  /* Long press must not select text, open the callout or the context menu. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 10px 22px -10px rgba(176, 58, 62, 0.8);
+}
+
+.sosButton:focus-visible {
+  outline: 3px solid var(--sva-ink);
+  outline-offset: 3px;
+}
+
+.ring {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ringTrack {
+  stroke: var(--sva-hairline);
+}
+
+.ringFill {
+  stroke: var(--sva-ink);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+
+.sosButton[data-holding="true"] .ringFill {
+  opacity: 1;
+  animation: sosHold 2s linear forwards;
+}
+
+@keyframes sosHold {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.counter {
+  display: none;
+  position: absolute;
+  bottom: -26px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--sva-ink);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sosButton[data-holding="true"] .ringFill {
+    animation: none;
+  }
+
+  .counter {
+    display: block;
+  }
+}
+
+.tapHint {
+  display: block;
+  margin: 0;
+  font-weight: 600;
+  color: var(--sva-ink);
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--sva-canvas);
+  color: var(--sva-ink);
+}
+
+.screen > * {
+  flex-shrink: 0;
+}
+
+.screen:focus {
+  outline: none;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--sva-danger);
+}
+
+.status {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.countdown {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--sva-radius-card);
+  background: var(--sva-danger-soft);
+  border: 2px solid var(--sva-danger);
+  text-align: center;
+}
+
+.count {
+  margin: 0;
+  font-size: 4.5rem;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--sva-danger);
+}
+
+.cancel {
+  min-height: 72px;
+  border: 0;
+  border-radius: var(--sva-radius);
+  background: var(--sva-ink);
+  color: var(--sva-on-primary);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cancel:focus-visible {
+  outline: 4px solid var(--sva-danger);
+  outline-offset: 3px;
+}
+
+.calls {
+  display: grid;
+  gap: 12px;
+}
+
+.call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 84px;
+  border-radius: var(--sva-radius-card);
+  color: var(--sva-on-primary);
+  font-size: 1.9rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.call112 {
+  background: var(--sva-danger);
+}
+
+.call108 {
+  background: var(--sva-primary);
+}
+
+.call:focus-visible {
+  outline: 4px solid var(--sva-ink);
+  outline-offset: 3px;
+}
+
+.fixed {
+  margin: 0;
+  font-weight: 600;
+}
+
+.location {
+  display: grid;
+  gap: 6px;
+}
+
+.locationNote {
+  margin: 0;
+  font-weight: 600;
+}
+
+.details {
+  display: grid;
+  gap: 10px;
+}
+
+.details > summary {
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.detailBody {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.caption {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--sva-radius);
+  background: var(--sva-surface);
+  border: 1px solid var(--sva-rule);
+  line-height: 1.5;
+}
+
+.slot {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
