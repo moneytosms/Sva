@@ -20,6 +20,7 @@ import {
 import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { askAyu, checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { isUrgent } from "@/lib/plan/urgent";
+import { prerenderedFor } from "@/lib/voice/phrases";
 import { type PlayerState, SpeechPlayer, VOICE_LABEL, type Voice } from "@/lib/voice/player";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, ConsultationRecorder, type Failure } from "@/lib/voice/recorder";
 import { useProfiles, useSession } from "../ProfileProvider";
@@ -92,6 +93,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
         createUrl: (b) => URL.createObjectURL(b),
         revokeUrl: (u) => URL.revokeObjectURL(u),
         onState: (state, message) => setPlaying({ state, message: message ?? "" }),
+        lookup: prerenderedFor,
         speechHeaders: cloudSpeechHeaders,
         preferDeviceVoice: true,
         onVoice: setVoice,
