@@ -80,6 +80,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 - Android release APK now runs only from Actions > Android > Run workflow on main with a version input; tag pushes no longer trigger it (#186).
+- `/blood` and `/blood/ask`: two big tiles on the hub, one question per screen in the eligibility check with "None of these" lists, tap-button composer with message-bubble preview and Share first; shorter copy in en, ml and hi.
 - Log reading offers only the units each known reading uses (BP as upper/lower boxes, sugar mg/dL or mmol/L, weight kg or lb, pulse bpm, oxygen %), a thermometer slider with a °C/°F switch for temperature, and no duplicate preset when the plan already has that reading.
 
 - Ship only English UI strings in every page; Malayalam and Hindi load on first use (catalogs split into `messages/{en,ml,hi}/`, ADR 0012 amended). First-load JS per route drops by about 400 KB raw.

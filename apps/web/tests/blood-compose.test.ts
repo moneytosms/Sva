@@ -150,11 +150,28 @@ describe("Composer", () => {
 
   it("has exactly the listed fields and no free-text note, price or reward", () => {
     const html = render();
-    expect(html.match(/<select/g)).toHaveLength(5); // language, group, component, units, district
-    expect(html.match(/<input/g)).toHaveLength(5); // hospital, date, time, contact name, contact phone
+    expect(html.match(/<select/g)).toHaveLength(2); // district, message language
+    expect(html.match(/type="radio"/g)).toHaveLength(12); // 8 blood groups, 4 components
+    expect(html.match(/type="text"/g)).toHaveLength(2); // hospital, contact name
+    expect(html.match(/type="date"/g)).toHaveLength(1);
+    expect(html.match(/type="time"/g)).toHaveLength(1);
+    expect(html.match(/type="tel"/g)).toHaveLength(1);
+    expect(html.match(/<input/g)).toHaveLength(17);
     expect(html).not.toContain("<textarea");
     expect(html).not.toMatch(/type="(number|checkbox)"/);
-    expect(html).toContain("This phone number will be visible to everyone you send this message to.");
+  });
+  it("keeps the phone warning and the optional contact fields inside one collapsed section", () => {
+    const html = render();
+    const details = html.match(/<details[\s\S]*?<\/details>/g) ?? [];
+    expect(details).toHaveLength(1);
+    expect(details[0]).not.toContain(" open");
+    expect(details[0]).toContain("Everyone you send this to will see this number.");
+    expect(details[0]).toContain('type="tel"');
+    expect(details[0]).toContain('type="time"');
+    expect(html.match(/Everyone you send this to will see this number\./g)).toHaveLength(1);
+  });
+  it("defaults the message language to the app locale", () => {
+    expect(render()).toMatch(/<option value="en" lang="en" selected/);
   });
   it("preselects nothing and shows no share links before the form is complete", () => {
     const html = render();

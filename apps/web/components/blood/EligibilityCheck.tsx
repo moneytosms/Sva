@@ -26,23 +26,7 @@ import { localDateIn } from "@/lib/plan/dates";
 import { cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { type PlayerState, SpeechPlayer } from "@/lib/voice/player";
 import { useProfiles, useSession } from "../ProfileProvider";
-
-const TQ: Record<TimedId, MessageKey> = {
-  malaria: "blood.tq.malaria",
-  typhoid: "blood.tq.typhoid",
-  dengue: "blood.tq.dengue",
-  tuberculosis: "blood.tq.tuberculosis",
-  "major-surgery": "blood.tq.major-surgery",
-  "minor-surgery": "blood.tq.minor-surgery",
-  transfusion: "blood.tq.transfusion",
-  delivery: "blood.tq.delivery",
-  abortion: "blood.tq.abortion",
-  breastfeeding: "blood.tq.breastfeeding",
-  "vaccine-non-live": "blood.tq.vaccine-non-live",
-  "vaccine-live": "blood.tq.vaccine-live",
-  "vaccine-rabies": "blood.tq.vaccine-rabies",
-  antibiotics: "blood.tq.antibiotics",
-};
+import styles from "./blood.module.css";
 
 const TOPIC: Record<TimedId | PermanentId, MessageKey> = {
   malaria: "blood.topic.malaria",
@@ -128,53 +112,77 @@ function reasonText(r: Reason, t: TFunction, locale: LocaleCode): string {
   return t(REASON[r.ruleId], vars);
 }
 
-export type ResultLines = { heading: string; body: string; reasons: string[]; next: string | null; checks: string; decides: string; all: string[]; spoken: string };
+export type ResultLines = {
+  heading: string;
+  body: string;
+  reasons: string[];
+  next: string | null;
+  decides: string;
+  // Always-visible lines in order. The spoken text is exactly these lines joined.
+  all: string[];
+  spoken: string;
+  // Collapsed under "Sources" and "What the centre checks"; not read aloud.
+  sources: string[];
+  checks: string;
+};
 
-// Every visible line of the result, in order. The spoken text is exactly these lines joined.
 export function resultLines(result: EligibilityResult, t: TFunction, locale: LocaleCode): ResultLines {
   const may = result.outcome === "may_be_eligible";
   const heading = t(may ? "blood.outcome.may" : "blood.outcome.ask");
   const body = t(may ? "blood.outcome.mayBody" : result.reasons.length ? "blood.outcome.askBody" : "blood.incomplete");
-  const reasons = result.reasons.map((r) => {
+  const reasons = result.reasons.map((r) => reasonText(r, t, locale));
+  const sources = result.reasons.flatMap((r) => {
     const rule = RULES.find((x) => x.id === r.ruleId);
-    const cite = rule ? ` ${t("blood.cite", { clause: rule.source.clause })}` : "";
-    return `${reasonText(r, t, locale)}${cite}`;
+    return rule ? [t("blood.cite", { clause: rule.source.clause })] : [];
   });
   const next = result.nextEligibleDate ? t("blood.nextDate", { date: formatDate(result.nextEligibleDate, locale, "UTC") }) : null;
   const checks = t("blood.checks", { list: result.centreChecks.map((c) => t(CHECK[c])).join(", ") });
   const decides = t("blood.centreDecides");
-  const all = [heading, body, ...reasons, ...(next ? [next] : []), checks, decides];
-  return { heading, body, reasons, next, checks, decides, all, spoken: all.join(" ") };
+  const all = [heading, body, ...(next ? [next] : []), ...reasons, decides];
+  return { heading, body, reasons, next, decides, all, spoken: all.join(" "), sources, checks };
 }
 
 export function ResultCard({ result, t, locale, children }: { result: EligibilityResult; t: TFunction; locale: LocaleCode; children?: React.ReactNode }) {
   const l = resultLines(result, t, locale);
   return (
     <div className="blood-result" aria-live="polite">
-      <h3 className="section-heading" tabIndex={-1}>
+      <h3 className={styles.outcome} tabIndex={-1}>
         {l.heading}
       </h3>
       <div className="ayu-caption" lang={locale}>
         <p>{l.body}</p>
+        {l.next && <p className={styles.next}>{l.next}</p>}
         {l.reasons.length > 0 && (
-          <ul>
+          <ul className={styles.reasons}>
             {l.reasons.map((x, i) => (
               <li key={i}>{x}</li>
             ))}
           </ul>
         )}
-        {l.next && <p>{l.next}</p>}
-        <p>{l.checks}</p>
-        <p>
+        <p className={styles.decides}>
           <strong>{l.decides}</strong>
         </p>
       </div>
+      {l.sources.length > 0 && (
+        <details className={styles.more}>
+          <summary>{t("blood.sources")}</summary>
+          {l.sources.map((x, i) => (
+            <p key={i}>{x}</p>
+          ))}
+        </details>
+      )}
+      <details className={styles.more}>
+        <summary>{t("blood.centreChecks")}</summary>
+        <p>{l.checks}</p>
+      </details>
       {children}
     </div>
   );
 }
 
-type TimedForm = { answer: Tri | ""; date: string };
+type GroupId = "illness" | "procedures" | "women" | "longterm";
+// none: "None of these" ticked. unsure: "Not sure" ticked. yes: ticked items with their event date (or "").
+type Group = { none: boolean; unsure: boolean; yes: Record<string, string> };
 type Form = {
   sex: Sex | "";
   age: string;
@@ -183,22 +191,51 @@ type Form = {
   weight: string;
   volume: "" | "350" | "450";
   hb: string;
-  timed: Partial<Record<TimedId, TimedForm>>;
-  permanent: Partial<Record<PermanentId, Tri | "">>;
+  groups: Partial<Record<GroupId, Group>>;
 };
 
-const blank = (): Form => ({ sex: "", age: "", donated: "", lastDonation: "", weight: "", volume: "", hb: "", timed: {}, permanent: {} });
+export const blank = (): Form => ({ sex: "", age: "", donated: "", lastDonation: "", weight: "", volume: "", hb: "", groups: {} });
 
-function toInput(f: Form): EligibilityInput {
+const GROUP_IDS: Record<GroupId, readonly (TimedId | PermanentId)[]> = {
+  illness: ["malaria", "typhoid", "dengue", "tuberculosis"],
+  procedures: ["major-surgery", "minor-surgery", "transfusion", "vaccine-non-live", "vaccine-live", "vaccine-rabies", "antibiotics"],
+  women: ["delivery", "abortion", "breastfeeding"],
+  longterm: PERMANENT_IDS,
+};
+const GROUP_Q: Record<GroupId, MessageKey> = {
+  illness: "blood.g.illness",
+  procedures: "blood.g.procedures",
+  women: "blood.g.women",
+  longterm: "blood.g.longterm",
+};
+
+type ScreenId = "sex" | "age" | "donated" | "lastDonation" | "weight" | "volume" | "hb" | GroupId;
+
+const screensFor = (f: Form): ScreenId[] => [
+  "sex",
+  "age",
+  "donated",
+  ...(f.donated === "yes" ? (["lastDonation"] as const) : []),
+  "weight",
+  "volume",
+  "hb",
+  "illness",
+  "procedures",
+  ...(f.sex === "male" ? [] : (["women"] as const)),
+  "longterm",
+];
+
+export function toInput(f: Form): EligibilityInput {
   const timed: EligibilityInput["timed"] = {};
-  for (const id of TIMED_IDS) {
-    const a = f.timed[id];
-    if (a && a.answer) timed[id] = { answer: a.answer, date: a.date || null };
-  }
   const permanent: EligibilityInput["permanent"] = {};
-  for (const id of PERMANENT_IDS) {
-    const a = f.permanent[id];
-    if (a) permanent[id] = a;
+  for (const gid of screensFor(f)) {
+    const g = f.groups[gid as GroupId];
+    if (!g || !(g.none || g.unsure || Object.keys(g.yes).length)) continue;
+    for (const id of GROUP_IDS[gid as GroupId]) {
+      const answer: Tri = g.none ? "no" : id in g.yes ? "yes" : g.unsure ? "unsure" : "no";
+      if (isPermanent(id)) permanent[id] = answer;
+      else timed[id as TimedId] = { answer, date: answer === "yes" ? g.yes[id] || null : null };
+    }
   }
   const volume: Volume | null = f.volume === "350" ? 350 : f.volume === "450" ? 450 : null;
   return {
@@ -214,36 +251,27 @@ function toInput(f: Form): EligibilityInput {
   };
 }
 
-type StepId = "about" | "body" | "illness" | "procedures" | "women" | "longterm";
-const STEP_TITLE: Record<StepId, MessageKey> = {
-  about: "blood.step.about",
-  body: "blood.step.body",
-  illness: "blood.step.illness",
-  procedures: "blood.step.procedures",
-  women: "blood.step.women",
-  longterm: "blood.step.longterm",
-};
-const STEP_TIMED: Record<"illness" | "procedures" | "women", TimedId[]> = {
-  illness: ["malaria", "typhoid", "dengue", "tuberculosis"],
-  procedures: ["major-surgery", "minor-surgery", "transfusion", "vaccine-non-live", "vaccine-live", "vaccine-rabies", "antibiotics"],
-  women: ["delivery", "abortion", "breastfeeding"],
-};
-
-const stepsFor = (sex: Sex | ""): StepId[] => (sex === "male" ? ["about", "body", "illness", "procedures", "longterm"] : ["about", "body", "illness", "procedures", "women", "longterm"]);
-
-function stepFields(s: StepId): string[] {
-  if (s === "about") return ["sex", "age", "donated", "lastDonation"];
-  if (s === "body") return ["weight", "volume", "hb"];
+function screenFields(s: ScreenId): string[] {
   if (s === "longterm") return PERMANENT_IDS.map((id) => `permanent.${id}`);
-  return STEP_TIMED[s].map((id) => `timed.${id}`);
+  if (s === "illness" || s === "procedures" || s === "women") return GROUP_IDS[s].map((id) => `timed.${id}`);
+  return [s];
 }
 
-function Radios<V extends string>({ name, legend, value, options, onChange }: { name: string; legend: string; value: V | ""; options: [V, string][]; onChange: (v: V) => void }) {
+const QUESTION: Record<Exclude<ScreenId, GroupId>, MessageKey> = {
+  sex: "blood.q.sex",
+  age: "blood.q.age",
+  donated: "blood.q.donated",
+  lastDonation: "blood.q.lastDonation",
+  weight: "blood.q.weight",
+  volume: "blood.q.volume",
+  hb: "blood.q.hb",
+};
+
+function Radios<V extends string>({ name, labelledBy, value, options, onChange }: { name: string; labelledBy: string; value: V | ""; options: [V, string][]; onChange: (v: V) => void }) {
   return (
-    <fieldset className="field">
-      <legend className="field-label">{legend}</legend>
+    <fieldset className={`field ${styles.choices}`} aria-labelledby={labelledBy}>
       {options.map(([v, label]) => (
-        <label key={v} className="choice">
+        <label key={v} className={`choice ${styles.big}`}>
           <input type="radio" name={name} value={v} checked={value === v} onChange={() => onChange(v)} />
           <span>{label}</span>
         </label>
@@ -252,13 +280,14 @@ function Radios<V extends string>({ name, legend, value, options, onChange }: { 
   );
 }
 
-function Text({ label, hint, value, onChange }: { label: string; hint?: string; value: string; onChange: (v: string) => void }) {
+function NumField({ labelledBy, unit, mode, value, onChange }: { labelledBy: string; unit: string; mode: "numeric" | "decimal"; value: string; onChange: (v: string) => void }) {
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      <input className="input" type="text" inputMode="decimal" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
-      {hint && <span className="hint">{hint}</span>}
-    </label>
+    <div className={styles.numRow}>
+      <input className="input" type="text" inputMode={mode} autoComplete="off" aria-labelledby={labelledBy} value={value} onChange={(e) => onChange(e.target.value)} />
+      <span className={styles.unit} aria-hidden="true">
+        {unit}
+      </span>
+    </div>
   );
 }
 
@@ -271,7 +300,7 @@ function DateField({ label, value, max, onChange }: { label: string; value: stri
   );
 }
 
-export function EligibilityCheck() {
+export function EligibilityCheck({ onExit }: { onExit?: () => void }) {
   const { t, locale } = useI18n();
   const { active } = useProfiles();
   const session = useSession();
@@ -281,7 +310,8 @@ export function EligibilityCheck() {
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<EligibilityResult | null>(null);
   const [voice, setVoice] = useState<{ state: PlayerState; message: string }>({ state: "idle", message: "" });
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const moved = useRef(false);
   const [player] = useState(
     () =>
       new SpeechPlayer({
@@ -299,15 +329,20 @@ export function EligibilityCheck() {
   useEffect(() => {
     if (result) root.current?.querySelector<HTMLElement>(".blood-result h3")?.focus();
   }, [result]);
+  // Move focus to the new question so keyboard and screen reader users land on it. Not on first paint.
+  useEffect(() => {
+    if (moved.current) root.current?.querySelector<HTMLElement>("[data-question]")?.focus();
+    moved.current = true;
+  }, [step]);
 
-  const steps = stepsFor(form.sex);
-  const last = steps.length;
-  const id = steps[step] as StepId | undefined;
+  const screens = screensFor(form);
+  const total = screens.length;
+  const id = screens[Math.min(step, total - 1)];
   const issues = checkInput(toInput(form), today);
-  const valid = (s: StepId) => !stepFields(s).some((f) => issues.includes(f));
+  const valid = !screenFields(id).some((f) => issues.includes(f));
   const set = (p: Partial<Form>) => setForm((f) => ({ ...f, ...p }));
-  const setTimed = (k: TimedId, p: Partial<TimedForm>) => setForm((f) => ({ ...f, timed: { ...f.timed, [k]: { answer: "", date: "", ...f.timed[k], ...p } } }));
-  const setPerm = (k: PermanentId, v: Tri) => setForm((f) => ({ ...f, permanent: { ...f.permanent, [k]: v } }));
+  const setGroup = (gid: GroupId, fn: (g: Group) => Group) =>
+    setForm((f) => ({ ...f, groups: { ...f.groups, [gid]: fn(f.groups[gid] ?? { none: false, unsure: false, yes: {} }) } }));
 
   const tri: [Tri, string][] = [
     ["no", t("blood.no")],
@@ -315,36 +350,46 @@ export function EligibilityCheck() {
     ["unsure", t("blood.unsure")],
   ];
 
-  const timedQ = (k: TimedId) => {
-    const a = form.timed[k];
-    const kind = TIMED[k].date;
-    return (
-      <div key={k} className="stack-item">
-        <Radios name={`t-${k}`} legend={t(TQ[k], { period: period(t, k) })} value={a?.answer ?? ""} options={tri} onChange={(v) => setTimed(k, { answer: v })} />
-        {a?.answer === "yes" && kind !== "none" && <DateField label={t(DATE_LABEL[kind])} value={a.date} max={today} onChange={(v) => setTimed(k, { date: v })} />}
-      </div>
-    );
-  };
+  const topicLabel = (k: TimedId | PermanentId) => (isTimed(k) && TIMED[k].n > 0 ? t("blood.within", { topic: t(TOPIC[k]), period: period(t, k) }) : t(TOPIC[k]));
 
-  const reviewRows = (): [string, string][] => {
-    const triLabel = (v: Tri | "" | undefined) => (v === "yes" ? t("blood.yes") : v === "no" ? t("blood.no") : t("blood.unsure"));
-    const rows: [string, string][] = [
-      [t("blood.q.sex"), form.sex ? t(form.sex === "male" ? "blood.sex.male" : form.sex === "female" ? "blood.sex.female" : "blood.sex.unsure") : ""],
-      [t("blood.q.age"), form.age],
-      [t("blood.q.donated"), triLabel(form.donated) + (form.donated === "yes" && form.lastDonation ? `, ${formatDate(form.lastDonation, locale, "UTC")}` : "")],
-      [t("blood.q.weight"), form.weight],
-      [t("blood.q.volume"), form.volume ? t(form.volume === "350" ? "blood.volume.350" : "blood.volume.450") : ""],
-      [t("blood.q.hb"), form.hb.trim() || t("blood.review.notGiven")],
-    ];
-    for (const k of steps.flatMap((s) => (s === "illness" || s === "procedures" || s === "women" ? STEP_TIMED[s] : []))) {
-      const a = form.timed[k];
-      if (a && a.answer && a.answer !== "no") rows.push([t(TQ[k], { period: period(t, k) }), triLabel(a.answer) + (a.answer === "yes" && a.date ? `, ${formatDate(a.date, locale, "UTC")}` : "")]);
-    }
-    for (const k of PERMANENT_IDS) {
-      const a = form.permanent[k];
-      if (a && a !== "no") rows.push([t("blood.pq", { topic: t(TOPIC[k]) }), triLabel(a)]);
-    }
-    return rows;
+  const checklist = (gid: GroupId) => {
+    const g = form.groups[gid];
+    return (
+      <fieldset className={`field ${styles.choices}`} aria-labelledby="blood-q">
+        <label className={`choice ${styles.big}`}>
+          <input type="checkbox" checked={g?.none ?? false} onChange={() => setGroup(gid, (x) => ({ none: !x.none, unsure: false, yes: {} }))} />
+          <span>{t("blood.none")}</span>
+        </label>
+        {GROUP_IDS[gid].map((k) => {
+          const on = !!g && k in g.yes;
+          const kind = isTimed(k) ? TIMED[k].date : "none";
+          return (
+            <div key={k} className="stack-item">
+              <label className={`choice ${styles.big}`}>
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={() =>
+                    setGroup(gid, (x) => {
+                      const yes = { ...x.yes };
+                      if (k in yes) delete yes[k];
+                      else yes[k] = "";
+                      return { none: false, unsure: x.unsure, yes };
+                    })
+                  }
+                />
+                <span>{topicLabel(k)}</span>
+              </label>
+              {on && kind !== "none" && <DateField label={t(DATE_LABEL[kind])} value={g?.yes[k] ?? ""} max={today} onChange={(v) => setGroup(gid, (x) => ({ ...x, yes: { ...x.yes, [k]: v } }))} />}
+            </div>
+          );
+        })}
+        <label className={`choice ${styles.big}`}>
+          <input type="checkbox" checked={g?.unsure ?? false} onChange={() => setGroup(gid, (x) => ({ ...x, none: false, unsure: !x.unsure }))} />
+          <span>{t("blood.unsure")}</span>
+        </label>
+      </fieldset>
+    );
   };
 
   const check = () => setResult(evaluateEligibility(toInput(form), localDateIn(new Date(), tz)));
@@ -387,82 +432,67 @@ export function EligibilityCheck() {
     );
   }
 
-  const reviewing = step >= last;
+  const question = id === "illness" || id === "procedures" || id === "women" || id === "longterm" ? t(GROUP_Q[id]) : t(QUESTION[id]);
+  const lastScreen = step >= total - 1;
   return (
     <section className="card glass" aria-label={t("blood.check.title")} ref={root}>
-      <h2 className="section-heading">{t("blood.check.title")}</h2>
-      <p className="hint">{t("blood.intro")}</p>
-      <p className="hint">{t("blood.check.source")}</p>
-      <p className="row-meta">{t("blood.stepOf", { at: Math.min(step + 1, last + 1), of: last + 1 })}</p>
-      <h3 className="section-heading">{reviewing ? t("blood.step.review") : t(STEP_TITLE[id as StepId])}</h3>
-      <div className="form">
-        {id === "about" && (
-          <>
-            <Radios
-              name="sex"
-              legend={t("blood.q.sex")}
-              value={form.sex}
-              options={[
-                ["male", t("blood.sex.male")],
-                ["female", t("blood.sex.female")],
-                ["unsure", t("blood.sex.unsure")],
-              ]}
-              onChange={(v) => set({ sex: v })}
-            />
-            <p className="hint">{t("blood.q.sexHint")}</p>
-            <Text label={t("blood.q.age")} value={form.age} onChange={(v) => set({ age: v })} />
-            <Radios name="donated" legend={t("blood.q.donated")} value={form.donated} options={tri} onChange={(v) => set({ donated: v })} />
-            {form.donated === "yes" && <DateField label={t("blood.q.lastDonation")} value={form.lastDonation} max={today} onChange={(v) => set({ lastDonation: v })} />}
-          </>
-        )}
-        {id === "body" && (
-          <>
-            <Text label={t("blood.q.weight")} value={form.weight} onChange={(v) => set({ weight: v })} />
-            <Radios
-              name="volume"
-              legend={t("blood.q.volume")}
-              value={form.volume}
-              options={[
-                ["350", t("blood.volume.350")],
-                ["450", t("blood.volume.450")],
-              ]}
-              onChange={(v) => set({ volume: v })}
-            />
-            <Text label={t("blood.q.hb")} hint={t("blood.q.hbHint")} value={form.hb} onChange={(v) => set({ hb: v })} />
-          </>
-        )}
-        {(id === "illness" || id === "procedures" || id === "women") && STEP_TIMED[id].map(timedQ)}
-        {id === "longterm" &&
-          PERMANENT_IDS.map((k) => (
-            <Radios key={k} name={`p-${k}`} legend={t("blood.pq", { topic: t(TOPIC[k]) })} value={form.permanent[k] ?? ""} options={tri} onChange={(v) => setPerm(k, v)} />
-          ))}
-        {reviewing && (
-          <>
-            <dl className="receipt-field">
-              {reviewRows().map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="hint">{t("blood.review.noOthers")}</p>
-          </>
-        )}
+      <div
+        className={styles.progress}
+        role="progressbar"
+        aria-label={t("blood.progress", { at: step + 1, of: total })}
+        aria-valuemin={1}
+        aria-valuemax={total}
+        aria-valuenow={step + 1}
+      >
+        <span style={{ width: `${((step + 1) / total) * 100}%` }} />
       </div>
-      <div className="actions">
-        {step > 0 && (
-          <button type="button" className="button" onClick={() => setStep(step - 1)}>
-            {t("blood.back")}
-          </button>
-        )}
-        {reviewing ? (
+      <h3 className={styles.question} id="blood-q" tabIndex={-1} data-question>
+        {question}
+      </h3>
+      {id === "sex" && (
+        <Radios
+          name="sex"
+          labelledBy="blood-q"
+          value={form.sex}
+          options={[
+            ["male", t("blood.sex.male")],
+            ["female", t("blood.sex.female")],
+            ["unsure", t("blood.sex.unsure")],
+          ]}
+          onChange={(v) => set({ sex: v })}
+        />
+      )}
+      {id === "age" && <NumField labelledBy="blood-q" unit={t("blood.unit.years")} mode="numeric" value={form.age} onChange={(v) => set({ age: v })} />}
+      {id === "donated" && <Radios name="donated" labelledBy="blood-q" value={form.donated} options={tri} onChange={(v) => set({ donated: v })} />}
+      {id === "lastDonation" && (
+        <input className="input" type="date" max={today} aria-labelledby="blood-q" value={form.lastDonation} onChange={(e) => set({ lastDonation: e.target.value })} />
+      )}
+      {id === "weight" && <NumField labelledBy="blood-q" unit={t("blood.unit.kg")} mode="numeric" value={form.weight} onChange={(v) => set({ weight: v })} />}
+      {id === "volume" && (
+        <Radios
+          name="volume"
+          labelledBy="blood-q"
+          value={form.volume}
+          options={[
+            ["350", t("blood.volume.350")],
+            ["450", t("blood.volume.450")],
+          ]}
+          onChange={(v) => set({ volume: v })}
+        />
+      )}
+      {id === "hb" && <NumField labelledBy="blood-q" unit={t("blood.unit.gdl")} mode="decimal" value={form.hb} onChange={(v) => set({ hb: v })} />}
+      {(id === "illness" || id === "procedures" || id === "women" || id === "longterm") && checklist(id)}
+      <div className={styles.nav}>
+        <button type="button" className="button" onClick={() => (step > 0 ? setStep(step - 1) : onExit?.())}>
+          {t("blood.back")}
+        </button>
+        {lastScreen ? (
           <button type="button" className="button button-primary" disabled={issues.length > 0} onClick={check}>
             {t("blood.seeResult")}
           </button>
         ) : (
-          <button type="button" className="button button-primary" disabled={!valid(id as StepId)} onClick={() => setStep(step + 1)}>
-            {step === last - 1 ? t("blood.toReview") : t("blood.next")}
+          <button type="button" className="button button-primary" disabled={!valid} onClick={() => setStep(step + 1)}>
+            {t("blood.next")}
           </button>
         )}
       </div>
