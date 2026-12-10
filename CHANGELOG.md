@@ -7,6 +7,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ### Added
 - `/blood` hub with an on-device blood donor eligibility self-check cited to NSBC 2022 Annexure 4, never-pay notice and official pointers (#172).
 
+- Experience kit on Today, Medicines, Visits, Records and Settings: area "?" help sheets, Today first-run coach marks, "What does this mean?" explainers, shared loading/empty/error/offline states (#144).
 - Today widgets: Readings to take, Medicine left (refill countdown), Family circle, and Renewals (documents now take an optional "Valid until" date); all customizable.
 - Add a sourced Kerala facility directory with on-device filtering and optional distance sorting (#182).
 - Emergency card QR pairs each line with English when the card is in Malayalam or Hindi.

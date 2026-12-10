@@ -4,6 +4,7 @@ import { FolderOpen, Plus } from "lucide-react";
 import Link from "next/link";
 import { AdherenceStrip } from "@/components/AdherenceStrip";
 import { Onboarding } from "@/components/Onboarding";
+import { AreaHelp } from "@/components/ux/AreaHelp";
 import { PageHeader } from "@/components/shell/AppShell";
 import { RefillNudge } from "@/components/RefillNudge";
 import { TodayMedications } from "@/components/TodayMedications";
@@ -22,6 +23,7 @@ export function MedicinesView() {
           <FolderOpen size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("documents.title")}
         </Link>
+        <AreaHelp area="medicines" />
       </PageHeader>
       <Onboarding>
         <div className="split">

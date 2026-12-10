@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { OfflineState } from "@/components/ui/StateView";
 import { useT } from "@/lib/i18n/context";
 import { isNative } from "@/lib/platform/runtime";
 
@@ -33,7 +34,12 @@ export function OfflineShellStatus() {
   }, []);
 
   if (status === "offline") {
-    return <p role="status" className="hint">{t("settings.offline.noNetwork")}</p>;
+    return (
+      <>
+        <OfflineState works={[t("shell.nav.today"), t("shell.nav.medicines"), t("shell.nav.visits"), t("shell.nav.history")]} />
+        <p className="hint">{t("settings.offline.noNetwork")}</p>
+      </>
+    );
   }
   if (!isNative() && process.env.NODE_ENV === "production" && (status === "unsupported" || registrationFailed)) {
     return <p role="status" className="hint">{t("settings.offline.prepareFailed")}</p>;

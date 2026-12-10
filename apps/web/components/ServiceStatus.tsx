@@ -2,6 +2,7 @@
 
 import { RefreshCw } from "lucide-react";
 import { type HealthT, summary } from "@/lib/status/capability";
+import { MeaningExplainer } from "@/components/ui/HelpSheet";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useCapability } from "@/lib/status/useCapability";
@@ -61,6 +62,9 @@ export function ServiceStatus() {
             })}
           </ul>
         )}
+        <MeaningExplainer>
+          <p className="hint">{t("uxPages.meaning.processing")}</p>
+        </MeaningExplainer>
         {cap.state !== "checking" && cap.state !== "ready" && (
           <div className="actions">
             <button type="button" className="button button-glass" onClick={cap.recheck}>
