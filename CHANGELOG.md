@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- `/admin` console and `/api/v1/admin/*` (admin only, 404 for others): service health, outbox counts, feature flags with audit, tester invite email, accounts and audit metadata; never health data (#162).
 - SOS mode: hold 2 s (or confirm step) opens a full-screen card with Call 112 and 108, a 5 s cancel window, optional location on press, offline queue and read-aloud script; alert transport is a stub until #160 (#158).
 - `/blood/donor`: step-by-step donor opt-in with consent, self-reported donation log, thank-you badges and downloadable card, one-tap withdraw and erase (#176).
 - Guided first run: Ayu welcome, language, who it is for, microphone explainer and a try-Ayu question; skippable, replayable from Settings (#142).

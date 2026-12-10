@@ -1,0 +1,38 @@
+{
+  "schema": "AdminInviteRequest",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid example",
+      "data": {
+        "email": "tester@example.test",
+        "locale": "en-IN"
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "email": "tester@example.test",
+        "locale": "en-IN",
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "invalid email",
+      "data": {
+        "email": "not-an-email",
+        "locale": "en-IN"
+      }
+    },
+    {
+      "valid": false,
+      "why": "unsupported locale",
+      "data": {
+        "email": "tester@example.test",
+        "locale": "fr-FR"
+      }
+    }
+  ]
+}

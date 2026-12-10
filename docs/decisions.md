@@ -267,3 +267,12 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - The thank-you card uses the first word of the account name when the account has one, else no name line. It is an SVG data URL image, converted to PNG on a canvas on download; Malayalam and Hindi in the PNG use system fonts because page fonts are not available inside an SVG image.
 - No edit screen yet: changing details means withdrawing and joining again (PUT needs fresh consent each time).
 - Badges show only earned ones; nothing is shown for 0 donations.
+
+## 2026-12-11: Admin console (#162)
+
+- Lead widened ownership: admin contracts (invite, health, flags list, optional outbox `channels`), `Mailer.sendInvite`, `AppDeps.mailer` and `AppDeps.admin`.
+- An invite is only an email with a sign-in link to `APP_ORIGIN` plus an `admin.invite` audit row (meta: locale). No allowlist, no token, no db row. ml/hi invite copy needs native review.
+- Invalid invite email returns 400 `INVALID_INPUT` (the server has no 422 validation code).
+- `GET /admin/flags` seeds missing default flags first (idempotent); unknown keys return 404. Push and Telegram report "not set up" until the server has env for them.
+- Accounts hide erased users and count only unrevoked push subscriptions. Audit rows that fail the contract have their ids blanked rather than failing the page.
+- Signed-out and non-admin visitors see a plain "Page not found" page title with no admin heading; no admin section mounts, so no admin call is made.
