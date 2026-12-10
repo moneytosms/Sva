@@ -66,6 +66,11 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Visit preparation, appointments and the emergency card translated (#136).
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
 
+### Fixed
+
+- Update the Caddy edge check to expect the CSP token required by local Silero VAD.
+- Publish runtime images with tags and revision metadata derived from the tested commit, including detached checkouts (#204).
+
 ## [1.0.0-hackathon] - 2026-12-01
 
 Hackathon build for Scaler x Wispr Flow "India Runs on Voice", extended through 2026-12-09.

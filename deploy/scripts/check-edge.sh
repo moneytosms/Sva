@@ -94,7 +94,7 @@ host=localhost
 start_edge "$host"
 
 request 200 /
-expected_csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+expected_csp="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 tr -d '\r' < headers | grep -Fxi "Content-Security-Policy: $expected_csp" >/dev/null || fail "CSP changed"
 expect_header X-Content-Type-Options nosniff
 expect_header Referrer-Policy no-referrer
