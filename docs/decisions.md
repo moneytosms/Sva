@@ -232,3 +232,5 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - The read-aloud fallback note ("<language> voice is not available here. Reading in English.") is shown in the user's language.
 - Sample names Meera and Arjun stay in Latin script in every language.
 - Left in English on purpose: Ayu's `SUPPORTED` example questions (they must match the English rule matcher), capability summary text in `lib/status/capability.ts`, and page metadata titles.
+
+- 2026-12-11: The blood request message carries no hospital address, patient name or diagnosis, only group, component, units, hospital name, district, need-by time and an optional user-chosen contact. It may be forwarded widely, so it holds the minimum a donor needs. The Telegram share link passes the Pol-Blood page as the required `url` and the message as `text` (#178).
