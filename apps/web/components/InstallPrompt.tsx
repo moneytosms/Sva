@@ -89,9 +89,6 @@ export function StoragePersistenceCheck() {
       <h2 id="storage-heading" className="section-heading">
         Device storage protection
       </h2>
-      <p className="hint">
-        Asks the browser to keep the records saved in Sva (persistent storage). It is not a guarantee. Export a JSON backup in Settings from time to time.
-      </p>
       <div className="actions">
         <button type="button" className="button" disabled={busy} onClick={check}>
           {busy ? "Checking storage protection" : "Check device storage protection"}

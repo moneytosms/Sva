@@ -54,7 +54,6 @@ export function TodayMeasurements() {
             <span className="row-meta">
               {[t(FREQ_KEY[m.frequency]), m.timing].filter(Boolean).join(" · ")}
             </span>
-            <span className="row-meta">{t("today.measure.noUnit")}</span>
             <div style={{ gridColumn: "1 / -1", marginTop: 6 }}>
               <button
                 type="button"

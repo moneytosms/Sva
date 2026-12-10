@@ -6,6 +6,7 @@ import { returnFocus } from "@/lib/a11y/focusReturn";
 import type { CareLink } from "@/lib/account/circle";
 import { useLocale, useT } from "@/lib/i18n/context";
 import { formatDate } from "@/lib/i18n/t";
+import styles from "./Circle.module.css";
 import { ScopeToggles, SCOPE_KEY } from "./ScopeToggles";
 
 type Props = {
@@ -44,7 +45,7 @@ export function LinkList({ links, timezone, busy, onSave, onRemove }: Props) {
       {active.length === 0 ? (
         <p className="empty">{t("circle.links.empty")}</p>
       ) : (
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
+        <ul className={styles.people}>
           {active.map((l) => {
             const name = l.granteeName ?? t("circle.links.unnamed");
             const isEditing = editing?.linkId === l.id;
@@ -144,9 +145,9 @@ export function LinkList({ links, timezone, busy, onSave, onRemove }: Props) {
       {removed.length > 0 && (
         <>
           <h3 className="section-heading">{t("circle.links.removed")}</h3>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+          <ul className={styles.removedList}>
             {removed.map((l) => (
-              <li key={l.id} className="hint" style={{ opacity: 0.7 }}>
+              <li key={l.id} className="hint">
                 {l.granteeName ?? t("circle.links.unnamed")}: {t("circle.links.removed")}
               </li>
             ))}

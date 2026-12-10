@@ -8,8 +8,7 @@ import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import type { MedicationPlan } from "@/lib/db/plans";
 import type { Profile } from "@/lib/db/profiles";
 import { cardRows } from "@/lib/emergency/card";
-import { useT } from "@/lib/i18n/context";
-import { createT } from "@/lib/i18n/t";
+import { useT, useTFor } from "@/lib/i18n/context";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
 import { CardEditor } from "./emergency/CardEditor";
 import { CardView } from "./emergency/CardView";
@@ -145,7 +144,7 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
 
   const saved = profile.emergencyCard;
   const cardLocale = saved?.cardLocale ?? profile.locale;
-  const cardT = useMemo(() => createT(cardLocale), [cardLocale]);
+  const cardT = useTFor(cardLocale);
   const rows = useMemo(
     () => (saved ? cardRows(saved, { profile, medicines, now: new Date(), t: cardT }) : []),
     [saved, profile, medicines, cardT],
@@ -163,7 +162,6 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
           cardLocale={cardLocale}
           title={cardT("visit.emergency.heading")}
           subtitle={cardT("visit.emergency.medicalId")}
-          profileName={saved.showName ? profile.displayName : undefined}
         />
       ) : (
         <div className={styles.emptyCard}>

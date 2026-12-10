@@ -14,7 +14,6 @@ import { localTimeIn, occurrenceId, slotsFor } from "./occurrences";
 // no advice, no interpretation, no scores. Verified instructions and patient
 // reports are kept in separate sections so one is never mistaken for the other.
 
-export const SUMMARY_NOTICE = "Demo prototype. Fictional records only.";
 export const NONE = "None recorded in this period.";
 export const DEFAULT_DAYS = 30;
 
@@ -293,7 +292,7 @@ export function buildSummary(rows: SummaryRows, { from, to, timeZone: tz, genera
 // Plain text keeps the file self-contained and readable anywhere, and user text
 // (symptoms, notes) can never become markup.
 export function summaryText(s: Summary): string {
-  const out = ["Sva pre-visit summary", SUMMARY_NOTICE, "", `Profile: ${s.profileName}`, `Period: ${s.rangeLabel}`, s.generatedLabel];
+  const out = ["Sva pre-visit summary", "", `Profile: ${s.profileName}`, `Period: ${s.rangeLabel}`, s.generatedLabel];
   for (const sec of s.sections) {
     out.push("", sec.heading.toUpperCase(), sec.intro);
     for (const g of sec.groups) {

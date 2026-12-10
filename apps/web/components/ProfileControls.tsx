@@ -1,7 +1,6 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { DeleteAndReset } from "./DeleteData";
 import { useProfiles } from "./ProfileProvider";
 
 const initials = (name: string) =>
@@ -29,7 +28,7 @@ export function ProfileSection() {
       {status === "ready" && profiles.length === 0 && (
         <div className="actions">
           <button type="button" className="button button-primary" onClick={() => void openDemo()}>
-            Open sample profiles
+            Load Meera and Arjun
           </button>
         </div>
       )}
@@ -46,7 +45,7 @@ export function ProfileSection() {
                   <span className="profile-option-text">
                     <span className="row-title">{p.displayName}</span>
                     <span className="row-meta">
-                      {p.relation} · Sample profile
+                      {p.relation}
                     </span>
                   </span>
                   {on && <Check size={18} strokeWidth={2} aria-hidden="true" className="profile-check" />}
@@ -56,17 +55,11 @@ export function ProfileSection() {
           })}
         </ul>
       )}
-      {active && (
-        <p className="hint">
-          Time zone {active.timezone}. Saved on this device, not encrypted.
-        </p>
-      )}
       {error && (
         <p className="notice" role="alert">
           {error}
         </p>
       )}
-      <DeleteAndReset />
     </section>
   );
 }

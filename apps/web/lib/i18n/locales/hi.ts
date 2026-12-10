@@ -1,0 +1,32 @@
+// One import per feature catalog, as in lib/i18n/all.ts; tests/i18n.test.ts checks nothing is missed.
+import type { MessageKey } from "../messages";
+import type { FeatureCatalog } from "../types";
+import { hi as shellHi } from "../messages/hi/shell";
+import { hi as languageHi } from "../messages/hi/language";
+import { hi as accountHi } from "../messages/hi/account";
+import { hi as consultationHi } from "../messages/hi/consultation";
+import { hi as receiptHi } from "../messages/hi/receipt";
+import { hi as todayHi } from "../messages/hi/today";
+import { hi as visitHi } from "../messages/hi/visit";
+import { hi as readingsHi } from "../messages/hi/readings";
+import { hi as adherenceHi } from "../messages/hi/adherence";
+import { hi as uxHi } from "../messages/hi/ux";
+import { hi as circleHi } from "../messages/hi/circle";
+import { hi as sharingHi } from "../messages/hi/sharing";
+import { hi as circleViewHi } from "../messages/hi/circleView";
+import { hi as consultationFlowHi } from "../messages/hi/consultation-flow";
+import { hi as dosesNudgeHi } from "../messages/hi/dosesNudge";
+import { hi as voiceHi } from "../messages/hi/voice";
+import { hi as ayuHelpHi } from "../messages/hi/ayu-help";
+import { hi as refillsHi } from "../messages/hi/refills";
+import { hi as cloudSpeechHi } from "../messages/hi/cloudSpeech";
+import { hi as remindersHi } from "../messages/hi/reminders";
+import { hi as inboxHi } from "../messages/hi/inbox";
+import { hi as documentsHi } from "../messages/hi/documents";
+import { hi as billsHi } from "../messages/hi/bills";
+import { hi as docProposalsHi } from "../messages/hi/docProposals";
+import { hi as ocrHi } from "../messages/hi/ocr";
+import { hi as ocrExternalHi } from "../messages/hi/ocrExternal";
+import { hi as checklistsHi } from "../messages/hi/checklists";
+
+export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi);

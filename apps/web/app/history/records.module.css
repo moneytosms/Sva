@@ -1,0 +1,90 @@
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.item {
+  display: flex;
+}
+
+.tile {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 132px;
+  padding: 14px;
+  color: var(--sva-ink);
+  text-decoration: none;
+  transition: transform 0.16s var(--sva-ease);
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: var(--sva-primary-soft);
+  color: var(--sva-primary);
+}
+
+.title {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.meta {
+  color: var(--sva-muted);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.count {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sva-primary);
+}
+
+/* Calm but findable: tinted warm surface and a solid icon, no alarm red. */
+.emergency {
+  background: var(--sva-warning-soft);
+  box-shadow: 0 0 0 1px var(--sva-hairline);
+}
+
+.emergency .icon {
+  background: var(--sva-warning);
+  color: var(--sva-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+
+  .tile:hover {
+    transform: none;
+  }
+}

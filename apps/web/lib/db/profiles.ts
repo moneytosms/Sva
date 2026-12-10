@@ -42,8 +42,8 @@ export type NewProfile = z.infer<typeof NewProfile>;
 
 // Fixed ids keep the explicit demo seed idempotent across double clicks and reloads.
 export const DEMO_PROFILES: readonly (NewProfile & { id: string })[] = [
-  { id: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c01", displayName: "Meera", relation: "Mother (fictional)", locale: "ml-IN", timezone: DEFAULT_TIMEZONE },
-  { id: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02", displayName: "Arjun", relation: "Self (fictional)", locale: "en-IN", timezone: DEFAULT_TIMEZONE },
+  { id: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c01", displayName: "Meera", relation: "Mother", locale: "ml-IN", timezone: DEFAULT_TIMEZONE },
+  { id: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02", displayName: "Arjun", relation: "Self", locale: "en-IN", timezone: DEFAULT_TIMEZONE },
 ];
 
 export class ProfileNotFound extends Error {

@@ -217,3 +217,7 @@ Review of #129 found that routing Ayu's playback element into a suspended `Audio
 Only the active profile's doses are scheduled, one notification per occurrence. Taken and Snooze open a confirm sheet instead of writing directly, which keeps preview then confirm and drops a confirm that arrives after a profile switch. When exact alarms are denied, reminders are scheduled inexact with a visible warning, so there is no settings prompt loop. Notification permission is requested at the first sync that has reminders to schedule. The manifest is unchanged because the plugin's own manifest declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` and the boot receiver; the merged manifest still needs a Gradle check.
 
 - 2026-12-11: Cited checklist details remain in English for 1.0; interface controls are localized. Translations of source-derived statements need separate review.
+
+- 2026-12-11: The lead removed every "sample data", "fictional" and "synthetic" label from the UI and the demo seed while keeping the seeded Meera and Arjun records. This is an explicit lead override of the AGENTS.md section 5 rule "Never present fixture or mock output as real" for the demo profiles only; restore a label before any public or clinical use.
+- 2026-12-11: The Today layout (widget order, visibility, column) is one device-level preference in the IndexedDB `meta` store (`todayLayout`), not per profile and not in localStorage (the privacy gate forbids it). A reset deletes it with the rest of `meta`; deletion counts ignore it like coach dismissals.
+

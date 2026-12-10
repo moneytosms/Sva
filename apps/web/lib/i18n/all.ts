@@ -1,0 +1,39 @@
+import type { MessageKey } from "./messages";
+import { shell } from "./messages/shell";
+import { language } from "./messages/language";
+import { account } from "./messages/account";
+import { consultation } from "./messages/consultation";
+import { receipt } from "./messages/receipt";
+import { today } from "./messages/today";
+import { visit } from "./messages/visit";
+import { readings } from "./messages/readings";
+import { adherence } from "./messages/adherence";
+import { ux } from "./messages/ux";
+import { circle } from "./messages/circle";
+import { sharing } from "./messages/sharing";
+import { circleView } from "./messages/circleView";
+import { consultationFlow } from "./messages/consultation-flow";
+import { dosesNudge } from "./messages/dosesNudge";
+import { voice } from "./messages/voice";
+import { ayuHelp } from "./messages/ayu-help";
+import { refills } from "./messages/refills";
+import { cloudSpeech } from "./messages/cloudSpeech";
+import { reminders } from "./messages/reminders";
+import { inbox } from "./messages/inbox";
+import { documents } from "./messages/documents";
+import { bills } from "./messages/bills";
+import { docProposals } from "./messages/docProposals";
+import { ocr } from "./messages/ocr";
+import { ocrExternal } from "./messages/ocrExternal";
+import { checklists } from "./messages/checklists";
+import type { FeatureCatalog } from "./types";
+
+const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists] as const;
+
+// Every locale at once, for tests and tooling. Client code must not import this: it would put
+// ml and hi back into the shell bundle (see locales.ts).
+export const MESSAGES: FeatureCatalog<MessageKey> = {
+  en: Object.assign({}, ...CATALOGS.map((c) => c.en)),
+  ml: Object.assign({}, ...CATALOGS.map((c) => c.ml)),
+  hi: Object.assign({}, ...CATALOGS.map((c) => c.hi)),
+};

@@ -1,13 +1,14 @@
 "use client";
 
 import { Mic } from "lucide-react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { LANGUAGES } from "@/components/settings/LanguageSection";
 import type { MedicationPlan } from "@/lib/db/plans";
+import { cardRows } from "@/lib/emergency/card";
 import type { LocaleCode, Profile } from "@/lib/db/profiles";
-import { useT } from "@/lib/i18n/context";
+import { useT, useTFor } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { fmtQty } from "@/lib/plan/format";
 import {
@@ -16,6 +17,7 @@ import {
   type CardShow,
   type EmergencyCardDetails,
 } from "@/lib/plan/visitPreparation";
+import { CardView } from "./CardView";
 import { EmergencyDictation } from "./EmergencyDictation";
 import styles from "./EmergencyOverhaul.module.css";
 
@@ -26,7 +28,8 @@ type DictationKey =
   | `contact:${number}:name`
   | `contact:${number}:phone`;
 
-const medLabel = (plan: MedicationPlan) => [plan.nameRaw, fmtQty(plan.strength)].filter(Boolean).join(" ");
+const medLabel = (plan: MedicationPlan) =>
+  [plan.nameRaw, fmtQty(plan.strength)].filter(Boolean).join(" ");
 
 function ShowSwitch({
   checked,
@@ -41,7 +44,9 @@ function ShowSwitch({
 }) {
   const t = useT();
   return (
-    <label className={compact ? `switch-row ${styles.inlineSwitch}` : "switch-row"}>
+    <label
+      className={compact ? `switch-row ${styles.inlineSwitch}` : "switch-row"}
+    >
       <span>{t("visit.emergency.showOnCard")}</span>
       <input
         type="checkbox"
@@ -87,22 +92,31 @@ export function CardEditor({
     };
   });
   const [birthYearText, setBirthYearText] = useState<string>(() =>
-    profile.emergencyCard?.birthYear !== undefined ? String(profile.emergencyCard.birthYear) : "",
+    profile.emergencyCard?.birthYear !== undefined
+      ? String(profile.emergencyCard.birthYear)
+      : "",
   );
   const [dictationKey, setDictationKey] = useState<DictationKey | null>(null);
   const dictationWrapRef = useRef<HTMLDivElement>(null);
   const [recording, setRecording] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<MessageKey | "">("");
+  const [step, setStep] = useState(0);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const isShown = (key: keyof CardShow) => draft.show?.[key] !== false;
   const setShown = (key: keyof CardShow, value: boolean) =>
-    setDraft((current) => ({ ...current, show: { ...current.show, [key]: value } }));
+    setDraft((current) => ({
+      ...current,
+      show: { ...current.show, [key]: value },
+    }));
 
   const updateContact = (index: number, patch: Partial<CardContact>) => {
     setDraft((current) => ({
       ...current,
-      contacts: current.contacts.map((contact, idx) => (idx === index ? { ...contact, ...patch } : contact)),
+      contacts: current.contacts.map((contact, idx) =>
+        idx === index ? { ...contact, ...patch } : contact,
+      ),
     }));
   };
 
@@ -110,7 +124,13 @@ export function CardEditor({
     setDraft((current) =>
       current.contacts.length >= 4
         ? current
-        : { ...current, contacts: [...current.contacts, { name: "", phone: "", relation: "" }] },
+        : {
+            ...current,
+            contacts: [
+              ...current.contacts,
+              { name: "", phone: "", relation: "" },
+            ],
+          },
     );
   };
 
@@ -128,10 +148,16 @@ export function CardEditor({
       return;
     }
     flushSync(() => setDictationKey(key));
-    dictationWrapRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
+    dictationWrapRef.current
+      ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
+      ?.click();
   };
 
-  const renderInlineDictation = (key: DictationKey, max: number, onApply: (text: string) => void) => {
+  const renderInlineDictation = (
+    key: DictationKey,
+    max: number,
+    onApply: (text: string) => void,
+  ) => {
     if (dictationKey !== key) return null;
     return (
       <div ref={dictationWrapRef} className={styles.inlineDictation}>
@@ -168,6 +194,70 @@ export function CardEditor({
     </button>
   );
 
+  // Preview shows the unsaved draft so each edit is visible without leaving the form.
+  const cardLocale = draft.cardLocale ?? profile.locale;
+  const cardT = useTFor(cardLocale);
+  const previewYear = /^\d{4}$/.test(birthYearText.trim())
+    ? Number(birthYearText.trim())
+    : undefined;
+  const previewRows = useMemo(
+    () =>
+      cardRows(
+        { ...draft, birthYear: previewYear },
+        { profile, medicines, now: new Date(), t: cardT },
+      ),
+    [draft, previewYear, profile, medicines, cardT],
+  );
+
+  const showControl = (key: keyof CardShow, label: string) => (
+    <ShowSwitch
+      compact
+      checked={isShown(key)}
+      label={t("visit.emergency.showFieldOnCard", { label })}
+      onChange={(checked) => setShown(key, checked)}
+    />
+  );
+
+  const textField = (
+    key: "bloodGroup" | "allergies" | "conditions",
+    id: string,
+    label: string,
+    max: number,
+  ) => (
+    <div className="field">
+      <div className={styles.fieldHead}>
+        <label className="field-label" htmlFor={id}>
+          {label}
+        </label>
+        <div className={styles.fieldHeadControls}>
+          {micButton(key, label)}
+          {showControl(key, label)}
+        </div>
+      </div>
+      <input
+        id={id}
+        className="input"
+        type="text"
+        disabled={recording}
+        maxLength={max}
+        value={draft[key]}
+        onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+      />
+      {renderInlineDictation(key, max, (text) =>
+        setDraft((current) => ({ ...current, [key]: text })),
+      )}
+    </div>
+  );
+
+  const steps = [
+    { id: "identity", label: t("visit.emergency.step.identity") },
+    { id: "health", label: t("visit.emergency.step.health") },
+    { id: "people", label: t("visit.emergency.step.people") },
+    { id: "medicines", label: t("visit.emergency.step.medicines") },
+  ] as const;
+  const last = steps.length - 1;
+  const busy = recording || saving;
+
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (saving || recording) return;
@@ -177,11 +267,13 @@ export function CardEditor({
     if (trimmedYear !== "") {
       if (!/^\d{4}$/.test(trimmedYear)) {
         setError("visit.emergency.invalidBirthYear");
+        setStep(0);
         return;
       }
       const year = Number(trimmedYear);
       if (year < 1900 || year > currentYear) {
         setError("visit.emergency.invalidBirthYear");
+        setStep(0);
         return;
       }
       parsedYear = year;
@@ -214,337 +306,411 @@ export function CardEditor({
   };
 
   return (
-    <form className={styles.editorForm} onSubmit={save}>
-      <div className={styles.editorGrid}>
-        <div className={styles.topSwitchCard}>
-          <label className="switch-row">
-            <span>{t("visit.emergency.showName", { name: profile.displayName })}</span>
-            <input
-              type="checkbox"
-              role="switch"
-              className="switch"
-              checked={draft.showName}
-              onChange={(event) => setDraft({ ...draft, showName: event.target.checked })}
-            />
-          </label>
-        </div>
-
-        <div className="field emergency-editor-group">
-          <label className="field-label" htmlFor="emergency-card-locale">
-            {t("visit.emergency.cardLanguage")}
-          </label>
-          <select
-            id="emergency-card-locale"
-            className="select"
-            disabled={recording || saving}
-            value={draft.cardLocale ?? profile.locale}
-            onChange={(event) => setDraft({ ...draft, cardLocale: event.target.value as LocaleCode })}
+    <form className={styles.editorWrap} onSubmit={save} noValidate>
+      <div className={styles.editorShell}>
+        <div className={styles.editorForm}>
+          <nav
+            className={styles.stepNav}
+            aria-label={t("visit.emergency.stepsAria")}
           >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code} lang={l.lang}>
-                {l.label}
-              </option>
+            {steps.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className={styles.stepTab}
+                aria-current={index === step ? "step" : undefined}
+                disabled={busy}
+                onClick={() => setStep(index)}
+              >
+                <span className={styles.stepNum} aria-hidden="true">
+                  {index + 1}
+                </span>
+                {item.label}
+              </button>
             ))}
-          </select>
-        </div>
+          </nav>
+          <p className="row-meta" role="status">
+            {t("visit.emergency.stepOf", { at: step + 1, of: steps.length })}:{" "}
+            {steps[step].label}
+          </p>
 
-        <div className="field emergency-editor-group">
-          <div className={styles.fieldHead}>
-            <label className="field-label" htmlFor="emergency-birthYear">
-              {t("visit.emergency.field.birthYear")}
-            </label>
-            <div className={styles.fieldHeadControls}>
-              <ShowSwitch
-                compact
-                checked={isShown("age")}
-                label={t("visit.emergency.showFieldOnCard", { label: t("visit.emergency.field.age") })}
-                onChange={(checked) => setShown("age", checked)}
-              />
-            </div>
-          </div>
-          <input
-            id="emergency-birthYear"
-            className="input"
-            type="number"
-            inputMode="numeric"
-            min={1900}
-            max={currentYear}
-            disabled={recording}
-            value={birthYearText}
-            onChange={(event) => setBirthYearText(event.target.value)}
-          />
-          <p className="hint">{t("visit.emergency.birthYearHint")}</p>
-        </div>
-
-        <div className="field emergency-editor-group">
-          <div className={styles.fieldHead}>
-            <label className="field-label" htmlFor="emergency-bloodGroup">
-              {t("visit.emergency.field.bloodGroup")}
-            </label>
-            <div className={styles.fieldHeadControls}>
-              {micButton("bloodGroup", t("visit.emergency.field.bloodGroup"))}
-              <ShowSwitch
-                compact
-                checked={isShown("bloodGroup")}
-                label={t("visit.emergency.showFieldOnCard", { label: t("visit.emergency.field.bloodGroup") })}
-                onChange={(checked) => setShown("bloodGroup", checked)}
-              />
-            </div>
-          </div>
-          <input
-            id="emergency-bloodGroup"
-            className="input"
-            type="text"
-            disabled={recording}
-            maxLength={20}
-            value={draft.bloodGroup}
-            onChange={(event) => setDraft({ ...draft, bloodGroup: event.target.value })}
-          />
-          {renderInlineDictation("bloodGroup", 20, (text) => setDraft((current) => ({ ...current, bloodGroup: text })))}
-        </div>
-
-        <div className="field emergency-editor-group">
-          <div className={styles.fieldHead}>
-            <label className="field-label" htmlFor="emergency-allergies">
-              {t("visit.emergency.field.allergies")}
-            </label>
-            <div className={styles.fieldHeadControls}>
-              {micButton("allergies", t("visit.emergency.field.allergies"))}
-              <ShowSwitch
-                compact
-                checked={isShown("allergies")}
-                label={t("visit.emergency.showFieldOnCard", { label: t("visit.emergency.field.allergies") })}
-                onChange={(checked) => setShown("allergies", checked)}
-              />
-            </div>
-          </div>
-          <input
-            id="emergency-allergies"
-            className="input"
-            type="text"
-            disabled={recording}
-            maxLength={160}
-            value={draft.allergies}
-            onChange={(event) => setDraft({ ...draft, allergies: event.target.value })}
-          />
-          {renderInlineDictation("allergies", 160, (text) => setDraft((current) => ({ ...current, allergies: text })))}
-        </div>
-
-        <div className="field emergency-editor-group">
-          <div className={styles.fieldHead}>
-            <label className="field-label" htmlFor="emergency-conditions">
-              {t("visit.emergency.field.conditions")}
-            </label>
-            <div className={styles.fieldHeadControls}>
-              {micButton("conditions", t("visit.emergency.field.conditions"))}
-              <ShowSwitch
-                compact
-                checked={isShown("conditions")}
-                label={t("visit.emergency.showFieldOnCard", { label: t("visit.emergency.field.conditions") })}
-                onChange={(checked) => setShown("conditions", checked)}
-              />
-            </div>
-          </div>
-          <input
-            id="emergency-conditions"
-            className="input"
-            type="text"
-            disabled={recording}
-            maxLength={160}
-            value={draft.conditions}
-            onChange={(event) => setDraft({ ...draft, conditions: event.target.value })}
-          />
-          {renderInlineDictation("conditions", 160, (text) => setDraft((current) => ({ ...current, conditions: text })))}
-        </div>
-
-        <fieldset className={`field emergency-editor-group ${styles.fullSpan}`}>
-          <div className={styles.fieldHead}>
-            <legend className="field-label">{t("visit.emergency.contactsLegend")}</legend>
-            <div className={styles.fieldHeadControls}>
-              <ShowSwitch
-                compact
-                checked={isShown("contacts")}
-                label={t("visit.emergency.showFieldOnCard", { label: t("visit.emergency.field.contact") })}
-                onChange={(checked) => setShown("contacts", checked)}
-              />
-            </div>
-          </div>
-          {draft.contacts.map((contact, index) => {
-            const nameKey: DictationKey = `contact:${index}:name`;
-            const phoneKey: DictationKey = `contact:${index}:phone`;
-            return (
-              <div key={index} className="emergency-contact-card">
-                <div className="card-head">
-                  <span className="row-title">{t("visit.emergency.contactNumber", { index: index + 1 })}</span>
-                  <button
-                    type="button"
-                    className="button button-small"
-                    disabled={recording || saving}
-                    aria-label={t("visit.emergency.removeContactAria", { index: index + 1 })}
-                    onClick={() => removeContact(index)}
-                  >
-                    {t("visit.emergency.removeContact")}
-                  </button>
-                </div>
-                <div className={styles.contactFields}>
-                  <div className="field">
-                    <div className={styles.fieldHead}>
-                      <label className="field-label" htmlFor={`emergency-contact-${index}-name`}>
-                        {t("visit.emergency.field.contactName")}
-                      </label>
-                      {micButton(nameKey, t("visit.emergency.field.contactName"))}
-                    </div>
-                    <input
-                      id={`emergency-contact-${index}-name`}
-                      className="input"
-                      type="text"
-                      disabled={recording}
-                      maxLength={60}
-                      value={contact.name}
-                      onChange={(event) => updateContact(index, { name: event.target.value })}
-                    />
-                    {renderInlineDictation(nameKey, 60, (text) => updateContact(index, { name: text }))}
-                  </div>
-                  <div className="field">
-                    <label className="field-label" htmlFor={`emergency-contact-${index}-relation`}>
-                      {t("visit.emergency.contactRelation")}
-                    </label>
-                    <input
-                      id={`emergency-contact-${index}-relation`}
-                      className="input"
-                      type="text"
-                      disabled={recording}
-                      maxLength={30}
-                      value={contact.relation}
-                      onChange={(event) => updateContact(index, { relation: event.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <div className={styles.fieldHead}>
-                      <label className="field-label" htmlFor={`emergency-contact-${index}-phone`}>
-                        {t("visit.emergency.field.contactPhone")}
-                      </label>
-                      {micButton(phoneKey, t("visit.emergency.field.contactPhone"))}
-                    </div>
-                    <input
-                      id={`emergency-contact-${index}-phone`}
-                      className="input"
-                      type="tel"
-                      disabled={recording}
-                      maxLength={40}
-                      value={contact.phone}
-                      onChange={(event) => updateContact(index, { phone: event.target.value })}
-                    />
-                    {renderInlineDictation(phoneKey, 40, (text) => updateContact(index, { phone: text }))}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-          {draft.contacts.length < 4 && (
-            <button type="button" className="button" disabled={recording || saving} onClick={addContact}>
-              {t("visit.emergency.addContact")}
-            </button>
-          )}
-        </fieldset>
-
-        <div className={`field emergency-editor-group ${styles.fullSpan}`}>
-          <div className={styles.fieldHead}>
-            <label className="field-label" htmlFor="emergency-preferredHospital">
-              {t("visit.emergency.field.hospital")}
-            </label>
-            <div className={styles.fieldHeadControls}>
-              <ShowSwitch
-                compact
-                checked={isShown("preferredHospital")}
-                label={t("visit.emergency.showFieldOnCard", { label: t("visit.emergency.field.hospital") })}
-                onChange={(checked) => setShown("preferredHospital", checked)}
-              />
-            </div>
-          </div>
-          <input
-            id="emergency-preferredHospital"
-            className="input"
-            type="text"
-            disabled={recording}
-            maxLength={80}
-            value={draft.preferredHospital}
-            onChange={(event) => setDraft({ ...draft, preferredHospital: event.target.value })}
-          />
-        </div>
-
-        <div className={`field emergency-editor-group ${styles.fullSpan}`}>
-          <div className={styles.fieldHead}>
-            <label className="field-label" htmlFor="emergency-notes">
-              {t("visit.emergency.field.notes")}
-            </label>
-            <div className={styles.fieldHeadControls}>
-              <ShowSwitch
-                compact
-                checked={isShown("notes")}
-                label={t("visit.emergency.showFieldOnCard", { label: t("visit.emergency.field.notes") })}
-                onChange={(checked) => setShown("notes", checked)}
-              />
-            </div>
-          </div>
-          <textarea
-            id="emergency-notes"
-            className="textarea"
-            rows={3}
-            disabled={recording}
-            maxLength={200}
-            value={draft.notes}
-            onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
-          />
-        </div>
-
-        <fieldset className={`field emergency-editor-group ${styles.fullSpan}`}>
-          <div className={styles.fieldHead}>
-            <legend className="field-label">{t("visit.emergency.medicinesLegend")}</legend>
-            <div className={styles.fieldHeadControls}>
-              <ShowSwitch
-                compact
-                checked={isShown("medicines")}
-                label={t("visit.emergency.medicinesShowToggle")}
-                onChange={(checked) => setShown("medicines", checked)}
-              />
-            </div>
-          </div>
-          {!medicines?.length && <p className="hint">{t("visit.emergency.noMedicines")}</p>}
-          {medicines?.map((med) => (
-            <label key={med.id} className="choice">
+          {/* All sections stay mounted (hidden) so values, ids and dictation survive step changes. */}
+          <div className={styles.section} hidden={step !== 0}>
+            <label className={`switch-row ${styles.nameSwitch}`}>
+              <span>
+                {t("visit.emergency.showName", { name: profile.displayName })}
+              </span>
               <input
                 type="checkbox"
-                checked={draft.medicationIds.includes(med.id)}
-                disabled={draft.medicationIds.length >= 20 && !draft.medicationIds.includes(med.id)}
+                role="switch"
+                className="switch"
+                checked={draft.showName}
+                onChange={(event) =>
+                  setDraft({ ...draft, showName: event.target.checked })
+                }
+              />
+            </label>
+
+            <div className="field">
+              <label className="field-label" htmlFor="emergency-card-locale">
+                {t("visit.emergency.cardLanguage")}
+              </label>
+              <select
+                id="emergency-card-locale"
+                className="select"
+                disabled={busy}
+                value={draft.cardLocale ?? profile.locale}
                 onChange={(event) =>
                   setDraft({
                     ...draft,
-                    medicationIds: event.target.checked
-                      ? [...draft.medicationIds, med.id]
-                      : draft.medicationIds.filter((id) => id !== med.id),
+                    cardLocale: event.target.value as LocaleCode,
                   })
                 }
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} lang={l.lang}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <div className={styles.fieldHead}>
+                <label className="field-label" htmlFor="emergency-birthYear">
+                  {t("visit.emergency.field.birthYear")}
+                </label>
+                <div className={styles.fieldHeadControls}>
+                  {showControl("age", t("visit.emergency.field.age"))}
+                </div>
+              </div>
+              <input
+                id="emergency-birthYear"
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={1900}
+                max={currentYear}
+                disabled={recording}
+                value={birthYearText}
+                onChange={(event) => setBirthYearText(event.target.value)}
               />
-              {medLabel(med)}
-            </label>
-          ))}
-        </fieldset>
-      </div>
+              <p className="hint">{t("visit.emergency.birthYearHint")}</p>
+            </div>
 
-      {error && (
-        <p className="notice" role="alert">
-          {t(error)}
-        </p>
-      )}
+            {textField(
+              "bloodGroup",
+              "emergency-bloodGroup",
+              t("visit.emergency.field.bloodGroup"),
+              20,
+            )}
+          </div>
 
-      <div className={`actions ${styles.stickyFooter}`}>
-        <button className="button button-primary" type="submit" disabled={saving || recording}>
-          {t("visit.emergency.save")}
-        </button>
-        <button className="button" type="button" disabled={saving} onClick={onClose}>
-          {t("visit.emergency.cancel")}
-        </button>
+          <div className={styles.section} hidden={step !== 1}>
+            {textField(
+              "allergies",
+              "emergency-allergies",
+              t("visit.emergency.field.allergies"),
+              160,
+            )}
+            {textField(
+              "conditions",
+              "emergency-conditions",
+              t("visit.emergency.field.conditions"),
+              160,
+            )}
+            <div className="field">
+              <div className={styles.fieldHead}>
+                <label className="field-label" htmlFor="emergency-notes">
+                  {t("visit.emergency.field.notes")}
+                </label>
+                <div className={styles.fieldHeadControls}>
+                  {showControl("notes", t("visit.emergency.field.notes"))}
+                </div>
+              </div>
+              <textarea
+                id="emergency-notes"
+                className="textarea"
+                rows={3}
+                disabled={recording}
+                maxLength={200}
+                value={draft.notes}
+                onChange={(event) =>
+                  setDraft({ ...draft, notes: event.target.value })
+                }
+              />
+            </div>
+          </div>
+
+          <div className={styles.section} hidden={step !== 2}>
+            <fieldset className={`field ${styles.group}`}>
+              <div className={styles.fieldHead}>
+                <legend className="field-label">
+                  {t("visit.emergency.contactsLegend")}
+                </legend>
+                <div className={styles.fieldHeadControls}>
+                  {showControl("contacts", t("visit.emergency.field.contact"))}
+                </div>
+              </div>
+              {draft.contacts.map((contact, index) => {
+                const nameKey: DictationKey = `contact:${index}:name`;
+                const phoneKey: DictationKey = `contact:${index}:phone`;
+                return (
+                  <div key={index} className="emergency-contact-card">
+                    <div className="card-head">
+                      <span className="row-title">
+                        {t("visit.emergency.contactNumber", {
+                          index: index + 1,
+                        })}
+                      </span>
+                      <button
+                        type="button"
+                        className="button button-small"
+                        disabled={busy}
+                        aria-label={t("visit.emergency.removeContactAria", {
+                          index: index + 1,
+                        })}
+                        onClick={() => removeContact(index)}
+                      >
+                        {t("visit.emergency.removeContact")}
+                      </button>
+                    </div>
+                    <div className={styles.contactFields}>
+                      <div className="field">
+                        <div className={styles.fieldHead}>
+                          <label
+                            className="field-label"
+                            htmlFor={`emergency-contact-${index}-name`}
+                          >
+                            {t("visit.emergency.field.contactName")}
+                          </label>
+                          {micButton(
+                            nameKey,
+                            t("visit.emergency.field.contactName"),
+                          )}
+                        </div>
+                        <input
+                          id={`emergency-contact-${index}-name`}
+                          className="input"
+                          type="text"
+                          disabled={recording}
+                          maxLength={60}
+                          value={contact.name}
+                          onChange={(event) =>
+                            updateContact(index, { name: event.target.value })
+                          }
+                        />
+                        {renderInlineDictation(nameKey, 60, (text) =>
+                          updateContact(index, { name: text }),
+                        )}
+                      </div>
+                      <div className="field">
+                        <label
+                          className="field-label"
+                          htmlFor={`emergency-contact-${index}-relation`}
+                        >
+                          {t("visit.emergency.contactRelation")}
+                        </label>
+                        <input
+                          id={`emergency-contact-${index}-relation`}
+                          className="input"
+                          type="text"
+                          disabled={recording}
+                          maxLength={30}
+                          value={contact.relation}
+                          onChange={(event) =>
+                            updateContact(index, {
+                              relation: event.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                      <div className="field">
+                        <div className={styles.fieldHead}>
+                          <label
+                            className="field-label"
+                            htmlFor={`emergency-contact-${index}-phone`}
+                          >
+                            {t("visit.emergency.field.contactPhone")}
+                          </label>
+                          {micButton(
+                            phoneKey,
+                            t("visit.emergency.field.contactPhone"),
+                          )}
+                        </div>
+                        <input
+                          id={`emergency-contact-${index}-phone`}
+                          className="input"
+                          type="tel"
+                          disabled={recording}
+                          maxLength={40}
+                          value={contact.phone}
+                          onChange={(event) =>
+                            updateContact(index, { phone: event.target.value })
+                          }
+                        />
+                        {renderInlineDictation(phoneKey, 40, (text) =>
+                          updateContact(index, { phone: text }),
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {draft.contacts.length < 4 && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  onClick={addContact}
+                >
+                  {t("visit.emergency.addContact")}
+                </button>
+              )}
+            </fieldset>
+
+            <div className="field">
+              <div className={styles.fieldHead}>
+                <label
+                  className="field-label"
+                  htmlFor="emergency-preferredHospital"
+                >
+                  {t("visit.emergency.field.hospital")}
+                </label>
+                <div className={styles.fieldHeadControls}>
+                  {showControl(
+                    "preferredHospital",
+                    t("visit.emergency.field.hospital"),
+                  )}
+                </div>
+              </div>
+              <input
+                id="emergency-preferredHospital"
+                className="input"
+                type="text"
+                disabled={recording}
+                maxLength={80}
+                value={draft.preferredHospital}
+                onChange={(event) =>
+                  setDraft({ ...draft, preferredHospital: event.target.value })
+                }
+              />
+            </div>
+          </div>
+
+          <div className={styles.section} hidden={step !== 3}>
+            <fieldset className={`field ${styles.group}`}>
+              <div className={styles.fieldHead}>
+                <legend className="field-label">
+                  {t("visit.emergency.medicinesLegend")}
+                </legend>
+                <div className={styles.fieldHeadControls}>
+                  <ShowSwitch
+                    compact
+                    checked={isShown("medicines")}
+                    label={t("visit.emergency.medicinesShowToggle")}
+                    onChange={(checked) => setShown("medicines", checked)}
+                  />
+                </div>
+              </div>
+              {!medicines?.length && (
+                <p className="hint">{t("visit.emergency.noMedicines")}</p>
+              )}
+              {medicines?.map((med) => (
+                <label key={med.id} className="choice">
+                  <input
+                    type="checkbox"
+                    checked={draft.medicationIds.includes(med.id)}
+                    disabled={
+                      draft.medicationIds.length >= 20 &&
+                      !draft.medicationIds.includes(med.id)
+                    }
+                    onChange={(event) =>
+                      setDraft({
+                        ...draft,
+                        medicationIds: event.target.checked
+                          ? [...draft.medicationIds, med.id]
+                          : draft.medicationIds.filter((id) => id !== med.id),
+                      })
+                    }
+                  />
+                  {medLabel(med)}
+                </label>
+              ))}
+            </fieldset>
+          </div>
+
+          {error && (
+            <p className="notice" role="alert">
+              {t(error)}
+            </p>
+          )}
+
+          <div className={`actions ${styles.stickyFooter}`}>
+            <button
+              className="button"
+              type="button"
+              disabled={saving}
+              onClick={onClose}
+            >
+              {t("visit.emergency.cancel")}
+            </button>
+            <span className={styles.footerSpacer} />
+            <button
+              className="button"
+              type="button"
+              disabled={busy || step === 0}
+              onClick={() => setStep(step - 1)}
+            >
+              {t("visit.emergency.back")}
+            </button>
+            {step < last ? (
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={busy}
+                onClick={() => setStep(step + 1)}
+              >
+                {t("visit.emergency.next")}
+              </button>
+            ) : (
+              <button
+                className="button button-primary"
+                type="submit"
+                disabled={busy}
+              >
+                {t("visit.emergency.save")}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <aside
+          className={styles.previewPane}
+          aria-label={t("visit.emergency.previewHeading")}
+        >
+          <button
+            type="button"
+            className={`button button-small ${styles.previewToggle}`}
+            aria-expanded={previewOpen}
+            onClick={() => setPreviewOpen(!previewOpen)}
+          >
+            {previewOpen
+              ? t("visit.emergency.previewHide")
+              : t("visit.emergency.previewShow")}
+          </button>
+          <div className={styles.previewBody} data-open={previewOpen}>
+            <h3 className="field-label">
+              {t("visit.emergency.previewHeading")}
+            </h3>
+            <CardView
+              rows={previewRows}
+              cardLocale={cardLocale}
+              title={cardT("visit.emergency.heading")}
+              subtitle={cardT("visit.emergency.medicalId")}
+            />
+          </div>
+        </aside>
       </div>
     </form>
   );

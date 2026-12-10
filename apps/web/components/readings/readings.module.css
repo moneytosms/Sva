@@ -4,30 +4,74 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
 }
 
-.intro {
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
-  flex: 1 1 280px;
-  color: var(--sva-muted);
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 
-.seriesGrid {
+.tab {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--sva-hairline);
+  background: var(--sva-surface);
+  color: var(--sva-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sva-dur-fast) var(--sva-ease);
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--sva-primary);
+  border-color: var(--sva-primary);
+  color: var(--sva-on-primary);
+}
+
+.tab:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+.panel {
+  margin: 0;
+  min-width: 0;
   display: grid;
-  gap: 20px;
+  gap: 16px;
   align-items: start;
 }
 
 @media (min-width: 900px) {
-  .seriesGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .panel {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 28px;
   }
 }
 
-.series {
-  margin: 0;
-  min-width: 0;
+.latest {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 4px;
+}
+
+.latestLabel {
+  color: var(--sva-muted);
+}
+
+.latestValue {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--sva-ink);
+  overflow-wrap: anywhere;
 }
 
 .chart {
@@ -35,7 +79,7 @@
   width: 100%;
   max-width: 560px;
   height: auto;
-  margin: 8px 0 12px;
+  margin: 8px 0 4px;
   overflow: visible;
 }
 
@@ -68,8 +112,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 12px;
-  padding: 10px 0;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--sva-rule);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -89,8 +134,43 @@
   color: var(--sva-muted);
 }
 
+.more {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--sva-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .empty {
   display: grid;
   gap: 10px;
   justify-items: start;
+}
+
+.skeleton {
+  height: 160px;
+  border-radius: var(--sva-radius-card);
+  background: var(--sva-primary-soft);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+
+  .tab {
+    transition: none;
+  }
 }

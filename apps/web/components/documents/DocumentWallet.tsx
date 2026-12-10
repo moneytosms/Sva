@@ -2,8 +2,10 @@
 
 import { FolderOpen, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ChecklistLink } from "@/components/checklists/ChecklistView";
 import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
 import { DOCUMENT_TYPES, type DocumentType, type StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
@@ -12,6 +14,7 @@ import { BillTotals } from "./BillTotals";
 import { DocumentCard } from "./DocumentCard";
 import { DocumentView } from "./DocumentView";
 import styles from "./DocumentsOverhaul.module.css";
+import styles2 from "./DocumentsWallet.module.css";
 import { TYPE_KEY } from "./labels";
 
 type Open = { kind: "closed" } | { kind: "add"; session: Session } | { kind: "view"; id: string; session: Session };
@@ -19,7 +22,11 @@ type Notice = { profileId: string; text: string };
 
 export function DocumentsHeader() {
   const t = useT();
-  return <PageHeader title={t("documents.title")} />;
+  return (
+    <PageHeader title={t("documents.title")}>
+      <ChecklistLink />
+    </PageHeader>
+  );
 }
 
 export function DocumentWallet() {
@@ -71,38 +78,49 @@ export function DocumentWallet() {
 
   return (
     <>
-      <p className="hint">{t("documents.ownCopies")}</p>
-      <p className="hint">
-        <strong>{t("documents.deviceOnly")}</strong>
-      </p>
-      <div className="actions">
-        <button type="button" className="button button-primary button-large" onClick={() => setOpen({ kind: "add", session: manager.current() })}>
+      <div className={styles2.toolbar}>
+        <div className={styles2.filters} role="radiogroup" aria-label={t("documents.filterAria")}>
+          <button type="button" role="radio" aria-checked={filter === null} className="chip" onClick={() => setFilter(null)}>
+            {t("documents.filterAll")}
+          </button>
+          {DOCUMENT_TYPES.map((d) => (
+            <button key={d} type="button" role="radio" aria-checked={filter === d} className="chip" onClick={() => setFilter(d)}>
+              {t(TYPE_KEY[d])}
+            </button>
+          ))}
+        </div>
+        <button type="button" className={`button button-primary button-large ${styles2.add}`} onClick={() => setOpen({ kind: "add", session: manager.current() })}>
           <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("documents.add")}
         </button>
       </div>
-      <div className="split" style={{ marginTop: 20 }}>
+      <div className="split">
         <div style={{ minWidth: 0 }}>
-          {failed && (
-            <p className="notice" role="alert">
-              {t("documents.loadFailed")}
-            </p>
-          )}
+          {failed && <ErrorState error={null} onRetry={() => setRev((r) => r + 1)} />}
           {note && (
             <p className="hint" role="status">
               {note}
             </p>
           )}
-          {all === null && !failed && (
-            <p className="hint" role="status">
-              {t("documents.loading")}
-            </p>
-          )}
+          {all === null && !failed && <LoadingState lines={4} />}
           {all !== null && items.length === 0 && (
-            <p className="empty-state">
-              <FolderOpen size={24} strokeWidth={1.5} aria-hidden="true" />
-              {t(filter ? "documents.emptyFiltered" : "documents.empty")}
-            </p>
+            <EmptyState
+              icon={<FolderOpen size={24} strokeWidth={1.5} />}
+              title={t(filter ? "documents.emptyFiltered" : "documents.empty.title")}
+              body={t(filter ? "documents.emptyFiltered" : "documents.empty")}
+              action={
+                filter ? (
+                  <button type="button" className="button button-glass" onClick={() => setFilter(null)}>
+                    {t("documents.filterAll")}
+                  </button>
+                ) : (
+                  <button type="button" className="button button-primary" onClick={() => setOpen({ kind: "add", session: manager.current() })}>
+                    <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+                    {t("documents.add")}
+                  </button>
+                )
+              }
+            />
           )}
           {items.length > 0 && (
             <ul className="rows">
@@ -115,19 +133,6 @@ export function DocumentWallet() {
           )}
         </div>
         <aside className={styles.walletSide}>
-          <section className="card" aria-labelledby="doc-filter-heading">
-            <h2 id="doc-filter-heading" className="section-heading">{t("documents.filterHeading")}</h2>
-            <div className="chip-row" role="radiogroup" aria-label={t("documents.filterAria")}>
-              <button type="button" role="radio" aria-checked={filter === null} className="chip" onClick={() => setFilter(null)}>
-                {t("documents.filterAll")}
-              </button>
-              {DOCUMENT_TYPES.map((d) => (
-                <button key={d} type="button" role="radio" aria-checked={filter === d} className="chip" onClick={() => setFilter(d)}>
-                  {t(TYPE_KEY[d])}
-                </button>
-              ))}
-            </div>
-          </section>
           <BillTotals key={active.id} refreshKey={rev} />
         </aside>
       </div>

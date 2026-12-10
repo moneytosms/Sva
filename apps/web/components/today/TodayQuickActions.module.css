@@ -4,6 +4,12 @@
   gap: 12px;
 }
 
+.actions :global(.button) {
+  padding-inline: 10px;
+  font-size: 14px;
+  white-space: normal;
+}
+
 @media (max-width: 340px) {
   .actions {
     grid-template-columns: minmax(0, 1fr);

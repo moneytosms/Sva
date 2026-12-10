@@ -1,57 +1,7 @@
 import type { FeatureCatalog } from "../types";
+import { en, type K } from "./en/ocrExternal";
+import { hi } from "./hi/ocrExternal";
+import { ml } from "./ml/ocrExternal";
 
-const en = {
-  "ocrExternal.try": "Try Azure reading (external)",
-  "ocrExternal.title": "Read with Microsoft Azure",
-  "ocrExternal.disclosure": "Your photo will be sent to Microsoft Azure for external processing. Sva does not keep a copy on its server.",
-  "ocrExternal.limits": "Maximum file size: {size} MB. Up to {pages} pages can be read.",
-  "ocrExternal.consent": "I agree to send this photo to Microsoft Azure for this reading.",
-  "ocrExternal.send": "Send and read text",
-  "ocrExternal.cancel": "Cancel",
-  "ocrExternal.reading": "Sending and reading the photo…",
-  "ocrExternal.limit": "The monthly reading limit has been reached. Try again later.",
-  "ocrExternal.size": "This file is too large for external reading. Try a smaller file.",
-  "ocrExternal.unavailable": "External reading is unavailable right now. Try again later.",
-  "ocrExternal.error": "Could not read this photo. Please try again.",
-  "ocrExternal.provider": "External provider: Microsoft Azure",
-  "ocrExternal.pagesTruncated": "Only some pages were read. Check the full document.",
-  "ocrExternal.linesTruncated": "Only some lines were read. Check the full document.",
-} as const;
-
-export const ocrExternal: FeatureCatalog<keyof typeof en> = {
-  en,
-  ml: {
-    "ocrExternal.try": { text: "Azure ഉപയോഗിച്ച് വായിക്കുക (പുറത്തുള്ള സേവനം)", reviewed: false },
-    "ocrExternal.title": { text: "Microsoft Azure ഉപയോഗിച്ച് വായിക്കുക", reviewed: false },
-    "ocrExternal.disclosure": { text: "ഫോട്ടോ പുറത്തുള്ള സേവനമായ Microsoft Azure-ലേക്ക് അയയ്ക്കും. Sva സെർവറിൽ പകർപ്പ് സൂക്ഷിക്കില്ല.", reviewed: false },
-    "ocrExternal.limits": { text: "പരമാവധി ഫയൽ വലുപ്പം: {size} MB. {pages} പേജുകൾ വരെ വായിക്കാം.", reviewed: false },
-    "ocrExternal.consent": { text: "ഈ തവണ വായിക്കാൻ ഫോട്ടോ Microsoft Azure-ലേക്ക് അയയ്ക്കാൻ ഞാൻ സമ്മതിക്കുന്നു.", reviewed: false },
-    "ocrExternal.send": { text: "അയച്ച് എഴുത്ത് വായിക്കുക", reviewed: false },
-    "ocrExternal.cancel": { text: "റദ്ദാക്കുക", reviewed: false },
-    "ocrExternal.reading": { text: "ഫോട്ടോ അയച്ച് വായിക്കുന്നു…", reviewed: false },
-    "ocrExternal.limit": { text: "ഈ മാസത്തെ വായനാ പരിധി കഴിഞ്ഞു. പിന്നീട് ശ്രമിക്കുക.", reviewed: false },
-    "ocrExternal.size": { text: "ഫയൽ വളരെ വലുതാണ്. ചെറിയ ഫയൽ ഉപയോഗിക്കുക.", reviewed: false },
-    "ocrExternal.unavailable": { text: "പുറത്തുള്ള വായനാ സേവനം ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് ശ്രമിക്കുക.", reviewed: false },
-    "ocrExternal.error": { text: "ഫോട്ടോ വായിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.", reviewed: false },
-    "ocrExternal.provider": { text: "പുറത്തുള്ള സേവനം: Microsoft Azure", reviewed: false },
-    "ocrExternal.pagesTruncated": { text: "ചില പേജുകൾ മാത്രമേ വായിച്ചുള്ളൂ. മുഴുവൻ രേഖയും പരിശോധിക്കുക.", reviewed: false },
-    "ocrExternal.linesTruncated": { text: "ചില വരികൾ മാത്രമേ വായിച്ചുള്ളൂ. മുഴുവൻ രേഖയും പരിശോധിക്കുക.", reviewed: false },
-  },
-  hi: {
-    "ocrExternal.try": { text: "Azure से पढ़ें (बाहरी सेवा)", reviewed: false },
-    "ocrExternal.title": { text: "Microsoft Azure से पढ़ें", reviewed: false },
-    "ocrExternal.disclosure": { text: "फ़ोटो बाहरी प्रक्रिया के लिए Microsoft Azure को भेजी जाएगी। Sva अपने सर्वर पर इसकी प्रति नहीं रखता।", reviewed: false },
-    "ocrExternal.limits": { text: "अधिकतम फ़ाइल आकार: {size} MB। अधिकतम {pages} पृष्ठ पढ़े जा सकते हैं।", reviewed: false },
-    "ocrExternal.consent": { text: "मैं इस बार पढ़ने के लिए फ़ोटो Microsoft Azure को भेजने की सहमति देता या देती हूँ।", reviewed: false },
-    "ocrExternal.send": { text: "भेजें और पाठ पढ़ें", reviewed: false },
-    "ocrExternal.cancel": { text: "रद्द करें", reviewed: false },
-    "ocrExternal.reading": { text: "फ़ोटो भेजकर पढ़ी जा रही है…", reviewed: false },
-    "ocrExternal.limit": { text: "मासिक पढ़ने की सीमा पूरी हो गई है। बाद में फिर कोशिश करें।", reviewed: false },
-    "ocrExternal.size": { text: "फ़ाइल बहुत बड़ी है। छोटी फ़ाइल इस्तेमाल करें।", reviewed: false },
-    "ocrExternal.unavailable": { text: "बाहरी पढ़ने की सेवा अभी उपलब्ध नहीं है। बाद में कोशिश करें।", reviewed: false },
-    "ocrExternal.error": { text: "फ़ोटो नहीं पढ़ी जा सकी। फिर कोशिश करें।", reviewed: false },
-    "ocrExternal.provider": { text: "बाहरी सेवा: Microsoft Azure", reviewed: false },
-    "ocrExternal.pagesTruncated": { text: "केवल कुछ पृष्ठ पढ़े गए। पूरा दस्तावेज़ जाँचें।", reviewed: false },
-    "ocrExternal.linesTruncated": { text: "केवल कुछ पंक्तियाँ पढ़ी गईं। पूरा दस्तावेज़ जाँचें।", reviewed: false },
-  },
-};
+// Strings live in en/, ml/ and hi/ so the app bundles English only and loads ml or hi on demand (ADR 0012).
+export const ocrExternal: FeatureCatalog<K> = { en, ml, hi };

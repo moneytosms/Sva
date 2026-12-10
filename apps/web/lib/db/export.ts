@@ -52,7 +52,7 @@ export type ProfileExport = {
   counts: Record<ExportStore, number>;
 };
 
-export const EXPORT_NOTICE = "Fictional demo data. Not medical records.";
+export const EXPORT_NOTICE = "Not medical records.";
 
 // Only valid rows owned by this profile. Rows without a schema still must carry this profileId.
 const keep = (rows: unknown[], schema: ZodType | null, profileId: string): unknown[] =>

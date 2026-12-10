@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 
+- Customize Today: show, hide, reorder and place sections in columns, saved on the device; Emergency card shortcut back in the Today header.
 - Add cited hospital and claim checklists with local wallet matches (#170).
 - Offer consented Microsoft Azure photo reading when enabled, with dedicated wallet review spacing (#199).
 
@@ -71,6 +72,10 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 
+- Ship only English UI strings in every page; Malayalam and Hindi load on first use (catalogs split into `messages/{en,ml,hi}/`, ADR 0012 amended). First-load JS per route drops by about 400 KB raw.
+- Whole-app UI pass: Today as a configurable two-column dashboard, Records as a no-scroll tile hub with live counts, a stepped Emergency card editor with a live preview and a slim card toolbar, single-panel Readings, card-style Medicines, Upcoming-first Visits, sticky add bars on Documents and Inbox, consultation progress steps, sectioned Settings, and one Share menu for invites.
+- Remove secondary subtext and "sample data"/"fictional" labels across the app; safety, consent and processing-place copy stays.
+- Docker web build excludes Android output from its context and caches npm downloads.
 - Overhauled Emergency Card into an Apple Health Medical ID layout with a single `Share & Print` menu and clean empty state, restored the clean 4-item sidebar with a `FolderHeart` icon for Records, added a `TodayReadingsChart` sparkline on Today, and seeded rich synthetic sample records for both Meera and Arjun (`demoSeed.ts`).
 - Optimized static assets and bundle load (`copy-vad-assets.mjs` 90M to 17M, `fetch-ocr-assets.mjs` 25M to 12M, lazy-loaded `AskAyu`/`ProfileSwitcherSheet`/`CardScreen`/`DoseActionSheet`/`ReminderSync`, memoized `ProfileProvider`, cached `sw.js` shell lookup, stopped 30s IDB polling in `TodayDoses`, added `optimizePackageImports` + `browserslist`), fixed mobile tap highlights/selection, renamed History to Records, and overhauled desktop layouts and entry flows across Emergency Card, Today, Medicines, Visits, Readings, Consultation, Documents, Inbox, Care Circle, Settings, Install, and Summary.
 - Simplified Today quick actions into sheets, added a 1-tap profile switcher and mobile `Ask Ayu` pill in `AppShell`, added session turn history and listening/speaking indicators to `AskAyu`, and added calm skeleton loading placeholders to `Onboarding`.
@@ -91,6 +96,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Fixed
 - Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
+- Demo seed no longer marks a dose taken before its slot when seeding just after midnight; boundary tests at 00:00, 11:59, 12:00, 12:01 and 23:59 in IST and UTC.
+- Emergency card editor: live preview shows beside the form on desktop (no stray toggle), card rows stack instead of overlapping in narrow previews, and the card language picker no longer clips Malayalam.
 - Android app: the top bar no longer sits under the status bar, and status bar icons stay dark (#184).
 - Long Malayalam and Hindi labels wrap inside buttons, tabs and the sidebar instead of spilling over the page.
 - Android app: the launcher icon, splash screen and notification icon now use the `sva.` wordmark instead of the Capacitor defaults (#184).

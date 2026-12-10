@@ -1,70 +1,76 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { MedicationPlan } from "@/lib/db/plans";
 import { fmtDate, localDateIn } from "@/lib/plan/dates";
 import { fmtDay, fmtFreq, fmtMeal, fmtQty } from "@/lib/plan/format";
-import type { MessageKey } from "@/lib/i18n/messages";
 import { useT } from "@/lib/i18n/context";
 import { useProfiles } from "./ProfileProvider";
-
-const METHOD: Record<string, MessageKey> = {
-  prescription_checked: "today.med.method.prescription",
-  clinician_confirmed: "today.med.method.clinician",
-};
+import styles from "./medications.module.css";
 
 export function TodayMedications() {
   const { active, plans } = useProfiles();
   const t = useT();
-  const [list, setList] = useState<{ profileId: string; items: MedicationPlan[] } | null>(null);
+  const [list, setList] = useState<{ profileId: string; items: MedicationPlan[]; error: boolean } | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (!plans || !active) return;
     let live = true;
-    plans.listActive(active.id).then((items) => live && setList({ profileId: active.id, items }), () => live && setList({ profileId: active.id, items: [] }));
+    plans.listActive(active.id).then((items) => live && setList({ profileId: active.id, items, error: false }), () => live && setList({ profileId: active.id, items: [], error: true }));
     return () => {
       live = false;
     };
-  }, [plans, active]);
+  }, [plans, active, reload]);
 
-  const items = list && active && list.profileId === active.id ? list.items : [];
+  const mine = list && active && list.profileId === active.id ? list : null;
+  if (!mine)
+    return <div className={styles.skeleton} role="status" aria-label={t("ux.records2.loading")} />;
+  if (mine.error)
+    return (
+      <div className={styles.empty}>
+        <p className="hint" role="alert">{t("ux.records2.loadError")}</p>
+        <button type="button" className="button button-primary" onClick={() => { setList(null); setReload((n) => n + 1); }}>
+          {t("ux.records2.retry")}
+        </button>
+      </div>
+    );
+  const items = mine.items;
   if (items.length === 0)
-    return <p className="empty">{t("today.med.empty")}</p>;
+    return (
+      <div className={styles.empty}>
+        <p className="empty">{t("today.med.empty")}</p>
+        <Link href="/consultation" className="button button-primary">
+          {t("today.medicines.fromConsultation")}
+        </Link>
+      </div>
+    );
   return (
-    <ul className="rows">
+    <ul className={styles.grid}>
       {items.map((p) => (
-        <li key={p.id} className="row">
-          <span className="row-title">
-            {p.nameRaw}
-            {p.strength ? ` ${fmtQty(p.strength)}` : ""}
-          </span>
-          <span className="state state-ready">{t("today.state.verified")}</span>
-          <span className="row-meta">
-            {[
-              fmtQty(p.dose),
-              fmtFreq(p.frequency, t),
-              fmtDay(p.weekday, t),
-              fmtMeal(p.mealTiming, t),
-              p.explicitTimes?.join(", "),
-            ]
+        <li key={p.id} className={styles.card}>
+          <div className={styles.top}>
+            <span className={styles.name}>
+              {p.nameRaw}
+              {p.strength ? ` ${fmtQty(p.strength)}` : ""}
+            </span>
+            <span className={styles.verified}>{t("today.state.verified")}</span>
+          </div>
+          <ul className={styles.chips}>
+            {[fmtQty(p.dose), fmtFreq(p.frequency, t), fmtDay(p.weekday, t), fmtMeal(p.mealTiming, t), ...(p.explicitTimes ?? [])]
               .filter(Boolean)
-              .join(" · ")}
-          </span>
-          <span className="row-meta">
-            {t("today.med.source", {
-              method: t(METHOD[p.verification.method]),
-            })}
-            {p.provenance.transcriptRetained
-              ? ""
-              : t("today.med.transcriptNotKept")}
-          </span>
+              .map((c, i) => (
+                <li key={i} className={styles.chip}>{c}</li>
+              ))}
+          </ul>
           {p.candidateVersion > 1 && active && (
-            <span className="row-meta">
+            <p className={styles.meta}>
               {t("today.med.corrected", {
                 date: fmtDate(localDateIn(p.createdAt, active.timezone)),
                 version: p.candidateVersion,
               })}
-            </span>
+            </p>
           )}
         </li>
       ))}

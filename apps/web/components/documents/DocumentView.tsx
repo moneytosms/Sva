@@ -212,7 +212,6 @@ export function DocumentView({
                 <dd>{kb(doc.byteSize)}</dd>
               </div>
             </dl>
-            <p className="hint">{t("documents.deviceOnly")}</p>
             <div className="sheet-actions sheet-actions-row" style={{ flexWrap: "wrap" }}>
               <button type="button" className="button button-glass" onClick={() => setMode("edit")}>
                 <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />

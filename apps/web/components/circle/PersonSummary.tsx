@@ -13,6 +13,7 @@ import { pillModel } from "@/lib/circle/pill";
 import { useLocale, useT } from "@/lib/i18n/context";
 import { formatDate, formatDateTime, formatTime } from "@/lib/i18n/t";
 import type { LocaleCode } from "@/lib/i18n/types";
+import styles from "./Circle.module.css";
 
 type Person = z.infer<typeof CirclePerson>;
 type Loaded = { id: string; person: Person; now: Date } | { id: string; error: AccountErrorCode };
@@ -176,33 +177,21 @@ export function PersonSummary() {
           {t("circleView.goToday")}
         </Link>
       </div>
-      {summary === null ? (
-        <div className="split">
-          {overviewCard}
+      {/* One column, status first: the freshness line decides how much to trust everything below it. */}
+      <div className={styles.stack}>
+        {overviewCard}
+        {summary === null ? (
           <section className="card glass">
             <p className="hint">{t("circleView.noSummary")}</p>
           </section>
-        </div>
-      ) : dosesCard ? (
-        <div className="split">
-          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>{dosesCard}</div>
-          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
-            {overviewCard}
+        ) : (
+          <>
+            {dosesCard}
             {followUpCard}
             {readingsCard}
-          </div>
-        </div>
-      ) : (
-        <div className="split">
-          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
-            {overviewCard}
-          </div>
-          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
-            {followUpCard}
-            {readingsCard}
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </>
   );
 }

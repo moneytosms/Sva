@@ -1,7 +1,8 @@
 "use client";
 
-import { Inbox } from "lucide-react";
+import { Inbox, Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { type InboxItem, type InboxRouteTargetValue } from "@/lib/db/inbox";
 import { MAX_QUESTION_CHARS } from "@/lib/ayu/ask";
 import { formatDateTime } from "@/lib/i18n/t";
@@ -14,6 +15,8 @@ import { AskAyu } from "../ayu/AskAyu";
 import { LANG } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { PageHeader } from "../shell/AppShell";
+import { EmptyState, LoadingState } from "../ui/StateView";
+import { Sheet } from "../ui/Sheet";
 import { AddToInbox } from "./AddToInbox";
 import styles from "./InboxOverhaul.module.css";
 import { ConsultationPanel, SymptomPanel, Urgent } from "./RoutePanels";
@@ -51,7 +54,7 @@ export function InboxView() {
   const t = useT();
   const { status, active, inbox, session: manager } = useProfiles();
   const session = useSession();
-  if (status === "loading") return <p className="hint">{t("inbox.list.loading")}</p>;
+  if (status === "loading") return <LoadingState lines={4} />;
   if (status === "unavailable" || !inbox)
     return (
       <p className="notice" role="alert">
@@ -75,6 +78,7 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
   const [error, setError] = useState<MessageKey | null>(null);
   const [version, setVersion] = useState(0);
   const [panel, setPanel] = useState<{ id: string; target: InboxRouteTargetValue } | null>(null);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -114,23 +118,40 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
   const urgent = (items ?? []).some((i) => isUrgent(i.text));
 
   return (
-    <div className={`split ${styles.inboxSplit}`}>
+    <>
       <section className={`card glass ${styles.listPane}`} aria-labelledby="inbox-list-heading">
-        <h2 id="inbox-list-heading" className="section-heading">
-          {t("inbox.list.heading")}
-        </h2>
+        <div className={styles.listBar}>
+          <h2 id="inbox-list-heading" className="section-heading">
+            {t("inbox.list.heading")}
+          </h2>
+          <button type="button" className={`button button-primary button-large ${styles.addButton}`} onClick={() => setAdding(true)}>
+            <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+            {t("inbox.add.heading")}
+          </button>
+        </div>
         {urgent && <Urgent />}
         {error && (
-          <p className="notice" role="alert">
-            {t(error)}
-          </p>
+          <div className="notice" role="alert">
+            <p>{t(error)}</p>
+            <button type="button" className={`button button-glass ${styles.touch}`} onClick={reload}>
+              {t("ux.error.retry")}
+            </button>
+          </div>
         )}
         {items === null ? (
-          <p className="hint">{t("inbox.list.loading")}</p>
+          !error && <LoadingState lines={4} />
         ) : items.length === 0 ? (
-          <p className="empty-inline">
-            <Inbox size={18} strokeWidth={1.75} aria-hidden="true" /> {t("inbox.list.empty")}
-          </p>
+          <EmptyState
+            icon={<Inbox size={24} strokeWidth={1.5} />}
+            title={t("inbox.list.empty")}
+            body={t("inbox.empty.body")}
+            action={
+              <button type="button" className={`button button-primary ${styles.touch}`} onClick={() => setAdding(true)}>
+                <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+                {t("inbox.add.heading")}
+              </button>
+            }
+          />
         ) : (
           <ul className="rows">
             {items.map((item) => (
@@ -152,7 +173,7 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
                     )}
                   </div>
                 )}
-                <div className="actions">
+                <div className={`actions ${styles.routeActions}`}>
                   <button type="button" className="button button-glass button-small" onClick={() => void open(item, "consultation")}>
                     {t("inbox.route.consultation")}
                   </button>
@@ -171,9 +192,18 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
           </ul>
         )}
       </section>
-      <div className={styles.composerPane}>
-        <AddToInbox onAdded={reload} />
-      </div>
-    </div>
+      {adding && (
+        <Sheet title={t("inbox.add.heading")} icon={<Plus size={20} strokeWidth={1.75} />} onClose={() => setAdding(false)}>
+          <AddToInbox
+            embedded
+            onAdded={() => {
+              reload();
+              setAdding(false);
+              toast(t("inbox.added"));
+            }}
+          />
+        </Sheet>
+      )}
+    </>
   );
 }

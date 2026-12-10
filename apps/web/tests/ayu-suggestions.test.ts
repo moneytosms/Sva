@@ -4,7 +4,7 @@ import { classify } from "../lib/ayu/rules";
 import { buildSuggestions, helpExamples } from "../lib/ayu/suggestions";
 import type { ConsultationDraft } from "../lib/consultation/model";
 import type { FollowUp, MedicationPlan } from "../lib/db/plans";
-import { MESSAGES } from "../lib/i18n/messages";
+import { MESSAGES } from "../lib/i18n/all";
 import type { LocaleCode } from "../lib/i18n/types";
 
 const LOCALES: LocaleCode[] = ["en-IN", "ml-IN", "hi-IN"];
