@@ -9,6 +9,7 @@ import { language } from "./language";
 import { adherence } from "./adherence";
 import { readings } from "./readings";
 import { receipt } from "./receipt";
+import { refills } from "./refills";
 import { sharing } from "./sharing";
 import { shell } from "./shell";
 import { today } from "./today";
@@ -34,6 +35,7 @@ const CATALOGS = [
   consultationFlow,
   dosesNudge,
   voice,
+  refills,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
