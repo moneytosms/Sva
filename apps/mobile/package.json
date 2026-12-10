@@ -9,6 +9,7 @@
   "scripts": {
     "stage": "node scripts/stage-web.mjs",
     "sync": "npm run stage && cap sync android",
+    "version": "node scripts/version.mjs",
     "test": "node --test tests"
   },
   "dependencies": {

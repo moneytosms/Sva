@@ -1,0 +1,179 @@
+name: Android
+
+# PRs build an unsigned debug APK with no secrets. A v*.*.* tag builds the release
+# APK, signs it with apksigner (never Gradle) and opens a DRAFT GitHub Release for
+# the lead to publish. Runbook: docs/android-release.md. No pull_request_target and
+# no dispatch inputs: nothing here can sign an arbitrary branch.
+on:
+  pull_request:
+    paths: ["apps/mobile/**", "apps/web/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  API_ORIGIN: ${{ vars.SVA_API_ORIGIN }}
+
+jobs:
+  build-debug:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/mobile/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platforms;android-37 build-tools;37.0.0
+      - name: Require SVA_API_ORIGIN
+        run: |
+          if [ -z "$API_ORIGIN" ]; then
+            echo "::error::Repository Actions variable SVA_API_ORIGIN is empty. Set it to the public HTTPS API origin (see docs/android-release.md)."
+            exit 1
+          fi
+          echo "API origin baked into this build: $API_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build web export
+        working-directory: apps/web
+        run: |
+          npm ci
+          NEXT_PUBLIC_SVA_API_ORIGIN="$API_ORIGIN" npm run build
+      - name: Stage and sync
+        working-directory: apps/mobile
+        run: |
+          npm ci
+          SVA_API_ORIGIN="$API_ORIGIN" npm run sync
+      - name: Mobile tests
+        working-directory: apps/mobile
+        run: npm test
+      - name: Assemble debug APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sva-debug
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/mobile/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platforms;android-37 build-tools;37.0.0
+      - name: Require secrets and SVA_API_ORIGIN
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$API_ORIGIN" ]; then
+            echo "::error::Repository Actions variable SVA_API_ORIGIN is empty. Set it to the public HTTPS API origin (see docs/android-release.md)."
+            exit 1
+          fi
+          if [ -z "$KS" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Signing secrets missing (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). Refusing to build an unsigned release. See docs/android-release.md."
+            exit 1
+          fi
+          echo "API origin baked into this build: $API_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+      - name: Version from tag
+        id: ver
+        working-directory: apps/mobile
+        run: node scripts/version.mjs "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+      - name: Build web export
+        working-directory: apps/web
+        run: |
+          npm ci
+          NEXT_PUBLIC_SVA_API_ORIGIN="$API_ORIGIN" npm run build
+      - name: Stage and sync
+        working-directory: apps/mobile
+        run: |
+          npm ci
+          SVA_API_ORIGIN="$API_ORIGIN" npm run sync
+      - name: Mobile tests
+        working-directory: apps/mobile
+        run: npm test
+      - name: Assemble release APK (unsigned)
+        working-directory: apps/mobile/android
+        env:
+          VERSION_CODE: ${{ steps.ver.outputs.versionCode }}
+          VERSION_NAME: ${{ steps.ver.outputs.versionName }}
+        run: ./gradlew assembleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
+      - name: Align and sign
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_NAME: ${{ steps.ver.outputs.versionName }}
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          KS_FILE="$RUNNER_TEMP/sva-release.jks"
+          printf '%s' "$KS_B64" | base64 -d > "$KS_FILE"
+          chmod 600 "$KS_FILE"
+          IN=$(ls apps/mobile/android/app/build/outputs/apk/release/*-unsigned.apk | head -n 1)
+          OUT="sva-$VERSION_NAME.apk"
+          # Align first: apksigner v2+ signatures break if aligned afterwards.
+          "$BT/zipalign" -p -f 4 "$IN" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KS_FILE" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$OUT" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$OUT"
+          sha256sum "$OUT" > "$OUT.sha256"
+          {
+            echo "Early access build. Synthetic or non-clinical data only."
+            echo
+            echo "Version: $VERSION_NAME"
+            echo
+            echo "SHA-256:"
+            echo '```'
+            cat "$OUT.sha256"
+            echo '```'
+          } > "$RUNNER_TEMP/release-notes.md"
+      - name: Delete keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sva-release.jks" "$RUNNER_TEMP/aligned.apk"
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          name: Sva ${{ steps.ver.outputs.versionName }}
+          body_path: ${{ runner.temp }}/release-notes.md
+          files: |
+            sva-*.apk
+            sva-*.apk.sha256
