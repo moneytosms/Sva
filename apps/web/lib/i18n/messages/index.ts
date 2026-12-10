@@ -24,6 +24,27 @@ import { visit } from "./visit";
 import { voice } from "./voice";
 
 // Register each feature catalog here; feature keys are prefixed with the feature name so spreads never collide.
+const CATALOGS = [
+  shell,
+  language,
+  account,
+  consultation,
+  receipt,
+  today,
+  visit,
+  readings,
+  adherence,
+  ux,
+  circle,
+  sharing,
+  circleView,
+  consultationFlow,
+  dosesNudge,
+  voice,
+  ayuHelp,
+  refills,
+  cloudSpeech,
+  reminders,
   inbox,
   documents,
   blood,
