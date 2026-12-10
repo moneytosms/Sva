@@ -41,6 +41,8 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: Machine-drafted ml/hi strings ship `reviewed: false`.** They stay drafts until the human review in #137 sets the flag; `check:i18n` only requires the flag to be a boolean, so it will not catch an unreviewed string.
 - **2026-12-10: Pure modules take `t: TFunction = createT("en-IN")`.** English output and existing tests stay unchanged with no caller change. Logic keys (enum values, ids, status codes) never pass through `t()`; only display text does.
 
+- Tesseract.js 7 embeds CDN defaults and does not expose its worker handle until initialization finishes. The OCR asset script builds a same-origin distribution and exposes the handle at spawn time for cancellation. Run the privacy gate after a static build to check the shipped chunks.
+
 ## Hosting
 
 - **2026-12-10: Image metadata git mode can fail on shallow detached commits.** For exact-SHA checkouts in `workflow_run`, use workflow context and derive the SHA tags and OCI revision label from `git rev-parse HEAD` (#204).

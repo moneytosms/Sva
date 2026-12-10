@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+
+- Read and highlight printed English, Malayalam and Hindi text in wallet photos on this device (#166).
 - WhatsApp share links (`waLink`, `WhatsAppShareButton`) and an optional, off-by-default Cloud API demo channel sending a content-free template to at most 5 allowlisted testers (#161).
 - Native exact dose reminders on Android: 7-day rolling window, generic lock-screen text, and Taken or Snooze actions that open a confirm sheet before anything is recorded (#185).
 - Playwright e2e specs for onboarding, consultation verification and the caregiver link, with a CI `e2e` job against the compose stack (#163).
