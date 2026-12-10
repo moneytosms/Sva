@@ -5,7 +5,8 @@
 // stops playback and drops late responses; the caption is kept but marked stale.
 import { Capabilities } from "@sva/contracts";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { createT } from "@/lib/i18n/t";
+import { loadLocale } from "@/lib/i18n/locales";
+import { createT, toShort } from "@/lib/i18n/t";
 import type { MedicationProposal } from "@/lib/plan/medication";
 import { type Readback, readback, type ReadbackLocale, tooLong } from "@/lib/plan/readback";
 import { apiUrl } from "@/lib/platform/api";
@@ -59,6 +60,8 @@ export class ReadAloud {
     const ctl = new AbortController();
     this.ctl = ctl;
     const signal = AbortSignal.any([session.signal, ctl.signal]);
+    await loadLocale(toShort(locale)).catch(() => undefined); // English fallback when the chunk cannot load offline
+    if (token !== this.token || signal.aborted) return;
     const want = readback(p, locale, revision);
     this.key = want.key;
     const t = createT(locale);

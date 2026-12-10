@@ -572,4 +572,14 @@ describe("Ayu answers in the profile language (#63)", () => {
     expect(text(ml)).toContain(`"${SUPPORTED[0]}"`);
     expect(text(hi)).toContain(`"${SUPPORTED[0]}"`);
   });
+
+  it.each(["ml-IN", "hi-IN"] as const)("today's caption in %s keeps the medicine name and differs from English", (locale) => {
+    const en = answer(Q("QUERY_TODAY"), records(), "Meera", NOON, TZ, "en-IN");
+    const local = answer(Q("QUERY_TODAY"), records(), "Meera", NOON, TZ, locale);
+    expect(en.kind === "today" && local.kind === "today").toBe(true);
+    if (en.kind !== "today" || local.kind !== "today") return;
+    expect(local.caption).toContain(en.lines[0].medicine);
+    expect(local.caption).not.toBe(en.caption);
+    expect(local.spoken.length).toBeLessThanOrEqual(500);
+  });
 });
