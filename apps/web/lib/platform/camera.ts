@@ -1,8 +1,12 @@
+import { isNative } from "./runtime";
+
 export type DocumentSource = "camera" | "library" | "file";
 
+// Native app: the system camera or photo picker (camera.native.ts, loaded only here) (#190).
 // Web implementation: a file input opened from the user's click. No live camera stream, so the
-// camera permission policy stays closed. The native one is a `.native.ts` sibling (#190).
+// camera permission policy stays closed.
 export function pickDocumentFile(source: DocumentSource): Promise<File | null> {
+  if (isNative() && source !== "file") return import("./camera.native").then((m) => m.pickNativePhoto(source));
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/context";
+import { tap } from "@/lib/platform/haptics";
 import { HOLD_MS } from "@/lib/sos/machine";
 import styles from "./Sos.module.css";
 import type { SosController } from "./useSos";
@@ -26,6 +27,8 @@ export function SosButton({ sos }: { sos: SosController }) {
       setTapped(true);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setTapped(false), 3000);
+    } else {
+      void tap();
     }
   };
 
