@@ -98,6 +98,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today, medicines, doses, measurements and symptoms translated (#133).
 - Visit preparation, appointments and the emergency card translated (#136).
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
+- Ayu's panel, answers and read-aloud wording now come from the i18n catalogs; approved Malayalam and Hindi read-aloud text is unchanged (#134).
+- Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
 
