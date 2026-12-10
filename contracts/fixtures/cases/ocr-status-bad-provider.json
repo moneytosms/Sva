@@ -1,0 +1,14 @@
+{
+  "schema": "OcrStatus",
+  "valid": false,
+  "why": "unknown provider",
+  "data": {
+    "schemaVersion": "1.0",
+    "external": {
+      "provider": "sarvam",
+      "state": "ready"
+    },
+    "maxBytes": 4194304,
+    "maxPages": 1
+  }
+}

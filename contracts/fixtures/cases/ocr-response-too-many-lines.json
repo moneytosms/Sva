@@ -1,0 +1,4525 @@
+{
+  "schema": "OcrExtractResponse",
+  "valid": false,
+  "why": "501 lines",
+  "data": {
+    "schemaVersion": "1.0",
+    "requestId": "00000002-0000-4000-8000-000000000002",
+    "engine": "azure-document-intelligence",
+    "processingPlace": "external",
+    "pageCount": 1,
+    "pagesRead": 1,
+    "lines": [
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      },
+      {
+        "text": "Tab Zorbitol 5 mg",
+        "box": {
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.5,
+          "h": 0.05
+        }
+      }
+    ],
+    "warnings": []
+  }
+}

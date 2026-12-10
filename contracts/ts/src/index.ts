@@ -4,6 +4,7 @@
 // rejected. Lengths and evidence offsets count Unicode code points, not
 // UTF-16 units, so astral characters agree with Python.
 import { z } from "zod";
+import { OCR_SCHEMAS } from "./ocr";
 
 export const SCHEMA_VERSION = "1.0" as const;
 
@@ -516,7 +517,9 @@ export const SCHEMAS = {
   ConsultationReview,
   IntentRequest,
   IntentResponse,
+  ...OCR_SCHEMAS,
 } as const;
 
 export * from "./server/index";
 export * from "./blood/compatibility";
+export * from "./ocr";
