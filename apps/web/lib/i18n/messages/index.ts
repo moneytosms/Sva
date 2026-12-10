@@ -1,6 +1,8 @@
 import type { FeatureCatalog } from "../types";
 import type { checklists } from "./checklists";
 import { en as checklistsEn } from "./en/checklists";
+import type { places } from "./places";
+import { en as placesEn } from "./en/places";
 import type { ocrExternal } from "./ocrExternal";
 import { en as ocrExternalEn } from "./en/ocrExternal";
 import type { bills } from "./bills";
@@ -83,6 +85,7 @@ type Catalogs = readonly [
   typeof ocr,
   typeof ocrExternal,
   typeof checklists,
+  typeof places,
 ];
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
@@ -90,4 +93,4 @@ export type MessageKey = Keys<Catalogs[number]>;
 
 
 // Only English ships in the shell bundle; ml and hi load on demand (lib/i18n/locales.ts). The full three-locale MESSAGES lives in lib/i18n/all.ts for tests only.
-export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn);
+export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn);

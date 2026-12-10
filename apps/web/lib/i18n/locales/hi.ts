@@ -28,5 +28,6 @@ import { hi as docProposalsHi } from "../messages/hi/docProposals";
 import { hi as ocrHi } from "../messages/hi/ocr";
 import { hi as ocrExternalHi } from "../messages/hi/ocrExternal";
 import { hi as checklistsHi } from "../messages/hi/checklists";
+import { hi as placesHi } from "../messages/hi/places";
 
-export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi);
+export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi);

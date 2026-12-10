@@ -28,5 +28,6 @@ import { ml as docProposalsMl } from "../messages/ml/docProposals";
 import { ml as ocrMl } from "../messages/ml/ocr";
 import { ml as ocrExternalMl } from "../messages/ml/ocrExternal";
 import { ml as checklistsMl } from "../messages/ml/checklists";
+import { ml as placesMl } from "../messages/ml/places";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl);

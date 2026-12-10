@@ -26,9 +26,10 @@ import { docProposals } from "./messages/docProposals";
 import { ocr } from "./messages/ocr";
 import { ocrExternal } from "./messages/ocrExternal";
 import { checklists } from "./messages/checklists";
+import { places } from "./messages/places";
 import type { FeatureCatalog } from "./types";
 
-const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists] as const;
+const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places] as const;
 
 // Every locale at once, for tests and tooling. Client code must not import this: it would put
 // ml and hi back into the shell bundle (see locales.ts).

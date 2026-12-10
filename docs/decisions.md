@@ -220,4 +220,5 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 
 - 2026-12-11: The lead removed every "sample data", "fictional" and "synthetic" label from the UI and the demo seed while keeping the seeded Meera and Arjun records. This is an explicit lead override of the AGENTS.md section 5 rule "Never present fixture or mock output as real" for the demo profiles only; restore a label before any public or clinical use.
 - 2026-12-11: The Today layout (widget order, visibility, column) is one device-level preference in the IndexedDB `meta` store (`todayLayout`), not per profile and not in localStorage (the privacy gate forbids it). A reset deletes it with the rest of `meta`; deletion counts ignore it like coach dismissals.
+- 2026-12-11: The Kerala places JSON and its schema live in `apps/web/content/places/` so the static import resolves within the web app's Turbopack root. (#182)
 
