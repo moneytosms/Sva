@@ -8,6 +8,7 @@ import { CardView } from "@/components/emergency/CardView";
 import { EmergencyDictation } from "@/components/emergency/EmergencyDictation";
 import { useReadAloud } from "@/components/emergency/useReadAloud";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
+import { useAccount } from "@/lib/account/useAccount";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { MedicationPlan } from "@/lib/db/plans";
 import { cardRows } from "@/lib/emergency/card";
@@ -34,6 +35,7 @@ export function SosScreen({ sos }: { sos: SosController }) {
   const t = useT();
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
+  const { status: account } = useAccount();
   const readAloud = useReadAloud();
   const root = useRef<HTMLDivElement>(null);
   const cardSynced = useRef<string | null>(null);
@@ -104,7 +106,8 @@ export function SosScreen({ sos }: { sos: SosController }) {
   };
 
   const remaining = alert?.kind === "window" && state.phase === "active" ? Math.max(0, Math.min(WINDOW_MS / 1000, Math.ceil((alert.deadline - now) / 1000))) : 0;
-  const statusKey = kind ? STATUS[kind] : undefined;
+  // The machine folds "not signed in" into "none"; the account says which one is true.
+  const statusKey = kind === "none" && account === "signed_out" ? "sos.alert.notSignedIn" : kind ? STATUS[kind] : undefined;
 
   return createPortal(
     <div ref={root} className={styles.screen} role="dialog" aria-modal="true" aria-label={t("sos.screen.label")} tabIndex={-1} onKeyDown={onKeyDown}>
