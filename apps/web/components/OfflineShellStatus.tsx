@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { isNative } from "@/lib/platform/runtime";
 
 function subscribe(change: () => void) {
   window.addEventListener("online", change);
@@ -21,7 +22,7 @@ export function OfflineShellStatus() {
   const [registrationFailed, setRegistrationFailed] = useState(false);
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    if (isNative() || process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     let active = true;
     navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
       if (active && navigator.onLine) setRegistrationFailed(true);
@@ -32,7 +33,7 @@ export function OfflineShellStatus() {
   if (status === "offline") {
     return <p role="status" className="hint">This browser reports no network connection. Saved records stay on this device; the voice status says whether the Sva server is still reachable.</p>;
   }
-  if (process.env.NODE_ENV === "production" && (status === "unsupported" || registrationFailed)) {
+  if (!isNative() && process.env.NODE_ENV === "production" && (status === "unsupported" || registrationFailed)) {
     return <p role="status" className="hint">This browser could not prepare the offline page.</p>;
   }
   return null;

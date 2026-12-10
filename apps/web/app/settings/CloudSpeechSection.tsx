@@ -1,11 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cloudAvailable, readCloudPlayback, readCloudSpeech, readSarvamKey, SARVAM_KEY_MAX, writeCloudPlayback, writeCloudSpeech, writeSarvamKey } from "@/lib/voice/cloudSpeech";
+import { useT } from "@/lib/i18n";
+import {
+  cloudAvailable,
+  cloudProviderName,
+  readCloudPlayback,
+  readCloudSpeech,
+  readSarvamKey,
+  SARVAM_KEY_MAX,
+  userKeysAllowed,
+  writeCloudPlayback,
+  writeCloudSpeech,
+  writeSarvamKey,
+} from "@/lib/voice/cloudSpeech";
 
-// Shown only when the server reports external providers are allowed. Turning the switch on is the
-// separate external-processing consent; the recorder and speech read this preference per request.
+// Shown only when the server reports a cloud provider. Turning a switch on is the separate
+// external-processing consent for that feature; the recorder and speech read it per request.
 export function CloudSpeechSection() {
+  const t = useT();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [on, setOn] = useState(() => readCloudSpeech());
   const [playback, setPlayback] = useState(() => readCloudPlayback());
@@ -21,10 +34,14 @@ export function CloudSpeechSection() {
   }, []);
 
   if (allowed === null) return null;
+  const name = cloudProviderName();
+  // Without a provider the section stays hidden, as before the capability carried one.
+  if (!allowed || name === null) return null;
+  const provider = t(name === "azure" ? "cloudSpeech.provider.azure" : "cloudSpeech.provider.sarvam");
 
   const saveKey = (next: string) => {
     if (!writeSarvamKey(next)) {
-      setKeyError(`Use up to ${SARVAM_KEY_MAX} plain ASCII characters, without line breaks.`);
+      setKeyError(t("cloudSpeech.key.error", { max: SARVAM_KEY_MAX }));
       return;
     }
     setKey(next);
@@ -33,71 +50,70 @@ export function CloudSpeechSection() {
 
   return (
     <div className="card glass">
-      <h2 className="section-title">Cloud speech (Sarvam)</h2>
-      {allowed ? (
-        <>
-          <label className="switch-row">
-            <span>
-              <span className="row-title">Use Sarvam for transcription</span>
-              <span className="row-meta">
-                Sends your recorded audio to Sarvam AI (India) for transcription. Better Malayalam and Hindi recognition. Off by default and turns off again when you reload. Text is not stored by
-                Sva&apos;s server.
-              </span>
-            </span>
+      <h2 className="section-title">{t("cloudSpeech.title", { provider })}</h2>
+      <p className="row-meta">{t("cloudSpeech.place", { provider })}</p>
+      <label className="switch-row">
+        <span>
+          <span className="row-title">{t("cloudSpeech.record.title", { provider })}</span>
+          <span className="row-meta">{t("cloudSpeech.record.body", { provider })}</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          checked={on}
+          onChange={(e) => {
+            writeCloudSpeech(e.target.checked);
+            setOn(e.target.checked);
+          }}
+        />
+      </label>
+      <label className="switch-row">
+        <span>
+          <span className="row-title">{t("cloudSpeech.play.title", { provider })}</span>
+          <span className="row-meta">{t("cloudSpeech.play.body", { provider })}</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          checked={playback}
+          onChange={(e) => {
+            writeCloudPlayback(e.target.checked);
+            setPlayback(e.target.checked);
+          }}
+        />
+      </label>
+      {userKeysAllowed() && (
+        <div className="field">
+          <label className="field-label" htmlFor="sarvam-key">
+            {t("cloudSpeech.key.label")}
+          </label>
+          <span className="inline">
             <input
-              type="checkbox"
-              role="switch"
-              className="switch"
-              checked={on}
-              onChange={(e) => {
-                writeCloudSpeech(e.target.checked);
-                setOn(e.target.checked);
-              }}
+              id="sarvam-key"
+              className="input"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={key}
+              aria-invalid={keyError ? true : undefined}
+              aria-describedby="sarvam-key-note"
+              onChange={(e) => saveKey(e.target.value)}
             />
-          </label>
-          <label className="switch-row">
-            <span>
-              <span className="row-title">Natural playback with Sarvam</span>
-              <span className="row-meta">Sends the text you play to Sarvam to generate speech. Requires internet and a Sarvam key. Resets when you reload.</span>
-            </span>
-            <input type="checkbox" role="switch" className="switch" checked={playback} onChange={(event) => {
-              writeCloudPlayback(event.target.checked);
-              setPlayback(event.target.checked);
-            }} />
-          </label>
-          <div className="field">
-            <label className="field-label" htmlFor="sarvam-key">
-              Your Sarvam API key (optional)
-            </label>
-            <span className="inline">
-              <input
-                id="sarvam-key"
-                className="input"
-                type="password"
-                autoComplete="off"
-                spellCheck={false}
-                value={key}
-                aria-invalid={keyError ? true : undefined}
-                aria-describedby="sarvam-key-note"
-                onChange={(e) => saveKey(e.target.value)}
-              />
-              <button type="button" className="button" onClick={() => saveKey("")} disabled={key === ""}>
-                Clear
-              </button>
-            </span>
-            <p id="sarvam-key-note" className="row-meta">
-              Kept only in this tab&apos;s memory; sent with each cloud request to Sva&apos;s server, which passes it to Sarvam and never stores it. Without it, the server&apos;s key is used if it has
-              one.
+            <button type="button" className="button" onClick={() => saveKey("")} disabled={key === ""}>
+              {t("cloudSpeech.key.clear")}
+            </button>
+          </span>
+          <p id="sarvam-key-note" className="row-meta">
+            {t("cloudSpeech.key.note")}
+          </p>
+          {keyError && (
+            <p className="hint" role="alert">
+              {keyError}
             </p>
-            {keyError && (
-              <p className="hint" role="alert">
-                {keyError}
-              </p>
-            )}
-          </div>
-        </>
-      ) : (
-        <p className="row-meta">Cloud speech is not configured on this server.</p>
+          )}
+        </div>
       )}
     </div>
   );

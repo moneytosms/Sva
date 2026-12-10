@@ -379,7 +379,7 @@ describe("voice paths started under A (#26)", () => {
         onView: () => {},
       });
     const guard = <T,>(s: Session, p: Promise<T>) => w.m.guard(s, p);
-    const caps = { schemaVersion: "1.0", stt: { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] }, tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] }, extraction: { provider: "rules", mode: "local", state: "ready" }, fixturesAvailable: true, externalProvidersAllowed: false, limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 } };
+    const caps = { schemaVersion: "1.0", stt: { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] }, tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] }, extraction: { provider: "rules", mode: "local", state: "ready" }, fixturesAvailable: true, externalProvidersAllowed: false, cloud: { provider: null, userKeysAllowed: false }, limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 } };
 
     // 1. Capabilities still pending at the switch.
     const ra1 = make();

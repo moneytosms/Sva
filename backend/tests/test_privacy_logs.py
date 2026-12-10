@@ -165,3 +165,47 @@ def test_the_leak_check_sees_planted_log_lines_and_output(caplog, capfd):
     logging.getLogger("app").debug("utterance=%s", SENTINEL)
     print(AUDIO_MARK.hex())
     assert len(leaks(caplog, capfd)) >= 2
+
+
+def test_ocr_logs_nothing_and_is_no_store(tmp_path, monkeypatch, caplog, capfd):
+    import httpx
+
+    import app.ocr as ocr
+    from app.providers.azure_docintel import AzureDocIntel
+
+    for name in [None, "uvicorn", "uvicorn.error", "uvicorn.access", "fastapi", "httpx", "app"]:
+        logging.getLogger(name).setLevel(logging.DEBUG)
+    caplog.set_level(logging.DEBUG)
+    op = "https://sva-test.cognitiveservices.azure.com/op/1"
+    page = {"width": 100, "height": 100, "unit": "pixel", "lines": [{"content": SENTINEL, "polygon": [1, 1, 50, 1, 50, 9, 1, 9]}]}
+    mode = {"fail": False}
+
+    def handler(request):
+        if mode["fail"]:
+            raise httpx.ConnectError(f"failed on {SENTINEL}")
+        if request.method == "POST":
+            return httpx.Response(202, headers={"Operation-Location": op})
+        return httpx.Response(200, json={"status": "succeeded", "analyzeResult": {"pages": [page]}})
+
+    transport = httpx.MockTransport(handler)
+    monkeypatch.setattr(ocr, "AzureDocIntel", lambda e, k: AzureDocIntel(e, k, transport=transport, poll_seconds=0))
+    s = Settings("local", "local", "rules", True, str(tmp_path), azure_docintel_endpoint="https://sva-test.cognitiveservices.azure.com",
+                 azure_docintel_key="azure-key-not-real")
+    client = TestClient(main.create_app(s), raise_server_exceptions=False)
+    md = json.dumps({"sessionId": str(uuid.uuid4()), "externalProcessingConsent": True})
+    img = b"SVAIMAGESENTINEL" + AUDIO_MARK * 50
+
+    def send():
+        return client.post("/v1/ocr/extract", data={"metadata": md}, files={"image": ("scan", img, "image/png")})
+
+    ok = send()
+    mode["fail"] = True
+    bad = send()
+    assert ok.status_code == 200 and SENTINEL in ok.text
+    assert bad.status_code == 503 and SENTINEL not in bad.text
+    for r in (ok, bad, client.get("/v1/ocr/status")):
+        assert r.headers["cache-control"] == "no-store"
+    out, err = capfd.readouterr()
+    texts = [r.getMessage() + " " + repr(r.args) + " " + str(r.exc_info) for r in caplog.records] + [out, err]
+    needles = [SENTINEL, "Zorbitol", "Quillmere", "SVAIMAGESENTINEL", AUDIO_MARK.decode(), "azure-key-not-real", "sva-test"]
+    assert [n for t in texts for n in needles if n in t] == []

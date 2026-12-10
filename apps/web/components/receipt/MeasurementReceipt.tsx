@@ -3,6 +3,9 @@
 import type { Evidence, TranscriptRevision } from "@sva/contracts";
 import { useState } from "react";
 import { ApplyRejected } from "@/lib/db/plans";
+import { useT } from "@/lib/i18n/context";
+import type { MessageKey } from "@/lib/i18n/messages";
+import type { TFunction } from "@/lib/i18n/t";
 import {
   buildMeasurement,
   EMPTY_MS,
@@ -10,8 +13,7 @@ import {
   type MeasurementProposal,
   measurementBlockers,
   MS_FIELDS,
-  MS_FREQ,
-  MS_LABELS,
+  msLabel,
   type MsField,
   type MsForm,
 } from "@/lib/plan/measurement";
@@ -19,16 +21,27 @@ import { candidateRecord, type Method, rebaseEvidence } from "@/lib/plan/medicat
 import { StaleSessionError } from "@/lib/session/session";
 import { speakerLabel } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { MeaningExplainer } from "../ui/HelpSheet";
+import { ErrorState } from "../ui/StateView";
+import { StepFlow } from "../ui/Steps";
+import { RECEIPT_VERIFY_STEP, receiptStepDisabled } from "./receiptSteps";
 import { selectionIn } from "./selection";
 
 type Props = { transcript: TranscriptRevision; retained: boolean; lang: string; hidden?: boolean };
 
-const shown = (p: MeasurementProposal, k: MsField): string | null =>
-  k === "frequency" ? p.frequency.value && MS_FREQ[p.frequency.value] : p[k].value;
+const FREQ_KEYS: Record<"daily" | "twice_daily" | "weekly", MessageKey> = {
+  daily: "receipt.freq.daily",
+  twice_daily: "receipt.freq.twice",
+  weekly: "receipt.freq.weekly",
+};
+
+const shown = (p: MeasurementProposal, k: MsField, t: TFunction): string | null =>
+  k === "frequency" ? p.frequency.value && t(FREQ_KEYS[p.frequency.value]) : p[k].value;
 
 export function MeasurementReceipt({ transcript, retained, lang, hidden = false }: Props) {
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
+  const t = useT();
   const [id] = useState(() => crypto.randomUUID());
   const [form, setForm] = useState<MsForm>(EMPTY_MS);
   const [evidence, setEvidence] = useState<Partial<Record<MsField, Evidence>>>({});
@@ -40,37 +53,45 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
   const [hint, setHint] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<unknown>(null);
 
   // Any change to values or evidence invalidates earlier field checks.
   const change = (patch: Partial<MsForm>) => {
     setForm((f) => ({ ...f, ...patch }));
     setAttested(new Set());
     setResult(null);
+    setSaveError(null);
   };
   const link = (k: MsField) => {
     const e = selectionIn(transcript);
-    if (!e) return setHint("Select words inside one paragraph of the transcript above, then press the button again.");
+    if (!e) return setHint(t("receipt.common.selectInParagraph"));
     setHint(null);
     setEvidence((ev) => ({ ...ev, [k]: e }));
     setAttested(new Set());
     setResult(null);
+    setSaveError(null);
   };
   const unlink = (k: MsField) => {
     setEvidence((ev) => Object.fromEntries(Object.entries(ev).filter(([f]) => f !== k)));
     setAttested(new Set());
+    setSaveError(null);
   };
 
   const linked = rebaseEvidence(evidence, transcript);
   const parsed = buildMeasurement(id, form, linked);
   const proposal = parsed.success ? parsed.data : null;
   const verification = method && attested.size === MS_FIELDS.length ? { method, verifiedAt: new Date().toISOString(), attestedFields: [...attested] } : null;
-  const problems = proposal ? measurementBlockers(transcript, proposal, verification) : ["Keep each value under 200 characters."];
+  const problems = proposal ? measurementBlockers(transcript, proposal, verification, t) : [t("receipt.block.keepLimit")];
   const ready = !!proposal && !!verification && problems.length === 0;
+  const [taskLead, taskTail] = t("receipt.ms.taskLine", { state: "\u0000" }).split("\u0000");
   const segs = new Map(transcript.segments.map((s) => [s.id, s]));
 
   const apply = async () => {
     if (!proposal || !verification || !plans || !active) return;
     setBusy(true);
+    setSaveError(null);
     try {
       const r = await manager.commit(session, (pid) =>
         plans.applyMeasurement({
@@ -79,10 +100,12 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
           transcript: retained ? null : transcript,
         }),
       );
-      setResult(r.created ? `Measurement task added to ${active.displayName}'s care plan.` : "Already in the care plan. Nothing was added twice.");
+      setSaved(true);
+      setResult(r.created ? t("receipt.ms.added", { name: active.displayName }) : t("receipt.common.alreadySaved"));
     } catch (e) {
       if (e instanceof StaleSessionError) return;
-      setResult(e instanceof ApplyRejected ? explainMeasurement(e.reason) : "Couldn't save. Nothing was added.");
+      if (e instanceof ApplyRejected) setResult(explainMeasurement(e.reason, t));
+      else setSaveError(e);
     } finally {
       setBusy(false);
     }
@@ -92,16 +115,16 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
     const e = linked[k];
     return (
       <div className="evidence-row">
-        <button type="button" className="button" onClick={() => link(k)} aria-label={`Use selected words for measurement ${MS_LABELS[k]}`}>
-          Use selected words
+        <button type="button" className="button" onClick={() => link(k)} aria-label={t("receipt.ms.useWordsFor", { label: msLabel(k, t) })}>
+          {t("receipt.common.useWords")}
         </button>
         {e && (
           <>
             <q className="evidence-quote" lang={lang}>
               {e.quote}
             </q>
-            <button type="button" className="link-button" onClick={() => unlink(k)} aria-label={`Remove words for measurement ${MS_LABELS[k]}`}>
-              Remove
+            <button type="button" className="link-button" onClick={() => unlink(k)} aria-label={t("receipt.ms.removeWordsFor", { label: msLabel(k, t) })}>
+              {t("receipt.common.remove")}
             </button>
           </>
         )}
@@ -109,69 +132,95 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
     );
   };
 
-  return (
-    <section className="section receipt" aria-labelledby="ms-heading" hidden={hidden}>
-      <h3 id="ms-heading" className="section-heading">
-        Add a measurement task from this transcript
-      </h3>
-      <p className="hint">
-        Use the doctor&apos;s own words. Leave out units and targets the doctor did not give; Sva never fills them in.
-      </p>
+  const reviewing = !saved;
+  const onStep = (n: number) => !reviewing || step === n;
+  const steps = [t("consultationFlow.ms.step1"), t("consultationFlow.ms.step2"), t("consultationFlow.ms.step3")];
+  const confirmStep = steps.length - 1;
+  const confirmSummary = proposal && (
+    <>
+      {active && <p className="hint">{t("consultationFlow.ms.summaryFor", { name: active.displayName })}</p>}
+      <ul className="rows">
+        {MS_FIELDS.map((k) => (
+          <li key={k} className="row">
+            <span className="row-meta">{msLabel(k, t)}</span>
+            <span className="row-title">{shown(proposal, k, t) ?? t("receipt.common.notSpecified")}</span>
+          </li>
+        ))}
+        <li className="row">
+          <span className="row-meta">{t("receipt.ms.unitTarget")}</span>
+          <span className="row-title">{t("receipt.ms.notGiven")}</span>
+        </li>
+      </ul>
+    </>
+  );
 
-      <div className="form">
-        <div className="field">
-          <label className="field-label" htmlFor="ms-metric">
-            What to measure
-          </label>
-          <input id="ms-metric" className="input" value={form.metric} onChange={(e) => change({ metric: e.target.value })} />
-          {evidenceRow("metric")}
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="ms-freq">
-            How often
-          </label>
-          <select id="ms-freq" className="select" value={form.frequency} onChange={(e) => change({ frequency: e.target.value as MsForm["frequency"] })}>
-            <option value="">Not specified</option>
-            <option value="daily">Daily</option>
-            <option value="twice_daily">Twice daily</option>
-            <option value="weekly">Weekly</option>
-          </select>
-          {evidenceRow("frequency")}
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="ms-timing">
-            When (as the doctor said it, if stated)
-          </label>
-          <input id="ms-timing" className="input" placeholder="every morning" value={form.timing} onChange={(e) => change({ timing: e.target.value })} />
-          {evidenceRow("timing")}
-        </div>
-      </div>
-      {hint && (
-        <p className="hint" role="alert">
-          {hint}
-        </p>
+  const body = (
+    <>
+      {!saved && onStep(0) && (
+        <>
+          <div className="form">
+            <div className="field">
+              <label className="field-label" htmlFor="ms-metric">
+                {t("receipt.field.msMetric")}
+              </label>
+              <input id="ms-metric" className="input" value={form.metric} onChange={(e) => change({ metric: e.target.value })} />
+              {evidenceRow("metric")}
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="ms-freq">
+                {t("receipt.field.frequency")}
+              </label>
+              <select id="ms-freq" className="select" value={form.frequency} onChange={(e) => change({ frequency: e.target.value as MsForm["frequency"] })}>
+                <option value="">{t("receipt.common.notSpecified")}</option>
+                <option value="daily">{t("receipt.freq.daily")}</option>
+                <option value="twice_daily">{t("receipt.freq.twice")}</option>
+                <option value="weekly">{t("receipt.freq.weekly")}</option>
+              </select>
+              {evidenceRow("frequency")}
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="ms-timing">
+                {t("receipt.ms.timingLabel")}
+              </label>
+              <input id="ms-timing" className="input" placeholder={t("receipt.ms.timingPlaceholder")} value={form.timing} onChange={(e) => change({ timing: e.target.value })} />
+              {evidenceRow("timing")}
+            </div>
+          </div>
+          {hint && (
+            <p className="hint" role="alert">
+              {hint}
+            </p>
+          )}
+        </>
       )}
 
-      {proposal && (
-        <div className="receipt-card">
-          <h3 className="section-heading">Care Receipt</h3>
+      {proposal && onStep(RECEIPT_VERIFY_STEP) && (
+        <div className={ready || saved ? "receipt-card visit-verified" : "receipt-card"}>
+          <h3 className="section-heading">{t("receipt.common.careReceipt")}</h3>
           <p className="row-meta">
-            Measurement task · <span className="state state-pending">Needs confirmation</span>
+            {taskLead}
+            <span className={ready || saved ? "state state-ready" : "state state-pending"}>
+              {saved ? t("consultationFlow.ms.saved") : ready ? t("receipt.state.readyToSave") : t("receipt.state.needsConfirmation")}
+            </span>
+            {taskTail}
           </p>
+          <MeaningExplainer>
+            <p className="hint">{t("consultationFlow.meaning.confirmation")}</p>
+          </MeaningExplainer>
           <dl className="receipt-fields">
             {MS_FIELDS.map((k) => {
-              const v = shown(proposal, k);
+              const v = shown(proposal, k, t);
               const e = proposal[k].evidence;
               return (
                 <div key={k} className="receipt-field">
-                  <dt>{MS_LABELS[k]}</dt>
+                  <dt>{msLabel(k, t)}</dt>
                   <dd>
-                    {v ?? <span className="muted">Not specified</span>}
+                    {v ?? <span className="muted">{t("receipt.common.notSpecified")}</span>}
                     {e && (
                       <blockquote className="evidence" lang={lang}>
                         “{e.quote}”
                         <footer className="row-meta">
-                          Revision {e.revision} · {speakerLabel(segs.get(e.segmentId)!)}
+                          {t("receipt.common.revision", { rev: e.revision, speaker: speakerLabel(segs.get(e.segmentId)!) })}
                         </footer>
                       </blockquote>
                     )}
@@ -180,24 +229,24 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
               );
             })}
             <div className="receipt-field">
-              <dt>Unit and target</dt>
+              <dt>{t("receipt.ms.unitTarget")}</dt>
               <dd>
-                <span className="muted">Not given in the consultation</span>
+                <span className="muted">{t("receipt.ms.notGiven")}</span>
               </dd>
             </div>
           </dl>
 
-          <fieldset className="field">
-            <legend className="field-label">How did you confirm it?</legend>
+          <fieldset className="field" disabled={saved}>
+            <legend className="field-label">{t("receipt.method.legendConfirm")}</legend>
             <label className="choice">
-              <input type="radio" name="ms-method" checked={method === "prescription_checked"} onChange={() => { setMethod("prescription_checked"); setResult(null); }} /> I checked it against the written note or prescription
+              <input type="radio" name="ms-method" checked={method === "prescription_checked"} onChange={() => { setMethod("prescription_checked"); setResult(null); setSaveError(null); }} /> {t("receipt.method.prescriptionLong")}
             </label>
             <label className="choice">
-              <input type="radio" name="ms-method" checked={method === "clinician_confirmed"} onChange={() => { setMethod("clinician_confirmed"); setResult(null); }} /> The clinician confirmed it with me
+              <input type="radio" name="ms-method" checked={method === "clinician_confirmed"} onChange={() => { setMethod("clinician_confirmed"); setResult(null); setSaveError(null); }} /> {t("receipt.method.clinician")}
             </label>
           </fieldset>
-          <fieldset className="field">
-            <legend className="field-label">Check each field</legend>
+          <fieldset className="field" disabled={saved}>
+            <legend className="field-label">{t("receipt.common.checkEachField")}</legend>
             {MS_FIELDS.map((k) => (
               <label key={k} className="choice">
                 <input
@@ -209,32 +258,68 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
                     else next.delete(k);
                     setAttested(next);
                     setResult(null);
+                    setSaveError(null);
                   }}
                 />{" "}
-                {MS_LABELS[k]}: {shown(proposal, k) ?? "Not specified"}
+                {t("receipt.common.labelValue", { label: msLabel(k, t), value: shown(proposal, k, t) ?? t("receipt.common.notSpecified") })}
               </label>
             ))}
           </fieldset>
         </div>
       )}
 
-      {problems.length > 0 && (
-        <ul className="problems" aria-live="polite">
-          {problems.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      )}
-      {!verification && proposal && problems.length === 0 && <p className="hint">Choose how you confirmed it and check every field.</p>}
-      <div className="actions">
-        <button type="button" className="button button-primary" disabled={!ready || busy} onClick={() => void apply()}>
-          Add measurement task
-        </button>
+      <div className="visit-medicine-footer">
+        {!saved && problems.length > 0 && (
+          <ul className="problems" aria-live="polite">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
+        {!saved && !verification && proposal && problems.length === 0 && onStep(RECEIPT_VERIFY_STEP) && (
+          <p className="hint">{t("receipt.common.chooseHowConfirm")}</p>
+        )}
+        {result && (
+          <p className="notice" role="status">
+            {result}
+          </p>
+        )}
+        {saveError !== null && <ErrorState error={saveError} />}
       </div>
-      {result && (
-        <p className="notice" role="status">
-          {result}
-        </p>
+    </>
+  );
+
+  return (
+    <section className="section receipt" aria-labelledby="ms-heading" hidden={hidden}>
+      <h3 id="ms-heading" className="section-heading">
+        {t("receipt.ms.heading")}
+      </h3>
+      <p className="hint">{t("receipt.ms.hint")}</p>
+      {reviewing ? (
+        <StepFlow
+          steps={steps}
+          currentIndex={step}
+          onBack={() => setStep(step - 1)}
+          onNext={() => {
+            if (step < confirmStep) setStep(step + 1);
+            else void apply();
+          }}
+          nextLabel={step === confirmStep ? t("receipt.ms.addTask") : undefined}
+          nextDisabled={receiptStepDisabled(step, confirmStep, {
+            hasProposal: !!proposal,
+            ready,
+            busy,
+            method,
+            attestedCount: attested.size,
+            requiredCount: MS_FIELDS.length,
+            blockers: problems,
+          })}
+          confirmSummary={confirmSummary}
+        >
+          {body}
+        </StepFlow>
+      ) : (
+        body
       )}
     </section>
   );

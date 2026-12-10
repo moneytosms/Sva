@@ -1,0 +1,2 @@
+# Piper voice downloads and render caches. Never commit.
+.cache/

@@ -1,0 +1,14 @@
+{
+  "schema": "OcrStatus",
+  "valid": true,
+  "why": "external tier off",
+  "data": {
+    "schemaVersion": "1.0",
+    "external": {
+      "provider": "none",
+      "state": "disabled"
+    },
+    "maxBytes": 4194304,
+    "maxPages": 1
+  }
+}
