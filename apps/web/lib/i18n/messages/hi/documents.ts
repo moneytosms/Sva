@@ -33,6 +33,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "documents.field.facility": { text: "अस्पताल या क्लिनिक", reviewed: false },
   "documents.field.notes": { text: "नोट्स", reviewed: false },
   "documents.notesHint": { text: "पूरे पहचान संख्या न लिखें", reviewed: false },
+  "documents.validUntil": { text: "कब तक मान्य", reviewed: false },
   "documents.typeRequired": { text: "सहेजने के लिए चुनें कि यह क्या है।", reviewed: false },
   "documents.save": { text: "सहेजें", reviewed: false },
   "documents.saving": { text: "सहेजा जा रहा है", reviewed: false },

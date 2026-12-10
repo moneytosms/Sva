@@ -10,7 +10,9 @@ import { TodayMeasurements } from "@/components/TodayMeasurements";
 import { TodayNotes } from "@/components/TodayNotes";
 import { TodayQuickActions } from "@/components/today/TodayQuickActions";
 import { TodayReadingsChart } from "@/components/today/TodayReadingsChart";
-import { CircleSlot } from "@/components/today/slots/CircleSlot";
+import { CircleWidget } from "@/components/today/widgets/CircleWidget";
+import { RefillCountdown } from "@/components/today/widgets/RefillCountdown";
+import { WalletRenewals } from "@/components/today/widgets/WalletRenewals";
 import { SosSlot } from "@/components/today/slots/SosSlot";
 import { TodayCustomizer } from "@/components/today/TodayCustomizer";
 import styles from "@/components/today/TodayCustomizer.module.css";
@@ -37,13 +39,13 @@ export default function TodayPage() {
     readings: { node: <TodayReadingsChart /> },
     upcoming: {
       card: t("today.page.comingUp"),
-      node: (
-        <>
-          <NextFollowUp />
-          <TodayMeasurements />
-        </>
-      ),
+      node: <NextFollowUp />,
     },
+    // Widgets below render their own card and nothing when they have nothing to show.
+    readings_due: { node: <TodayMeasurements /> },
+    refills: { node: <RefillCountdown /> },
+    circle: { node: <CircleWidget /> },
+    renewals: { node: <WalletRenewals /> },
   };
 
   const column = (side: TodayColumn) => (
@@ -72,7 +74,6 @@ export default function TodayPage() {
         <EmergencyCardShortcut variant="header" />
         <TodayCustomizer layout={layout} />
       </PageHeader>
-      <CircleSlot />
       <OfflineShellStatus />
       <Onboarding>
         <SosSlot />

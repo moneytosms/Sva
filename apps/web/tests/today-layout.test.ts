@@ -29,10 +29,10 @@ describe("parseTodayLayout", () => {
   it("moves within a column and skips widgets in the other column", () => {
     const ids = (xs: readonly { id: string }[]) => xs.map((x) => x.id);
     // Default: doses, notes (left), quick_actions, readings, upcoming (right).
-    expect(ids(moveWidget(DEFAULT_TODAY_LAYOUT, "notes", "up"))).toEqual(["notes", "doses", "quick_actions", "readings", "upcoming"]);
+    expect(ids(moveWidget(DEFAULT_TODAY_LAYOUT, "notes", "up"))).toEqual(["notes", "doses", "quick_actions", "readings", "upcoming", "readings_due", "refills", "circle", "renewals"]);
     expect(ids(moveWidget(DEFAULT_TODAY_LAYOUT, "quick_actions", "up"))).toEqual(DEFAULT_TODAY_LAYOUT.map((i) => i.id));
     expect(ids(moveWidget(DEFAULT_TODAY_LAYOUT, "notes", "down"))).toEqual(DEFAULT_TODAY_LAYOUT.map((i) => i.id));
-    expect(ids(moveWidget(DEFAULT_TODAY_LAYOUT, "readings", "down"))).toEqual(["doses", "notes", "quick_actions", "upcoming", "readings"]);
+    expect(ids(moveWidget(DEFAULT_TODAY_LAYOUT, "readings", "down"))).toEqual(["doses", "notes", "quick_actions", "upcoming", "readings", "readings_due", "refills", "circle", "renewals"]);
   });
 
   it("changes column by appending to the end of the order", () => {

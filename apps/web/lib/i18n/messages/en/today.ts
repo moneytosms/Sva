@@ -315,6 +315,18 @@ export const en = {
   "today.customize.widget.readings": "Recent readings",
   "today.customize.widget.upcoming": "Coming up",
   "today.customize.widget.notes": "Review notes",
+  "today.customize.widget.readings_due": "Readings to take",
+  "today.customize.widget.refills": "Medicine left",
+  "today.customize.widget.circle": "Family circle",
+  "today.customize.widget.renewals": "Renewals",
+  "today.refills.title": "Medicine left",
+  "today.refills.open": "Medicines",
+  "today.circle.open": "Open circle",
+  "today.renewals.title": "Renewals coming up",
+  "today.renewals.until": "Valid until {date}",
+  "today.renewals.ended": "Ended {date}",
+  "today.renewals.open": "Records",
+  "today.refills.days": { one: "{count} day left", other: "{count} days left" },
 } as const;
 
 export type K = keyof typeof en;

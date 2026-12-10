@@ -30,6 +30,7 @@ export const en = {
   "documents.field.facility": "Hospital or clinic",
   "documents.field.notes": "Notes",
   "documents.notesHint": "Do not type full ID numbers",
+  "documents.validUntil": "Valid until",
   "documents.typeRequired": "Choose what it is to save.",
   "documents.save": "Save",
   "documents.saving": "Saving",

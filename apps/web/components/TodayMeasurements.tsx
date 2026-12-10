@@ -42,7 +42,7 @@ export function TodayMeasurements() {
   const items = list && active && list.profileId === active.id ? list.items : [];
   if (items.length === 0) return null;
   return (
-    <>
+    <section className="card glass" aria-label={t("today.measure.toTake")}>
       <h3 className="section-heading">{t("today.measure.toTake")}</h3>
       <ul className="rows">
         {items.map((m) => (
@@ -82,6 +82,6 @@ export function TodayMeasurements() {
           />
         </Sheet>
       )}
-    </>
+    </section>
   );
 }
