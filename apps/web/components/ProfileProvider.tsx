@@ -11,7 +11,10 @@ import { NoteRepository } from "@/lib/db/notes";
 import { ObservationRepository } from "@/lib/db/observations";
 import { ExportRepository } from "@/lib/db/export";
 import { confirmDeletion, type DeletionPreview, DeletionRepository } from "@/lib/db/deletion";
+import { InboxRepository } from "@/lib/db/inbox";
 import { SymptomRepository } from "@/lib/db/symptoms";
+import { RefillRepository } from "@/lib/db/refills";
+import { SharingRepository } from "@/lib/db/sharing";
 import { type LocaleCode, type Profile, ProfileRepository } from "@/lib/db/profiles";
 import { type Session, SessionManager } from "@/lib/session/session";
 import type { EmergencyCardDetails, VisitTaskChange } from "@/lib/plan/visitPreparation";
@@ -31,13 +34,19 @@ type ProfileState = {
   observations: ObservationRepository | null;
   exporter: ExportRepository | null;
   symptoms: SymptomRepository | null;
+  inbox: InboxRepository | null;
+  sharing: SharingRepository | null;
+  refills: RefillRepository | null;
   deletion: DeletionRepository | null;
   // What the last delete or reset removed, shown only in the session it finished in.
   deleted: { sid: string; text: string } | null;
   confirmDelete: (s: Session, preview: DeletionPreview, done: string) => Promise<void>;
-  openDemo: () => Promise<void>;
+  // Ayu's voice language; equals the screen language until the profile sets its own.
+  voiceLocale: LocaleCode;
+  openDemo: (locales?: { locale: LocaleCode; voiceLocale?: LocaleCode }) => Promise<boolean>;
   switchProfile: (id: string) => Promise<void>;
   setLocale: (locale: LocaleCode) => Promise<void>;
+  setVoiceLocale: (locale: LocaleCode) => Promise<void>;
   changePreparedQuestions: (s: Session, change: PreparedQuestionChange) => Promise<void>;
   changeVisitTask: (s: Session, change: VisitTaskChange) => Promise<void>;
   saveEmergencyCard: (s: Session, details: EmergencyCardDetails) => Promise<void>;
@@ -47,11 +56,14 @@ const Ctx = createContext<ProfileState | null>(null);
 
 const SAVE_FAILED = "Couldn't save this change. Nothing else was changed.";
 
+// Records saved before voice language existed have no voiceLocale and use the screen language.
+export const voiceLocaleFor = (p: Pick<Profile, "locale" | "voiceLocale"> | null): LocaleCode => p?.voiceLocale ?? p?.locale ?? "en-IN";
+
 async function load() {
   const db = await openDb();
   const repo = new ProfileRepository(db);
   const [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
-  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), deletion: new DeletionRepository(db), profiles, active };
+  return { repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
@@ -64,6 +76,9 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [observations, setObservations] = useState<ObservationRepository | null>(null);
   const [exporter, setExporter] = useState<ExportRepository | null>(null);
   const [symptoms, setSymptoms] = useState<SymptomRepository | null>(null);
+  const [inbox, setInbox] = useState<InboxRepository | null>(null);
+  const [sharing, setSharing] = useState<SharingRepository | null>(null);
+  const [refills, setRefills] = useState<RefillRepository | null>(null);
   const [deletion, setDeletion] = useState<DeletionRepository | null>(null);
   const [deleted, setDeleted] = useState<{ sid: string; text: string } | null>(null);
   const [status, setStatus] = useState<Status>("loading");
@@ -84,6 +99,9 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         setObservations(r.observations);
         setExporter(r.exporter);
         setSymptoms(r.symptoms);
+        setInbox(r.inbox);
+        setSharing(r.sharing);
+        setRefills(r.refills);
         setDeletion(r.deletion);
         setProfiles(r.profiles);
         setActive(r.active);
@@ -96,10 +114,6 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       live = false;
     };
   }, [session]);
-
-  useEffect(() => {
-    document.documentElement.lang = active?.locale ?? "en-IN";
-  }, [active?.locale]);
 
   const run = async (fn: (r: ProfileRepository) => Promise<void>) => {
     if (!repo) return;
@@ -124,11 +138,14 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     observations,
     exporter,
     symptoms,
+    inbox,
+    sharing,
+    refills,
     deletion,
     deleted,
     // Cancels the profile's in-flight work, deletes through `commit` (#26), then
     // reloads profiles. After a profile delete no profile is active; after a reset
-    // the first demo profile is, as after "Open demo profiles" on a fresh install.
+    // the first demo profile is, as after "Open sample profiles" on a fresh install.
     confirmDelete: async (s, preview, done) => {
       if (!repo || !deletion) return;
       try {
@@ -144,16 +161,26 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         throw e;
       }
     },
-    openDemo: () =>
-      run(async (r) => {
-        const list = await r.seedDemo();
-        setProfiles(list);
+    // Resolves true only when this call activated the profile; a failed save reports through `error`.
+    openDemo: async (locales) => {
+      let activated = false;
+      await run(async (r) => {
+        let list = await r.seedDemo();
         if (!active && list[0]) {
+          // The languages chosen during onboarding are saved on the profile this activates.
+          if (locales) {
+            const chosen = await r.setLocales(list[0].id, locales);
+            list = list.map((p) => (p.id === chosen.id ? chosen : p));
+          }
           const p = await r.setActive(list[0].id);
           session.switchTo(p?.id ?? null);
           setActive(p);
+          activated = true;
         }
-      }),
+        setProfiles(list);
+      });
+      return activated;
+    },
     switchProfile: (id) =>
       run(async (r) => {
         const p = await r.setActive(id);
@@ -164,6 +191,14 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       run(async (r) => {
         if (!active) return;
         const p = await r.setLocale(active.id, locale);
+        setActive(p);
+        setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
+      }),
+    voiceLocale: voiceLocaleFor(active),
+    setVoiceLocale: (locale) =>
+      run(async (r) => {
+        if (!active) return;
+        const p = await r.setVoiceLocale(active.id, locale);
         setActive(p);
         setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
       }),

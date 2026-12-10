@@ -6,6 +6,7 @@ import { getEnv } from "./env";
 import { createLogger } from "./log";
 import { selectMailer } from "./mail/mailer";
 import { registerOptionalChannels } from "./notify/index";
+import { startJobs } from "./jobs";
 import { startNotifyRuntime } from "./notify/scheduler";
 
 const env = getEnv();
@@ -15,6 +16,7 @@ const auth = createAuth(db, env, selectMailer(env, logger), logger);
 const app = createApp({ db, logger, auth, secret: env.BETTER_AUTH_SECRET });
 registerOptionalChannels({ db, env, logger });
 const notify = startNotifyRuntime({ db, logger, env });
+if (env.NOTIFY_WORKER !== "off" && env.NODE_ENV !== "test") startJobs(db);
 
 const server = serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
   logger.info("server listening", { meta: { port: info.port } });

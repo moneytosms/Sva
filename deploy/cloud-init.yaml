@@ -1,0 +1,98 @@
+#cloud-config
+ssh_pwauth: false
+disable_root: true
+package_update: true
+packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - git
+  - age
+  - ufw
+  - fail2ban
+  - jq
+
+swap:
+  filename: /swapfile
+  size: 2147483648
+  maxsize: 2147483648
+
+write_files:
+  - path: /etc/sysctl.d/60-sva-swap.conf
+    permissions: '0644'
+    content: |
+      vm.swappiness = 10
+  - path: /etc/ssh/sshd_config.d/00-sva-hardening.conf
+    permissions: '0644'
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+  - path: /etc/fail2ban/jail.d/sva-sshd.local
+    permissions: '0644'
+    content: |
+      [sshd]
+      enabled = true
+      backend = systemd
+  - path: /usr/local/sbin/sva-bootstrap
+    permissions: '0755'
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      export DEBIAN_FRONTEND=noninteractive
+
+      install -d -m 0700 /etc/sva
+      install -d -m 0755 /etc/apt/keyrings
+      curl -fsSL --retry 3 https://download.docker.com/linux/ubuntu/gpg \
+        -o /etc/apt/keyrings/docker.asc
+      curl -fsSL --retry 3 https://packages.microsoft.com/keys/microsoft.asc |
+        gpg --batch --yes --dearmor -o /etc/apt/keyrings/microsoft.gpg
+      chmod 0644 /etc/apt/keyrings/docker.asc /etc/apt/keyrings/microsoft.gpg
+
+      distribution=$(. /etc/os-release; printf '%s' "$VERSION_CODENAME")
+      architecture=$(dpkg --print-architecture)
+      cat > /etc/apt/sources.list.d/docker.sources <<EOF
+      Types: deb
+      URIs: https://download.docker.com/linux/ubuntu
+      Suites: $distribution
+      Components: stable
+      Architectures: $architecture
+      Signed-By: /etc/apt/keyrings/docker.asc
+      EOF
+      cat > /etc/apt/sources.list.d/azure-cli.sources <<EOF
+      Types: deb
+      URIs: https://packages.microsoft.com/repos/azure-cli/
+      Suites: $distribution
+      Components: main
+      Architectures: $architecture
+      Signed-By: /etc/apt/keyrings/microsoft.gpg
+      EOF
+      apt-get update
+      apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin azure-cli
+
+      sysctl -p /etc/sysctl.d/60-sva-swap.conf
+      ufw default deny incoming
+      ufw allow 22/tcp
+      ufw allow 80/tcp
+      ufw allow 443/tcp
+      ufw --force enable
+      sshd -t
+      systemctl reload ssh.service
+      systemctl enable --now docker.service fail2ban.service
+
+      if [[ -d /opt/sva/.git ]]; then
+        git -C /opt/sva diff --quiet HEAD --
+        git -C /opt/sva fetch origin main
+        git -C /opt/sva merge --ff-only FETCH_HEAD
+      else
+        git clone --branch main --single-branch --depth 1 https://github.com/moneytosms/Sva.git /opt/sva
+      fi
+
+      for job in pull backup cost-guard; do
+        install -m 0644 "/opt/sva/deploy/systemd/sva-$job.service" "/opt/sva/deploy/systemd/sva-$job.timer" /etc/systemd/system/
+      done
+      systemctl daemon-reload
+      systemctl enable --now sva-pull.timer sva-backup.timer sva-cost-guard.timer
+
+runcmd:
+  - [/usr/local/sbin/sva-bootstrap]

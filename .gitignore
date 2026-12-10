@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .next/
+apps/web/out/
 *.tsbuildinfo
 .env
 .env.*
@@ -15,3 +16,6 @@ bench/human/
 
 # Agent worktrees
 .claude/worktrees/
+
+apps/web/playwright-report/
+apps/web/test-results/

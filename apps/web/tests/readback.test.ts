@@ -16,6 +16,7 @@ import { readback, readbackKey, type ReadbackLocale } from "../lib/plan/readback
 import { SessionManager } from "../lib/session/session";
 import { type AudioLike } from "../lib/voice/player";
 import { ReadAloud, type ReadAloudView } from "../lib/voice/readaloud";
+import { splitSentences } from "../lib/voice/sentences";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const SEG = "22222222-2222-4222-8222-222222222222";
@@ -143,6 +144,7 @@ const caps = (locales: string[]) => ({
   extraction: { provider: "rules", mode: "local", state: "ready" },
   fixturesAvailable: true,
   externalProvidersAllowed: false,
+  cloud: { provider: null, userKeysAllowed: false },
   limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
 });
 const wav = () => new Response(new Uint8Array([82, 73, 70, 70]), { headers: { "content-type": "audio/wav" } });
@@ -187,11 +189,15 @@ describe("ReadAloud playback", () => {
       const t = setup();
       const p = prop(FULL);
       await t.ra.play(p, l, 2, t.m.current(), t.guard);
-      expect(t.spoken).toHaveLength(1);
       expect(t.view().caption).toEqual(readback(p, l, 2));
-      expect(t.spoken[0]).toEqual({ text: t.view().caption!.text, locale: l });
       expect(t.view().state).toBe("playing");
-      t.audios[0].onended!(new Event("ended"));
+      while (t.view().state === "playing") {
+        t.audios.at(-1)!.onended!(new Event("ended"));
+        await flush();
+      }
+      const expected = splitSentences(t.view().caption!.text, l);
+      expect(t.spoken).toEqual(expected.map((text) => ({ text, locale: l })));
+      expect(t.spoken.map((x) => x.text).join(" ")).toBe(t.view().caption!.text);
       expect(t.view().state).toBe("idle");
       expect(t.view().stale).toBe(false);
     }
@@ -203,7 +209,13 @@ describe("ReadAloud playback", () => {
     await t.ra.play(p, "ml-IN", 2, t.m.current(), t.guard);
     expect(t.view().note).toBe("Malayalam voice is not available here. Reading in English.");
     expect(t.view().caption).toEqual(readback(p, "en-IN", 2));
-    expect(t.spoken[0]).toEqual({ text: t.view().caption!.text, locale: "en-IN" });
+    while (t.view().state === "playing") {
+      t.audios.at(-1)!.onended!(new Event("ended"));
+      await flush();
+    }
+    const expected = splitSentences(t.view().caption!.text, "en-IN");
+    expect(t.spoken).toEqual(expected.map((text) => ({ text, locale: "en-IN" })));
+    expect(t.spoken.map((x) => x.text).join(" ")).toBe(t.view().caption!.text);
   });
 
   it("says speech is unavailable and keeps the text when no voice is ready", async () => {
