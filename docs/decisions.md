@@ -180,3 +180,12 @@ The privacy gate scans indexed text and reports filenames without matched values
 - Image refresh fast-forwards the clean dedicated checkout and waits for Compose health before pruning. The environment file stays in `/etc/sva` and is passed explicitly to Compose.
 - A Postgres 18.7 client uses the configured database URL on the Compose network. The archive is encrypted before storage. Restores recreate the cluster-level `sva_app` role in a disposable, network-isolated Postgres instance so the dumped row-level policies can be restored.
 - The off-VM restore tool uses the operator's existing Azure CLI login only in `--latest` mode. The cost guard skips deallocation on unavailable, invalid, or non-USD usage data.
+
+## 2026-12-10: Barge-in self-trigger guard (#122)
+
+A barge-in that fires within 600 ms of arming counts as early. The second early fire, counted across arms on one panel and reset by a later fire, turns interrupting off for that panel session and leaves the saved setting unchanged.
+
+## 2026-12-10: Android app staging choices (#184)
+
+`apps/mobile` adds `typescript@5.9.3` as a dev dependency (matching `apps/web`) because the Capacitor CLI loads `capacitor.config.ts`. The staged WebView CSP copies `deploy/Caddyfile`, adds the API origin to `connect-src`, and drops `frame-ancestors`, which a meta tag ignores. The API origin stays the placeholder `https://sva.example.test` until production is live.
+
