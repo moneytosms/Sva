@@ -12,7 +12,7 @@ export type DeletionStore = (typeof DELETION_STORES)[number];
 // Every store a delete transaction spans. The stores pre-created in v8 stay empty
 // until their feature adds them to EXPORT_STORES; until then `remove` wipes any row
 // of the deleted profile (or every row on reset) without listing them in the preview.
-export const WIPE_STORES = [...DELETION_STORES, ...PRECREATED_STORES] as const satisfies readonly StoreName[];
+export const WIPE_STORES: readonly StoreName[] = [...new Set<StoreName>([...DELETION_STORES, ...PRECREATED_STORES])];
 
 export type DeletionScope =
   | { kind: "consultation"; profileId: string; consultationId: string }

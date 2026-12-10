@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { FolderOpen, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Onboarding } from "@/components/Onboarding";
@@ -14,6 +14,10 @@ export default function MedicinesPage() {
         <Link href="/consultation" className="button button-glass">
           <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
           From a consultation
+        </Link>
+        <Link href="/documents" className="button button-glass">
+          <FolderOpen size={18} strokeWidth={1.75} aria-hidden="true" />
+          Documents
         </Link>
       </PageHeader>
       <Onboarding>

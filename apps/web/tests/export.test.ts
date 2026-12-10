@@ -149,6 +149,8 @@ describe("profile export", () => {
       snoozes: 0,
       observations: 0,
       symptoms: 0,
+      documents: 0,
+      documentBlobs: 0,
     });
     for (const { store } of EXPORT_STORES) expect(e.counts[store]).toBe(e.records[store].length);
   });
@@ -168,7 +170,8 @@ describe("profile export", () => {
     const text = JSON.stringify(e);
     expect(text).not.toContain(sessionDraft);
     expect(text).not.toContain("SESSION ONLY");
-    expect(keysDeep(e).filter((k) => /audio|blob|wav|recording/i.test(k))).toEqual([]);
+    // "documentBlobs" is the count-only key for the wallet's files (tests/documents-wipe.test.ts).
+    expect(keysDeep(e).filter((k) => /audio|blob|wav|recording/i.test(k) && k !== "documentBlobs")).toEqual([]);
     expect(binary(e)).toBe(false);
   });
 
