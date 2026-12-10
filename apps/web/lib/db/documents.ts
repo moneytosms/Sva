@@ -196,6 +196,10 @@ export class DocumentRepository {
     return this.rewrite(profileId, id, (prev) => ({ ...prev, ocr: o.data }));
   }
 
+  async clearOcr(profileId: string, id: string): Promise<StoredDocument> {
+    return this.rewrite(profileId, id, (prev) => ({ ...prev, ocr: null }));
+  }
+
   private async rewrite(
     profileId: string,
     id: string,
