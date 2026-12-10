@@ -39,7 +39,6 @@ export function LanguageSection() {
           </label>
         ))}
       </fieldset>
-      <p className="hint">{t("language.voiceHint")}</p>
     </section>
   );
 }

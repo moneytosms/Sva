@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Check, ClipboardList, FileText, Inbox, Info, Settings, Users } from "lucide-react";
+import { Activity, Check, ClipboardList, FileText, Inbox, Info, Settings, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/context";
 import { useProfiles } from "../ProfileProvider";
@@ -30,8 +30,9 @@ export function ProfileSwitcherSheet({ onClose }: Props) {
     { href: "/documents", label: t("documents.title"), icon: FileText },
     { href: "/readings", label: t("readings.title"), icon: Activity },
     { href: "/circle", label: t("circle.title"), icon: Users },
+    { href: "/emergency", label: t("visit.emergency.heading"), icon: ShieldAlert },
     { href: "/summary", label: "Pre-visit summary", icon: ClipboardList },
-    { href: "/settings", label: "Profile & settings", icon: Settings },
+    { href: "/settings", label: t("account.settings.title"), icon: Settings },
     { href: "/about", label: t("shell.nav.about"), icon: Info },
   ] as const;
 

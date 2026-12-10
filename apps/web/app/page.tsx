@@ -1,6 +1,5 @@
 "use client";
 import { NextFollowUp } from "@/components/FollowUps";
-import { EmergencyCardShortcut } from "@/components/EmergencyCard";
 import { OfflineShellStatus } from "@/components/OfflineShellStatus";
 import { Onboarding } from "@/components/Onboarding";
 import { SinceYesterday } from "@/components/SinceYesterday";
@@ -10,39 +9,76 @@ import { TodayDoses } from "@/components/TodayDoses";
 import { TodayMeasurements } from "@/components/TodayMeasurements";
 import { TodayNotes } from "@/components/TodayNotes";
 import { TodayQuickActions } from "@/components/today/TodayQuickActions";
+import { TodayReadingsChart } from "@/components/today/TodayReadingsChart";
 import { CircleSlot } from "@/components/today/slots/CircleSlot";
 import { SosSlot } from "@/components/today/slots/SosSlot";
+import { TodayCustomizer } from "@/components/today/TodayCustomizer";
+import styles from "@/components/today/TodayCustomizer.module.css";
+import { EmergencyCardShortcut } from "@/components/EmergencyCard";
 import { useT } from "@/lib/i18n/context";
+import { type TodayColumn, type TodayWidgetId, useTodayLayout } from "@/lib/today/layout";
 
 export default function TodayPage() {
   const t = useT();
+  const layout = useTodayLayout();
+
+  const widgets: Record<TodayWidgetId, { node: React.ReactNode; card?: string }> = {
+    doses: {
+      card: t("today.page.yourDay"),
+      node: (
+        <>
+          <SinceYesterday />
+          <TodayDoses />
+        </>
+      ),
+    },
+    notes: { card: t("today.customize.widget.notes"), node: <TodayNotes /> },
+    quick_actions: { node: <TodayQuickActions /> },
+    readings: { node: <TodayReadingsChart /> },
+    upcoming: {
+      card: t("today.page.comingUp"),
+      node: (
+        <>
+          <NextFollowUp />
+          <TodayMeasurements />
+        </>
+      ),
+    },
+  };
+
+  const column = (side: TodayColumn) => (
+    <div className={styles.col}>
+      {layout.items.map((item, order) => {
+        if (item.column !== side || !item.visible) return null;
+        const w = widgets[item.id];
+        return (
+          <div key={item.id} className={styles.widget} style={{ order }}>
+            {w.card ? (
+              <section className={`card glass${item.id === "doses" ? " day-sheet" : ""}`} aria-label={w.card}>
+                {w.node}
+              </section>
+            ) : (
+              w.node
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <>
-      <PageHeader eyebrow={<TodayDate />} title={t("today.title")} />
+      <PageHeader eyebrow={<TodayDate />} title={t("today.title")}>
+        <EmergencyCardShortcut variant="header" />
+        <TodayCustomizer layout={layout} />
+      </PageHeader>
       <CircleSlot />
       <OfflineShellStatus />
       <Onboarding>
         <SosSlot />
-        <EmergencyCardShortcut />
-        <div className="split">
-          <section
-            className="card glass day-sheet"
-            aria-label={t("today.page.yourDay")}
-          >
-            <SinceYesterday />
-            <TodayDoses />
-            <TodayNotes />
-          </section>
-          <div className="stack">
-            <section
-              className="card glass"
-              aria-label={t("today.page.comingUp")}
-            >
-              <NextFollowUp />
-              <TodayMeasurements />
-            </section>
-            <TodayQuickActions />
-          </div>
+        <div className={styles.board}>
+          {column("left")}
+          {column("right")}
         </div>
       </Onboarding>
     </>

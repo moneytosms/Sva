@@ -11,9 +11,9 @@ import { LANGUAGES } from "./settings/LanguageSection";
 import { SkeletonCard } from "./ui/Skeleton";
 
 const STEPS = [
-  { icon: Mic, title: "Record the visit", text: "With everyone's agreement, Ayu transcribes what the doctor said." },
-  { icon: BookOpenCheck, title: "Check every detail", text: "Each instruction stays a proposal until you match it to the prescription." },
-  { icon: ShieldCheck, title: "Follow your day", text: "Verified medicines become a calm daily plan, kept only on this device." },
+  { icon: Mic, title: "Record the visit" },
+  { icon: BookOpenCheck, title: "Check every detail" },
+  { icon: ShieldCheck, title: "Follow your day" },
 ];
 
 // Pages that need a profile show the welcome until the sample profiles exist.
@@ -48,20 +48,17 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
       <div className="welcome-ayu">
         <AyuAvatar state="happy" size={120} label="Ayu, Sva's voice companion, an axolotl" />
       </div>
-      <p className="eyebrow">Sva and Ayu</p>
       <h2 id="welcome-heading" className="welcome-heading">
         Your health, in your words.
       </h2>
-      <p className="welcome-lead">Turn your doctor&apos;s spoken instructions into a care plan you can follow. Sva keeps your records on this device. The sample people are fictional.</p>
       <ol className="welcome-steps">
-        {STEPS.map(({ icon: Icon, title, text }, i) => (
+        {STEPS.map(({ icon: Icon, title }, i) => (
           <li key={title} className="welcome-step">
             <span className="welcome-step-icon" aria-hidden="true">
               <Icon size={20} strokeWidth={1.75} />
             </span>
             <span className="welcome-step-num">{i + 1}</span>
             <span className="row-title">{title}</span>
-            <span className="row-meta">{text}</span>
           </li>
         ))}
       </ol>
@@ -101,7 +98,7 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
               });
             }}
           >
-            Meet the sample profiles
+            Meet Meera and Arjun
             <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
         ) : (

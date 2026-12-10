@@ -7,7 +7,10 @@ Typed per-feature message catalogs and `Intl` helpers (ADR 0012). No external i1
 - `types.ts`: `LocaleCode`, `ShortLocale`, `PluralForms`, `EnMessageValue`, `TranslatedMessageValue`, `FeatureCatalog<K>`.
 - `t.ts`: `translate(catalog, key, locale, vars?)`, `createT(locale, catalog?)`, `formatDate`, `formatTime`, `formatDateTime`, `formatNumber`.
 - `context.tsx`: `LocaleProvider`, `useLocale()`, `useT()`, `useI18n()`, `useLocaleState()`. Locale is `active?.locale ?? "en-IN"` from `useProfiles()`, or an override (`setOverrideLocale`, `overrideLocale` prop) for pre-profile UI. `AppShell` mounts the provider with `value={useLocaleState()}` because it needs `t` itself.
-- `messages/<feature>.ts`: one exported `FeatureCatalog` per file, keys prefixed `<feature>.`, type-only imports. Register it in `CATALOGS` in `messages/index.ts`.
+- `messages/{en,ml,hi}/<feature>.ts`: the strings, keys prefixed `<feature>.`. `en/` exports `en` and `type K`; `ml/` and `hi/` export `ml`/`hi` typed `FeatureCatalog<K>["ml"|"hi"]`. Edit these.
+- `messages/<feature>.ts`: composes the three into one exported `FeatureCatalog` (what check-i18n and tests read). A new feature adds all four files, its English to `MESSAGES_EN` and `Catalogs` in `messages/index.ts`, its ml/hi to `locales/ml.ts`/`locales/hi.ts`, and its catalog to `all.ts`.
+- `locales.ts`: only English ships in the shell bundle. `loadLocale` imports `locales/ml.ts` or `locales/hi.ts` on demand into `LIVE`; `createT(locale)` reads `LIVE` at call time and falls back to English until the locale arrives. `useLocaleLoad` (context.tsx) re-renders when it does.
+- `all.ts`: full three-locale `MESSAGES` for tests. Client code must never import it, nor a `messages/<feature>.ts` composite: either pulls every language back into the first-load bundle.
 
 ## Rules
 

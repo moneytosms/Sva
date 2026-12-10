@@ -30,7 +30,6 @@ export function DocumentCard({ doc, onOpen }: { doc: StoredDocument; onOpen: () 
         <span className={`chip ${styles.type}`}>{type}</span>
         <span className="row-title">{date}</span>
         {doc.facility && <span className="row-meta">{doc.facility}</span>}
-        <span className="row-meta">{t("documents.deviceOnly")}</span>
       </span>
     </button>
   );

@@ -2,6 +2,7 @@
 
 import { ArrowRight, CalendarDays, Check, NotebookPen, Phone, Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { type StoredSymptom, SymptomRejected } from "@/lib/db/symptoms";
 import { fmtDate, fmtDateLong, localDateIn } from "@/lib/plan/dates";
 import { draftSymptom, MAX_DAYS_AGO, MAX_SYMPTOM_CHARS, type Onset, type OnsetKind, type SymptomDraft } from "@/lib/plan/symptom";
@@ -33,10 +34,16 @@ const fmtOnset = (o: Onset, t: TFunction) =>
     : t("today.onset.notGiven");
 
 // Records the user's own words and stated onset. No interpretation, no advice.
-export function RecordSymptom() {
+export function RecordSymptom({
+  embeddedFormOnly = false,
+  onDone,
+}: {
+  embeddedFormOnly?: boolean;
+  onDone?: () => void;
+} = {}) {
   const { active, symptoms, session: manager } = useProfiles();
   const t = useT();
-  const [step, setStep] = useState<Step>({ kind: "closed" });
+  const [step, setStep] = useState<Step>(() => ({ kind: embeddedFormOnly ? "editing" : "closed" }));
   const [part, setPart] = useState<1 | 2>(1);
   const [text, setText] = useState("");
   const [onset, setOnset] = useState<OnsetKind | null>(null);
@@ -59,7 +66,8 @@ export function RecordSymptom() {
   const [shownFor, setShownFor] = useState(active?.id);
   if (shownFor !== active?.id) {
     setShownFor(active?.id);
-    setStep({ kind: "closed" });
+    setStep({ kind: embeddedFormOnly ? "editing" : "closed" });
+    setPart(1);
     reset();
     setNotice(null);
     setError(null);
@@ -114,11 +122,15 @@ export function RecordSymptom() {
           now: new Date(),
         }),
       );
-      setNotice(
-        r.created ? t("today.symptom.saved") : t("today.symptom.already"),
-      );
-      setStep({ kind: "closed" });
+      const savedMessage = r.created ? t("today.symptom.saved") : t("today.symptom.already");
       reset();
+      if (embeddedFormOnly) {
+        toast(savedMessage);
+        onDone?.();
+        return;
+      }
+      setNotice(savedMessage);
+      setStep({ kind: "closed" });
     } catch (e) {
       if (e instanceof StaleSessionError) return;
       if (e instanceof SymptomRejected && e.reason === "urgent") return setStep({ kind: "urgent" });
@@ -150,6 +162,166 @@ export function RecordSymptom() {
   };
   const tooLong = text.trim().length > MAX_SYMPTOM_CHARS;
   const onsetOk = onset !== null && (onset !== "days_ago" || days.trim() !== "") && (onset !== "date" || date !== "");
+
+  const formContent = (
+    <>
+      {step.kind === "urgent" && (
+        <div className="urgent" role="alert">
+          <p className="urgent-message">{t("today.urgent.message")}</p>
+          <p>
+            <a className="button button-danger button-large" href="tel:112">
+              <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
+              {t("today.urgent.call112")}
+            </a>
+          </p>
+          <p className="hint">
+            <span>{t("today.urgent.disclaimer")}</span>{" "}
+            <span>{t("today.urgent.nothingSaved")}</span>
+          </p>
+          <button type="button" className="button button-ghost" onClick={() => setStep({ kind: "editing" })}>
+            {t("today.symptom.back")}
+          </button>
+        </div>
+      )}
+      {step.kind === "editing" && (
+        <>
+          <Steps at={part} of={3} />
+          {part === 1 ? (
+            <div className="form">
+              <label className="step-question" htmlFor="symptom-text">
+                {t("today.symptom.words")}
+              </label>
+              <textarea
+                id="symptom-text"
+                className="textarea"
+                placeholder={t("today.symptom.placeholder")}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                aria-describedby="symptom-text-hint"
+              />
+              <span id="symptom-text-hint" className={tooLong ? "hint hint-warn" : "hint"}>
+                {t("today.symptom.counter", {
+                  count: text.trim().length,
+                  max: MAX_SYMPTOM_CHARS,
+                })}
+              </span>
+              <div className="sheet-actions">
+                <button type="button" className="button button-primary button-large" disabled={!text.trim() || tooLong} onClick={next}>
+                  {t("today.symptom.next")}
+                  <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="form">
+              <p className="step-question">
+                {t("today.symptom.whenStarted")}
+              </p>
+              <div
+                className="chip-row"
+                role="radiogroup"
+                aria-label={t("today.symptom.whenStarted")}
+              >
+                {ONSETS.map((o) => (
+                  <button key={o.kind} type="button" role="radio" aria-checked={onset === o.kind} className="chip" onClick={() => setOnset(o.kind)}>
+                    {t(o.label)}
+                  </button>
+                ))}
+              </div>
+              {onset === "days_ago" && (
+                <span className="inline">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={MAX_DAYS_AGO}
+                    className="input input-num"
+                    aria-label={t("today.symptom.daysAgoAria")}
+                    value={days}
+                    onChange={(e) => setDays(e.target.value)}
+                  />
+                  <span className="row-meta">
+                    {t("today.symptom.daysAgo")}
+                  </span>
+                </span>
+              )}
+              {onset === "date" && (
+                <IconInput icon={<CalendarDays size={18} strokeWidth={1.75} />}>
+                  <input
+                    type="date"
+                    className="input"
+                    aria-label={t("today.symptom.dateAria")}
+                    max={today}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </IconInput>
+              )}
+              {questions.length > 0 && (
+                <ul className="problems" role="alert">
+                  {questions.map((q) => (
+                    <li key={q}>{q}</li>
+                  ))}
+                </ul>
+              )}
+              {error && (
+                <p className="notice" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="sheet-actions sheet-actions-row">
+                <button type="button" className="button button-ghost" onClick={() => setPart(1)}>
+                  {t("today.symptom.back")}
+                </button>
+                <button type="button" className="button button-primary button-large" disabled={!onsetOk} onClick={preview}>
+                  {t("today.symptom.review")}
+                  <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+      {step.kind === "preview" && (
+        <div
+          className="form"
+          role="group"
+          aria-label={t("today.symptom.checkAria")}
+        >
+          <Steps at={3} of={3} />
+          <p className="symptom-quote segment-text">{step.draft.description}</p>
+          <dl className="receipt-fields">
+            <div className="receipt-field">
+              <dt>{t("today.symptom.savingFor")}</dt>
+              <dd>{active.displayName}</dd>
+            </div>
+            <div className="receipt-field">
+              <dt>{t("today.symptom.started")}</dt>
+              <dd>
+                {fmtOnset(step.draft.onset, t)}
+                {step.draft.onset.localDate &&
+                step.draft.onset.raw !== step.draft.onset.localDate
+                  ? ` ${t("today.symptom.youChose", { raw: step.draft.onset.raw })}`
+                  : ""}
+              </dd>
+            </div>
+          </dl>
+          <p className="hint">{t("today.symptom.selfNote")}</p>
+          <div className="sheet-actions sheet-actions-row">
+            <button type="button" className="button button-ghost" onClick={() => setStep({ kind: "editing" })}>
+              {t("today.symptom.edit")}
+            </button>
+            <button type="button" className="button button-primary button-large" onClick={() => void save(step)}>
+              <Check size={18} strokeWidth={2} aria-hidden="true" />
+              {t("today.symptom.save")}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  if (embeddedFormOnly) return formContent;
 
   return (
     <>
@@ -213,159 +385,7 @@ export function RecordSymptom() {
           icon={step.kind === "urgent" ? <Phone size={20} strokeWidth={1.75} /> : <NotebookPen size={20} strokeWidth={1.75} />}
           onClose={close}
         >
-          {step.kind === "urgent" && (
-            <div className="urgent" role="alert">
-              <p className="urgent-message">{t("today.urgent.message")}</p>
-              <p>
-                <a className="button button-danger button-large" href="tel:112">
-                  <Phone size={18} strokeWidth={1.75} aria-hidden="true" />
-                  {t("today.urgent.call112")}
-                </a>
-              </p>
-              <p className="hint">
-                <span>{t("today.urgent.disclaimer")}</span>{" "}
-                <span>{t("today.urgent.nothingSaved")}</span>
-              </p>
-              <button type="button" className="button button-ghost" onClick={() => setStep({ kind: "editing" })}>
-                {t("today.symptom.back")}
-              </button>
-            </div>
-          )}
-          {step.kind === "editing" && (
-            <>
-              <Steps at={part} of={3} />
-              {part === 1 ? (
-                <div className="form">
-                  <label className="step-question" htmlFor="symptom-text">
-                    {t("today.symptom.words")}
-                  </label>
-                  <textarea
-                    id="symptom-text"
-                    className="textarea"
-                    placeholder={t("today.symptom.placeholder")}
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    aria-describedby="symptom-text-hint"
-                  />
-                  <span id="symptom-text-hint" className={tooLong ? "hint hint-warn" : "hint"}>
-                    {t("today.symptom.counter", {
-                      count: text.trim().length,
-                      max: MAX_SYMPTOM_CHARS,
-                    })}
-                  </span>
-                  <div className="sheet-actions">
-                    <button type="button" className="button button-primary button-large" disabled={!text.trim() || tooLong} onClick={next}>
-                      {t("today.symptom.next")}
-                      <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="form">
-                  <p className="step-question">
-                    {t("today.symptom.whenStarted")}
-                  </p>
-                  <div
-                    className="chip-row"
-                    role="radiogroup"
-                    aria-label={t("today.symptom.whenStarted")}
-                  >
-                    {ONSETS.map((o) => (
-                      <button key={o.kind} type="button" role="radio" aria-checked={onset === o.kind} className="chip" onClick={() => setOnset(o.kind)}>
-                        {t(o.label)}
-                      </button>
-                    ))}
-                  </div>
-                  {onset === "days_ago" && (
-                    <span className="inline">
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={MAX_DAYS_AGO}
-                        className="input input-num"
-                        aria-label={t("today.symptom.daysAgoAria")}
-                        value={days}
-                        onChange={(e) => setDays(e.target.value)}
-                      />
-                      <span className="row-meta">
-                        {t("today.symptom.daysAgo")}
-                      </span>
-                    </span>
-                  )}
-                  {onset === "date" && (
-                    <IconInput icon={<CalendarDays size={18} strokeWidth={1.75} />}>
-                      <input
-                        type="date"
-                        className="input"
-                        aria-label={t("today.symptom.dateAria")}
-                        max={today}
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                      />
-                    </IconInput>
-                  )}
-                  {questions.length > 0 && (
-                    <ul className="problems" role="alert">
-                      {questions.map((q) => (
-                        <li key={q}>{q}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {error && (
-                    <p className="notice" role="alert">
-                      {error}
-                    </p>
-                  )}
-                  <div className="sheet-actions sheet-actions-row">
-                    <button type="button" className="button button-ghost" onClick={() => setPart(1)}>
-                      {t("today.symptom.back")}
-                    </button>
-                    <button type="button" className="button button-primary button-large" disabled={!onsetOk} onClick={preview}>
-                      {t("today.symptom.review")}
-                      <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-          {step.kind === "preview" && (
-            <div
-              className="form"
-              role="group"
-              aria-label={t("today.symptom.checkAria")}
-            >
-              <Steps at={3} of={3} />
-              <p className="symptom-quote segment-text">{step.draft.description}</p>
-              <dl className="receipt-fields">
-                <div className="receipt-field">
-                  <dt>{t("today.symptom.savingFor")}</dt>
-                  <dd>{active.displayName}</dd>
-                </div>
-                <div className="receipt-field">
-                  <dt>{t("today.symptom.started")}</dt>
-                  <dd>
-                    {fmtOnset(step.draft.onset, t)}
-                    {step.draft.onset.localDate &&
-                    step.draft.onset.raw !== step.draft.onset.localDate
-                      ? ` ${t("today.symptom.youChose", { raw: step.draft.onset.raw })}`
-                      : ""}
-                  </dd>
-                </div>
-              </dl>
-              <p className="hint">{t("today.symptom.selfNote")}</p>
-              <div className="sheet-actions sheet-actions-row">
-                <button type="button" className="button button-ghost" onClick={() => setStep({ kind: "editing" })}>
-                  {t("today.symptom.edit")}
-                </button>
-                <button type="button" className="button button-primary button-large" onClick={() => void save(step)}>
-                  <Check size={18} strokeWidth={2} aria-hidden="true" />
-                  {t("today.symptom.save")}
-                </button>
-              </div>
-            </div>
-          )}
+          {formContent}
         </Sheet>
       )}
     </>

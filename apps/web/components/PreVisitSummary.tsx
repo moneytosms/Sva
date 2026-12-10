@@ -1,39 +1,71 @@
 "use client";
 
-import { useState } from "react";
-import { localDateIn } from "@/lib/plan/dates";
-import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, SUMMARY_NOTICE, summaryFileName, summaryRows, summaryText } from "@/lib/plan/summary";
+import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/shell/AppShell";
+import { LoadingState } from "@/components/ui/StateView";
+import { useT } from "@/lib/i18n/context";
+import { addDays, localDateIn } from "@/lib/plan/dates";
+import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, summaryFileName, summaryRows, summaryText } from "@/lib/plan/summary";
 import { useProfiles, useSession } from "./ProfileProvider";
+import styles from "./PreVisitSummary.module.css";
+
+export function SummaryHeader() {
+  const t = useT();
+  return (
+    <div className="no-print">
+      <PageHeader title={t("visit.sum.title")} />
+    </div>
+  );
+}
 
 // Like ExportProfile, the range and the shown summary are tied to the session they
 // were made in. Switching profile starts a new session, so both are dropped and a
 // summary can never be printed or downloaded under another profile.
 export function PreVisitSummary() {
+  const t = useT();
   const { active, exporter, session } = useProfiles();
   const s = useSession();
   const [range, setRange] = useState<{ sid: string; from: string; to: string } | null>(null);
   const [shown, setShown] = useState<{ sid: string; profileId: string; summary: Summary } | null>(null);
   const [msg, setMsg] = useState<{ sid: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!active || !exporter) return <p className="empty">Choose a profile on Today to make a summary.</p>;
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!active || !exporter) return;
+    let live = true;
+    const sess = s;
+    const def = defaultRange(new Date(), active.timezone);
+    session.guard(sess, exporter.build(active.id)).then(
+      (data) => {
+        if (!live) return;
+        const tz = data.profile.timezone;
+        const summary = buildSummary(summaryRows(data), { from: def.from, to: def.to, timeZone: tz, generatedAt: new Date(data.generatedAt) });
+        setShown({ sid: sess.id, profileId: data.profile.id, summary });
+      },
+      () => {
+        if (live && session.isCurrent(sess)) setMsg({ sid: sess.id, text: t("visit.sum.readFailed") });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [active, exporter, session, s, attempt, t]);
+
+  if (!active || !exporter) return <p className="empty">{t("visit.sum.chooseProfile")}</p>;
 
   const now = new Date();
   const today = localDateIn(now, active.timezone);
-  const cur = range && range.sid === s.id ? range : { sid: s.id, ...defaultRange(now, active.timezone) };
+  const preset7 = { from: addDays(today, -6), to: today };
+  const preset30 = defaultRange(now, active.timezone);
+  const cur = range && range.sid === s.id ? range : { sid: s.id, ...preset30 };
   const problem = rangeProblem(cur.from, cur.to, today);
   const open = shown && shown.sid === s.id && shown.profileId === active.id ? shown.summary : null;
   const note = msg && msg.sid === s.id ? msg.text : null;
 
-  const change = (patch: { from?: string; to?: string }) => {
-    setRange({ ...cur, ...patch });
-    setShown(null);
-    setMsg(null);
-  };
-
-  const make = () => {
-    if (problem) return;
+  const generate = (from: string, to: string) => {
+    if (rangeProblem(from, to, today)) return;
     const sess = session.current();
-    const { from, to } = cur;
     setBusy(true);
     setMsg(null);
     session.guard(sess, exporter.build(active.id)).then(
@@ -45,9 +77,26 @@ export function PreVisitSummary() {
       },
       () => {
         setBusy(false);
-        if (session.isCurrent(sess)) setMsg({ sid: sess.id, text: "Couldn't read this profile's records. No summary was made." });
+        if (session.isCurrent(sess)) setMsg({ sid: sess.id, text: t("visit.sum.readFailed") });
       },
     );
+  };
+
+  const change = (patch: { from?: string; to?: string }) => {
+    setRange({ ...cur, ...patch });
+    setShown(null);
+    setMsg(null);
+  };
+
+  const applyPreset = (preset: { from: string; to: string }) => {
+    setRange({ sid: s.id, ...preset });
+    setMsg(null);
+    generate(preset.from, preset.to);
+  };
+
+  const make = () => {
+    if (problem) return;
+    generate(cur.from, cur.to);
   };
 
   const download = (sum: Summary) => {
@@ -59,63 +108,69 @@ export function PreVisitSummary() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    setMsg({ sid: s.id, text: `Downloaded ${a.download}. The file is now outside this app; you decide where it goes and when to delete it.` });
+    setMsg({ sid: s.id, text: t("visit.sum.downloaded", { file: a.download }) });
   };
 
+  const failed = note === t("visit.sum.readFailed");
   return (
     <>
-      <section className="section no-print" aria-labelledby="range-heading">
+      <section className={`no-print ${styles.controls}`} aria-labelledby="range-heading">
         <h2 id="range-heading" className="section-heading">
-          Period
+          {t("visit.sum.period")}
         </h2>
-        <p className="hint">
-          Dates for <strong>{active.displayName}</strong> in {active.timezone}. Start and end days are included.
-        </p>
-        <div className="inline">
+        <div className={styles.row}>
+          <div className="chip-row" role="group" aria-label={t("visit.sum.quick")}>
+            <button type="button" className={`chip ${styles.touch}`} aria-pressed={cur.from === preset7.from && cur.to === preset7.to} disabled={busy} onClick={() => applyPreset(preset7)}>
+              {t("visit.sum.days7")}
+            </button>
+            <button type="button" className={`chip ${styles.touch}`} aria-pressed={cur.from === preset30.from && cur.to === preset30.to} disabled={busy} onClick={() => applyPreset(preset30)}>
+              {t("visit.sum.days30")}
+            </button>
+          </div>
           <label className="field">
-            <span className="field-label">From</span>
+            <span className="field-label">{t("visit.sum.from")}</span>
             <input type="date" className="input" max={today} value={cur.from} onChange={(e) => change({ from: e.target.value })} />
           </label>
           <label className="field">
-            <span className="field-label">To</span>
+            <span className="field-label">{t("visit.sum.to")}</span>
             <input type="date" className="input" max={today} value={cur.to} onChange={(e) => change({ to: e.target.value })} />
           </label>
+          <button type="button" className={`button button-primary ${styles.touch}`} disabled={busy || !!problem} onClick={make}>
+            {t("visit.sum.make")}
+          </button>
         </div>
         {problem && (
           <p className="hint" role="alert">
             {problem}
           </p>
         )}
-        <div className="actions">
-          <button type="button" className="button button-primary" disabled={busy || !!problem} onClick={make}>
-            Make summary
-          </button>
-        </div>
         {note && (
-          <p className="hint" role="status">
+          <p className={failed ? "notice" : "hint"} role={failed ? "alert" : "status"}>
             {note}
           </p>
         )}
+        {failed && (
+          <button type="button" className={`button button-glass ${styles.touch}`} onClick={() => { setMsg(null); setAttempt((n) => n + 1); }}>
+            {t("ux.error.retry")}
+          </button>
+        )}
+        {!open && !note && <LoadingState lines={4} />}
       </section>
       {open && (
         <article className="summary" aria-labelledby="summary-heading">
           <h2 id="summary-heading" className="section-heading">
-            Pre-visit summary: {open.profileName}
+            {t("visit.sum.heading", { name: open.profileName })}
           </h2>
-          <p className="notice">
-            <strong>{SUMMARY_NOTICE}</strong>
-          </p>
-          <p className="hint">Period: {open.rangeLabel}</p>
+          <p className="hint">{t("visit.sum.periodLine", { range: open.rangeLabel })}</p>
           <p className="hint">{open.generatedLabel}</p>
-          <div className="actions no-print">
-            <button type="button" className="button button-primary" onClick={() => window.print()}>
-              Print
+          <div className={`actions no-print ${styles.actions}`}>
+            <button type="button" className={`button button-primary ${styles.touch}`} onClick={() => window.print()}>
+              {t("visit.sum.print")}
             </button>
-            <button type="button" className="button" onClick={() => download(open)}>
-              Download
+            <button type="button" className={`button ${styles.touch}`} onClick={() => download(open)}>
+              {t("visit.sum.download")}
             </button>
           </div>
-          <p className="hint no-print">Download saves a plain text file on this device. Nothing is sent anywhere.</p>
           {open.sections.map((sec) => (
             <section key={sec.heading} className="section summary-section">
               <h3 className="section-heading">{sec.heading}</h3>

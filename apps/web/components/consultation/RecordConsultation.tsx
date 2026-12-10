@@ -185,7 +185,6 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
         <p className="hint">{t(FAILURE_KEYS.unsupported)}</p>
       ) : phase === "idle" || phase === "cancelled" || phase === "error" ? (
         <>
-          <p className="hint">{t("consultation.record.hint")}</p>
           <div>
             {phase === "cancelled" && <p className="hint">{t("consultation.record.announce.cancelled")}</p>}
             {phase === "error" && snap?.failure && (
@@ -275,12 +274,10 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
                         <option key={code} lang={LANG[code as LocaleCode]} value={code}>{label}</option>
                       ))}
                     </select>
-                    <p className="hint">{t("consultation.record.consent.languageHint")}</p>
                   </div>
                   <label className="switch-row">
                     <span>
                       <span className="row-title">{t("consultation.record.consent.keepLabel")}</span>
-                      <span className="row-meta">{t("consultation.record.consent.keepHint")}</span>
                     </span>
                     <input type="checkbox" role="switch" className="switch" checked={retain} onChange={(e) => setRetain(e.target.checked)} />
                   </label>

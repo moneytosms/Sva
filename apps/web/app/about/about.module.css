@@ -1,0 +1,10 @@
+.column {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.column > :global(.card),
+.column > :global(.actions) {
+  margin-top: 0;
+}

@@ -2,7 +2,7 @@
 
 import type { TranscriptSegment } from "@sva/contracts";
 import { ArrowLeft, ArrowRight, ChevronDown, ClipboardCheck, FileText } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type ConsultationDraft, DraftConflict, type DraftStore, type StoredRevision } from "@/lib/consultation/model";
 import { ErrorState, LoadingState } from "@/components/ui/StateView";
 import { editSegment, sameSegments } from "@/lib/consultation/segments";
@@ -31,9 +31,27 @@ const OTHER_ITEMS = [
   ["follow_up", "consultation.item.followUp"], ["measurement_task", "consultation.item.measurement"], ["note", "consultation.item.note"],
 ] as const;
 
+const TAB_ITEMS = [
+  { id: null, label: "consultation.review.overview" },
+  { id: "medication", label: "consultation.item.medicine" },
+  { id: "follow_up", label: "consultation.item.followUp" },
+  { id: "measurement_task", label: "consultation.item.measurement" },
+  { id: "note", label: "consultation.item.note" },
+] as const;
+
+const DESKTOP_QUERY = "(min-width: 1024px)";
+const subscribeDesktop = (onChange: () => void) => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
+  const mql = window.matchMedia(DESKTOP_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+};
+const getDesktop = () => (typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(DESKTOP_QUERY).matches : false);
+
 const SPEAKERS: TranscriptSegment["speaker"][] = ["unknown", "doctor", "patient"];
 
 export function TranscriptEditor({ store, draft, profileName, onChanged, onDiscarded, onQuestionSaved }: Props) {
+  const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktop, () => false);
   const { plans, changeVisitTask } = useProfiles();
   const session = useSession();
   const [revs, setRevs] = useState<StoredRevision[]>([]);
@@ -187,196 +205,225 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
         </div>
       )}
 
-      {!hideReview && overview && reviewCount > 0 && (
-        <div className="visit-review-action">
-          <div className="visit-icon-label">
-            <ClipboardCheck size={21} aria-hidden="true" />
-            <div>
-              <p className="row-title">{t("consultation.review.needed")}</p>
-              <p className="row-meta">{[medicinePending && t("consultation.item.medicine"), followUpPending && t("consultation.item.followUp")].filter(Boolean).join(" · ")}</p>
+      {!hideReview && (
+        <div className="chip-row" role="tablist" aria-label={t("consultation.review.tabsAria")}>
+          {TAB_ITEMS.map((tab) => {
+            const activeTab = panel === tab.id;
+            return (
+              <button
+                key={tab.id ?? "overview"}
+                type="button"
+                role="tab"
+                aria-selected={activeTab}
+                className={activeTab ? "button button-primary button-small" : "chip"}
+                style={{ borderRadius: "999px" }}
+                onClick={() => setPanel(tab.id)}
+              >
+                {t(tab.label)}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="split">
+        <div className="visit-review" style={{ minWidth: 0 }}>
+          {!hideReview && overview && reviewCount > 0 && (
+            <div className="visit-review-action">
+              <div className="visit-icon-label">
+                <ClipboardCheck size={21} aria-hidden="true" />
+                <div>
+                  <p className="row-title">{t("consultation.review.needed")}</p>
+                  <p className="row-meta">{[medicinePending && t("consultation.item.medicine"), followUpPending && t("consultation.item.followUp")].filter(Boolean).join(" · ")}</p>
+                </div>
+              </div>
+              <button ref={reviewButton} type="button" className="button button-primary" onClick={() => {
+                returnToReviewButton.current = true;
+                openPanel(medicinePending ? "medication" : "follow_up");
+              }}>
+                {t("consultation.review.count", { count: reviewCount })} <ArrowRight size={17} aria-hidden="true" />
+              </button>
             </div>
-          </div>
-          <button ref={reviewButton} type="button" className="button button-primary" onClick={() => {
-            returnToReviewButton.current = true;
-            openPanel(medicinePending ? "medication" : "follow_up");
-          }}>
-            {t("consultation.review.count", { count: reviewCount })} <ArrowRight size={17} aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
-      {reviewingLatest && !changingSource && (
-        <div hidden={!overview}>
-          <VisitSummary transcript={latest} consultationAt={draft.createdAt} onShowTranscript={showSource} />
-        </div>
-      )}
-
-      {reviewingLatest && !changingSource && overview && !!draft.questions?.length && (
-        <ReviewQuestions key={latest.revision} draft={draft} revision={latest} store={store} onSaved={onQuestionSaved} />
-      )}
-
-      <MedicationReceipt
-        hidden={hideReview || (!overview && panel !== "medication")}
-        overview={overview}
-        key={`m:${draft.id}`}
-        transcript={current}
-        retained={draft.retained}
-        consultationAt={draft.createdAt}
-        lang={lang}
-        onReview={() => openPanel("medication")}
-        onShowTranscript={showSource}
-        onPendingChange={reportMedicine}
-      />
-      <FollowUpReceipt hidden={hideReview || (!overview && panel !== "follow_up")}
-        key={`f:${draft.id}`} transcript={current} retained={draft.retained} consultationAt={draft.createdAt} lang={lang}
-        overview={overview} onReview={() => openPanel("follow_up")} onShowTranscript={showSource} onPendingChange={reportFollowUp} />
-      <MeasurementReceipt hidden={hideReview || panel !== "measurement_task"}
-        key={`ms:${draft.id}`} transcript={current} retained={draft.retained} lang={lang} />
-      <NoteReceipt hidden={hideReview || panel !== "note"}
-        key={`n:${draft.id}`} transcript={current} retained={draft.retained} lang={lang}
-        onKept={() => setNotesVersion((v) => v + 1)} />
-      <KeptNotes hidden={hideReview || (!overview && panel !== "note")} transcript={current} lang={lang} version={notesVersion} />
-
-      <details className="visit-disclosure visit-source" open={sourceOpen} onToggle={(event) => setSourceOpen(event.currentTarget.open)}>
-        <summary id="visit-source-toggle" className="visit-disclosure-summary">
-          <span className="visit-icon-label"><FileText size={18} aria-hidden="true" /> {t("consultation.transcript.title")}</span>
-          <ChevronDown size={17} aria-hidden="true" />
-        </summary>
-        <div className="visit-disclosure-body">
-          {!reviewingLatest && (
-            <button type="button" className="button button-ghost" onClick={() => setView(null)}>{t("consultation.transcript.backLatest")}</button>
-          )}
-          <p className="row-meta">
-            {sourceLabel(draft, t)} · <span lang={LANG[draft.locale]}>{LOCALE_NAMES[draft.locale]}</span> · {retentionLabel(draft, t)}
-          </p>
-          <p className="row-meta">
-            {t(shown.revision === 1 ? "consultation.revision.metaOriginal" : "consultation.revision.meta", {
-              shown: shown.revision, latest: latest.revision, time: formatTime(shown.savedAt, uiLocale),
-            })}
-          </p>
-
-          {edit ? (
-            <ol className="segments">
-              {edit.map((s, i) => (
-                <li key={s.id} className="segment">
-                  <label className="field-label" htmlFor={`speaker-${s.id}`}>
-                    {t("consultation.edit.speaker", { n: i + 1 })}
-                  </label>
-                  <select
-                    id={`speaker-${s.id}`}
-                    className="select"
-                    value={s.speaker}
-                    onChange={(e) => setEdit(edit.map((x) => (x.id === s.id ? { ...x, speaker: e.target.value as TranscriptSegment["speaker"] } : x)))}
-                  >
-                    {SPEAKERS.map((sp) => (
-                      <option key={sp} value={sp}>
-                        {t(sp === "unknown" ? "consultation.speaker.unknown" : sp === "doctor" ? "consultation.speaker.doctor" : "consultation.speaker.patient")}
-                      </option>
-                    ))}
-                  </select>
-                  <label className="visually-hidden" htmlFor={`text-${s.id}`}>
-                    {t("consultation.edit.text", { n: i + 1 })}
-                  </label>
-                  <textarea
-                    id={`text-${s.id}`}
-                    className="textarea"
-                    lang={lang}
-                    rows={3}
-                    value={s.text}
-                    onChange={(e) => setEdit(edit.map((x) => (x.id === s.id ? { ...x, text: e.target.value } : x)))}
-                  />
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <ol className="segments">
-              {shown.segments.map((s) => (
-                <li key={s.id} className="segment">
-                  <span className="segment-speaker">{speakerLabel(s, t)}</span>
-                  <p className="segment-text" lang={lang} data-segment-id={s.id}>
-                    {s.text}
-                  </p>
-                </li>
-              ))}
-            </ol>
           )}
 
-          {error && (
-            <p className="notice" role="alert">
-              {error}
-            </p>
+          {reviewingLatest && !changingSource && (
+            <div hidden={!overview}>
+              <VisitSummary transcript={latest} consultationAt={draft.createdAt} onShowTranscript={showSource} />
+            </div>
           )}
 
-          <div className="actions">
-            {edit ? (
-              <>
-                <button type="button" className="button button-primary" onClick={() => void save()} disabled={sameSegments(edit, latest.segments)}>
-                  {t("consultation.edit.save", { n: latest.revision + 1 })}
-                </button>
-                <button type="button" className="button" onClick={() => setEdit(null)}>
-                  {t("consultation.edit.cancel")}
-                </button>
-              </>
-            ) : confirmDiscard ? (
-              <>
-                <span className="hint" role="alert">
-                  {t("consultation.discard.confirm", { count: latest.revision })}
-                </span>
-                <button type="button" className="button" onClick={() => void discard()}>
-                  {t("consultation.discard.confirm.yes")}
-                </button>
-                <button type="button" className="button" onClick={() => setConfirmDiscard(false)}>
-                  {t("consultation.discard.confirm.no")}
-                </button>
-              </>
-            ) : (
-              <>
-                {shown.revision === latest.revision && (
-                  <button type="button" className="button button-primary" onClick={() => setEdit(latest.segments.map((s) => ({ ...s })))}>
-                    {t("consultation.edit.start")}
-                  </button>
-                )}
-                {reviewingLatest && draft.retained && <button type="button" className="button" disabled={savingTask}
-                  onClick={() => void addSelectedTask()}>{t("consultation.task.addSelected")}</button>}
-                <button type="button" className="button" onClick={() => setConfirmDiscard(true)}>
-                  {t("consultation.discard.transcript")}
-                </button>
-              </>
-            )}
-          </div>
-          {taskMessage && reviewingLatest && !changingSource && (
-            <p className="hint" role="status">
-              {t(taskMessage === "added" ? "consultation.task.added" : taskMessage === "failed" ? "consultation.task.failed" : "consultation.task.select")}
-            </p>
+          {reviewingLatest && !changingSource && overview && !!draft.questions?.length && (
+            <ReviewQuestions key={latest.revision} draft={draft} revision={latest} store={store} onSaved={onQuestionSaved} />
           )}
-          {revs.length > 1 && !edit && (
-            <details className="visit-disclosure visit-history">
-              <summary className="visit-disclosure-summary">{t("consultation.revision.history")} <ChevronDown size={16} aria-hidden="true" /></summary>
-              <ul className="rows">
-                {[...revs].reverse().map((r) => (
-                  <li key={r.revision} className="row">
-                    <button type="button" className="link-button" aria-current={r.revision === shown.revision} onClick={() => setView(r.revision)}>
-                      {t(r.revision === 1 ? "consultation.revision.original" : "consultation.revision", { n: r.revision })}
-                    </button>
-                    <span className="row-meta">{formatTime(r.savedAt, uiLocale)}</span>
-                  </li>
+
+          <MedicationReceipt
+            hidden={hideReview || (!overview && panel !== "medication")}
+            overview={overview}
+            key={`m:${draft.id}`}
+            transcript={current}
+            retained={draft.retained}
+            consultationAt={draft.createdAt}
+            lang={lang}
+            onReview={() => openPanel("medication")}
+            onShowTranscript={showSource}
+            onPendingChange={reportMedicine}
+          />
+          <FollowUpReceipt hidden={hideReview || (!overview && panel !== "follow_up")}
+            key={`f:${draft.id}`} transcript={current} retained={draft.retained} consultationAt={draft.createdAt} lang={lang}
+            overview={overview} onReview={() => openPanel("follow_up")} onShowTranscript={showSource} onPendingChange={reportFollowUp} />
+          <MeasurementReceipt hidden={hideReview || panel !== "measurement_task"}
+            key={`ms:${draft.id}`} transcript={current} retained={draft.retained} lang={lang} />
+          <NoteReceipt hidden={hideReview || panel !== "note"}
+            key={`n:${draft.id}`} transcript={current} retained={draft.retained} lang={lang}
+            onKept={() => setNotesVersion((v) => v + 1)} />
+          <KeptNotes hidden={hideReview || (!overview && panel !== "note")} transcript={current} lang={lang} version={notesVersion} />
+
+          {reviewingLatest && overview && !changingSource && (
+            <details className="visit-disclosure visit-more">
+              <summary id="visit-more-toggle" className="visit-disclosure-summary">{t("consultation.more.toggle")} <ChevronDown size={16} aria-hidden="true" /></summary>
+              <div className="actions visit-disclosure-body">
+                {OTHER_ITEMS.map(([kind, label]) => (
+                  <button id={`visit-open-${kind}`} key={kind} type="button" className="button" onClick={() => openPanel(kind)}>{t(label)}</button>
                 ))}
-              </ul>
+              </div>
             </details>
           )}
         </div>
-      </details>
 
-      {reviewingLatest && overview && !changingSource && (
-        <details className="visit-disclosure visit-more">
-          <summary id="visit-more-toggle" className="visit-disclosure-summary">{t("consultation.more.toggle")} <ChevronDown size={16} aria-hidden="true" /></summary>
-          <div className="actions visit-disclosure-body">
-            {OTHER_ITEMS.map(([kind, label]) => (
-              <button id={`visit-open-${kind}`} key={kind} type="button" className="button" onClick={() => openPanel(kind)}>{t(label)}</button>
-            ))}
-          </div>
-        </details>
-      )}
+        <div style={isDesktop ? { position: "sticky", top: 24, maxHeight: "calc(100dvh - 48px)", overflowY: "auto", minWidth: 0 } : { minWidth: 0 }}>
+          <details className="visit-disclosure visit-source" open={isDesktop || sourceOpen} onToggle={(event) => {
+            if (!isDesktop) setSourceOpen(event.currentTarget.open);
+          }}>
+            <summary id="visit-source-toggle" className="visit-disclosure-summary">
+              <span className="visit-icon-label"><FileText size={18} aria-hidden="true" /> {t("consultation.transcript.title")}</span>
+              {!isDesktop && <ChevronDown size={17} aria-hidden="true" />}
+            </summary>
+            <div className="visit-disclosure-body">
+              {!reviewingLatest && (
+                <button type="button" className="button button-ghost" onClick={() => setView(null)}>{t("consultation.transcript.backLatest")}</button>
+              )}
+              <p className="row-meta">
+                {sourceLabel(draft, t)} · <span lang={LANG[draft.locale]}>{LOCALE_NAMES[draft.locale]}</span> · {retentionLabel(draft, t)}
+              </p>
+              <p className="row-meta">
+                {t(shown.revision === 1 ? "consultation.revision.metaOriginal" : "consultation.revision.meta", {
+                  shown: shown.revision, latest: latest.revision, time: formatTime(shown.savedAt, uiLocale),
+                })}
+              </p>
+
+              {edit ? (
+                <ol className="segments">
+                  {edit.map((s, i) => (
+                    <li key={s.id} className="segment">
+                      <label className="field-label" htmlFor={`speaker-${s.id}`}>
+                        {t("consultation.edit.speaker", { n: i + 1 })}
+                      </label>
+                      <select
+                        id={`speaker-${s.id}`}
+                        className="select"
+                        value={s.speaker}
+                        onChange={(e) => setEdit(edit.map((x) => (x.id === s.id ? { ...x, speaker: e.target.value as TranscriptSegment["speaker"] } : x)))}
+                      >
+                        {SPEAKERS.map((sp) => (
+                          <option key={sp} value={sp}>
+                            {t(sp === "unknown" ? "consultation.speaker.unknown" : sp === "doctor" ? "consultation.speaker.doctor" : "consultation.speaker.patient")}
+                          </option>
+                        ))}
+                      </select>
+                      <label className="visually-hidden" htmlFor={`text-${s.id}`}>
+                        {t("consultation.edit.text", { n: i + 1 })}
+                      </label>
+                      <textarea
+                        id={`text-${s.id}`}
+                        className="textarea"
+                        lang={lang}
+                        rows={3}
+                        value={s.text}
+                        onChange={(e) => setEdit(edit.map((x) => (x.id === s.id ? { ...x, text: e.target.value } : x)))}
+                      />
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <ol className="segments">
+                  {shown.segments.map((s) => (
+                    <li key={s.id} className="segment">
+                      <span className="segment-speaker">{speakerLabel(s, t)}</span>
+                      <p className="segment-text" lang={lang} data-segment-id={s.id}>
+                        {s.text}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              {error && (
+                <p className="notice" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <div className="actions">
+                {edit ? (
+                  <>
+                    <button type="button" className="button button-primary" onClick={() => void save()} disabled={sameSegments(edit, latest.segments)}>
+                      {t("consultation.edit.save", { n: latest.revision + 1 })}
+                    </button>
+                    <button type="button" className="button" onClick={() => setEdit(null)}>
+                      {t("consultation.edit.cancel")}
+                    </button>
+                  </>
+                ) : confirmDiscard ? (
+                  <>
+                    <span className="hint" role="alert">
+                      {t("consultation.discard.confirm", { count: latest.revision })}
+                    </span>
+                    <button type="button" className="button" onClick={() => void discard()}>
+                      {t("consultation.discard.confirm.yes")}
+                    </button>
+                    <button type="button" className="button" onClick={() => setConfirmDiscard(false)}>
+                      {t("consultation.discard.confirm.no")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {shown.revision === latest.revision && (
+                      <button type="button" className="button button-primary" onClick={() => setEdit(latest.segments.map((s) => ({ ...s })))}>
+                        {t("consultation.edit.start")}
+                      </button>
+                    )}
+                    {reviewingLatest && draft.retained && <button type="button" className="button" disabled={savingTask}
+                      onClick={() => void addSelectedTask()}>{t("consultation.task.addSelected")}</button>}
+                    <button type="button" className="button" onClick={() => setConfirmDiscard(true)}>
+                      {t("consultation.discard.transcript")}
+                    </button>
+                  </>
+                )}
+              </div>
+              {taskMessage && reviewingLatest && !changingSource && (
+                <p className="hint" role="status">
+                  {t(taskMessage === "added" ? "consultation.task.added" : taskMessage === "failed" ? "consultation.task.failed" : "consultation.task.select")}
+                </p>
+              )}
+              {revs.length > 1 && !edit && (
+                <details className="visit-disclosure visit-history">
+                  <summary className="visit-disclosure-summary">{t("consultation.revision.history")} <ChevronDown size={16} aria-hidden="true" /></summary>
+                  <ul className="rows">
+                    {[...revs].reverse().map((r) => (
+                      <li key={r.revision} className="row">
+                        <button type="button" className="link-button" aria-current={r.revision === shown.revision} onClick={() => setView(r.revision)}>
+                          {t(r.revision === 1 ? "consultation.revision.original" : "consultation.revision", { n: r.revision })}
+                        </button>
+                        <span className="row-meta">{formatTime(r.savedAt, uiLocale)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </details>
+        </div>
+      </div>
     </section>
   );
 }

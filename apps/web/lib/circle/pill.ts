@@ -1,7 +1,6 @@
 import type { CirclePerson, SharedSummary } from "@sva/contracts";
 import type { z } from "zod";
-import { circleView } from "@/lib/i18n/messages/circleView";
-import { translate } from "@/lib/i18n/t";
+import { createT } from "@/lib/i18n/t";
 import type { LocaleCode } from "@/lib/i18n/types";
 
 // Pure helpers for the caregiver status pill. Nothing here reads the clock or the network: the
@@ -65,25 +64,25 @@ export function pillModel(person: Person, now: Date, locale: LocaleCode): PillMo
 
   const countText =
     showAdherence && counts !== null
-      ? translate(circleView, "circleView.count", locale, { taken: counts.taken, total: counts.total })
+      ? createT(locale)("circleView.count", { taken: counts.taken, total: counts.total })
       : null;
 
   const ageText =
     person.publishedAt === null
-      ? translate(circleView, "circleView.noUpdate", locale)
-      : translate(circleView, "circleView.updated", locale, { ago: ageLabel(person.publishedAt, now, locale) });
+      ? createT(locale)("circleView.noUpdate")
+      : createT(locale)("circleView.updated", { ago: ageLabel(person.publishedAt, now, locale) });
 
   const stale = person.stale || isStale(person.publishedAt, now);
-  const staleText = stale ? translate(circleView, "circleView.stale", locale) : null;
+  const staleText = stale ? createT(locale)("circleView.stale") : null;
 
   let dot: PillModel["dot"] = null;
   let dotText: string | null = null;
   if (person.sosActive) {
     dot = "sos";
-    dotText = translate(circleView, "circleView.dotSos", locale);
+    dotText = createT(locale)("circleView.dotSos");
   } else if (showAdherence && counts !== null && counts.notReported > 0) {
     dot = "not_reported";
-    dotText = translate(circleView, "circleView.dotNotReported", locale);
+    dotText = createT(locale)("circleView.dotNotReported");
   }
 
   const ariaLabel = [person.displayName, countText, ageText, staleText, dotText]

@@ -1,0 +1,33 @@
+// One import per feature catalog, as in lib/i18n/all.ts; tests/i18n.test.ts checks nothing is missed.
+import type { MessageKey } from "../messages";
+import type { FeatureCatalog } from "../types";
+import { ml as shellMl } from "../messages/ml/shell";
+import { ml as languageMl } from "../messages/ml/language";
+import { ml as accountMl } from "../messages/ml/account";
+import { ml as consultationMl } from "../messages/ml/consultation";
+import { ml as receiptMl } from "../messages/ml/receipt";
+import { ml as todayMl } from "../messages/ml/today";
+import { ml as visitMl } from "../messages/ml/visit";
+import { ml as readingsMl } from "../messages/ml/readings";
+import { ml as adherenceMl } from "../messages/ml/adherence";
+import { ml as uxMl } from "../messages/ml/ux";
+import { ml as circleMl } from "../messages/ml/circle";
+import { ml as sharingMl } from "../messages/ml/sharing";
+import { ml as circleViewMl } from "../messages/ml/circleView";
+import { ml as consultationFlowMl } from "../messages/ml/consultation-flow";
+import { ml as dosesNudgeMl } from "../messages/ml/dosesNudge";
+import { ml as voiceMl } from "../messages/ml/voice";
+import { ml as ayuHelpMl } from "../messages/ml/ayu-help";
+import { ml as refillsMl } from "../messages/ml/refills";
+import { ml as cloudSpeechMl } from "../messages/ml/cloudSpeech";
+import { ml as remindersMl } from "../messages/ml/reminders";
+import { ml as inboxMl } from "../messages/ml/inbox";
+import { ml as documentsMl } from "../messages/ml/documents";
+import { ml as billsMl } from "../messages/ml/bills";
+import { ml as docProposalsMl } from "../messages/ml/docProposals";
+import { ml as ocrMl } from "../messages/ml/ocr";
+import { ml as ocrExternalMl } from "../messages/ml/ocrExternal";
+import { ml as checklistsMl } from "../messages/ml/checklists";
+import { ml as placesMl } from "../messages/ml/places";
+
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl);

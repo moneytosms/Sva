@@ -1,0 +1,22 @@
+.column {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.column > :global(.card) {
+  margin-top: 0;
+}
+
+.step {
+  margin: 0 0 8px;
+  color: var(--sva-muted);
+  font-weight: 600;
+}
+
+/* Deleting the account sits last and apart from sign out. */
+.danger {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sva-danger);
+}

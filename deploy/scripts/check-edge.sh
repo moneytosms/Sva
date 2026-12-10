@@ -18,7 +18,7 @@ cleanup() {
   if [[ -n $network ]]; then
     docker network rm "$network" >/dev/null 2>&1 || true
   fi
-  rm -f "$scratch"/{headers,body,expected-404,json-upload,audio-upload,telegram-upload}
+  rm -f "$scratch"/{headers,body,expected-404,json-upload,audio-upload,telegram-upload,ocr-upload}
   rmdir "$scratch"
 }
 trap cleanup EXIT
@@ -129,6 +129,9 @@ printf 'PASS /api/livez unavailable returns a 503 JSON envelope\n'
 request 503 /api/health
 expect_error PROVIDER_UNAVAILABLE true
 printf 'PASS /api/health unavailable returns a 503 JSON envelope\n'
+request 503 /api/ocr/status
+expect_error PROVIDER_UNAVAILABLE true
+printf 'PASS /api/ocr/status unavailable returns a 503 JSON envelope\n'
 request 503 /api/v1/livez
 expect_error PROVIDER_UNAVAILABLE true
 printf 'PASS account and speech paths are handled as API routes\n'
@@ -136,6 +139,7 @@ printf 'PASS account and speech paths are handled as API routes\n'
 dd if=/dev/zero of=json-upload bs=1024 count=300 2>/dev/null
 dd if=/dev/zero of=audio-upload bs=1048576 count=22 2>/dev/null
 dd if=/dev/zero of=telegram-upload bs=1024 count=65 2>/dev/null
+dd if=/dev/zero of=ocr-upload bs=1048576 count=6 2>/dev/null
 request 413 /api/extract -H 'Content-Type: application/json' --data-binary @json-upload
 expect_error INVALID_INPUT
 printf 'PASS 300 KiB JSON upload is rejected\n'
@@ -145,6 +149,9 @@ printf 'PASS 22 MiB transcription upload is rejected\n'
 request 413 /api/telegram/webhook --data-binary @telegram-upload
 expect_error INVALID_INPUT
 printf 'PASS 65 KiB Telegram upload is rejected\n'
+request 413 /api/ocr/extract -H 'Content-Type: multipart/form-data' --data-binary @ocr-upload
+expect_error INVALID_INPUT
+printf 'PASS 6 MiB OCR upload is rejected\n'
 
 request 403 /api/extract -H 'Origin: https://evil.example' --data-binary 'sva-edge-test-body'
 expect_error INVALID_INPUT

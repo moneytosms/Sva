@@ -63,6 +63,20 @@
 				rewrite /v1/transcribe
 				import proxy api:8000
 			}
+			handle /api/ocr/status {
+				request_body {
+					max_size 262144
+				}
+				rewrite /v1/ocr/status
+				import proxy api:8000
+			}
+			handle /api/ocr/extract {
+				request_body {
+					max_size 5MB
+				}
+				rewrite /v1/ocr/extract
+				import proxy api:8000
+			}
 			handle {
 				request_body {
 					max_size 262144

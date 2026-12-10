@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "places"],
+  "properties": {
+    "schema": { "const": 1 },
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "category", "district", "address", "phone", "hours", "lat", "lng", "mapUrl", "lastVerified", "sourceTitle", "sourceUrl"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "category": { "enum": ["district_hospital", "blood_centre", "jan_aushadhi", "pharmacy_24x7"] },
+          "district": { "enum": ["thiruvananthapuram", "kollam", "pathanamthitta", "alappuzha", "kottayam", "idukki", "ernakulam", "thrissur", "palakkad", "malappuram", "kozhikode", "wayanad", "kannur", "kasaragod"] },
+          "address": { "type": "string", "minLength": 1 },
+          "phone": { "type": ["string", "null"] },
+          "hours": { "type": ["string", "null"] },
+          "lat": { "type": ["number", "null"], "minimum": 8, "maximum": 13 },
+          "lng": { "type": ["number", "null"], "minimum": 74.5, "maximum": 77.5 },
+          "mapUrl": { "type": "string", "pattern": "^(https://|geo:)" },
+          "lastVerified": { "type": "string", "format": "date" },
+          "sourceTitle": { "type": "string", "minLength": 1 },
+          "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "lat": { "type": "null" } } },
+            "then": { "properties": { "lng": { "type": "null" } } }
+          },
+          {
+            "if": { "properties": { "lng": { "type": "null" } } },
+            "then": { "properties": { "lat": { "type": "null" } } }
+          }
+        ]
+      }
+    }
+  }
+}
