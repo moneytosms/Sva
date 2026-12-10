@@ -35,6 +35,10 @@
     },
     "fixturesAvailable": true,
     "externalProvidersAllowed": false,
+    "cloud": {
+      "provider": null,
+      "userKeysAllowed": false
+    },
     "limits": {
       "maxUploadBytes": 20971520,
       "maxConsultationSeconds": 120,

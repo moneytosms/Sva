@@ -37,6 +37,10 @@ MEDIA_FORMATS = {
     "audio/x-wav": "wav",
     "audio/mp4": "mov",
     "audio/x-m4a": "mov",
+    "audio/m4a": "mov",
+    "audio/mpeg": "mp3",
+    "audio/mp3": "mp3",
+    "audio/opus": "ogg",
 }
 LANGUAGES: dict[Locale, str] = {"en-IN": "en", "ml-IN": "ml", "hi-IN": "hi"}
 LOCALES: dict[str, Locale] = {language: locale for locale, language in LANGUAGES.items()}

@@ -153,6 +153,11 @@ class SpeechCapability(Strict):
     locales: list[Locale]
 
 
+class CloudCapability(Strict):
+    provider: Literal["sarvam", "azure"] | None
+    userKeysAllowed: bool
+
+
 class Capabilities(Strict):
     schemaVersion: Literal["1.0"]
     stt: SpeechCapability
@@ -160,7 +165,14 @@ class Capabilities(Strict):
     extraction: ProviderStatus
     fixturesAvailable: bool
     externalProvidersAllowed: bool
+    cloud: CloudCapability
     limits: Limits
+
+    @model_validator(mode="after")
+    def _cloud_provider_needs_flag(self) -> Capabilities:
+        if not self.externalProvidersAllowed and (self.cloud.provider is not None or self.cloud.userKeysAllowed):
+            raise ValueError("cloud speech reported while external providers are disallowed")
+        return self
 
     @model_validator(mode="after")
     def _cloud_needs_flag(self) -> Capabilities:

@@ -3,9 +3,12 @@ import { ConsultationDraft, RetentionConsent, StoredRevision } from "@/lib/consu
 import { localDateIn } from "@/lib/plan/dates";
 import { StoredDocument } from "./documents";
 import { FollowUp, MeasurementTask, MedicationPlan } from "./plans";
+import { InboxItem } from "./inbox";
 import { Observation } from "./observations";
 import { Profile, ProfileNotFound } from "./profiles";
 import { request, type StoreName, transact } from "./idb";
+import { RefillRecord } from "./refills";
+import { SharingRecord } from "./sharing";
 import { StoredSnooze } from "./snoozes";
 import { StoredSymptom } from "./symptoms";
 
@@ -29,6 +32,9 @@ export const EXPORT_STORES = [
   { store: "documents", via: "profileId", schema: StoredDocument },
   // Counted, never serialised: the files stay on the device and are downloaded one by one from the wallet.
   { store: "documentBlobs", via: "profileId", schema: null, countOnly: true },
+  { store: "inbox", via: "profileId", schema: InboxItem },
+  { store: "sharing", via: "profileId", schema: SharingRecord },
+  { store: "refills", via: "profileId", schema: RefillRecord },
 ] as const satisfies readonly { store: StoreName; via: "profileId" | "consultation"; schema: ZodType | null; countOnly?: true }[];
 
 export type ExportStore = (typeof EXPORT_STORES)[number]["store"];

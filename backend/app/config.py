@@ -21,6 +21,10 @@ class Settings:
     indic_model_dir: str = "/models"
     answer_model_dir: str = "/models/visit-answers"
     piper_model_dir: str = "/models/piper"
+    cloud_speech_provider: str = "sarvam"
+    azure_speech_key: str = field(default="", repr=False)
+    azure_speech_region: str = field(default="", repr=False)
+    allow_user_provider_keys: bool = False
 
 
 def load() -> Settings:
@@ -34,4 +38,8 @@ def load() -> Settings:
         indic_model_dir=os.environ.get("INDIC_MODEL_DIR", "/models"),
         answer_model_dir=os.environ.get("ANSWER_MODEL_DIR", "/models/visit-answers"),
         piper_model_dir=os.environ.get("PIPER_MODEL_DIR", "/models/piper"),
+        cloud_speech_provider=os.environ.get("CLOUD_SPEECH_PROVIDER", "").strip().lower() or "sarvam",
+        azure_speech_key=os.environ.get("AZURE_SPEECH_KEY", "").strip(),
+        azure_speech_region=os.environ.get("AZURE_SPEECH_REGION", "").strip().lower(),
+        allow_user_provider_keys=_flag("ALLOW_USER_PROVIDER_KEYS"),
     )

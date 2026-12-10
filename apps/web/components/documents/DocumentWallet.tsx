@@ -3,6 +3,7 @@
 import { FolderOpen, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
+import { PageHeader } from "@/components/shell/AppShell";
 import { DOCUMENT_TYPES, type DocumentType, type StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
@@ -13,6 +14,11 @@ import { TYPE_KEY } from "./labels";
 
 type Open = { kind: "closed" } | { kind: "add"; session: Session } | { kind: "view"; id: string; session: Session };
 type Notice = { profileId: string; text: string };
+
+export function DocumentsHeader() {
+  const t = useT();
+  return <PageHeader title={t("documents.title")} />;
+}
 
 export function DocumentWallet() {
   const t = useT();

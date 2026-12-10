@@ -112,6 +112,11 @@ export const Health = z
 
 const SpeechCapability = z.strictObject({ status: ProviderStatus, locales: z.array(Locale) });
 
+const CloudCapability = z.strictObject({
+  provider: z.enum(["sarvam", "azure"]).nullable(),
+  userKeysAllowed: z.boolean(),
+});
+
 export const Capabilities = z
   .strictObject({
     schemaVersion: z.literal("1.0"),
@@ -120,6 +125,7 @@ export const Capabilities = z
     extraction: ProviderStatus,
     fixturesAvailable: z.boolean(),
     externalProvidersAllowed: z.boolean(),
+    cloud: CloudCapability,
     limits: z.strictObject({
       maxUploadBytes: z.number().int().min(1).max(20 * 1024 * 1024),
       maxConsultationSeconds: z.number().int().min(1).max(120),
@@ -132,6 +138,10 @@ export const Capabilities = z
       c.externalProvidersAllowed ||
       ![c.stt.status, c.tts.status, c.extraction].some((p) => p.mode === "cloud" && p.state !== "disabled"),
     "cloud provider enabled while external providers are disallowed",
+  )
+  .refine(
+    (c) => c.externalProvidersAllowed || (c.cloud.provider === null && !c.cloud.userKeysAllowed),
+    "cloud speech reported while external providers are disallowed",
   );
 
 // ---------------------------------------------------------------- speech

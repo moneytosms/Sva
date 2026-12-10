@@ -1,17 +1,26 @@
 {
-  "note": "Fixed Ayu phrases, spoken verbatim. Audio is pre-rendered with Meta MMS-TTS by scripts/render_phrases.sh; edit text here, then re-render. Synthetic voice, CC-BY-NC-4.0 (see apps/web/public/audio/ayu/LICENSES.md).",
-  "models": {
+  "note": "Fixed Ayu phrases, spoken verbatim. Audio is pre-rendered with Piper by assets/pipeline/voice/render.sh; edit text here, then re-render. Synthetic voices, licences per locale (see apps/web/public/audio/phrases/LICENSES.md).",
+  "voices": {
     "en-IN": {
-      "id": "facebook/mms-tts-eng",
-      "revision": "c71de0fe7204c83f1c10820a7d696d0b450048ba"
+      "voice": "en_GB-alba-medium",
+      "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+      "sha256": "1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7",
+      "configSha256": "ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b",
+      "license": "CC BY 4.0 (dataset)"
     },
     "ml-IN": {
-      "id": "facebook/mms-tts-mal",
-      "revision": "893b8c6442d6a630896d1d3ac0f429094ddfae82"
+      "voice": "ml_IN-meera-medium",
+      "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+      "sha256": "2e2687c43d0259d6586787c60707de4fd2e4bacb0006c6e1cc0eca35b69a7e9f",
+      "configSha256": "8afdf194bf8867fe0e83801663611df083404abfbbc0fceffce2b6abb305603d",
+      "license": "unverified (dataset terms not checked)"
     },
     "hi-IN": {
-      "id": "facebook/mms-tts-hin",
-      "revision": "1d83b223ec78e30b944f7d96bd117eb3d7023303"
+      "voice": "hi_IN-priyamvada-medium",
+      "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+      "sha256": "aa63bcf2cd493b55a450f280e23cf77f03afc9af7015e6e5acd43b652f166c88",
+      "configSha256": "5efc0ccf7529f3528996d46e0fac1f969f681d44a8e55bfa6236ff8841b5d52d",
+      "license": "CC BY-NC-SA 4.0 (dataset)"
     }
   },
   "phrases": [
@@ -19,37 +28,200 @@
       "id": "welcome",
       "locale": "en-IN",
       "lang": "en",
-      "text": "Hello, I am Ayu. Sva keeps your doctor's instructions as a care plan you can check. This demo uses fictional records only.",
-      "review": {
-        "fluentReview": "pending",
-        "reviewer": null,
-        "reviewedAt": null,
-        "scope": null
-      }
+      "text": "Hello, I am Ayu. Sva keeps your doctor's instructions as a care plan you can check.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "listening",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "I am listening. Speak when you are ready.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "not_heard",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "I did not catch that. Please try again, or type your question.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "mic_blocked",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "I cannot use the microphone right now. You can type instead.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "recording_consent",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "Before recording, make sure everyone in the room agrees.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "recording_stopped",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "Recording stopped. Nothing is saved until you check it.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "check_before_saving",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "Please check every detail before saving. Sva never changes a medicine on its own.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "try_again",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "Something went wrong. Please try again in a moment.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "ask_examples",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "You can ask what is due today, when your next follow-up is, or what the doctor said.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
     },
     {
       "id": "welcome",
       "locale": "ml-IN",
       "lang": "ml",
-      "text": "നമസ്കാരം, ഞാൻ ആയു. ഡോക്ടറുടെ നിർദ്ദേശങ്ങൾ നിങ്ങൾക്ക് പരിശോധിക്കാവുന്ന ഒരു കെയർ പ്ലാനായി സ്വ സൂക്ഷിക്കുന്നു. ഈ ഡെമോയിൽ സാങ്കൽപ്പിക രേഖകൾ മാത്രമാണ് ഉപയോഗിക്കുന്നത്.",
+      "text": "നമസ്കാരം, ഞാൻ ആയു. ഡോക്ടറുടെ നിർദ്ദേശങ്ങൾ നിങ്ങൾക്ക് പരിശോധിക്കാവുന്ന ഒരു കെയർ പ്ലാനായി സ്വ സൂക്ഷിക്കുന്നു.",
       "review": {
         "fluentReview": "approved",
         "reviewer": "@nidheerakesh",
         "reviewedAt": "2026-11-30",
-        "scope": "wording natural; pre-rendered MMS audio clearly intelligible"
+        "scope": "wording natural; sentence 3 (demo note) removed on 2026-12-10, pre-rendered Piper audio not yet listened to by a fluent speaker"
       }
+    },
+    {
+      "id": "listening",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "ഞാൻ കേൾക്കുന്നുണ്ട്. തയ്യാറാകുമ്പോൾ സംസാരിക്കൂ.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "not_heard",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "എനിക്ക് മനസ്സിലായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കൂ, അല്ലെങ്കിൽ ചോദ്യം ടൈപ്പ് ചെയ്യൂ.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "mic_blocked",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "ഇപ്പോൾ മൈക്രോഫോൺ ഉപയോഗിക്കാൻ കഴിയില്ല. പകരം നിങ്ങൾക്ക് ടൈപ്പ് ചെയ്യാം.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "recording_consent",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "റെക്കോർഡ് ചെയ്യുന്നതിന് മുമ്പ്, മുറിയിലുള്ള എല്ലാവരും സമ്മതിച്ചിട്ടുണ്ടെന്ന് ഉറപ്പാക്കൂ.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "recording_stopped",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "റെക്കോർഡിംഗ് നിർത്തി. നിങ്ങൾ പരിശോധിക്കുന്നതുവരെ ഒന്നും സേവ് ചെയ്യപ്പെടില്ല.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "check_before_saving",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "സേവ് ചെയ്യുന്നതിന് മുമ്പ് ഓരോ വിവരവും പരിശോധിക്കൂ. സ്വ ഒരു മരുന്നും സ്വയം മാറ്റുന്നില്ല.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "try_again",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "എന്തോ തെറ്റ് സംഭവിച്ചു. ഒരു നിമിഷം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "ask_examples",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "ഇന്ന് ചെയ്യേണ്ടത്, അടുത്ത ഫോളോ-അപ്പ് എപ്പോഴാണ്, ഡോക്ടർ എന്ത് പറഞ്ഞു, ഇതെല്ലാം നിങ്ങൾക്ക് ചോദിക്കാം.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
     },
     {
       "id": "welcome",
       "locale": "hi-IN",
       "lang": "hi",
-      "text": "नमस्ते, मैं आयु हूँ। स्व आपके डॉक्टर के निर्देशों को एक केयर प्लान के रूप में रखता है, जिसे आप जाँच सकते हैं। यह डेमो केवल काल्पनिक रिकॉर्ड इस्तेमाल करता है।",
+      "text": "नमस्ते, मैं आयु हूँ। स्व आपके डॉक्टर के निर्देशों को एक केयर प्लान के रूप में रखता है, जिसे आप जाँच सकते हैं।",
       "review": {
         "fluentReview": "approved",
         "reviewer": "@nidheerakesh",
         "reviewedAt": "2026-11-30",
-        "scope": "wording natural; pre-rendered MMS audio clearly intelligible"
+        "scope": "wording natural; sentence 3 (demo note) removed on 2026-12-10, pre-rendered Piper audio not yet listened to by a fluent speaker"
       }
+    },
+    {
+      "id": "listening",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "मैं सुन रही हूँ। तैयार हों तो बोलिए।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "not_heard",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "मुझे समझ नहीं आया। कृपया फिर से कोशिश करें, या अपना सवाल टाइप करें।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "mic_blocked",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "अभी माइक्रोफ़ोन इस्तेमाल नहीं हो पा रहा है। आप टाइप कर सकते हैं।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "recording_consent",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "रिकॉर्ड करने से पहले ध्यान रखें कि कमरे में सभी लोग इसके लिए सहमत हों।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "recording_stopped",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "रिकॉर्डिंग बंद हो गई है। आपके जाँचने तक कुछ भी सेव नहीं होगा।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "check_before_saving",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "सेव करने से पहले हर जानकारी जाँच लें। स्व अपने आप कोई दवा नहीं बदलता।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "try_again",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "कुछ गड़बड़ हो गई। कृपया थोड़ी देर बाद फिर से कोशिश करें।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "ask_examples",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "आप पूछ सकते हैं कि आज क्या करना है, अगला फ़ॉलो-अप कब है, या डॉक्टर ने क्या कहा।",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
     }
   ]
 }

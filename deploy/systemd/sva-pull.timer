@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Sva runtime images every five minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/5:00 UTC
+AccuracySec=15s
+Persistent=true
+Unit=sva-pull.service
+
+[Install]
+WantedBy=timers.target

@@ -16,7 +16,18 @@ const Raw = z.object({
   MAIL_FROM: z.string().min(3).max(200).optional(),
   SVA_ADMIN_EMAILS: z.string().default(""),
   NOTIFY_WORKER: z.enum(["on", "off"]).optional(),
+  WHATSAPP_ENABLED: z.enum(["true", "false"]).default("false"),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^\d{5,30}$/).optional(),
+  WHATSAPP_ACCESS_TOKEN: z.string().min(10).optional(),
+  WHATSAPP_TEMPLATE_NAME: z.string().regex(/^[a-z0-9_]{1,512}$/).optional(),
+  WHATSAPP_TEMPLATE_LANG: z.string().regex(/^[a-z]{2,3}(_[A-Z]{2})?$/).default("en_US"),
+  WHATSAPP_GRAPH_VERSION: z.string().regex(/^v\d{1,2}\.\d$/).optional(),
+  WHATSAPP_ALLOWLIST: z.string().default(""),
 });
+
+// Meta's test number reaches at most 5 verified recipients (ADR 0010).
+export const WHATSAPP_MAX_RECIPIENTS = 5;
+const E164 = /^\+[1-9]\d{9,14}$/;
 
 export type ServerEnv = Omit<z.infer<typeof Raw>, "SVA_KEYLESS_DEV" | "BETTER_AUTH_SECRET"> & {
   SVA_KEYLESS_DEV: boolean;
@@ -30,6 +41,15 @@ export const ServerEnv = Raw.superRefine((e, ctx) => {
   }
   if (e.NODE_ENV === "production" && !keyless && (!e.SMTP_URL || !e.MAIL_FROM)) {
     ctx.addIssue({ code: "custom", path: ["SMTP_URL"], message: "SMTP_URL and MAIL_FROM are required in production" });
+  }
+  const wa = e.WHATSAPP_ALLOWLIST.split(",").map((x) => x.trim()).filter(Boolean);
+  if (wa.length > WHATSAPP_MAX_RECIPIENTS || wa.some((x) => !E164.test(x))) {
+    ctx.addIssue({ code: "custom", path: ["WHATSAPP_ALLOWLIST"], message: "WHATSAPP_ALLOWLIST takes at most 5 E.164 numbers" });
+  }
+  if (e.WHATSAPP_ENABLED === "true") {
+    const need = ["WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_TEMPLATE_NAME", "WHATSAPP_GRAPH_VERSION"] as const;
+    for (const k of need) if (!e[k]) ctx.addIssue({ code: "custom", path: [k], message: `${k} is required when WHATSAPP_ENABLED=true` });
+    if (!wa.length) ctx.addIssue({ code: "custom", path: ["WHATSAPP_ALLOWLIST"], message: "WHATSAPP_ALLOWLIST is required when WHATSAPP_ENABLED=true" });
   }
   if (!keyless && !e.BETTER_AUTH_SECRET) {
     ctx.addIssue({ code: "custom", path: ["BETTER_AUTH_SECRET"], message: "BETTER_AUTH_SECRET is required (at least 32 characters)" });
