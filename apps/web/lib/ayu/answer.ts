@@ -10,6 +10,8 @@ import type { DoseRepository } from "@/lib/db/doses";
 import type { FollowUp, MeasurementTask, MedicationPlan, PlanRepository } from "@/lib/db/plans";
 import { localDateIn } from "@/lib/plan/dates";
 import { fmtQty } from "@/lib/plan/format";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { createT } from "@/lib/i18n/t";
 import { type ReadbackLocale, readbackTemplate } from "@/lib/plan/readback";
 import { type DoseReport, type DoseSnooze, type DoseState, localTimeIn, type Occurrence, todaysOccurrences } from "@/lib/plan/occurrences";
 
@@ -21,8 +23,8 @@ const dateIn = (d: string, locale: ReadbackLocale) =>
 
 // Ask Ayu's own error and notice lines, in the profile language.
 export function askCopy(locale: ReadbackLocale) {
-  const w = WORDS[locale];
-  return { gone: w.askGone, failed: w.askFailed, tooLong: w.askTooLong, readFailed: w.askReadFailed };
+  const t = createT(locale);
+  return { gone: t("ayu.answer.askGone"), failed: t("ayu.answer.askFailed"), tooLong: (max: number) => t("ayu.answer.askTooLong", { max }), readFailed: t("ayu.answer.askReadFailed") };
 }
 
 export type Records = {
@@ -66,233 +68,17 @@ export type Answer =
 
 export const SUPPORTED = ["What is due today?", "When is my next follow-up?", "What did the doctor say?"] as const;
 
-type Words = {
-  doseChange: string;
-  clinical: string;
-  outOfScope: string;
-  rephrase: (q: readonly string[]) => string;
-  notKept: string;
-  notConfirmed: string;
-  todayNone: (name: string) => string;
-  todayOne: (name: string) => string;
-  todayMany: (n: number, name: string) => string;
-  todayHint: string;
-  state: Record<DoseState, string>;
-  snoozedUntil: (t: string) => string;
-  at: (t: string) => string;
-  reminder: (t: string) => string;
-  followNone: (name: string) => string;
-  next: (name: string, date: string) => string;
-  time: (t: string) => string;
-  noTime: string;
-  place: (p: string) => string;
-  noPlace: string;
-  doctorWords: (quotes: string) => string;
-  noQuote: string;
-  fromOn: (date: string) => string;
-  gone: string;
-  appliedSrc: (date: string) => string;
-  cNone: (name: string) => string;
-  cApplied: (date: string, name: string) => string;
-  cOn: (label: string, name: string) => string;
-  unreadable: string;
-  verifiedN: (n: number) => string;
-  noVerified: string;
-  heard: (n: number) => string;
-  noDoctor: string;
-  heardHead: string;
-  quoted: string;
-  details: string;
-  medicine: string;
-  followUp: string;
-  measurement: string;
-  noUnit: string;
-  confirmedBooking: string;
-  chooseLead: (name: string, n: number) => string;
-  retry: string;
-  which: string;
-  mostRecent: string;
-  tap: string;
-  storedLabel: (date: string) => string;
-  appliedLabel: (date: string) => string;
-  askGone: string;
-  askFailed: string;
-  askTooLong: (max: number) => string;
-  askReadFailed: string;
+const STATE_KEY: Record<DoseState, MessageKey> = {
+  upcoming: "ayu.answer.state.upcoming",
+  due: "ayu.answer.state.due",
+  snoozed: "ayu.answer.state.snoozed",
+  not_reported: "ayu.answer.state.not_reported",
+  taken: "ayu.answer.state.taken",
+  skipped: "ayu.answer.state.skipped",
 };
 
-// Ayu's own words. The ml and hi entries are unreviewed drafts: a fluent speaker must review them before release.
-// Medicine names, quotes and transcript text are never translated; dates stay in the English format.
-const WORDS: Record<ReadbackLocale, Words> = {
-  "en-IN": {
-    doseChange:
-      "I can read your verified care plan, but I can't change a dose or stop a medicine. A change needs your doctor and a verified prescription. Please contact your doctor or pharmacist. Nothing was changed.",
-    clinical: "I can't give medical advice. Please ask your doctor or pharmacist. Nothing was changed.",
-    outOfScope: "I can't do that by voice yet, and nothing was changed. To report or snooze a dose, use the buttons in Today's doses.",
-    rephrase: (q) => `Sorry, I didn't understand that. Nothing was changed. You can ask: "${q[0]}", "${q[1]}" or "${q[2]}"`,
-    notKept: "The transcript was not kept. Only the verified instructions and their quoted words were saved.",
-    notConfirmed: "This is a reminder. The booking is not confirmed.",
-    todayNone: (n) => `No doses are scheduled today for ${n} in the verified care plan.`,
-    todayOne: (n) => `One dose today for ${n}.`,
-    todayMany: (c, n) => `${c} doses today for ${n}.`,
-    todayHint: "The list is on the screen.",
-    state: { upcoming: "upcoming", due: "due now", snoozed: "snoozed", not_reported: "not reported", taken: "reported taken", skipped: "reported skipped" },
-    snoozedUntil: (t) => `snoozed until ${t}`,
-    at: (t) => `at ${t}`,
-    reminder: (t) => `reminder ${t}`,
-    followNone: (n) => `No upcoming follow-up is recorded for ${n}.`,
-    next: (n, d) => `Next follow-up for ${n}: ${d}.`,
-    time: (t) => `Time ${t}.`,
-    noTime: "No time was given.",
-    place: (p) => `Place: ${p}.`,
-    noPlace: "No place was given.",
-    doctorWords: (q) => `The doctor's words: ${q}`,
-    noQuote: "No quote was saved.",
-    fromOn: (d) => `From the consultation on ${d}.`,
-    gone: "From a consultation that is no longer on this device.",
-    appliedSrc: (d) => `From a consultation whose transcript was not kept (instructions applied on ${d}).`,
-    cNone: (n) => `No consultation is recorded for ${n}.`,
-    cApplied: (d, n) => `A consultation with instructions applied on ${d}, for ${n}.`,
-    cOn: (l, n) => `The consultation on ${l}, for ${n}.`,
-    unreadable: "The transcript could not be read on this device.",
-    verifiedN: (n) => `Verified instructions: ${n}.`,
-    noVerified: "No verified instructions were saved from this consultation.",
-    heard: (n) => `From the transcript, not verified: ${n} ${n === 1 ? "line" : "lines"} labeled as the doctor.`,
-    noDoctor: "No transcript lines are labeled as the doctor.",
-    heardHead: "From the transcript, not verified:",
-    quoted: "Quoted:",
-    details: "The details are on the screen.",
-    medicine: "Medicine:",
-    followUp: "Follow-up:",
-    measurement: "Measurement:",
-    noUnit: "No unit or target given.",
-    confirmedBooking: "The record marks the booking as confirmed.",
-    chooseLead: (n, c) => `${n} has ${c} consultations.`,
-    retry: "That did not match one consultation.",
-    which: "Which one?",
-    mostRecent: "the most recent",
-    tap: "Tap one, or say its number or date.",
-    storedLabel: (d) => `${d} (transcript not kept)`,
-    appliedLabel: (d) => `instructions applied on ${d} (transcript not kept)`,
-    askGone: "That consultation is no longer on this device. Nothing was changed.",
-    askFailed: "Ayu couldn't check that just now. Nothing was changed. Try again.",
-    askTooLong: (n) => `Ask a shorter question (up to ${n} characters).`,
-    askReadFailed: "Couldn't read your care plan on this device. Nothing was changed.",
-  },
-  "ml-IN": {
-    doseChange:
-      "നിങ്ങളുടെ സ്ഥിരീകരിച്ച മരുന്ന് പദ്ധതി എനിക്ക് വായിക്കാം, പക്ഷേ ഡോസ് മാറ്റാനോ മരുന്ന് നിർത്താനോ കഴിയില്ല. മാറ്റത്തിന് ഡോക്ടറും സാധുവായ കുറിപ്പടിയും വേണം. ദയവായി ഡോക്ടറെയോ ഫാർമസിസ്റ്റിനെയോ ബന്ധപ്പെടുക. ഒന്നും മാറ്റിയിട്ടില്ല.",
-    clinical: "വൈദ്യോപദേശം നൽകാൻ എനിക്ക് കഴിയില്ല. ദയവായി ഡോക്ടറോടോ ഫാർമസിസ്റ്റിനോടോ ചോദിക്കുക. ഒന്നും മാറ്റിയിട്ടില്ല.",
-    outOfScope: "ഇത് ശബ്ദത്തിലൂടെ ഇപ്പോൾ ചെയ്യാൻ കഴിയില്ല, ഒന്നും മാറ്റിയിട്ടില്ല. ഡോസ് രേഖപ്പെടുത്തുകയോ നീട്ടിവെക്കുകയോ ചെയ്യാൻ, ഇന്നത്തെ ഡോസുകളിലെ ബട്ടണുകൾ ഉപയോഗിക്കുക.",
-    rephrase: (q) => `ക്ഷമിക്കണം, അത് മനസ്സിലായില്ല. ഒന്നും മാറ്റിയിട്ടില്ല. ഇങ്ങനെ ചോദിക്കാം: "${q[0]}", "${q[1]}" അല്ലെങ്കിൽ "${q[2]}"`,
-    notKept: "ട്രാൻസ്ക്രിപ്റ്റ് സൂക്ഷിച്ചിട്ടില്ല. സ്ഥിരീകരിച്ച നിർദ്ദേശങ്ങളും അവയുടെ ഉദ്ധരിച്ച വാക്കുകളും മാത്രമേ സേവ് ചെയ്തിട്ടുള്ളൂ.",
-    notConfirmed: "ഇതൊരു ഓർമ്മപ്പെടുത്തലാണ്. ബുക്കിംഗ് സ്ഥിരീകരിച്ചിട്ടില്ല.",
-    todayNone: (n) => `ഇന്ന് ${n}ക്ക് സ്ഥിരീകരിച്ച മരുന്ന് പദ്ധതിയിൽ ഡോസുകളൊന്നും ഷെഡ്യൂൾ ചെയ്തിട്ടില്ല.`,
-    todayOne: (n) => `ഇന്ന് ${n}ക്ക് ഒരു ഡോസ്.`,
-    todayMany: (c, n) => `ഇന്ന് ${n}ക്ക് ${c} ഡോസുകൾ.`,
-    todayHint: "പട്ടിക സ്ക്രീനിലുണ്ട്.",
-    state: { upcoming: "വരാനിരിക്കുന്നു", due: "ഇപ്പോൾ സമയമായി", snoozed: "നീട്ടിവെച്ചു", not_reported: "റിപ്പോർട്ട് ചെയ്തിട്ടില്ല", taken: "കഴിച്ചതായി രേഖപ്പെടുത്തി", skipped: "ഒഴിവാക്കിയതായി രേഖപ്പെടുത്തി" },
-    snoozedUntil: (t) => `${t} വരെ നീട്ടിവെച്ചു`,
-    at: (t) => `${t}ന്`,
-    reminder: (t) => `ഓർമ്മപ്പെടുത്തൽ ${t}`,
-    followNone: (n) => `${n}ക്ക് വരാനിരിക്കുന്ന ഫോളോ-അപ്പൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.`,
-    next: (n, d) => `${n}ന്റെ അടുത്ത ഫോളോ-അപ്പ്: ${d}.`,
-    time: (t) => `സമയം ${t}.`,
-    noTime: "സമയം നൽകിയിട്ടില്ല.",
-    place: (p) => `സ്ഥലം: ${p}.`,
-    noPlace: "സ്ഥലം നൽകിയിട്ടില്ല.",
-    doctorWords: (q) => `ഡോക്ടറുടെ വാക്കുകൾ: ${q}`,
-    noQuote: "ഉദ്ധരിച്ച വാക്കുകൾ സേവ് ചെയ്തിട്ടില്ല.",
-    fromOn: (d) => `${d}ലെ കൺസൾട്ടേഷനിൽ നിന്ന്.`,
-    gone: "ഈ ഉപകരണത്തിൽ ഇനി ഇല്ലാത്ത ഒരു കൺസൾട്ടേഷനിൽ നിന്ന്.",
-    appliedSrc: (d) => `ട്രാൻസ്ക്രിപ്റ്റ് സൂക്ഷിച്ചിട്ടില്ലാത്ത ഒരു കൺസൾട്ടേഷനിൽ നിന്ന് (${d}ന് നിർദ്ദേശങ്ങൾ പ്രയോഗിച്ചു).`,
-    cNone: (n) => `${n}ക്ക് കൺസൾട്ടേഷനൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.`,
-    cApplied: (d, n) => `${d}ന് നിർദ്ദേശങ്ങൾ പ്രയോഗിച്ച ഒരു കൺസൾട്ടേഷൻ, ${n}ക്ക്.`,
-    cOn: (l, n) => `${l}ലെ കൺസൾട്ടേഷൻ, ${n}ക്ക്.`,
-    unreadable: "ഈ ഉപകരണത്തിൽ ട്രാൻസ്ക്രിപ്റ്റ് വായിക്കാനായില്ല.",
-    verifiedN: (n) => `സ്ഥിരീകരിച്ച നിർദ്ദേശങ്ങൾ: ${n}.`,
-    noVerified: "ഈ കൺസൾട്ടേഷനിൽ നിന്ന് സ്ഥിരീകരിച്ച നിർദ്ദേശങ്ങളൊന്നും സേവ് ചെയ്തിട്ടില്ല.",
-    heard: (n) => `ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്ന്, സ്ഥിരീകരിച്ചിട്ടില്ല: ഡോക്ടറുടേതായി ലേബൽ ചെയ്ത ${n} വരികൾ.`,
-    noDoctor: "ഡോക്ടറുടേതായി ലേബൽ ചെയ്ത ട്രാൻസ്ക്രിപ്റ്റ് വരികളൊന്നുമില്ല.",
-    heardHead: "ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്ന്, സ്ഥിരീകരിച്ചിട്ടില്ല:",
-    quoted: "ഉദ്ധരണി:",
-    details: "വിശദാംശങ്ങൾ സ്ക്രീനിലുണ്ട്.",
-    medicine: "മരുന്ന്:",
-    followUp: "ഫോളോ-അപ്പ്:",
-    measurement: "അളവ്:",
-    noUnit: "യൂണിറ്റോ ലക്ഷ്യമോ നൽകിയിട്ടില്ല.",
-    confirmedBooking: "ബുക്കിംഗ് സ്ഥിരീകരിച്ചതായി രേഖ കാണിക്കുന്നു.",
-    chooseLead: (n, c) => `${n}ക്ക് ${c} കൺസൾട്ടേഷനുകളുണ്ട്.`,
-    retry: "ഇത് ഒരു കൺസൾട്ടേഷനുമായി പൊരുത്തപ്പെട്ടില്ല.",
-    which: "ഏതാണ്?",
-    mostRecent: "ഏറ്റവും പുതിയത്",
-    tap: "ഒന്ന് തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ അതിന്റെ നമ്പറോ തീയതിയോ പറയുക.",
-    storedLabel: (d) => `${d} (ട്രാൻസ്ക്രിപ്റ്റ് സൂക്ഷിച്ചിട്ടില്ല)`,
-    appliedLabel: (d) => `${d}ന് നിർദ്ദേശങ്ങൾ പ്രയോഗിച്ചു (ട്രാൻസ്ക്രിപ്റ്റ് സൂക്ഷിച്ചിട്ടില്ല)`,
-    askGone: "ഈ ഉപകരണത്തിൽ ഇനി ഇല്ലാത്ത ആ കൺസൾട്ടേഷൻ. ഒന്നും മാറ്റിയിട്ടില്ല.",
-    askFailed: "ഇത് ഇപ്പോൾ പരിശോധിക്കാനായില്ല. ഒന്നും മാറ്റിയിട്ടില്ല. വീണ്ടും ശ്രമിക്കുക.",
-    askTooLong: (n) => `കുറച്ചുകൂടി ചെറിയ ചോദ്യം ചോദിക്കുക (${n} അക്ഷരം വരെ).`,
-    askReadFailed: "ഈ ഉപകരണത്തിൽ നിങ്ങളുടെ ചികിത്സാ പദ്ധതി വായിക്കാനായില്ല. ഒന്നും മാറ്റിയിട്ടില്ല.",
-  },
-  "hi-IN": {
-    doseChange:
-      "मैं आपकी सत्यापित दवा योजना पढ़ सकती हूँ, लेकिन खुराक बदल या दवा बंद नहीं कर सकती। बदलाव के लिए डॉक्टर और सत्यापित पर्चा चाहिए। कृपया अपने डॉक्टर या फ़ार्मासिस्ट से बात करें। कुछ भी नहीं बदला गया।",
-    clinical: "मैं चिकित्सा सलाह नहीं दे सकती। कृपया अपने डॉक्टर या फ़ार्मासिस्ट से पूछें। कुछ भी नहीं बदला गया।",
-    outOfScope: "मैं यह अभी आवाज़ से नहीं कर सकती, और कुछ भी नहीं बदला गया। खुराक दर्ज करने या टालने के लिए, आज की खुराकों के बटन इस्तेमाल करें।",
-    rephrase: (q) => `माफ़ कीजिए, मुझे समझ नहीं आया। कुछ भी नहीं बदला गया। आप पूछ सकते हैं: "${q[0]}", "${q[1]}" या "${q[2]}"`,
-    notKept: "ट्रांसक्रिप्ट नहीं रखा गया। केवल सत्यापित निर्देश और उनके उद्धृत शब्द सेव किए गए।",
-    notConfirmed: "यह एक याद दिलाना है। बुकिंग की पुष्टि नहीं हुई है।",
-    todayNone: (n) => `आज ${n} के लिए सत्यापित दवा योजना में कोई खुराक तय नहीं है।`,
-    todayOne: (n) => `आज ${n} के लिए एक खुराक।`,
-    todayMany: (c, n) => `आज ${n} के लिए ${c} खुराकें।`,
-    todayHint: "सूची स्क्रीन पर है।",
-    state: { upcoming: "आने वाली", due: "अभी का समय", snoozed: "टाली गई", not_reported: "रिपोर्ट नहीं की गई", taken: "लेने की रिपोर्ट की गई", skipped: "छोड़ने की रिपोर्ट की गई" },
-    snoozedUntil: (t) => `${t} तक टाली गई`,
-    at: (t) => `${t} बजे`,
-    reminder: (t) => `याद दिलाने का समय ${t}`,
-    followNone: (n) => `${n} के लिए कोई आने वाला फ़ॉलो-अप दर्ज नहीं है।`,
-    next: (n, d) => `${n} का अगला फ़ॉलो-अप: ${d}।`,
-    time: (t) => `समय ${t}।`,
-    noTime: "समय नहीं बताया गया।",
-    place: (p) => `जगह: ${p}।`,
-    noPlace: "जगह नहीं बताई गई।",
-    doctorWords: (q) => `डॉक्टर के शब्द: ${q}`,
-    noQuote: "कोई उद्धृत शब्द सेव नहीं हुआ।",
-    fromOn: (d) => `${d} के परामर्श से।`,
-    gone: "इस डिवाइस पर अब मौजूद नहीं एक परामर्श से।",
-    appliedSrc: (d) => `ऐसे परामर्श से जिसका ट्रांसक्रिप्ट नहीं रखा गया (${d} को निर्देश लागू किए गए)।`,
-    cNone: (n) => `${n} के लिए कोई परामर्श दर्ज नहीं है।`,
-    cApplied: (d, n) => `${d} को निर्देश लागू किए गए एक परामर्श, ${n} के लिए।`,
-    cOn: (l, n) => `${l} का परामर्श, ${n} के लिए।`,
-    unreadable: "इस डिवाइस पर ट्रांसक्रिप्ट पढ़ा नहीं जा सका।",
-    verifiedN: (n) => `सत्यापित निर्देश: ${n}।`,
-    noVerified: "इस परामर्श से कोई सत्यापित निर्देश सेव नहीं हुआ।",
-    heard: (n) => `ट्रांसक्रिप्ट से, सत्यापित नहीं: डॉक्टर के रूप में चिह्नित ${n} पंक्तियाँ।`,
-    noDoctor: "ट्रांसक्रिप्ट में कोई पंक्ति डॉक्टर के रूप में चिह्नित नहीं है।",
-    heardHead: "ट्रांसक्रिप्ट से, सत्यापित नहीं:",
-    quoted: "उद्धृत:",
-    details: "विवरण स्क्रीन पर हैं।",
-    medicine: "दवा:",
-    followUp: "फ़ॉलो-अप:",
-    measurement: "माप:",
-    noUnit: "इकाई या लक्ष्य नहीं दिया गया।",
-    confirmedBooking: "रिकॉर्ड में बुकिंग की पुष्टि दर्ज है।",
-    chooseLead: (n, c) => `${n} के ${c} परामर्श हैं।`,
-    retry: "यह किसी एक परामर्श से मेल नहीं खाया।",
-    which: "कौन सा?",
-    mostRecent: "सबसे नया",
-    tap: "कोई एक चुनें, या उसका नंबर या तारीख बोलें।",
-    storedLabel: (d) => `${d} (ट्रांसक्रिप्ट नहीं रखा गया)`,
-    appliedLabel: (d) => `${d} को निर्देश लागू किए गए (ट्रांसक्रिप्ट नहीं रखा गया)`,
-    askGone: "वह परामर्श अब इस डिवाइस पर नहीं है। कुछ नहीं बदला गया।",
-    askFailed: "Ayu अभी यह जाँच नहीं कर सका। कुछ नहीं बदला गया। फिर से कोशिश करें।",
-    askTooLong: (n) => `कम शब्दों में सवाल पूछें (अधिकतम ${n} अक्षर)।`,
-    askReadFailed: "इस डिवाइस पर आपकी देखभाल योजना नहीं पढ़ी जा सकी। कुछ नहीं बदला गया।",
-  },
-};
-
-export const NOT_KEPT = WORDS["en-IN"].notKept;
-export const NOT_CONFIRMED = WORDS["en-IN"].notConfirmed;
+export const NOT_KEPT = createT("en-IN")("ayu.answer.notKept");
+export const NOT_CONFIRMED = createT("en-IN")("ayu.answer.notConfirmed");
 const MAX_HEARD = 3;
 const MAX_HEARD_CHARS = 200;
 
@@ -323,27 +109,27 @@ export async function loadRecords(
 const spoken = (caption: string, short: string) => (caption.length <= MAX_SPOKEN_CHARS ? caption : short);
 
 function doseLine(o: Occurrence, p: MedicationPlan, timeZone: string, locale: ReadbackLocale): DoseLine {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const medicine = `${p.nameRaw}${p.strength ? ` ${fmtQty(p.strength)}` : ""}, ${fmtQty(p.dose)}`;
   const meal = o.mealTiming ? readbackTemplate(locale).meal(o.mealTiming).toLowerCase() : "";
-  const when = o.medicalTime ? w.at(o.medicalTime) : `${meal}, ${w.reminder(o.reminderTime)}`;
-  const state = o.state === "snoozed" && o.snoozedUntil ? w.snoozedUntil(localTimeIn(new Date(o.snoozedUntil), timeZone)) : w.state[o.state];
+  const when = o.medicalTime ? t("ayu.answer.at", { time: o.medicalTime }) : `${meal}, ${t("ayu.answer.reminder", { time: o.reminderTime })}`;
+  const state = o.state === "snoozed" && o.snoozedUntil ? t("ayu.answer.snoozedUntil", { time: localTimeIn(new Date(o.snoozedUntil), timeZone) }) : t(STATE_KEY[o.state]);
   return { id: o.id, medicine, when, state };
 }
 
 function today(r: Records, name: string, now: Date, timeZone: string, locale: ReadbackLocale): Answer {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const plans = r.plans.filter((p) => p.profileId === r.profileId && p.status === "active");
   const reports = r.reports.filter((x) => x.profileId === r.profileId);
   const byId = new Map(plans.map((p) => [p.id, p]));
   const lines = todaysOccurrences(plans, reports, r.prefs, now, timeZone, r.snoozes).map((o) => doseLine(o, byId.get(o.planId)!, timeZone, locale));
   if (lines.length === 0) {
-    const caption = w.todayNone(name);
+    const caption = t("ayu.answer.todayNone", { name });
     return { kind: "today", caption, spoken: caption, lines };
   }
-  const head = lines.length === 1 ? w.todayOne(name) : w.todayMany(lines.length, name);
+  const head = lines.length === 1 ? t("ayu.answer.todayOne", { name }) : t("ayu.answer.todayMany", { count: lines.length, name });
   const caption = `${head} ${lines.map((l) => `${l.medicine}, ${l.when}: ${l.state}.`).join(" ")}`;
-  return { kind: "today", caption, spoken: spoken(caption, `${head} ${w.todayHint}`), lines };
+  return { kind: "today", caption, spoken: spoken(caption, `${head} ${t("ayu.answer.todayHint")}`), lines };
 }
 
 const uniq = (xs: string[]) => [...new Set(xs)];
@@ -355,7 +141,7 @@ const quoted = (qs: string[]) => qs.map((q) => `"${q}"`).join(" ");
 // transcript was not kept) uses the stated consultation date of a relative
 // follow-up if there is one, else the day its instructions were applied.
 export function consultationsOf(r: Records, timeZone: string, locale: ReadbackLocale): Consult[] {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const out = new Map<string, Consult>();
   for (const { draft } of r.drafts) {
     if (draft.profileId !== r.profileId) continue;
@@ -368,37 +154,37 @@ export function consultationsOf(r: Records, timeZone: string, locale: ReadbackLo
     if (out.has(x.consultationId)) continue;
     const stated = r.followUps.find((f) => f.profileId === r.profileId && f.consultationId === x.consultationId && f.resolvedFrom)?.resolvedFrom?.consultationDate;
     const date = stated ?? localDateIn(x.createdAt, timeZone);
-    const label = stated ? w.storedLabel(dateIn(date, locale)) : w.appliedLabel(dateIn(date, locale));
+    const label = stated ? t("ayu.answer.storedLabel", { date: dateIn(date, locale) }) : t("ayu.answer.appliedLabel", { date: dateIn(date, locale) });
     out.set(x.consultationId, { id: x.consultationId, label, date, time: null, at: x.createdAt, kept: false, applied: !stated });
   }
   return [...out.values()].sort((a, b) => b.at.localeCompare(a.at));
 }
 
 const sourceOf = (r: Records, consultationId: string, timeZone: string, locale: ReadbackLocale) => {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const c = consultationsOf(r, timeZone, locale).find((x) => x.id === consultationId);
-  if (!c) return w.gone;
-  if (!c.applied) return w.fromOn(dateIn(c.date, locale));
-  return w.appliedSrc(dateIn(c.date, locale));
+  if (!c) return t("ayu.answer.gone");
+  if (!c.applied) return t("ayu.answer.fromOn", { date: dateIn(c.date, locale) });
+  return t("ayu.answer.appliedSrc", { date: dateIn(c.date, locale) });
 };
 
 function followUp(r: Records, name: string, now: Date, timeZone: string, locale: ReadbackLocale): Answer {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const date = localDateIn(now, timeZone);
   const next = r.followUps
     .filter((f) => f.profileId === r.profileId && (f.status === "reminder" || f.status === "confirmed_booking") && f.localDate >= date)
     .sort((a, b) => a.localDate.localeCompare(b.localDate) || a.createdAt.localeCompare(b.createdAt))[0];
   if (!next) {
-    const caption = w.followNone(name);
+    const caption = t("ayu.answer.followNone", { name });
     return { kind: "follow_up", caption, spoken: caption, quotes: [] };
   }
-  const time = next.localTime ? w.time(next.localTime) : w.noTime;
-  const where = next.facility ? w.place(next.facility) : w.noPlace;
+  const time = next.localTime ? t("ayu.answer.time", { time: next.localTime }) : t("ayu.answer.noTime");
+  const where = next.facility ? t("ayu.answer.place", { place: next.facility }) : t("ayu.answer.noPlace");
   // No booking evidence is stored by this build: only "reminder" follow-ups are created.
-  const booking = next.status === "confirmed_booking" ? w.confirmedBooking : w.notConfirmed;
+  const booking = next.status === "confirmed_booking" ? t("ayu.answer.confirmedBooking") : t("ayu.answer.notConfirmed");
   const quotes = quotesOf(next);
-  const head = `${w.next(name, dateIn(next.localDate, locale))} ${time} ${where} ${booking}`;
-  const source = `${sourceOf(r, next.consultationId, timeZone, locale)} ${quotes.length ? w.doctorWords(quoted(quotes)) : w.noQuote}`;
+  const head = `${t("ayu.answer.next", { name, date: dateIn(next.localDate, locale) })} ${time} ${where} ${booking}`;
+  const source = `${sourceOf(r, next.consultationId, timeZone, locale)} ${quotes.length ? t("ayu.answer.doctorWords", { quotes: quoted(quotes) }) : t("ayu.answer.noQuote")}`;
   const caption = `${head} ${source}`;
   return { kind: "follow_up", caption, spoken: spoken(caption, head), quotes };
 }
@@ -438,7 +224,7 @@ export function pickConsultation(text: string, options: Consult[], ordinals: boo
 }
 
 function verifiedOf(r: Records, id: string, locale: ReadbackLocale): VerifiedItem[] {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const tm = readbackTemplate(locale);
   const own = <T extends { profileId: string; consultationId: string }>(xs: T[]) => xs.filter((x) => x.profileId === r.profileId && x.consultationId === id);
   const meds = own(r.plans)
@@ -447,7 +233,7 @@ function verifiedOf(r: Records, id: string, locale: ReadbackLocale): VerifiedIte
       const when = [p.frequency ? tm.freq[p.frequency] : null, p.weekday ? tm.day[p.weekday] : null, p.mealTiming ? tm.meal(p.mealTiming).toLowerCase() : null, p.explicitTimes?.length ? `at ${p.explicitTimes.join(", ")}` : null];
       return {
         id: p.id,
-        title: `${w.medicine} ${p.nameRaw}${p.strength ? ` ${fmtQty(p.strength)}` : ""}, ${fmtQty(p.dose)}`,
+        title: `${t("ayu.answer.medicine")} ${p.nameRaw}${p.strength ? ` ${fmtQty(p.strength)}` : ""}, ${fmtQty(p.dose)}`,
         detail: when.filter(Boolean).join(", "),
         quotes: quotesOf(p),
       };
@@ -456,14 +242,14 @@ function verifiedOf(r: Records, id: string, locale: ReadbackLocale): VerifiedIte
     .filter((f) => f.status === "reminder" || f.status === "confirmed_booking")
     .map((f) => ({
       id: f.id,
-      title: `${w.followUp} ${dateIn(f.localDate, locale)}`,
-      detail: `${f.localTime ? w.time(f.localTime) : w.noTime} ${f.facility ? w.place(f.facility) : w.noPlace} ${f.status === "confirmed_booking" ? w.confirmedBooking : w.notConfirmed}`,
+      title: `${t("ayu.answer.followUp")} ${dateIn(f.localDate, locale)}`,
+      detail: `${f.localTime ? t("ayu.answer.time", { time: f.localTime }) : t("ayu.answer.noTime")} ${f.facility ? t("ayu.answer.place", { place: f.facility }) : t("ayu.answer.noPlace")} ${f.status === "confirmed_booking" ? t("ayu.answer.confirmedBooking") : t("ayu.answer.notConfirmed")}`,
       quotes: quotesOf(f),
     }));
   const tasks = own(r.tasks).map((m) => ({
     id: m.id,
-    title: `${w.measurement} ${m.metric}`,
-    detail: `${[m.frequency ? tm.freq[m.frequency] : null, m.timing].filter(Boolean).join(", ")}. ${w.noUnit}`,
+    title: `${t("ayu.answer.measurement")} ${m.metric}`,
+    detail: `${[m.frequency ? tm.freq[m.frequency] : null, m.timing].filter(Boolean).join(", ")}. ${t("ayu.answer.noUnit")}`,
     quotes: quotesOf(m),
   }));
   return [...meds, ...fus, ...tasks];
@@ -473,33 +259,33 @@ function verifiedOf(r: Records, id: string, locale: ReadbackLocale): VerifiedIte
 // quotes, then the doctor-labeled transcript lines exactly as stored (never
 // paraphrased). Long lines are left in the transcript rather than cut short.
 export function consultationAnswer(r: Records, c: Consult, name: string, locale: ReadbackLocale): Answer {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const verified = verifiedOf(r, c.id, locale);
   const draft = r.drafts.find((d) => d.draft.id === c.id && d.draft.profileId === r.profileId);
   const latest = c.kept && draft?.latest && draft.latest.profileId === r.profileId ? draft.latest : null;
   const doctor = latest ? latest.segments.filter((s) => s.speaker === "doctor").map((s) => s.text.trim()) : [];
   const heard = latest ? doctor.filter((x) => cpLen(x) <= MAX_HEARD_CHARS).slice(0, MAX_HEARD) : null;
   const more = heard ? doctor.length - heard.length : 0;
-  const head = c.applied ? w.cApplied(dateIn(c.date, locale), name) : w.cOn(c.kept ? c.label : dateIn(c.date, locale), name);
+  const head = c.applied ? t("ayu.answer.cApplied", { date: dateIn(c.date, locale), name }) : t("ayu.answer.cOn", { label: c.kept ? c.label : dateIn(c.date, locale), name });
   const parts = [head];
-  if (!c.kept) parts.push(w.notKept);
-  else if (!latest) parts.push(w.unreadable);
-  parts.push(verified.length ? w.verifiedN(verified.length) : w.noVerified);
-  if (heard) parts.push(doctor.length ? w.heard(doctor.length) : w.noDoctor);
+  if (!c.kept) parts.push(t("ayu.answer.notKept"));
+  else if (!latest) parts.push(t("ayu.answer.unreadable"));
+  parts.push(verified.length ? t("ayu.answer.verifiedN", { count: verified.length }) : t("ayu.answer.noVerified"));
+  if (heard) parts.push(doctor.length ? t("ayu.answer.heard", { count: doctor.length }) : t("ayu.answer.noDoctor"));
   const caption = parts.join(" ");
   const long = [
     caption,
-    ...verified.map((v) => `${v.title}. ${v.detail}${v.detail.endsWith(".") ? "" : "."}${v.quotes.length ? ` ${w.quoted} ${quoted(v.quotes)}` : ""}`),
-    ...(heard?.length ? [w.heardHead, ...heard.map((h) => `"${h}"`)] : []),
+    ...verified.map((v) => `${v.title}. ${v.detail}${v.detail.endsWith(".") ? "" : "."}${v.quotes.length ? ` ${t("ayu.answer.quoted")} ${quoted(v.quotes)}` : ""}`),
+    ...(heard?.length ? [t("ayu.answer.heardHead"), ...heard.map((h) => `"${h}"`)] : []),
   ].join(" ");
-  return { kind: "consultation", caption, spoken: spoken(long, `${caption} ${w.details}`), consultationId: c.id, verified, heard, more };
+  return { kind: "consultation", caption, spoken: spoken(long, `${caption} ${t("ayu.answer.details")}`), consultationId: c.id, verified, heard, more };
 }
 
 function consultation(r: Records, name: string, timeZone: string, locale: ReadbackLocale, question: string): Answer {
-  const w = WORDS[locale];
+  const t = createT(locale);
   const list = consultationsOf(r, timeZone, locale);
   if (list.length === 0) {
-    const caption = w.cNone(name);
+    const caption = t("ayu.answer.cNone", { name });
     return { kind: "consultation", caption, spoken: caption, consultationId: "", verified: [], heard: null, more: 0 };
   }
   const c = list.length === 1 ? list[0] : pickConsultation(question, list, false);
@@ -517,15 +303,15 @@ export function resolveChoice(p: PendingChoice | null, now: { id: string; profil
 }
 
 export function chooseConsultation(options: Consult[], name: string, locale: ReadbackLocale, retry = false): Answer {
-  const w = WORDS[locale];
-  const lead = retry ? w.retry : w.chooseLead(name, options.length);
-  const list = options.map((o, i) => `${i + 1}: ${o.label}${i === 0 ? `, ${w.mostRecent}` : ""}.`).join(" ");
-  const caption = `${lead} ${w.which} ${list} ${w.tap}`;
-  return { kind: "choose", caption, spoken: spoken(caption, `${lead} ${w.which} ${w.details}`), options };
+  const t = createT(locale);
+  const lead = retry ? t("ayu.answer.retry") : t("ayu.answer.chooseLead", { name, count: options.length });
+  const list = options.map((o, i) => `${i + 1}: ${o.label}${i === 0 ? `, ${t("ayu.answer.mostRecent")}` : ""}.`).join(" ");
+  const caption = `${lead} ${t("ayu.answer.which")} ${list} ${t("ayu.answer.tap")}`;
+  return { kind: "choose", caption, spoken: spoken(caption, `${lead} ${t("ayu.answer.which")} ${t("ayu.answer.details")}`), options };
 }
 
 export function answer(result: IntentResult, r: Records, name: string, now: Date, timeZone: string, locale: ReadbackLocale, question = ""): Answer {
-  const w = WORDS[locale];
+  const t = createT(locale);
   switch (result.intent) {
     case "URGENT_HELP":
       return { kind: "urgent" };
@@ -536,12 +322,13 @@ export function answer(result: IntentResult, r: Records, name: string, now: Date
     case "QUERY_CONSULTATION":
       return consultation(r, name, timeZone, locale, question);
     case "UNSUPPORTED":
-      if (result.slots.reason === "dose_change") return { kind: "refusal", caption: w.doseChange, spoken: w.doseChange };
-      if (result.slots.reason === "clinical_advice") return { kind: "refusal", caption: w.clinical, spoken: w.clinical };
-      if (result.slots.reason === "out_of_scope") return { kind: "refusal", caption: w.outOfScope, spoken: w.outOfScope };
-      return { kind: "clarify", caption: w.rephrase(SUPPORTED), spoken: w.rephrase(SUPPORTED) };
+      if (result.slots.reason === "dose_change") return { kind: "refusal", caption: t("ayu.answer.doseChange"), spoken: t("ayu.answer.doseChange") };
+      if (result.slots.reason === "clinical_advice") return { kind: "refusal", caption: t("ayu.answer.clinical"), spoken: t("ayu.answer.clinical") };
+      if (result.slots.reason === "out_of_scope") return { kind: "refusal", caption: t("ayu.answer.outOfScope"), spoken: t("ayu.answer.outOfScope") };
+      const rephrase = t("ayu.answer.rephrase", { first: SUPPORTED[0], second: SUPPORTED[1], third: SUPPORTED[2] });
+      return { kind: "clarify", caption: rephrase, spoken: rephrase };
     default:
       // Any other proposal (a dose report, a snooze, a switch) is not handled by voice in this build.
-      return { kind: "refusal", caption: w.outOfScope, spoken: w.outOfScope };
+      return { kind: "refusal", caption: t("ayu.answer.outOfScope"), spoken: t("ayu.answer.outOfScope") };
   }
 }
