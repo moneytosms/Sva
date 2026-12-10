@@ -16,6 +16,7 @@ import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { CloudSpeechSection } from "@/app/settings/CloudSpeechSection";
 import { LanguageSection } from "./LanguageSection";
+import { ReplayOnboardingButton } from "@/components/onboarding/ReplayOnboardingButton";
 import { RemindersSection } from "./RemindersSection";
 import styles from "./SettingsScreen.module.css";
 import { VoiceSection } from "./VoiceSection";
@@ -107,6 +108,7 @@ export function SettingsScreen() {
             <>
               <Card>
                 <ProfileSection />
+                <ReplayOnboardingButton />
               </Card>
               <Card>
                 <ExportProfile />

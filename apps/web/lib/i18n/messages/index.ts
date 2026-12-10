@@ -71,6 +71,8 @@ import type { dataControls } from "./dataControls";
 import { en as dataControlsEn } from "./en/dataControls";
 import type { settings } from "./settings";
 import { en as settingsEn } from "./en/settings";
+import type { onboarding } from "./onboarding";
+import { en as onboardingEn } from "./en/onboarding";
 import type { uxPages } from "./ux-pages";
 import { en as uxPagesEn } from "./en/ux-pages";
 
@@ -113,6 +115,7 @@ type Catalogs = readonly [
   typeof dataControls,
   typeof settings,
   typeof uxPages,
+  typeof onboarding,
 ];
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
@@ -120,4 +123,4 @@ export type MessageKey = Keys<Catalogs[number]>;
 
 
 // Only English ships in the shell bundle; ml and hi load on demand (lib/i18n/locales.ts). The full three-locale MESSAGES lives in lib/i18n/all.ts for tests only.
-export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, bloodEn, bloodComposeEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn);
+export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, bloodEn, bloodComposeEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn);
