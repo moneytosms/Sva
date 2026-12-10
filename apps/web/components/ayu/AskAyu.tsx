@@ -160,7 +160,8 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   useEffect(() => (rec ? attachLifecycle(rec, window, document) : undefined), [rec]);
   useEffect(
     () => () => {
-      stopSpeech();
+      wasPlaying.current = false;
+      player.stop();
       ctl.current?.abort();
       if (happyTimer.current !== null) window.clearTimeout(happyTimer.current);
     },
