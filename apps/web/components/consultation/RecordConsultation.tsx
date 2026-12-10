@@ -3,6 +3,9 @@
 import { Mic, Pause, Play, Square, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { MeaningExplainer } from "@/components/ui/HelpSheet";
+import { StepFlow } from "@/components/ui/Steps";
+import { ErrorState, LoadingState } from "@/components/ui/StateView";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import type { NewDraft } from "@/lib/consultation/model";
 import type { LocaleCode } from "@/lib/db/profiles";
@@ -70,6 +73,14 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
+// Capture steps before recording: 0 is language and storage, 1 is the all-participants consent press.
+export const CONSENT_STEP = 1;
+
+// Consent is only ever given by pressing the consent step's button, so Next on that step needs it to be true.
+export function canAdvanceCaptureStep(step: number, attested: boolean): boolean {
+  return step !== CONSENT_STEP || attested;
+}
+
 export function RecordConsultation({ profileId, profileName, locale, session, isCurrent, onCreate, questionCount, onPrepareQuestions, onCaptureChange }: Props) {
   const [recordingLocale, setRecordingLocale] = useState<LocaleCode>(locale);
   // Cloud is used only when this tab opted in and the server has a key; until that check resolves, it stays local.
@@ -91,6 +102,7 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
   const cap = useCapability();
   const checkAgain = cap.recheck;
   const [retain, setRetain] = useState(false);
+  const [captureStep, setCaptureStep] = useState(0);
   const [openError, setOpenError] = useState<"invalid" | "failed" | null>(null);
   const t = useT();
   const [, setTick] = useState(0);
@@ -177,9 +189,10 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
           <div>
             {phase === "cancelled" && <p className="hint">{t("consultation.record.announce.cancelled")}</p>}
             {phase === "error" && snap?.failure && (
-              <p className="notice" role="alert">
-                {t(FAILURE_KEYS[snap.failure])}
-              </p>
+              <>
+                <p className="hint">{t(FAILURE_KEYS[snap.failure])}</p>
+                <ErrorState />
+              </>
             )}
             {openError && phase === "idle" && (
               <p className="notice" role="alert">
@@ -208,6 +221,7 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
               className={phase === "error" && snap?.canRetry ? "button button-glass" : "button button-primary button-large"}
               onClick={() => {
                 setOpenError(null);
+                setCaptureStep(0);
                 rec.begin();
               }}
               disabled={!sttReady}
@@ -235,65 +249,79 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
             <h3 id="consent-heading" className="sheet-heading">
               {t("consultation.record.consent.heading")}
             </h3>
-            <dl className="consent-facts">
-              <div>
-                <dt>{t("consultation.record.consent.profile")}</dt>
-                <dd>
-                  {profileName}
-                </dd>
-              </div>
-              <div>
-                <dt>{t("consultation.record.consent.purpose")}</dt>
-                <dd>{t("consultation.record.consent.purposeValue")}</dd>
-              </div>
-              <div>
-                <dt>{t("consultation.record.consent.destination")}</dt>
-                <dd>{cloud ? t("consultation.record.consent.destinationCloud") : t("consultation.record.consent.destinationLocal")}</dd>
-              </div>
-              <div>
-                <dt>{t("consultation.record.consent.audio")}</dt>
-                <dd>{t("consultation.record.consent.audioValue")}</dd>
-              </div>
-              <div>
-                <dt>{t("consultation.record.consent.limit")}</dt>
-                <dd>{t("consultation.record.consent.limitValue")}</dd>
-              </div>
-            </dl>
-            <div className="field">
-              <label className="field-label" htmlFor="recording-language">{t("consultation.record.consent.language")}</label>
-              <select id="recording-language" className="select" value={recordingLocale}
-                onChange={(event) => setRecordingLocale(event.target.value as LocaleCode)}>
-                {Object.entries(LOCALE_NAMES).map(([code, label]) => (
-                  <option key={code} lang={LANG[code as LocaleCode]} value={code}>{label}</option>
-                ))}
-              </select>
-              <p className="hint">{t("consultation.record.consent.languageHint")}</p>
-            </div>
-            <label className="switch-row">
-              <span>
-                <span className="row-title">{t("consultation.record.consent.keepLabel")}</span>
-                <span className="row-meta">{t("consultation.record.consent.keepHint")}</span>
-              </span>
-              <input type="checkbox" role="switch" className="switch" checked={retain} onChange={(e) => setRetain(e.target.checked)} />
-            </label>
-            <p className="hint" id="record-consent-hint">
-              {t("consultation.record.consent.demoNote")}
-            </p>
+            <StepFlow
+              steps={[t("consultationFlow.capture.languagePrompt"), t("consultationFlow.capture.consentPrompt")]}
+              currentIndex={captureStep}
+              onBack={() => setCaptureStep(0)}
+              onNext={() => {
+                if (captureStep < CONSENT_STEP) {
+                  setCaptureStep(CONSENT_STEP);
+                  return;
+                }
+                // The press itself is the all-participants attestation; nothing is preselected.
+                rec.attest(true);
+                void rec.start(recordingLocale);
+              }}
+              nextLabel={captureStep < CONSENT_STEP ? undefined : t("consultation.record.consent.start")}
+              nextDisabled={captureStep === CONSENT_STEP && !sttReady}
+            >
+              {captureStep < CONSENT_STEP ? (
+                <>
+                  <div className="field">
+                    <label className="field-label" htmlFor="recording-language">{t("consultation.record.consent.language")}</label>
+                    <select id="recording-language" className="select" value={recordingLocale}
+                      onChange={(event) => setRecordingLocale(event.target.value as LocaleCode)}>
+                      {Object.entries(LOCALE_NAMES).map(([code, label]) => (
+                        <option key={code} lang={LANG[code as LocaleCode]} value={code}>{label}</option>
+                      ))}
+                    </select>
+                    <p className="hint">{t("consultation.record.consent.languageHint")}</p>
+                  </div>
+                  <label className="switch-row">
+                    <span>
+                      <span className="row-title">{t("consultation.record.consent.keepLabel")}</span>
+                      <span className="row-meta">{t("consultation.record.consent.keepHint")}</span>
+                    </span>
+                    <input type="checkbox" role="switch" className="switch" checked={retain} onChange={(e) => setRetain(e.target.checked)} />
+                  </label>
+                  <MeaningExplainer>
+                    <p className="hint">{t("consultationFlow.capture.retainExplain")}</p>
+                  </MeaningExplainer>
+                  <p className="hint">{cloud ? t("consultation.record.consent.destinationCloud") : t("consultation.record.consent.destinationLocal")}</p>
+                </>
+              ) : (
+                <>
+                  <dl className="consent-facts">
+                    <div>
+                      <dt>{t("consultation.record.consent.profile")}</dt>
+                      <dd>
+                        {profileName}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t("consultation.record.consent.purpose")}</dt>
+                      <dd>{t("consultation.record.consent.purposeValue")}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("consultation.record.consent.destination")}</dt>
+                      <dd>{cloud ? t("consultation.record.consent.destinationCloud") : t("consultation.record.consent.destinationLocal")}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("consultation.record.consent.audio")}</dt>
+                      <dd>{t("consultation.record.consent.audioValue")}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("consultation.record.consent.limit")}</dt>
+                      <dd>{t("consultation.record.consent.limitValue")}</dd>
+                    </div>
+                  </dl>
+                  <p className="hint" id="record-consent-hint">
+                    {t("consultation.record.consent.demoNote")}
+                  </p>
+                </>
+              )}
+            </StepFlow>
             <div className="sheet-actions">
-              <button
-                type="button"
-                className="button button-primary button-large"
-                disabled={!sttReady}
-                aria-describedby="record-consent-hint"
-                onClick={() => {
-                  // The press itself is the all-participants attestation; nothing is preselected.
-                  rec.attest(true);
-                  void rec.start(recordingLocale);
-                }}
-              >
-                <Mic size={20} strokeWidth={1.75} aria-hidden="true" />
-                {t("consultation.record.consent.start")}
-              </button>
               <button type="button" className="button button-ghost" onClick={() => rec.reset()}>
                 {t("consultation.record.consent.notNow")}
               </button>
@@ -322,12 +350,7 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
             {(phase === "stopping" || phase === "transcribing" || phase === "done") && (
               <>
                 <p className="record-state">{t("consultation.record.status.preparing")}</p>
-                <div className="transcript-skeleton" aria-hidden="true">
-                  <div className="skeleton skeleton-line" style={{ width: "92%" }} />
-                  <div className="skeleton skeleton-line" style={{ width: "78%" }} />
-                  <div className="skeleton skeleton-line" style={{ width: "85%" }} />
-                  <div className="skeleton skeleton-line" style={{ width: "40%" }} />
-                </div>
+                <LoadingState lines={4} />
                 <p className="hint">{snap?.autoStopped ? t("consultation.record.status.autoStopped") : t("consultation.record.status.takeUp")}</p>
               </>
             )}

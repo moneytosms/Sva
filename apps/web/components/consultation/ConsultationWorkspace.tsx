@@ -3,6 +3,7 @@
 import { ArrowLeft, ChevronDown, FileText, Keyboard } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
 import { MemoryDraftStore } from "@/lib/consultation/memoryStore";
 import type { ConsultationDraft, DraftStore, NewDraft } from "@/lib/consultation/model";
 import type { PreparedQuestion, PreparedQuestionChange } from "@/lib/consultation/questions";
@@ -20,7 +21,7 @@ export function ConsultationWorkspace() {
   const { status, active, consultations, session: manager, changePreparedQuestions } = useProfiles();
   const session = useSession();
   const t = useT();
-  if (status === "loading") return <p className="hint">{t("consultation.loading")}</p>;
+  if (status === "loading") return <LoadingState lines={3} />;
   if (status === "unavailable" || !consultations)
     return (
       <p className="notice" role="alert">
@@ -29,9 +30,11 @@ export function ConsultationWorkspace() {
     );
   if (!active)
     return (
-      <p className="empty">
-        {t("consultation.chooseProfile")} <Link href="/">{t("consultation.goToToday")}</Link>
-      </p>
+      <EmptyState
+        title={t("consultation.chooseProfile")}
+        body={t("consultationFlow.empty.profileBody")}
+        action={<Link href="/">{t("consultation.goToToday")}</Link>}
+      />
     );
   // A new session (profile switch) remounts everything and drops session-only drafts.
   return (
@@ -105,11 +108,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
 
   return (
     <>
-      {error && (
-        <p className="notice" role="alert">
-          {t("consultation.loadError")}
-        </p>
-      )}
+      {error && <ErrorState />}
       <DeletedNotice />
       {current ? (
         <>
@@ -178,10 +177,11 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 {t("consultation.saved.title")}
               </h2>
               {savedDrafts.length === 0 ? (
-                <p className="empty-state">
-                  <FileText size={28} strokeWidth={1.5} aria-hidden="true" />
-                  <span>{t("consultation.saved.empty", { name: profileName })}</span>
-                </p>
+                <EmptyState
+                  icon={<FileText size={28} strokeWidth={1.5} aria-hidden="true" />}
+                  title={t("consultation.saved.empty", { name: profileName })}
+                  body={t("consultationFlow.empty.savedBody")}
+                />
               ) : (
                 <ul className="rows">
                   {savedDrafts.map((d) => (
