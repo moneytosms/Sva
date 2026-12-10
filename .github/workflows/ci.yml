@@ -12,11 +12,11 @@ jobs:
   contracts:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with: { python-version: "3.12", enable-cache: true }
-      - uses: actions/setup-node@v4
-        with: { node-version: "22.20.0" }
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
       - run: |
           cd contracts/python
           uv venv && uv pip install -r requirements.txt
@@ -28,7 +28,7 @@ jobs:
   backend:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with: { python-version: "3.12", enable-cache: true }
       - run: |
@@ -38,27 +38,96 @@ jobs:
           uvx pyright==1.1.414 --pythonpath .venv/bin/python app
           .venv/bin/python -m pytest -q
 
+  db:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: sva
+          POSTGRES_PASSWORD: sva
+          POSTGRES_DB: sva
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U sva -d sva"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://sva:sva@127.0.0.1:5432/sva
+    defaults:
+      run:
+        working-directory: packages/db
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck && npm run check && npm test
+
+  server:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: sva
+          POSTGRES_PASSWORD: sva
+          POSTGRES_DB: sva
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U sva -d sva"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://sva:sva@127.0.0.1:5432/sva
+    defaults:
+      run:
+        working-directory: apps/server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint && npm run typecheck && npm test
+
   web:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: "22.20.0" }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
       - run: cd apps/web && npm ci --no-audit --no-fund
       - run: cd apps/web && npm run lint && npm run typecheck && npm test && npm run build
+      - name: Verify static export entry points
+        run: |
+          test -f apps/web/out/index.html
+          test -f apps/web/out/settings/index.html
+
+  privacy-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/privacy-gate.sh
 
   compose:
     runs-on: ubuntu-24.04
-    needs: [contracts, backend, web]
+    needs: [contracts, backend, db, server, web, privacy-gate]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: "22.20.0" }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
       - name: Keyless startup (no .env)
         run: |
           test ! -e .env
           docker compose up --build -d --wait --wait-timeout 300
       - name: HTTPS smoke checks
         run: bash scripts/smoke.sh
-      - if: always()
-        run: docker compose logs --tail=100 && docker compose down
+      - name: Caddy edge checks
+        run: bash deploy/scripts/check-edge.sh
+      - name: Show Compose logs and remove test volumes
+        if: always()
+        run: |
+          docker compose logs --tail=100 || true
+          docker compose down -v
