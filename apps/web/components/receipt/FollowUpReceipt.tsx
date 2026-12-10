@@ -27,6 +27,10 @@ import { StaleSessionError } from "@/lib/session/session";
 import { useCapability } from "@/lib/status/useCapability";
 import { speakerLabel } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { MeaningExplainer } from "../ui/HelpSheet";
+import { ErrorState } from "../ui/StateView";
+import { StepFlow } from "../ui/Steps";
+import { RECEIPT_VERIFY_STEP, receiptStepDisabled } from "./receiptSteps";
 import { selectionIn } from "./selection";
 
 type Props = {
@@ -76,6 +80,8 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
   const [suggestError, setSuggestError] = useState<string | null>(null);
   const [filled, setFilled] = useState<FuSuggestion | null>(null);
   const [savedDate, setSavedDate] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [saveError, setSaveError] = useState<unknown>(null);
   const reviewedRevision = useRef<number | null>(null);
   const edits = useRef(0);
   const request = useRef<AbortController | null>(null);
@@ -86,6 +92,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
     setForm((f) => ({ ...f, ...patch }));
     setAttested(new Set());
     setResult(null);
+    setSaveError(null);
   };
   const link = (k: FuField) => {
     const e = selectionIn(transcript);
@@ -95,11 +102,13 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
     setEvidence((ev) => ({ ...ev, [k]: e }));
     setAttested(new Set());
     setResult(null);
+    setSaveError(null);
   };
   const unlink = (k: FuField) => {
     edits.current++;
     setEvidence((ev) => Object.fromEntries(Object.entries(ev).filter(([f]) => f !== k)));
     setAttested(new Set());
+    setSaveError(null);
   };
 
   const fill = (sug: FuSuggestion | null) => {
@@ -108,6 +117,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
     setMethod("");
     setAttested(new Set());
     setResult(null);
+    setSaveError(null);
     setFilled(sug);
   };
   const suggest = async (automatic: boolean) => {
@@ -167,6 +177,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
   const apply = async () => {
     if (!proposal || !verification || !plans || !active) return;
     setBusy(true);
+    setSaveError(null);
     try {
       const r = await manager.commit(session, (pid) =>
         plans.applyFollowUp({
@@ -185,7 +196,8 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
       );
     } catch (e) {
       if (e instanceof StaleSessionError) return;
-      setResult(e instanceof ApplyRejected ? explainFollowUp(e.reason, t) : t("receipt.common.couldntSave"));
+      if (e instanceof ApplyRejected) setResult(explainFollowUp(e.reason, t));
+      else setSaveError(e);
     } finally {
       setBusy(false);
     }
@@ -236,135 +248,160 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
     );
   }
 
-  return (
-    <section className="section receipt" aria-labelledby="fu-heading" hidden={hidden}>
-      <h3 id="fu-heading" className="section-heading">
-        {t("receipt.fu.addFromTranscript")}
-      </h3>
-      <p className="hint">
-        {t("receipt.fu.hint")}
-      </p>
-      <div className="actions">
-        <button type="button" className="button button-glass" disabled={suggesting || !canSuggest} onClick={() => void suggest(false)}>
-          <Wand size={16} strokeWidth={1.75} aria-hidden="true" />
-          {suggesting ? t("receipt.common.reading") : t("receipt.common.suggest")}
-        </button>
-        <button type="button" className="button button-ghost" onClick={onShowTranscript}>
-          <FileText size={16} aria-hidden="true" /> {t("receipt.common.openTranscript")}
-        </button>
-      </div>
-      {suggestError && (
-        <p className="notice" role="alert">
-          {t("receipt.common.selectYourself", { error: suggestError })}
-        </p>
-      )}
-      {found && (
-        <div role="status">
-          {found.dropped > 0 && (
-            <p className="notice">
-              {t("receipt.common.dropped", { count: found.dropped })}
-            </p>
-          )}
-          {found.suggestions.length === 0 ? (
-            <p className="hint">{t("receipt.fu.noneFound")}</p>
-          ) : (
-            <p className="notice">
-              {t("receipt.fu.suggestedFrom", { date: fmtDateLong(filled?.form.consultationDate ?? form.consultationDate) })}
-            </p>
-          )}
-          {found.skipped.length > 0 && (
-            <p className="notice">
-              {t("receipt.common.unused", { count: found.skipped.length, list: found.skipped.join(", ") })}
-            </p>
-          )}
-          {filled && filled.ambiguous.length > 0 && (
-            <ul className="problems">
-              {filled.ambiguous.map((a) => {
-                const [uLead, uTail] = splitMarker(t("receipt.fu.unclear", { field: fuLabel(a.field, t), quote: "\u0000" }));
-                return (
-                  <li key={a.field}>
-                    {uLead}<q lang={lang}>{a.quote}</q>{uTail}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      )}
+  const reviewing = !savedDate;
+  const onStep = (n: number) => !reviewing || step === n;
+  const steps = [t("consultationFlow.fu.step1"), t("consultationFlow.fu.step2"), t("consultationFlow.fu.step3")];
+  const confirmStep = steps.length - 1;
+  const confirmSummary = proposal && (
+    <>
+      {active && <p className="hint">{t("consultationFlow.fu.summaryFor", { name: active.displayName })}</p>}
+      <ul className="rows">
+        {FU_FIELDS.map((k) => {
+          const v = shown(proposal, k);
+          return (
+            <li key={k} className="row">
+              <span className="row-meta">{fuLabel(k, t)}</span>
+              <span className="row-title">
+                {v ?? t("receipt.common.notSpecified")}
+                {k === "date" && v && !proposal.time.value && ` ${t("receipt.fu.dateOnlyNote")}`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
 
-      <div className="form">
-        <fieldset className="field">
-          <legend className="field-label">{t("receipt.fu.howDate")}</legend>
-          <label className="choice">
-            <input type="radio" name="fu-mode" checked={form.mode === "relative"} onChange={() => change({ mode: "relative" })} /> {t("receipt.fu.intervalExample")}
-          </label>
-          <label className="choice">
-            <input type="radio" name="fu-mode" checked={form.mode === "exact"} onChange={() => change({ mode: "exact" })} /> {t("receipt.fu.asDate")}
-          </label>
-        </fieldset>
-        {form.mode === "relative" ? (
-          <>
-            <div className="field">
-              <span className="field-label">{t("receipt.fu.interval")}</span>
-              <div className="inline">
-                <input aria-label={t("receipt.fu.intervalAmount")} className="input input-num" inputMode="numeric" value={form.amount} onChange={(e) => change({ amount: e.target.value })} />
-                <select aria-label={t("receipt.fu.intervalUnit")} className="select" value={form.unit} onChange={(e) => change({ unit: e.target.value as FuForm["unit"] })}>
-                  <option value="days">{t("receipt.unit.days")}</option>
-                  <option value="weeks">{t("receipt.unit.weeks")}</option>
-                </select>
-              </div>
-            </div>
-            <div className="field">
-              <label className="field-label" htmlFor="fu-consult">
-                {t("receipt.fu.consultDate")}
-              </label>
-              <input id="fu-consult" type="date" className="input" value={form.consultationDate} onChange={(e) => change({ consultationDate: e.target.value })} />
-              <p className="hint">{t("receipt.fu.intervalNote", { tz })}</p>
-            </div>
-          </>
-        ) : (
-          <div className="field">
-            <label className="field-label" htmlFor="fu-date">
-              {t("receipt.fu.followUpDate")}
-            </label>
-            <input id="fu-date" type="date" className="input" value={form.exactDate} onChange={(e) => change({ exactDate: e.target.value })} />
+  const body = (
+    <>
+      {!savedDate && onStep(0) && (
+        <>
+          <div className="actions">
+            <button type="button" className="button button-glass" disabled={suggesting || !canSuggest} onClick={() => void suggest(false)}>
+              <Wand size={16} strokeWidth={1.75} aria-hidden="true" />
+              {suggesting ? t("receipt.common.reading") : t("receipt.common.suggest")}
+            </button>
+            <button type="button" className="button button-ghost" onClick={onShowTranscript}>
+              <FileText size={16} aria-hidden="true" /> {t("receipt.common.openTranscript")}
+            </button>
           </div>
-        )}
-        {proposal?.date.value && form.mode === "relative" && rel && (
-          <p className="notice" aria-live="polite">
-            {relLead}<strong>{fmtDateLong(proposal.date.value)}</strong>{relTail}
-          </p>
-        )}
-        {evidenceRow("date")}
-        <div className="field">
-          <label className="field-label" htmlFor="fu-time">
-            {t("receipt.fu.timeOnly")}
-          </label>
-          <input id="fu-time" type="time" className="input" value={form.time} onChange={(e) => change({ time: e.target.value })} />
-          {evidenceRow("time")}
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="fu-place">
-            {t("receipt.fu.placeOnly")}
-          </label>
-          <input id="fu-place" className="input" value={form.facility} onChange={(e) => change({ facility: e.target.value })} />
-          {evidenceRow("facility")}
-        </div>
-      </div>
-      {hint && (
-        <p className="hint" role="alert">
-          {hint}
-        </p>
+          {suggestError && (
+            <p className="notice" role="alert">
+              {t("receipt.common.selectYourself", { error: suggestError })}
+            </p>
+          )}
+          {found && (
+            <div role="status">
+              {found.dropped > 0 && (
+                <p className="notice">
+                  {t("receipt.common.dropped", { count: found.dropped })}
+                </p>
+              )}
+              {found.suggestions.length === 0 ? (
+                <p className="hint">{t("receipt.fu.noneFound")}</p>
+              ) : (
+                <p className="notice">
+                  {t("receipt.fu.suggestedFrom", { date: fmtDateLong(filled?.form.consultationDate ?? form.consultationDate) })}
+                </p>
+              )}
+              {found.skipped.length > 0 && (
+                <p className="notice">
+                  {t("receipt.common.unused", { count: found.skipped.length, list: found.skipped.join(", ") })}
+                </p>
+              )}
+              {filled && filled.ambiguous.length > 0 && (
+                <ul className="problems">
+                  {filled.ambiguous.map((a) => {
+                    const [uLead, uTail] = splitMarker(t("receipt.fu.unclear", { field: fuLabel(a.field, t), quote: "\u0000" }));
+                    return (
+                      <li key={a.field}>
+                        {uLead}<q lang={lang}>{a.quote}</q>{uTail}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <div className="form">
+            <fieldset className="field">
+              <legend className="field-label">{t("receipt.fu.howDate")}</legend>
+              <label className="choice">
+                <input type="radio" name="fu-mode" checked={form.mode === "relative"} onChange={() => change({ mode: "relative" })} /> {t("receipt.fu.intervalExample")}
+              </label>
+              <label className="choice">
+                <input type="radio" name="fu-mode" checked={form.mode === "exact"} onChange={() => change({ mode: "exact" })} /> {t("receipt.fu.asDate")}
+              </label>
+            </fieldset>
+            {form.mode === "relative" ? (
+              <>
+                <div className="field">
+                  <span className="field-label">{t("receipt.fu.interval")}</span>
+                  <div className="inline">
+                    <input aria-label={t("receipt.fu.intervalAmount")} className="input input-num" inputMode="numeric" value={form.amount} onChange={(e) => change({ amount: e.target.value })} />
+                    <select aria-label={t("receipt.fu.intervalUnit")} className="select" value={form.unit} onChange={(e) => change({ unit: e.target.value as FuForm["unit"] })}>
+                      <option value="days">{t("receipt.unit.days")}</option>
+                      <option value="weeks">{t("receipt.unit.weeks")}</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="field">
+                  <label className="field-label" htmlFor="fu-consult">
+                    {t("receipt.fu.consultDate")}
+                  </label>
+                  <input id="fu-consult" type="date" className="input" value={form.consultationDate} onChange={(e) => change({ consultationDate: e.target.value })} />
+                  <p className="hint">{t("receipt.fu.intervalNote", { tz })}</p>
+                </div>
+              </>
+            ) : (
+              <div className="field">
+                <label className="field-label" htmlFor="fu-date">
+                  {t("receipt.fu.followUpDate")}
+                </label>
+                <input id="fu-date" type="date" className="input" value={form.exactDate} onChange={(e) => change({ exactDate: e.target.value })} />
+              </div>
+            )}
+            {proposal?.date.value && form.mode === "relative" && rel && (
+              <p className="notice" aria-live="polite">
+                {relLead}<strong>{fmtDateLong(proposal.date.value)}</strong>{relTail}
+              </p>
+            )}
+            {evidenceRow("date")}
+            <div className="field">
+              <label className="field-label" htmlFor="fu-time">
+                {t("receipt.fu.timeOnly")}
+              </label>
+              <input id="fu-time" type="time" className="input" value={form.time} onChange={(e) => change({ time: e.target.value })} />
+              {evidenceRow("time")}
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="fu-place">
+                {t("receipt.fu.placeOnly")}
+              </label>
+              <input id="fu-place" className="input" value={form.facility} onChange={(e) => change({ facility: e.target.value })} />
+              {evidenceRow("facility")}
+            </div>
+          </div>
+          {hint && (
+            <p className="hint" role="alert">
+              {hint}
+            </p>
+          )}
+        </>
       )}
 
-      {proposal && (
-        <div className={ready ? "receipt-card visit-verified" : "receipt-card"}>
+      {proposal && onStep(RECEIPT_VERIFY_STEP) && (
+        <div className={ready || savedDate ? "receipt-card visit-verified" : "receipt-card"}>
           <h3 className="section-heading">{t("receipt.common.careReceipt")}</h3>
           <p className="row-meta">
-            {reminderLead}<span className={ready ? "state state-ready" : "state state-pending"}>
-              {ready ? savedDate ? t("receipt.state.savedInVisits") : t("receipt.state.readyToSave") : t("receipt.state.needsConfirmation")}
+            {reminderLead}<span className={ready || savedDate ? "state state-ready" : "state state-pending"}>
+              {savedDate ? t("receipt.state.savedInVisits") : ready ? t("receipt.state.readyToSave") : t("receipt.state.needsConfirmation")}
             </span>{reminderTail}
           </p>
+          <MeaningExplainer>
+            <p className="hint">{t("consultationFlow.meaning.confirmation")}</p>
+          </MeaningExplainer>
           <dl className="receipt-fields">
             {FU_FIELDS.map((k) => {
               const v = shown(proposal, k);
@@ -390,16 +427,16 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
             })}
           </dl>
 
-          <fieldset className="field">
+          <fieldset className="field" disabled={!!savedDate}>
             <legend className="field-label">{t("receipt.method.legendConfirm")}</legend>
             <label className="choice">
-              <input type="radio" name="fu-method" checked={method === "prescription_checked"} onChange={() => { setMethod("prescription_checked"); setResult(null); }} /> {t("receipt.method.prescriptionLong")}
+              <input type="radio" name="fu-method" checked={method === "prescription_checked"} onChange={() => { setMethod("prescription_checked"); setResult(null); setSaveError(null); }} /> {t("receipt.method.prescriptionLong")}
             </label>
             <label className="choice">
-              <input type="radio" name="fu-method" checked={method === "clinician_confirmed"} onChange={() => { setMethod("clinician_confirmed"); setResult(null); }} /> {t("receipt.method.clinician")}
+              <input type="radio" name="fu-method" checked={method === "clinician_confirmed"} onChange={() => { setMethod("clinician_confirmed"); setResult(null); setSaveError(null); }} /> {t("receipt.method.clinician")}
             </label>
           </fieldset>
-          <fieldset className="field visit-follow-up-checks">
+          <fieldset className="field visit-follow-up-checks" disabled={!!savedDate}>
             <legend className="field-label">{t("receipt.common.checkEachField")}</legend>
             {FU_FIELDS.map((k) => (
               <label key={k} className="choice">
@@ -412,6 +449,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
                     else next.delete(k);
                     setAttested(next);
                     setResult(null);
+                    setSaveError(null);
                   }}
                 />{" "}
                 {t("receipt.common.labelValue", { label: fuLabel(k, t), value: shown(proposal, k) ?? t("receipt.common.notSpecified") })}
@@ -421,23 +459,60 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
         </div>
       )}
 
-      {problems.length > 0 && (
-        <ul className="problems" aria-live="polite">
-          {problems.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      )}
-      {!verification && proposal && problems.length === 0 && <p className="hint">{t("receipt.common.chooseHowConfirm")}</p>}
-      <div className="actions">
-        <button type="button" className="button button-primary" disabled={!ready || busy || !!savedDate} onClick={() => void apply()}>
-          {t("receipt.fu.saveReminder")}
-        </button>
+      <div className="visit-medicine-footer">
+        {!savedDate && problems.length > 0 && (
+          <ul className="problems" aria-live="polite">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
+        {!savedDate && !verification && proposal && problems.length === 0 && onStep(RECEIPT_VERIFY_STEP) && (
+          <p className="hint">{t("receipt.common.chooseHowConfirm")}</p>
+        )}
+        {result && (
+          <p className="notice" role="status">
+            {result} {savedDate && <Link href="/appointments">{t("receipt.fu.openVisits")}</Link>}
+          </p>
+        )}
+        {saveError !== null && <ErrorState error={saveError} />}
       </div>
-      {result && (
-        <p className="notice" role="status">
-          {result} {savedDate && <Link href="/appointments">{t("receipt.fu.openVisits")}</Link>}
-        </p>
+    </>
+  );
+
+  return (
+    <section className="section receipt" aria-labelledby="fu-heading" hidden={hidden}>
+      <h3 id="fu-heading" className="section-heading">
+        {t("receipt.fu.addFromTranscript")}
+      </h3>
+      <p className="hint">
+        {t("receipt.fu.hint")}
+      </p>
+      {reviewing ? (
+        <StepFlow
+          steps={steps}
+          currentIndex={step}
+          onBack={() => setStep(step - 1)}
+          onNext={() => {
+            if (step < confirmStep) setStep(step + 1);
+            else void apply();
+          }}
+          nextLabel={step === confirmStep ? t("receipt.fu.saveReminder") : undefined}
+          nextDisabled={receiptStepDisabled(step, confirmStep, {
+            hasProposal: !!proposal,
+            ready,
+            busy,
+            method,
+            attestedCount: attested.size,
+            requiredCount: FU_FIELDS.length,
+            blockers: problems,
+          })}
+          confirmSummary={confirmSummary}
+        >
+          {body}
+        </StepFlow>
+      ) : (
+        body
       )}
     </section>
   );

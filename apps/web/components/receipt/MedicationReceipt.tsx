@@ -26,6 +26,7 @@ import {
 import { speakerLabel } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { AyuAvatar } from "../ayu/AyuAvatar";
+import { MeaningExplainer } from "../ui/HelpSheet";
 import { IconInput } from "../ui/Sheet";
 import { StepFlow } from "../ui/Steps";
 import { ErrorState } from "../ui/StateView";
@@ -506,6 +507,9 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
                 {applied !== null && !correcting ? t("receipt.med.versionLine", { version: applied }) : ready ? t("receipt.state.readyToSave") : t("receipt.state.needsVerification")}
               </span>
             </div>
+            <MeaningExplainer>
+              <p className="hint">{t("consultationFlow.meaning.verification")}</p>
+            </MeaningExplainer>
             <p className="hint">{t("receipt.med.tickNote")}</p>
             <ReadAloudButton proposal={proposal} revision={transcript.revision} locale={transcript.locale} guard={(s, w) => manager.guard(s, w)} />
             <ul className="verify-list visit-verify-list" aria-label={t("receipt.common.checkEachField")}>
