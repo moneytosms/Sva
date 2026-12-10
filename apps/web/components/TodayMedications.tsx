@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from "react";
 import type { MedicationPlan } from "@/lib/db/plans";
+import { useI18n } from "@/lib/i18n/context";
 import { fmtDate, localDateIn } from "@/lib/plan/dates";
 import { fmtDay, fmtFreq, fmtMeal, fmtQty } from "@/lib/plan/format";
 import { useProfiles } from "./ProfileProvider";
 
-const METHOD = { prescription_checked: "checked against prescription", clinician_confirmed: "confirmed with clinician" } as const;
+const METHOD = { prescription_checked: "today.medicines.methodChecked", clinician_confirmed: "today.medicines.methodConfirmed" } as const;
 
 export function TodayMedications() {
   const { active, plans } = useProfiles();
+  const { t } = useI18n();
   const [list, setList] = useState<{ profileId: string; items: MedicationPlan[] } | null>(null);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function TodayMedications() {
 
   const items = list && active && list.profileId === active.id ? list.items : [];
   if (items.length === 0)
-    return <p className="empty">No care plan yet. Start a consultation or try the fictional example.</p>;
+    return <p className="empty">{t("today.medicines.empty")}</p>;
   return (
     <ul className="rows">
       {items.map((p) => (
@@ -32,17 +34,17 @@ export function TodayMedications() {
             {p.nameRaw}
             {p.strength ? ` ${fmtQty(p.strength)}` : ""}
           </span>
-          <span className="state state-ready">Verified</span>
+          <span className="state state-ready">{t("today.medicines.verified")}</span>
           <span className="row-meta">
-            {[fmtQty(p.dose), fmtFreq(p.frequency), fmtDay(p.weekday), fmtMeal(p.mealTiming), p.explicitTimes?.join(", ")].filter(Boolean).join(" · ")}
+            {[fmtQty(p.dose), fmtFreq(p.frequency, t), fmtDay(p.weekday, t), fmtMeal(p.mealTiming, t), p.explicitTimes?.join(", ")].filter(Boolean).join(" · ")}
           </span>
           <span className="row-meta">
-            Source: consultation transcript, {METHOD[p.verification.method]}
-            {p.provenance.transcriptRetained ? "" : " · transcript not kept"}
+            {t("today.medicines.source", { method: t(METHOD[p.verification.method]) })}
+            {p.provenance.transcriptRetained ? "" : t("today.medicines.transcriptNotKept")}
           </span>
           {p.candidateVersion > 1 && active && (
             <span className="row-meta">
-              Corrected on {fmtDate(localDateIn(p.createdAt, active.timezone))} (version {p.candidateVersion})
+              {t("today.medicines.corrected", { date: fmtDate(localDateIn(p.createdAt, active.timezone)), version: p.candidateVersion })}
             </span>
           )}
         </li>

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ConsultationDraft, DraftStore } from "@/lib/consultation/model";
 import { answerExcerpts, answerParagraphs } from "@/lib/consultation/questions";
 import type { FollowUp } from "@/lib/db/plans";
+import { useI18n } from "@/lib/i18n/context";
 import { dayParts, fmtDateLong, localDateIn } from "@/lib/plan/dates";
 import { useProfiles, useSession } from "./ProfileProvider";
 import { LANG, sourceLabel } from "./consultation/labels";
@@ -33,6 +34,7 @@ function useFollowUps(refreshKey = 0) {
 }
 
 function Row({ f, featured = false }: { f: FollowUp; featured?: boolean }) {
+  const { t } = useI18n();
   const { day, month } = dayParts(f.localDate);
   return (
     <li className={featured ? "row appt next-visit-tile" : "row appt"}>
@@ -43,15 +45,15 @@ function Row({ f, featured = false }: { f: FollowUp; featured?: boolean }) {
       <span>
         <span className="row-title">{fmtDateLong(f.localDate)}</span>
         <span className="row-meta">
-          {f.localTime ?? "No time given"}
+          {f.localTime ?? t("today.followUp.noTime")}
           {f.facility ? ` · ${f.facility}` : ""}
         </span>
         <span className="row-meta">
-          <span className="state state-pending">Follow-up reminder</span> Booking not confirmed
+          <span className="state state-pending">{t("today.followUp.reminder")}</span> {t("today.followUp.notConfirmed")}
         </span>
         {f.resolvedFrom && (
           <span className="row-meta">
-            {f.resolvedFrom.amount} {f.resolvedFrom.unit} after the consultation on {fmtDateLong(f.resolvedFrom.consultationDate)}
+            {t("today.followUp.resolved", { amount: f.resolvedFrom.amount, unit: f.resolvedFrom.unit, date: fmtDateLong(f.resolvedFrom.consultationDate) })}
           </span>
         )}
       </span>
@@ -60,41 +62,43 @@ function Row({ f, featured = false }: { f: FollowUp; featured?: boolean }) {
 }
 
 export function NextFollowUp() {
+  const { t } = useI18n();
   const { items, today } = useFollowUps();
   const next = today ? items.find((f) => f.localDate >= today && f.status !== "completed") : undefined;
   if (!next) return null;
   return (
     <>
-      <h3 className="section-heading">Next follow-up</h3>
+      <h3 className="section-heading">{t("today.followUp.nextHeading")}</h3>
       <ul className="rows">
         <Row f={next} />
       </ul>
       <p className="hint">
-        <Link href="/appointments">All appointments</Link>
+        <Link href="/appointments">{t("today.followUp.allAppointments")}</Link>
       </p>
     </>
   );
 }
 
 function UpcomingVisits({ upcoming, loaded }: { upcoming: FollowUp[]; loaded: boolean }) {
+  const { t } = useI18n();
   const [next, ...later] = upcoming;
   return (
     <section className="card glass" aria-labelledby="upcoming-heading">
       <h2 id="upcoming-heading" className="section-heading">
-        Next follow-up
+        {t("today.followUp.nextHeading")}
       </h2>
-      {!loaded ? <p className="hint" role="status">Loading follow-ups.</p> : next ? (
+      {!loaded ? <p className="hint" role="status">{t("today.followUp.loading")}</p> : next ? (
         <>
           <ul className="rows"><Row f={next} featured /></ul>
           {later.length > 0 && (
             <details className="visit-disclosure">
-              <summary className="visit-disclosure-summary">Later follow-ups</summary>
+              <summary className="visit-disclosure-summary">{t("today.followUp.later")}</summary>
               <ul className="rows">{later.map((f) => <Row key={f.id} f={f} />)}</ul>
             </details>
           )}
         </>
       ) : (
-        <p className="visit-empty"><CalendarDays size={19} aria-hidden="true" /> No upcoming follow-ups.</p>
+        <p className="visit-empty"><CalendarDays size={19} aria-hidden="true" /> {t("today.followUp.none")}</p>
       )}
     </section>
   );
@@ -111,6 +115,7 @@ export function VisitsTimeline() {
 
 function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id: string; displayName: string; timezone: string } }) {
   const session = useSession();
+  const { t } = useI18n();
   const [visits, setVisits] = useState<TimelineEntry[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [since, setSince] = useState(false);
@@ -162,7 +167,7 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
       {visit && (
         <>
           <button ref={visitHeading} type="button" className="link-button visit-timeline-back" onClick={() => closeVisit(false)}>
-            <ArrowLeft size={18} aria-hidden="true" /> Back to visits
+            <ArrowLeft size={18} aria-hidden="true" /> {t("today.followUp.backToVisits")}
           </button>
           {since ? <SinceVisit key={visit.draft.id} visitAt={visit.draft.createdAt} /> : (
           <div className="card glass visit-review-shell">
@@ -177,9 +182,9 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
         <UpcomingVisits upcoming={upcoming} loaded={loaded} />
         <BeforeNextVisit nextDate={upcoming[0]?.localDate} />
         <section className="card glass" aria-labelledby="past-consultations">
-          <h2 ref={timelineHeading} id="past-consultations" tabIndex={-1} className="section-heading">Past consultations</h2>
-          {failed ? <p className="hint" role="status">Couldn’t load kept consultations.</p> : visits === null
-            ? <p className="hint" role="status">Loading consultations.</p>
+          <h2 ref={timelineHeading} id="past-consultations" tabIndex={-1} className="section-heading">{t("today.followUp.pastVisits")}</h2>
+          {failed ? <p className="hint" role="status">{t("today.followUp.loadFailed")}</p> : visits === null
+            ? <p className="hint" role="status">{t("today.followUp.loadingVisits")}</p>
             : visits.length ? (
               <ol className="visits-history">
                 {visits.map(({ draft, excerpt }) => (
@@ -187,21 +192,21 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
                     <span className="visits-history-marker"><FileText size={18} aria-hidden="true" /></span>
                     <div>
                       <time className="row-title" dateTime={draft.createdAt}>{fmtDateLong(localDateIn(draft.createdAt, profile.timezone))}</time>
-                      <span className="row-meta">{sourceLabel(draft)} · Kept on this device</span>
+                      <span className="row-meta">{sourceLabel(draft)} · {t("today.followUp.keptOnDevice")}</span>
                       {excerpt && <p className="visits-excerpt"><q lang={LANG[draft.locale]}>{excerpt}</q></p>}
                       <button type="button" className="link-button visit-secondary-action" onClick={(event) => {
                         opener.current = event.currentTarget;
                         setSelected(draft.id);
                         requestAnimationFrame(() => visitHeading.current?.focus());
                       }}>
-                        Open visit summary <ArrowRight size={16} aria-hidden="true" />
+                        {t("today.followUp.openSummary")} <ArrowRight size={16} aria-hidden="true" />
                       </button>
                     <button type="button" className="link-button visit-secondary-action" onClick={(event) => {
                       opener.current = event.currentTarget;
                       setSince(true);
                       setSelected(draft.id);
                       requestAnimationFrame(() => visitHeading.current?.focus());
-                    }}>Since this visit <ArrowRight size={16} aria-hidden="true" /></button>
+                    }}>{t("today.followUp.sinceVisit")} <ArrowRight size={16} aria-hidden="true" /></button>
                     </div>
                   </li>
                 ))}
@@ -209,13 +214,13 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
             ) : (
               <div className="visit-empty">
                 <FileText size={19} aria-hidden="true" />
-                <span>Kept transcripts will appear here. <Link href="/consultation">Record a consultation</Link></span>
+                <span>{t("today.followUp.keptHere")} <Link href="/consultation">{t("today.followUp.recordLink")}</Link></span>
               </div>
             )}
         </section>
         {past.length > 0 && (
           <section className="card glass" aria-labelledby="past-heading">
-            <h2 id="past-heading" className="section-heading">Past follow-up reminders</h2>
+            <h2 id="past-heading" className="section-heading">{t("today.followUp.pastReminders")}</h2>
             <ul className="rows">{past.map((f) => <Row key={f.id} f={f} />)}</ul>
           </section>
         )}

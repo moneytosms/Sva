@@ -1,11 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { formatDate } from "@/lib/i18n/t";
+import { useLocale } from "@/lib/i18n/context";
 
-const FMT = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
 const noop = () => () => {};
+const OPTS: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
 
 export function TodayDate() {
-  const label = useSyncExternalStore(noop, () => FMT.format(new Date()), () => "");
+  const locale = useLocale();
+  const label = useSyncExternalStore(noop, () => formatDate(new Date(), locale, "Asia/Kolkata", OPTS), () => "");
   return <p className="date">{label}</p>;
 }

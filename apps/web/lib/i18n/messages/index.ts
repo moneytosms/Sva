@@ -1,8 +1,9 @@
 import type { FeatureCatalog } from "../types";
 import { shell } from "./shell";
+import { today } from "./today";
 
 // Register each feature catalog here; feature keys are prefixed with the feature name so spreads never collide.
-const CATALOGS = [shell] as const;
+const CATALOGS = [shell, today] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
 export type MessageKey = Keys<(typeof CATALOGS)[number]>;

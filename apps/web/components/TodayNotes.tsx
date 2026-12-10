@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/context";
 import { useProfiles } from "./ProfileProvider";
 
 // Only a count: notes are kept for review and are not part of the care plan.
 export function TodayNotes() {
   const { active, notes } = useProfiles();
+  const t = useT();
   const [count, setCount] = useState<{ profileId: string; n: number } | null>(null);
 
   useEffect(() => {
@@ -23,8 +25,6 @@ export function TodayNotes() {
   const n = count && active && count.profileId === active.id ? count.n : 0;
   if (n === 0) return null;
   return (
-    <p className="row-meta">
-      {n} {n === 1 ? "note" : "notes"} kept for review. Notes are not part of the care plan.
-    </p>
+    <p className="row-meta">{t("today.notes.kept", { count: n })}</p>
   );
 }
