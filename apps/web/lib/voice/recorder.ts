@@ -11,6 +11,7 @@ import type { LocaleCode } from "@/lib/db/profiles";
 import { apiUrl } from "@/lib/platform/api";
 import type { Session } from "@/lib/session/session";
 import { sarvamKeyHeaders } from "./cloudSpeech";
+import { createVad, NO_SPEECH_TIMEOUT_MS, type VadHandle, type VadOptions } from "./vad";
 
 export const LIMIT_MS = 120_000;
 // The API rejects decoded audio over 120 s; stopping slightly early keeps encoder padding inside the limit.
@@ -18,9 +19,14 @@ export const STOP_MARGIN_MS = 500;
 export const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 // A spoken Ayu command (#19) uses the same capture with a 30 s limit and no participant attestation.
 export const COMMAND_LIMIT_MS = 30_000;
-export type Mode = { readonly purpose: "consultation" | "command"; readonly limitMs: number; readonly attest: boolean };
-export const CONSULTATION: Mode = { purpose: "consultation", limitMs: LIMIT_MS, attest: true };
-export const COMMAND: Mode = { purpose: "command", limitMs: COMMAND_LIMIT_MS, attest: false };
+export type Mode = {
+  readonly purpose: "consultation" | "command";
+  readonly limitMs: number;
+  readonly attest: boolean;
+  readonly autoEnd: boolean;
+};
+export const CONSULTATION: Mode = { purpose: "consultation", limitMs: LIMIT_MS, attest: true, autoEnd: false };
+export const COMMAND: Mode = { purpose: "command", limitMs: COMMAND_LIMIT_MS, attest: false, autoEnd: true };
 const TIMESLICE_MS = 1000;
 const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
 const EXTENSIONS: Record<string, string> = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/wav": "wav" };
@@ -57,6 +63,7 @@ export type Snapshot = {
   readonly elapsedMs: number;
   readonly since: number | null;
   readonly autoStopped: boolean;
+  readonly autoEndUnavailable?: boolean;
   readonly failure: Failure | null;
   readonly canRetry: boolean;
   readonly result: Transcript | null;
@@ -77,6 +84,7 @@ export type RecorderLike = {
 export type Deps = {
   getUserMedia: (c: MediaStreamConstraints) => Promise<MediaStream>;
   createRecorder: (stream: MediaStream) => RecorderLike;
+  createVad?: (opts: VadOptions) => Promise<VadHandle>;
   fetch: typeof fetch;
   now: () => number;
   setTimer: (fn: () => void, ms: number) => () => void;
@@ -89,6 +97,7 @@ const INITIAL: Snapshot = {
   elapsedMs: 0,
   since: null,
   autoStopped: false,
+  autoEndUnavailable: false,
   failure: null,
   canRetry: false,
   result: null,
@@ -115,12 +124,16 @@ export class ConsultationRecorder {
   private snap: Snapshot = INITIAL;
   private stream: MediaStream | null = null;
   private rec: RecorderLike | null = null;
+  private vad: VadHandle | null = null;
+  private vadToken = 0;
+  private speechHeard = false;
   private chunks: Blob[] = [];
   private bytes = 0;
   private clip: Blob | null = null;
   private cloudAtStart = false;
   private ctl: AbortController | null = null;
   private disarm: (() => void) | null = null;
+  private disarmNoSpeech: (() => void) | null = null;
   private readonly listeners = new Set<(s: Snapshot) => void>();
 
   constructor(
@@ -178,7 +191,8 @@ export class ConsultationRecorder {
     if (this.snap.phase !== "attesting" || (this.mode.attest && !this.snap.attested) || !this.live()) return;
     this.locale = locale;
     this.cloudAtStart = this.cloud();
-    this.set({ phase: "requesting" });
+    this.speechHeard = false;
+    this.set({ phase: "requesting", autoEndUnavailable: false });
     let stream: MediaStream;
     try {
       stream = await this.deps.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
@@ -191,6 +205,49 @@ export class ConsultationRecorder {
       return;
     }
     this.stream = stream;
+    if (this.mode.autoEnd && this.deps.createVad) {
+      const token = ++this.vadToken;
+      try {
+        const vad = await this.deps.createVad({
+          stream,
+          onSpeechStart: () => {
+            if (this.vadToken !== token || !this.live()) return;
+            this.speechHeard = true;
+            this.disarmNoSpeech?.();
+            this.disarmNoSpeech = null;
+          },
+          onUtterance: (wav) => {
+            if (this.vadToken !== token || !this.live()) return;
+            const p = this.phase();
+            if (p !== "listening" && p !== "stopping") return;
+            this.handleVadUtterance(wav);
+          },
+        });
+        if (this.phase() !== "requesting" || this.vadToken !== token || !this.live()) {
+          void Promise.resolve(vad.destroy()).catch(() => {});
+          for (const t of stream.getTracks()) t.stop();
+          if (this.stream === stream) this.stream = null;
+          return;
+        }
+        this.vad = vad;
+        this.set({ phase: "listening", since: this.deps.now(), autoEndUnavailable: false });
+        this.arm();
+        return;
+      } catch {
+        if (this.phase() !== "requesting" || this.vadToken !== token || !this.live()) {
+          for (const t of stream.getTracks()) t.stop();
+          if (this.stream === stream) this.stream = null;
+          return;
+        }
+        // Fall back to MediaRecorder push-to-talk if VAD or AudioWorklet fails to initialize.
+        this.startMediaRecorder(stream, true);
+        return;
+      }
+    }
+    this.startMediaRecorder(stream, this.mode.autoEnd);
+  }
+
+  private startMediaRecorder(stream: MediaStream, autoEndUnavailable: boolean): void {
     try {
       const rec = this.deps.createRecorder(stream);
       this.rec = rec;
@@ -202,18 +259,40 @@ export class ConsultationRecorder {
       this.fail("unsupported", false);
       return;
     }
-    this.set({ phase: "listening", since: this.deps.now() });
+    this.set({ phase: "listening", since: this.deps.now(), autoEndUnavailable });
     this.arm();
+  }
+
+  private handleVadUtterance(wav: Blob): void {
+    this.unarm();
+    const elapsedMs = this.snap.since === null ? this.snap.elapsedMs : this.freeze();
+    this.release();
+    if (wav.size === 0) return this.fail("recorder", false);
+    if (wav.size > MAX_AUDIO_BYTES) return this.fail("too_large", false);
+    if (this.snap.phase === "listening") {
+      this.set({ phase: "stopping", elapsedMs, since: null });
+    }
+    this.clip = wav;
+    void this.upload();
   }
 
   private arm(): void {
     const left = Math.max(0, this.mode.limitMs - STOP_MARGIN_MS - this.snap.elapsedMs);
     this.disarm = this.deps.setTimer(() => this.stop(true), left);
+    if (this.vad && !this.speechHeard) {
+      this.disarmNoSpeech = this.deps.setTimer(() => {
+        if (this.phase() === "listening" && this.vad && !this.speechHeard) {
+          this.fail("no_speech", false);
+        }
+      }, NO_SPEECH_TIMEOUT_MS);
+    }
   }
 
   private unarm(): void {
     this.disarm?.();
     this.disarm = null;
+    this.disarmNoSpeech?.();
+    this.disarmNoSpeech = null;
   }
 
   private freeze(): number {
@@ -221,6 +300,10 @@ export class ConsultationRecorder {
   }
 
   pause(): void {
+    if (this.vad) {
+      if (this.snap.phase === "listening") this.cancel();
+      return;
+    }
     if (this.snap.phase !== "listening" || !this.rec) return;
     this.unarm();
     this.rec.pause();
@@ -235,10 +318,51 @@ export class ConsultationRecorder {
   }
 
   stop(auto = false): void {
-    if ((this.snap.phase !== "listening" && this.snap.phase !== "paused") || !this.rec) return;
+    if (this.snap.phase !== "listening" && this.snap.phase !== "paused") return;
+    if (this.vad) {
+      this.unarm();
+      this.set({ phase: "stopping", elapsedMs: this.freeze(), since: null, autoStopped: auto });
+      this.submitVad();
+      return;
+    }
+    if (!this.rec) return;
     this.unarm();
     this.set({ phase: "stopping", elapsedMs: this.freeze(), since: null, autoStopped: auto });
     this.rec.stop();
+  }
+
+  private submitVad(): void {
+    const vad = this.vad;
+    if (!vad?.submit) {
+      this.fail("no_speech", false);
+      return;
+    }
+    const token = this.vadToken;
+    let res: boolean | Promise<boolean>;
+    try {
+      res = vad.submit();
+    } catch {
+      if (this.phase() === "stopping" && this.vadToken === token) this.fail("no_speech", false);
+      return;
+    }
+    if (typeof res === "boolean") {
+      if (!res && this.phase() === "stopping" && this.vadToken === token) {
+        this.fail("no_speech", false);
+      }
+      return;
+    }
+    void res.then(
+      (ok) => {
+        if (!ok && this.phase() === "stopping" && this.vadToken === token && this.live()) {
+          this.fail("no_speech", false);
+        }
+      },
+      () => {
+        if (this.phase() === "stopping" && this.vadToken === token && this.live()) {
+          this.fail("no_speech", false);
+        }
+      },
+    );
   }
 
   private collect(data: Blob): void {
@@ -323,6 +447,13 @@ export class ConsultationRecorder {
   }
 
   private release(): void {
+    this.vadToken++;
+    this.speechHeard = false;
+    const vad = this.vad;
+    this.vad = null;
+    if (vad) {
+      void Promise.resolve(vad.destroy()).catch(() => {});
+    }
     const rec = this.rec;
     this.rec = null;
     if (rec) {
@@ -380,12 +511,14 @@ export function attachLifecycle(rec: ConsultationRecorder, win: EventTarget, doc
 export function browserDeps(): Deps | null {
   if (typeof window === "undefined" || !window.isSecureContext) return null;
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return null;
+  const hasVad = typeof AudioWorklet !== "undefined" && typeof WebAssembly !== "undefined";
   return {
     getUserMedia: (c) => navigator.mediaDevices.getUserMedia(c),
     createRecorder: (stream) => {
       const mimeType = PREFERRED_TYPES.find((t) => MediaRecorder.isTypeSupported(t));
       return new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
     },
+    ...(hasVad ? { createVad } : {}),
     fetch: (input, init) => fetch(input, init),
     now: () => performance.now(),
     setTimer: (fn, ms) => {
