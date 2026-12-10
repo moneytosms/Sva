@@ -56,6 +56,8 @@ const en = {
   "today.measure.saveError":
     "Couldn't save the measurement. Nothing was saved.",
   "today.measure.add": "Add",
+  "today.measure.log": "Log",
+  "today.measure.logAria": "Log {metric}",
   "today.measure.emptyRecent": "Nothing recorded in the last {days} days",
   "today.measure.sheetCheck": "Check and save",
   "today.measure.sheetRecord": "Record a measurement",
@@ -257,7 +259,7 @@ const en = {
   "today.followUp.notConfirmed": "Booking not confirmed",
   "today.followUp.resolved": "{amount} {unit} after the consultation on {date}",
   "today.followUp.next": "Next follow-up",
-  "today.followUp.allAppointments": "All appointments",
+  "today.followUp.allAppointments": "All visits",
   "today.followUp.loading": "Loading follow-ups.",
   "today.followUp.later": "Later follow-ups",
   "today.followUp.noUpcoming": "No upcoming follow-ups.",
@@ -399,6 +401,8 @@ export const today: FeatureCatalog<K> = {
       reviewed: false,
     },
     "today.measure.add": { text: "ചേർക്കുക", reviewed: false },
+    "today.measure.log": { text: "രേഖപ്പെടുത്തുക", reviewed: false },
+    "today.measure.logAria": { text: "{metric} രേഖപ്പെടുത്തുക", reviewed: false },
     "today.measure.emptyRecent": {
       text: "കഴിഞ്ഞ {days} ദിവസത്തിനുള്ളിൽ ഒന്നും രേഖപ്പെടുത്തിയിട്ടില്ല",
       reviewed: false,
@@ -835,7 +839,7 @@ export const today: FeatureCatalog<K> = {
     },
     "today.followUp.next": { text: "അടുത്ത ഫോളോ-അപ്പ്", reviewed: false },
     "today.followUp.allAppointments": {
-      text: "എല്ലാ അപ്പോയിന്റ്മെന്റുകളും",
+      text: "എല്ലാ സന്ദർശനങ്ങളും",
       reviewed: false,
     },
     "today.followUp.loading": {
@@ -1009,6 +1013,8 @@ export const today: FeatureCatalog<K> = {
       reviewed: false,
     },
     "today.measure.add": { text: "जोड़ें", reviewed: false },
+    "today.measure.log": { text: "दर्ज करें", reviewed: false },
+    "today.measure.logAria": { text: "{metric} दर्ज करें", reviewed: false },
     "today.measure.emptyRecent": {
       text: "पिछले {days} दिनों में कुछ दर्ज नहीं है",
       reviewed: false,
@@ -1408,7 +1414,7 @@ export const today: FeatureCatalog<K> = {
       reviewed: false,
     },
     "today.followUp.next": { text: "अगला फ़ॉलो-अप", reviewed: false },
-    "today.followUp.allAppointments": { text: "सभी अपॉइंटमेंट", reviewed: false },
+    "today.followUp.allAppointments": { text: "सभी विज़िट", reviewed: false },
     "today.followUp.loading": { text: "फ़ॉलो-अप लोड हो रहे हैं।", reviewed: false },
     "today.followUp.later": { text: "बाद के फ़ॉलो-अप", reviewed: false },
     "today.followUp.noUpcoming": {

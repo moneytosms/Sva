@@ -15,6 +15,7 @@ import { LANG } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { PageHeader } from "../shell/AppShell";
 import { AddToInbox } from "./AddToInbox";
+import styles from "./InboxOverhaul.module.css";
 import { ConsultationPanel, SymptomPanel, Urgent } from "./RoutePanels";
 
 const SOURCE: Record<InboxItem["source"], MessageKey> = {
@@ -113,9 +114,8 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
   const urgent = (items ?? []).some((i) => isUrgent(i.text));
 
   return (
-    <>
-      <AddToInbox onAdded={reload} />
-      <section className="section" aria-labelledby="inbox-list-heading">
+    <div className={`split ${styles.inboxSplit}`}>
+      <section className={`card glass ${styles.listPane}`} aria-labelledby="inbox-list-heading">
         <h2 id="inbox-list-heading" className="section-heading">
           {t("inbox.list.heading")}
         </h2>
@@ -134,7 +134,7 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
         ) : (
           <ul className="rows">
             {items.map((item) => (
-              <li key={item.id} className="row">
+              <li key={item.id} className={`row ${styles.inboxRow}`}>
                 <span className="row-title">{t(SOURCE[item.source])}</span>
                 <span className="state">{t(item.routedTo ? ROUTED[item.routedTo] : STATUS[item.status])}</span>
                 <span className="row-meta">
@@ -143,10 +143,14 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
                 <blockquote className="evidence" lang={LANG[item.locale]}>
                   {item.text}
                 </blockquote>
-                {panel?.id === item.id && panel.target === "consultation" && <ConsultationPanel item={item} onDone={reload} onClose={() => setPanel(null)} />}
-                {panel?.id === item.id && panel.target === "symptom" && <SymptomPanel item={item} onDone={reload} onClose={() => setPanel(null)} />}
-                {panel?.id === item.id && panel.target === "ayu" && (
-                  <AskAyu key={`${session.id}:${item.id}`} initialQuestion={item.text.slice(0, MAX_QUESTION_CHARS)} sttReady={cap.stt} ttsReady={cap.tts} onClose={() => setPanel(null)} />
+                {panel?.id === item.id && (
+                  <div className={styles.routePanel}>
+                    {panel.target === "consultation" && <ConsultationPanel item={item} onDone={reload} onClose={() => setPanel(null)} />}
+                    {panel.target === "symptom" && <SymptomPanel item={item} onDone={reload} onClose={() => setPanel(null)} />}
+                    {panel.target === "ayu" && (
+                      <AskAyu key={`${session.id}:${item.id}`} initialQuestion={item.text.slice(0, MAX_QUESTION_CHARS)} sttReady={cap.stt} ttsReady={cap.tts} onClose={() => setPanel(null)} />
+                    )}
+                  </div>
                 )}
                 <div className="actions">
                   <button type="button" className="button button-glass button-small" onClick={() => void open(item, "consultation")}>
@@ -167,6 +171,9 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
           </ul>
         )}
       </section>
-    </>
+      <div className={styles.composerPane}>
+        <AddToInbox onAdded={reload} />
+      </div>
+    </div>
   );
 }

@@ -211,10 +211,12 @@ const en = {
   "consultation.review.followUpNext": "Review follow-up next",
   "consultation.review.medicine": "Review medicine",
   "consultation.review.needed": "Needs your review",
+  "consultation.review.overview": "Overview",
   "consultation.review.play": "Play question",
   "consultation.review.questionsTitle": "Your questions",
   "consultation.review.readAloud": "Read my question aloud",
   "consultation.review.stopReading": "Stop reading",
+  "consultation.review.tabsAria": "Review sections",
   "consultation.review.title": "Visit review",
   "consultation.review.updateFailed":
     "Couldn't update that question. Reopen the transcript and try again.",
@@ -791,6 +793,7 @@ export const consultation: FeatureCatalog<K> = {
       text: "നിങ്ങളുടെ പരിശോധന ആവശ്യമാണ്",
       reviewed: false,
     },
+    "consultation.review.overview": { text: "അവലോകനം", reviewed: false },
     "consultation.review.play": { text: "ചോദ്യം പ്ലേ ചെയ്യുക", reviewed: false },
     "consultation.review.questionsTitle": {
       text: "നിങ്ങളുടെ ചോദ്യങ്ങൾ",
@@ -801,6 +804,10 @@ export const consultation: FeatureCatalog<K> = {
       reviewed: false,
     },
     "consultation.review.stopReading": { text: "വായന നിർത്തുക", reviewed: false },
+    "consultation.review.tabsAria": {
+      text: "അവലോകന വിഭാഗങ്ങൾ",
+      reviewed: false,
+    },
     "consultation.review.title": { text: "സന്ദർശന പരിശോധന", reviewed: false },
     "consultation.review.updateFailed": {
       text: "ആ ചോദ്യം അപ്‌ഡേറ്റ് ചെയ്യാനായില്ല. ട്രാൻസ്ക്രിപ്റ്റ് വീണ്ടും തുറന്ന് ശ്രമിക്കുക.",
@@ -1421,6 +1428,7 @@ export const consultation: FeatureCatalog<K> = {
       text: "आपकी समीक्षा ज़रूरी है",
       reviewed: false,
     },
+    "consultation.review.overview": { text: "सारांश", reviewed: false },
     "consultation.review.play": { text: "प्रश्न चलाएँ", reviewed: false },
     "consultation.review.questionsTitle": { text: "आपके प्रश्न", reviewed: false },
     "consultation.review.readAloud": {
@@ -1428,6 +1436,7 @@ export const consultation: FeatureCatalog<K> = {
       reviewed: false,
     },
     "consultation.review.stopReading": { text: "पढ़ना रोकें", reviewed: false },
+    "consultation.review.tabsAria": { text: "समीक्षा अनुभाग", reviewed: false },
     "consultation.review.title": { text: "मुलाकात की समीक्षा", reviewed: false },
     "consultation.review.updateFailed": {
       text: "वह प्रश्न अपडेट नहीं हो सका। ट्रांसक्रिप्ट फिर से खोलकर कोशिश करें।",

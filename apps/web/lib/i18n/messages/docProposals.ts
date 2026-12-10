@@ -17,6 +17,12 @@ const en = {
   "docProposals.saved": "Added to the care plan.",
   "docProposals.saveFailed": "Could not add this medicine. Check the details and try again.",
   "docProposals.ambiguous": "Unclear {field}: {quote}. Use the care receipt to enter details from the prescription.",
+  "docProposals.editDetails": "Edit extracted details",
+  "docProposals.showOnPhoto": "Highlight on photo",
+  "docProposals.showingOnPhoto": "Highlighted on photo",
+  "docProposals.linkLine": "Matched prescription line",
+  "docProposals.noLine": "Select a line from the document",
+  "docProposals.lineOption": "Line {n}: {text}",
 } as const;
 
 export const docProposals: FeatureCatalog<keyof typeof en> = {
@@ -38,6 +44,12 @@ export const docProposals: FeatureCatalog<keyof typeof en> = {
     "docProposals.saved": { text: "പരിചരണ പദ്ധതിയിൽ ചേർത്തു.", reviewed: false },
     "docProposals.saveFailed": { text: "മരുന്ന് ചേർക്കാനായില്ല. വിവരങ്ങൾ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.", reviewed: false },
     "docProposals.ambiguous": { text: "വ്യക്തമല്ലാത്ത {field}: {quote}. കുറിപ്പടി പരിശോധിക്കുക.", reviewed: false },
+    "docProposals.editDetails": { text: "എടുത്ത വിവരങ്ങൾ തിരുത്തുക", reviewed: false },
+    "docProposals.showOnPhoto": { text: "ഫോട്ടോയിൽ കാണിക്കുക", reviewed: false },
+    "docProposals.showingOnPhoto": { text: "ഫോട്ടോയിൽ കാണിക്കുന്നു", reviewed: false },
+    "docProposals.linkLine": { text: "കുറിപ്പടിയിലെ വരി", reviewed: false },
+    "docProposals.noLine": { text: "രേഖയിൽ നിന്ന് ഒരു വരി തിരഞ്ഞെടുക്കുക", reviewed: false },
+    "docProposals.lineOption": { text: "വരി {n}: {text}", reviewed: false },
   },
   hi: {
     "docProposals.title": { text: "पर्चे से सुझाव", reviewed: false },
@@ -56,5 +68,11 @@ export const docProposals: FeatureCatalog<keyof typeof en> = {
     "docProposals.saved": { text: "देखभाल योजना में जोड़ दिया गया।", reviewed: false },
     "docProposals.saveFailed": { text: "दवा नहीं जोड़ी जा सकी। विवरण जाँचकर फिर कोशिश करें।", reviewed: false },
     "docProposals.ambiguous": { text: "अस्पष्ट {field}: {quote}। पर्चा जाँचें।", reviewed: false },
+    "docProposals.editDetails": { text: "निकाला गया विवरण बदलें", reviewed: false },
+    "docProposals.showOnPhoto": { text: "फ़ोटो पर दिखाएँ", reviewed: false },
+    "docProposals.showingOnPhoto": { text: "फ़ोटो पर दिखाया गया", reviewed: false },
+    "docProposals.linkLine": { text: "पर्चे की पंक्ति", reviewed: false },
+    "docProposals.noLine": { text: "दस्तावेज़ से एक पंक्ति चुनें", reviewed: false },
+    "docProposals.lineOption": { text: "पंक्ति {n}: {text}", reviewed: false },
   },
 };

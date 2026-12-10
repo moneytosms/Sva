@@ -18,12 +18,13 @@ export default function TodayPage() {
   const t = useT();
   return (
     <>
-      <PageHeader eyebrow={<TodayDate />} title={t("today.title")} />
+      <PageHeader eyebrow={<TodayDate />} title={t("today.title")}>
+        <EmergencyCardShortcut variant="header" />
+      </PageHeader>
       <CircleSlot />
       <OfflineShellStatus />
       <Onboarding>
         <SosSlot />
-        <EmergencyCardShortcut />
         <div className="split">
           <section
             className="card glass day-sheet"
@@ -34,6 +35,7 @@ export default function TodayPage() {
             <TodayNotes />
           </section>
           <div className="stack">
+            <TodayQuickActions />
             <section
               className="card glass"
               aria-label={t("today.page.comingUp")}
@@ -41,7 +43,6 @@ export default function TodayPage() {
               <NextFollowUp />
               <TodayMeasurements />
             </section>
-            <TodayQuickActions />
           </div>
         </div>
       </Onboarding>

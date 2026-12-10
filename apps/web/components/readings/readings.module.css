@@ -1,17 +1,39 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
 .intro {
-  margin: 0 0 16px;
+  margin: 0;
+  flex: 1 1 280px;
   color: var(--sva-muted);
 }
 
+.seriesGrid {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .seriesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .series {
-  margin: 0 0 24px;
+  margin: 0;
   min-width: 0;
 }
 
 .chart {
   display: block;
   width: 100%;
-  max-width: 100%;
+  max-width: 560px;
   height: auto;
   margin: 8px 0 12px;
   overflow: visible;
@@ -69,7 +91,6 @@
 
 .empty {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   justify-items: start;
-  margin-top: 16px;
 }

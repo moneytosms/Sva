@@ -126,6 +126,7 @@ const en = {
   "receipt.med.reviewOrAdd": "Review or add details from the transcript",
   "receipt.med.addMedicine": "Add medicine",
   "receipt.med.reviewMedicine": "Review medicine",
+  "receipt.med.reviewNext": "Review next suggested medicine",
   "receipt.med.noMedication":
     "No medication was found. You can enter the details and link the transcript words.",
   "receipt.med.chooseToReview": "Choose a medicine to review.",
@@ -550,6 +551,7 @@ export const receipt: FeatureCatalog<K> = {
     },
     "receipt.med.addMedicine": { text: "മരുന്ന് ചേർക്കുക", reviewed: false },
     "receipt.med.reviewMedicine": { text: "മരുന്ന് പരിശോധിക്കുക", reviewed: false },
+    "receipt.med.reviewNext": { text: "നിർദ്ദേശിച്ച അടുത്ത മരുന്ന് പരിശോധിക്കുക", reviewed: false },
     "receipt.med.noMedication": {
       text: "ഒരു മരുന്നും കണ്ടെത്തിയില്ല. വിവരങ്ങൾ നൽകി ട്രാൻസ്ക്രിപ്റ്റിലെ വാക്കുകളുമായി ബന്ധിപ്പിക്കാം.",
       reviewed: false,
@@ -1136,6 +1138,7 @@ export const receipt: FeatureCatalog<K> = {
     },
     "receipt.med.addMedicine": { text: "दवा जोड़ें", reviewed: false },
     "receipt.med.reviewMedicine": { text: "दवा देखें", reviewed: false },
+    "receipt.med.reviewNext": { text: "सुझाई गई अगली दवा देखें", reviewed: false },
     "receipt.med.noMedication": {
       text: "कोई दवा नहीं मिली। आप विवरण लिख सकते हैं और ट्रांसक्रिप्ट के शब्द जोड़ सकते हैं।",
       reviewed: false,

@@ -1,7 +1,7 @@
 "use client";
 
 import "@/lib/zodConfig";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { PreparedQuestionChange } from "@/lib/consultation/questions";
 import { ConsultationRepository } from "@/lib/db/consultations";
 import { openDb } from "@/lib/db/idb";
@@ -123,22 +123,127 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     };
   }, [session]);
 
-  const run = async (fn: (r: ProfileRepository) => Promise<void>) => {
-    if (!repo) return;
-    setError(null);
-    try {
-      await fn(repo);
-    } catch {
-      setError(SAVE_FAILED);
-    }
-  };
+  const value = useMemo<ProfileState>(() => {
+    const run = async (fn: (r: ProfileRepository) => Promise<void>) => {
+      if (!repo) return;
+      setError(null);
+      try {
+        await fn(repo);
+      } catch {
+        setError(SAVE_FAILED);
+      }
+    };
 
-  const value: ProfileState = {
+    return {
+      status,
+      profiles,
+      active,
+      error,
+      session,
+      consultations,
+      plans,
+      doses,
+      notes,
+      observations,
+      exporter,
+      symptoms,
+      documents,
+      bills,
+      inbox,
+      sharing,
+      refills,
+      deletion,
+      deleted,
+      // Cancels the profile's in-flight work, deletes through `commit` (#26), then
+      // reloads profiles. After a profile delete no profile is active; after a reset
+      // the first demo profile is, as after "Open sample profiles" on a fresh install.
+      confirmDelete: async (s, preview, done) => {
+        if (!repo || !deletion) return;
+        try {
+          await confirmDeletion(session, s, (pid) => deletion.remove(preview, pid));
+          const [list, act] = await Promise.all([repo.list(), repo.getActive()]);
+          setProfiles(list);
+          setActive(act);
+          session.switchTo(act?.id ?? null);
+          setDeleted({ sid: session.current().id, text: done });
+        } catch (e) {
+          // A switch during the delete may have let it commit; show the stored list either way.
+          repo.list().then(setProfiles, () => undefined);
+          throw e;
+        }
+      },
+      // Resolves true only when this call activated the profile; a failed save reports through `error`.
+      openDemo: async (locales) => {
+        let activated = false;
+        await run(async (r) => {
+          let list = await r.seedDemo();
+          if (!active && list[0]) {
+            // The languages chosen during onboarding are saved on the profile this activates.
+            if (locales) {
+              const chosen = await r.setLocales(list[0].id, locales);
+              list = list.map((p) => (p.id === chosen.id ? chosen : p));
+            }
+            const p = await r.setActive(list[0].id);
+            session.switchTo(p?.id ?? null);
+            setActive(p);
+            activated = true;
+          }
+          setProfiles(list);
+        });
+        return activated;
+      },
+      switchProfile: (id) =>
+        run(async (r) => {
+          const p = await r.setActive(id);
+          session.switchTo(p?.id ?? null);
+          setActive(p);
+        }),
+      setLocale: (locale) =>
+        run(async (r) => {
+          if (!active) return;
+          const p = await r.setLocale(active.id, locale);
+          setActive(p);
+          setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
+        }),
+      voiceLocale: voiceLocaleFor(active),
+      setVoiceLocale: (locale) =>
+        run(async (r) => {
+          if (!active) return;
+          const p = await r.setVoiceLocale(active.id, locale);
+          setActive(p);
+          setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
+        }),
+      changePreparedQuestions: async (s, change) => {
+        if (!repo) throw new Error("Profile storage is unavailable.");
+        const saved = await session.commit(s, (id) => repo.changePreparedQuestions(id, change));
+        const mergeQuestions = (profile: Profile) => profile.id === saved.id
+          ? { ...profile, preparedQuestions: saved.preparedQuestions }
+          : profile;
+        setActive((profile) => profile && mergeQuestions(profile));
+        setProfiles((list) => list.map(mergeQuestions));
+      },
+      changeVisitTask: async (s, change) => {
+        if (!repo) throw new Error("Profile storage is unavailable.");
+        const saved = await session.commit(s, (id) => repo.changeVisitTask(id, change));
+        const update = (p: Profile) => p.id === saved.id ? { ...p, visitTasks: saved.visitTasks } : p;
+        setActive((p) => p && update(p));
+        setProfiles((list) => list.map(update));
+      },
+      saveEmergencyCard: async (s, details) => {
+        if (!repo) throw new Error("Profile storage is unavailable.");
+        const saved = await session.commit(s, (id) => repo.saveEmergencyCard(id, details));
+        const update = (p: Profile) => p.id === saved.id ? { ...p, emergencyCard: saved.emergencyCard } : p;
+        setActive((p) => p && update(p));
+        setProfiles((list) => list.map(update));
+      },
+    };
+  }, [
     status,
     profiles,
     active,
     error,
     session,
+    repo,
     consultations,
     plans,
     doses,
@@ -153,89 +258,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     refills,
     deletion,
     deleted,
-    // Cancels the profile's in-flight work, deletes through `commit` (#26), then
-    // reloads profiles. After a profile delete no profile is active; after a reset
-    // the first demo profile is, as after "Open sample profiles" on a fresh install.
-    confirmDelete: async (s, preview, done) => {
-      if (!repo || !deletion) return;
-      try {
-        await confirmDeletion(session, s, (pid) => deletion.remove(preview, pid));
-        const [list, act] = await Promise.all([repo.list(), repo.getActive()]);
-        setProfiles(list);
-        setActive(act);
-        session.switchTo(act?.id ?? null);
-        setDeleted({ sid: session.current().id, text: done });
-      } catch (e) {
-        // A switch during the delete may have let it commit; show the stored list either way.
-        repo.list().then(setProfiles, () => undefined);
-        throw e;
-      }
-    },
-    // Resolves true only when this call activated the profile; a failed save reports through `error`.
-    openDemo: async (locales) => {
-      let activated = false;
-      await run(async (r) => {
-        let list = await r.seedDemo();
-        if (!active && list[0]) {
-          // The languages chosen during onboarding are saved on the profile this activates.
-          if (locales) {
-            const chosen = await r.setLocales(list[0].id, locales);
-            list = list.map((p) => (p.id === chosen.id ? chosen : p));
-          }
-          const p = await r.setActive(list[0].id);
-          session.switchTo(p?.id ?? null);
-          setActive(p);
-          activated = true;
-        }
-        setProfiles(list);
-      });
-      return activated;
-    },
-    switchProfile: (id) =>
-      run(async (r) => {
-        const p = await r.setActive(id);
-        session.switchTo(p?.id ?? null);
-        setActive(p);
-      }),
-    setLocale: (locale) =>
-      run(async (r) => {
-        if (!active) return;
-        const p = await r.setLocale(active.id, locale);
-        setActive(p);
-        setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
-      }),
-    voiceLocale: voiceLocaleFor(active),
-    setVoiceLocale: (locale) =>
-      run(async (r) => {
-        if (!active) return;
-        const p = await r.setVoiceLocale(active.id, locale);
-        setActive(p);
-        setProfiles((ps) => ps.map((x) => (x.id === p.id ? p : x)));
-      }),
-    changePreparedQuestions: async (s, change) => {
-      if (!repo) throw new Error("Profile storage is unavailable.");
-      const saved = await session.commit(s, (id) => repo.changePreparedQuestions(id, change));
-      const mergeQuestions = (profile: Profile) => profile.id === saved.id
-        ? { ...profile, preparedQuestions: saved.preparedQuestions }
-        : profile;
-      setActive((profile) => profile && mergeQuestions(profile));
-      setProfiles((list) => list.map(mergeQuestions));
-    },
-    changeVisitTask: async (s, change) => {
-      if (!repo) throw new Error("Profile storage is unavailable.");
-      const saved = await session.commit(s, (id) => repo.changeVisitTask(id, change));
-      const update = (p: Profile) => p.id === saved.id ? { ...p, visitTasks: saved.visitTasks } : p;
-      setActive((p) => p && update(p));
-      setProfiles((list) => list.map(update));
-    },
-    saveEmergencyCard: async (s, details) => {
-      if (!repo) throw new Error("Profile storage is unavailable.");
-      const saved = await session.commit(s, (id) => repo.saveEmergencyCard(id, details));
-      const update = (p: Profile) => p.id === saved.id ? { ...p, emergencyCard: saved.emergencyCard } : p;
-      setActive((p) => p && update(p));
-      setProfiles((list) => list.map(update));
-    },
-  };
+  ]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

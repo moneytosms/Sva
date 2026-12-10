@@ -3,7 +3,8 @@
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  padding: 0 12px;
+  max-width: 148px;
+  padding: 0 10px;
   border: 1px solid var(--sva-glass-border, rgba(255, 255, 255, 0.55));
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.78);
@@ -17,6 +18,17 @@
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(18, 34, 52, 0.06);
   transition: background-color 0.16s var(--sva-ease), transform 0.12s var(--sva-ease);
+}
+
+.ayuPill > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sideDivider {
+  height: 1px;
+  margin: 6px 12px;
+  background: var(--sva-hairline, rgba(18, 34, 52, 0.08));
 }
 
 .ayuPill:hover:not(:disabled) {

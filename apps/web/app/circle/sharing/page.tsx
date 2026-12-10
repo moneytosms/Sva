@@ -10,8 +10,10 @@ export default function SharingPage() {
     <>
       <SharingHeader />
       <Onboarding>
-        <WhatFamilySees />
-        <NudgeSettings />
+        <div className="split">
+          <WhatFamilySees />
+          <NudgeSettings />
+        </div>
       </Onboarding>
     </>
   );

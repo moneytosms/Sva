@@ -68,6 +68,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 
+- Optimized static assets and bundle load (`copy-vad-assets.mjs` 90M to 17M, `fetch-ocr-assets.mjs` 25M to 12M, lazy-loaded `AskAyu`/`ProfileSwitcherSheet`/`CardScreen`/`DoseActionSheet`/`ReminderSync`, memoized `ProfileProvider`, cached `sw.js` shell lookup, stopped 30s IDB polling in `TodayDoses`, added `optimizePackageImports` + `browserslist`), fixed mobile tap highlights/selection, renamed History to Records, and overhauled desktop layouts and entry flows across Emergency Card, Today, Medicines, Visits, Readings, Consultation, Documents, Inbox, Care Circle, Settings, Install, and Summary.
 - Simplified Today quick actions into sheets, added a 1-tap profile switcher and mobile `Ask Ayu` pill in `AppShell`, added session turn history and listening/speaking indicators to `AskAyu`, and added calm skeleton loading placeholders to `Onboarding`.
 - Simplified Talk to Ayu (`AskAyu`) into a centered live-voice layout with an anchored bottom control dock, icon-tucked secondary actions, and matching `sva.` web app icons.
 

@@ -59,6 +59,11 @@ const en = {
   "documents.confirm.body": "This deletes your {type} from {date} from this device. This cannot be undone.",
   "documents.confirm.yes": "Yes, delete it",
   "documents.confirm.no": "Cancel",
+  "documents.dropHint": "Or drag and drop a photo or PDF here",
+  "documents.previewAlt": "Preview of the selected document",
+  "documents.viewer.highlight": "Highlighted line",
+  "documents.viewer.clearHighlight": "Clear highlight",
+  "documents.filterHeading": "Filter by type",
 } as const;
 
 type K = keyof typeof en;
@@ -125,6 +130,11 @@ export const documents: FeatureCatalog<K> = {
     "documents.confirm.body": { text: "ഇത് {date}-ലെ നിങ്ങളുടെ {type} ഈ ഉപകരണത്തിൽ നിന്ന് ഇല്ലാതാക്കും. ഇത് തിരികെ എടുക്കാൻ കഴിയില്ല.", reviewed: false },
     "documents.confirm.yes": { text: "അതെ, ഇല്ലാതാക്കുക", reviewed: false },
     "documents.confirm.no": { text: "റദ്ദാക്കുക", reviewed: false },
+    "documents.dropHint": { text: "അല്ലെങ്കിൽ ഒരു ഫോട്ടോയോ PDF-ഓ ഇവിടെ വലിച്ചിടുക", reviewed: false },
+    "documents.previewAlt": { text: "തിരഞ്ഞെടുത്ത രേഖയുടെ പ്രിവ്യൂ", reviewed: false },
+    "documents.viewer.highlight": { text: "ഹൈലൈറ്റ് ചെയ്ത വരി", reviewed: false },
+    "documents.viewer.clearHighlight": { text: "ഹൈലൈറ്റ് നീക്കുക", reviewed: false },
+    "documents.filterHeading": { text: "തരം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്യുക", reviewed: false },
   },
   hi: {
     "documents.title": { text: "दस्तावेज़", reviewed: false },
@@ -185,5 +195,10 @@ export const documents: FeatureCatalog<K> = {
     "documents.confirm.body": { text: "यह {date} का आपका {type} इस डिवाइस से हटा देगा। इसे वापस नहीं लाया जा सकता।", reviewed: false },
     "documents.confirm.yes": { text: "हां, हटाएं", reviewed: false },
     "documents.confirm.no": { text: "रद्द करें", reviewed: false },
+    "documents.dropHint": { text: "या फ़ोटो या PDF को यहाँ खींचकर छोड़ें", reviewed: false },
+    "documents.previewAlt": { text: "चुने गए दस्तावेज़ का पूर्वावलोकन", reviewed: false },
+    "documents.viewer.highlight": { text: "हाइलाइट की गई पंक्ति", reviewed: false },
+    "documents.viewer.clearHighlight": { text: "हाइलाइट हटाएं", reviewed: false },
+    "documents.filterHeading": { text: "प्रकार के अनुसार छांटें", reviewed: false },
   },
 };

@@ -11,6 +11,7 @@ import { AddDocumentSheet } from "./AddDocumentSheet";
 import { BillTotals } from "./BillTotals";
 import { DocumentCard } from "./DocumentCard";
 import { DocumentView } from "./DocumentView";
+import styles from "./DocumentsOverhaul.module.css";
 import { TYPE_KEY } from "./labels";
 
 type Open = { kind: "closed" } | { kind: "add"; session: Session } | { kind: "view"; id: string; session: Session };
@@ -80,47 +81,56 @@ export function DocumentWallet() {
           {t("documents.add")}
         </button>
       </div>
-      <div className="chip-row" role="radiogroup" aria-label={t("documents.filterAria")}>
-        <button type="button" role="radio" aria-checked={filter === null} className="chip" onClick={() => setFilter(null)}>
-          {t("documents.filterAll")}
-        </button>
-        {DOCUMENT_TYPES.map((d) => (
-          <button key={d} type="button" role="radio" aria-checked={filter === d} className="chip" onClick={() => setFilter(d)}>
-            {t(TYPE_KEY[d])}
-          </button>
-        ))}
+      <div className="split" style={{ marginTop: 20 }}>
+        <div style={{ minWidth: 0 }}>
+          {failed && (
+            <p className="notice" role="alert">
+              {t("documents.loadFailed")}
+            </p>
+          )}
+          {note && (
+            <p className="hint" role="status">
+              {note}
+            </p>
+          )}
+          {all === null && !failed && (
+            <p className="hint" role="status">
+              {t("documents.loading")}
+            </p>
+          )}
+          {all !== null && items.length === 0 && (
+            <p className="empty-state">
+              <FolderOpen size={24} strokeWidth={1.5} aria-hidden="true" />
+              {t(filter ? "documents.emptyFiltered" : "documents.empty")}
+            </p>
+          )}
+          {items.length > 0 && (
+            <ul className="rows">
+              {items.map((d) => (
+                <li key={d.id}>
+                  <DocumentCard doc={d} onOpen={() => setOpen({ kind: "view", id: d.id, session: manager.current() })} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <aside className={styles.walletSide}>
+          <section className="card" aria-labelledby="doc-filter-heading">
+            <h2 id="doc-filter-heading" className="section-heading">{t("documents.filterHeading")}</h2>
+            <div className="chip-row" role="radiogroup" aria-label={t("documents.filterAria")}>
+              <button type="button" role="radio" aria-checked={filter === null} className="chip" onClick={() => setFilter(null)}>
+                {t("documents.filterAll")}
+              </button>
+              {DOCUMENT_TYPES.map((d) => (
+                <button key={d} type="button" role="radio" aria-checked={filter === d} className="chip" onClick={() => setFilter(d)}>
+                  {t(TYPE_KEY[d])}
+                </button>
+              ))}
+            </div>
+          </section>
+          <BillTotals key={active.id} refreshKey={rev} />
+        </aside>
       </div>
-      {failed && (
-        <p className="notice" role="alert">
-          {t("documents.loadFailed")}
-        </p>
-      )}
-      {note && (
-        <p className="hint" role="status">
-          {note}
-        </p>
-      )}
-      {all === null && !failed && (
-        <p className="hint" role="status">
-          {t("documents.loading")}
-        </p>
-      )}
-      {all !== null && items.length === 0 && (
-        <p className="empty-state">
-          <FolderOpen size={24} strokeWidth={1.5} aria-hidden="true" />
-          {t(filter ? "documents.emptyFiltered" : "documents.empty")}
-        </p>
-      )}
-      {items.length > 0 && (
-        <ul className="rows">
-          {items.map((d) => (
-            <li key={d.id}>
-              <DocumentCard doc={d} onOpen={() => setOpen({ kind: "view", id: d.id, session: manager.current() })} />
-            </li>
-          ))}
-        </ul>
-      )}
-      <BillTotals key={active.id} refreshKey={rev} />
       {open.kind === "add" && <AddDocumentSheet session={open.session} onClose={() => setOpen({ kind: "closed" })} onSaved={() => done(t("documents.saved"))} />}
       {open.kind === "view" && opened && (
         <DocumentView

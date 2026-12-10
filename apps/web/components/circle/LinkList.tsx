@@ -116,13 +116,20 @@ export function LinkList({ links, timezone, busy, onSave, onRemove }: Props) {
                         <button
                           ref={(el) => setOpener(`change:${l.id}`, el)}
                           type="button"
-                          className="button button-ghost"
+                          className="button button-glass"
                           disabled={busy}
                           onClick={() => setEditing({ linkId: l.id, scopes: l.scopes })}
                         >
                           {t("circle.links.changeScopes", { name })}
                         </button>
-                        <button ref={(el) => setOpener(`remove:${l.id}`, el)} type="button" className="button button-danger" disabled={busy} onClick={() => setConfirming(l.id)}>
+                        <button
+                          ref={(el) => setOpener(`remove:${l.id}`, el)}
+                          type="button"
+                          className="button button-ghost"
+                          style={{ color: "var(--sva-danger)" }}
+                          disabled={busy}
+                          onClick={() => setConfirming(l.id)}
+                        >
                           {t("circle.links.remove")}
                         </button>
                       </div>

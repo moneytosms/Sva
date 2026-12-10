@@ -39,6 +39,7 @@ const en = {
   "account.error.generic":
     "Something went wrong on the Sva server. Nothing on this device was changed.",
   "account.onboardingLink": "Sign in to connect your family (optional)",
+  "account.settings.title": "Settings",
 } as const;
 
 type K = keyof typeof en;
@@ -122,6 +123,7 @@ export const account: FeatureCatalog<K> = {
       text: "കുടുംബത്തെ ബന്ധിപ്പിക്കാൻ സൈൻ ഇൻ ചെയ്യുക (ഐച്ഛികം)",
       reviewed: false,
     },
+    "account.settings.title": { text: "ക്രമീകരണങ്ങൾ", reviewed: false },
   },
   hi: {
     "account.heading": { text: "खाता", reviewed: false },
@@ -200,5 +202,6 @@ export const account: FeatureCatalog<K> = {
       text: "परिवार को जोड़ने के लिए साइन इन करें (वैकल्पिक)",
       reviewed: false,
     },
+    "account.settings.title": { text: "सेटिंग्स", reviewed: false },
   },
 };

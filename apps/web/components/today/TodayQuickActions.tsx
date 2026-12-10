@@ -2,6 +2,7 @@
 
 import { Activity, ClipboardPlus } from "lucide-react";
 import { useState } from "react";
+import { useProfiles } from "@/components/ProfileProvider";
 import { RecordMeasurement } from "@/components/RecordMeasurement";
 import { RecordSymptom } from "@/components/RecordSymptom";
 import { Sheet } from "@/components/ui/Sheet";
@@ -11,8 +12,15 @@ import styles from "./TodayQuickActions.module.css";
 type ActiveSheet = "measurement" | "symptom" | null;
 
 export function TodayQuickActions() {
+  const { active } = useProfiles();
   const t = useT();
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>(null);
+  const [shownFor, setShownFor] = useState(active?.id);
+
+  if (shownFor !== active?.id) {
+    setShownFor(active?.id);
+    setActiveSheet(null);
+  }
 
   return (
     <section
@@ -44,7 +52,7 @@ export function TodayQuickActions() {
           icon={<Activity size={20} strokeWidth={1.75} />}
           onClose={() => setActiveSheet(null)}
         >
-          <RecordMeasurement />
+          <RecordMeasurement embeddedFormOnly onDone={() => setActiveSheet(null)} />
         </Sheet>
       )}
 
@@ -54,7 +62,7 @@ export function TodayQuickActions() {
           icon={<ClipboardPlus size={20} strokeWidth={1.75} />}
           onClose={() => setActiveSheet(null)}
         >
-          <RecordSymptom />
+          <RecordSymptom embeddedFormOnly onDone={() => setActiveSheet(null)} />
         </Sheet>
       )}
     </section>

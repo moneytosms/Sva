@@ -22,6 +22,7 @@ const en = {
   "sharing.loadError": "Couldn't prepare this summary. Try again.",
   "sharing.retry": "Try again",
   "sharing.noProfile": "Choose a profile to see what your family sees.",
+  "sharing.backToCircle": "Back to family circle",
 } as const;
 
 type K = keyof typeof en;
@@ -50,6 +51,7 @@ export const sharing: FeatureCatalog<K> = {
     "sharing.loadError": { text: "ഈ സംഗ്രഹം തയ്യാറാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.", reviewed: false },
     "sharing.retry": { text: "വീണ്ടും ശ്രമിക്കുക", reviewed: false },
     "sharing.noProfile": { text: "നിങ്ങളുടെ കുടുംബം കാണുന്നത് കാണാൻ ഒരു പ്രൊഫൈൽ തിരഞ്ഞെടുക്കുക.", reviewed: false },
+    "sharing.backToCircle": { text: "കുടുംബ വലയത്തിലേക്ക് മടങ്ങുക", reviewed: false },
   },
   hi: {
     "sharing.title": { text: "आपका परिवार क्या देखता है", reviewed: false },
@@ -73,5 +75,6 @@ export const sharing: FeatureCatalog<K> = {
     "sharing.loadError": { text: "यह सारांश तैयार नहीं हो सका। फिर से कोशिश करें।", reviewed: false },
     "sharing.retry": { text: "फिर से कोशिश करें", reviewed: false },
     "sharing.noProfile": { text: "देखने के लिए कि आपका परिवार क्या देखता है, एक प्रोफ़ाइल चुनें।", reviewed: false },
+    "sharing.backToCircle": { text: "परिवार के घेरे पर वापस जाएँ", reviewed: false },
   },
 };

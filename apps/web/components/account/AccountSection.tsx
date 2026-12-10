@@ -10,7 +10,7 @@ import { failureKey, type MessageKey, SignIn } from "./SignIn";
 // The account page body. Signing in is optional: signed out, this is only the sign-in form, and the
 // app behaves the same either way. Deleting the server account is a second, explicit step, and it
 // never touches the health records kept on this device.
-export function AccountSection() {
+export function AccountSection({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useT();
   const { status, user, error, signOut, deleteAccount } = useAccount();
   const [busy, setBusy] = useState(false);
@@ -50,7 +50,11 @@ export function AccountSection() {
     });
   };
 
-  const header = (
+  const header = embedded ? (
+    <h2 ref={headingRef} tabIndex={-1} className="section-heading">
+      {t("account.heading")}
+    </h2>
+  ) : (
     <PageHeader title={t("account.heading")} headingRef={headingRef} />
   );
 
@@ -70,8 +74,8 @@ export function AccountSection() {
   if (status === "loading") {
     body = <p className="hint">{t("account.loading")}</p>;
   } else if (status === "signed_out" || !user) {
-    body = (
-      <div className="card glass">
+    const signedOutContent = (
+      <>
         <p>{t("account.intro")}</p>
         {error ? (
           <p className="notice" role="alert">
@@ -79,31 +83,35 @@ export function AccountSection() {
           </p>
         ) : null}
         <SignIn />
-      </div>
+      </>
     );
+    body = embedded ? signedOutContent : <div className="card glass">{signedOutContent}</div>;
   } else {
+    const signedInContent = (
+      <>
+        <p>
+          {t("account.signedIn.asEmail", { email: user.email })}{" "}
+          {user.role === "admin" ? (
+            <span className="chip">{t("account.signedIn.admin")}</span>
+          ) : null}
+        </p>
+        <div className="actions">
+          <button
+            type="button"
+            className="button"
+            disabled={busy}
+            onClick={doSignOut}
+          >
+            {busy
+              ? t("account.signedIn.signingOut")
+              : t("account.signedIn.signOut")}
+          </button>
+        </div>
+      </>
+    );
     body = (
       <>
-        <div className="card glass">
-          <p>
-            {t("account.signedIn.asEmail", { email: user.email })}{" "}
-            {user.role === "admin" ? (
-              <span className="chip">{t("account.signedIn.admin")}</span>
-            ) : null}
-          </p>
-          <div className="actions">
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={doSignOut}
-            >
-              {busy
-                ? t("account.signedIn.signingOut")
-                : t("account.signedIn.signOut")}
-            </button>
-          </div>
-        </div>
+        {embedded ? signedInContent : <div className="card glass">{signedInContent}</div>}
         <div className="delete-action">
           <div className="actions">
             <button

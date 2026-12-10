@@ -165,7 +165,7 @@ export function DeleteAction({ scope, label, hint }: { scope: DeletionScope; lab
       </ul>
       <p className="hint">Any recording, upload, read aloud or open preview for {who} stops now, and a transcript that was not kept is discarded.</p>
       <p className="notice">
-        <strong>This cannot be undone.</strong> <Link href="/#export-heading">Export first</Link> if you want a copy. Files you already exported and browser or system backups are not affected.
+        <strong>This cannot be undone.</strong> <Link href="/settings#export-heading">Export first</Link> if you want a copy. Files you already exported and browser or system backups are not affected.
       </p>
       <div className="actions">
         <button type="button" className="button button-danger" disabled={busy} onClick={() => confirm(open)}>

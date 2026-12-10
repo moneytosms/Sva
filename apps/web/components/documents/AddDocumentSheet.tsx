@@ -1,7 +1,7 @@
 "use client";
 
-import { Camera, Check, FileUp, Images, Plus } from "lucide-react";
-import { useState } from "react";
+import { Camera, Check, FileText, FileUp, Images, Plus } from "lucide-react";
+import { type DragEvent, useEffect, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { Sheet } from "@/components/ui/Sheet";
 import { DocumentRejected } from "@/lib/db/documents";
@@ -12,9 +12,10 @@ import { localDateIn } from "@/lib/plan/dates";
 import { type DocumentSource, pickDocumentFile } from "@/lib/platform/camera";
 import { type Session, StaleSessionError } from "@/lib/session/session";
 import { clean, DocumentFields, EMPTY_FIELDS, type Fields } from "./DocumentFields";
+import styles from "./DocumentsOverhaul.module.css";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-type Step = { kind: "source" } | { kind: "preparing" } | { kind: "form"; file: Prepared };
+type Step = { kind: "source" } | { kind: "preparing" } | { kind: "form"; file: Prepared; previewUrl: string | null };
 
 const SOURCES = [
   { src: "camera", label: "documents.source.camera", icon: Camera },
@@ -31,21 +32,42 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
   const [fields, setFields] = useState<Fields>(EMPTY_FIELDS);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
+  const previewUrl = step.kind === "form" ? step.previewUrl : null;
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
   if (!active || !documents) return null;
   const today = localDateIn(new Date(), active.timezone);
 
-  const choose = async (src: DocumentSource) => {
+  const processFile = async (f: File) => {
     setError(null);
-    const f = await pickDocumentFile(src);
-    if (!f) return;
     setStep({ kind: "preparing" });
     try {
-      setStep({ kind: "form", file: await manager.guard(session, prepareFile(f)) });
+      const prepared = await manager.guard(session, prepareFile(f));
+      const url = prepared.mime === "application/pdf" ? null : URL.createObjectURL(prepared.blob);
+      setStep({ kind: "form", file: prepared, previewUrl: url });
     } catch (e) {
       if (e instanceof StaleSessionError) return;
       setError(e instanceof FileRejected && e.reason === "too_large" ? "documents.error.tooLarge" : "documents.error.unsupported");
       setStep({ kind: "source" });
     }
+  };
+
+  const choose = async (src: DocumentSource) => {
+    setError(null);
+    const f = await pickDocumentFile(src);
+    if (!f) return;
+    await processFile(f);
+  };
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragActive(false);
+    if (step.kind === "preparing") return;
+    const dropped = e.dataTransfer.files?.[0];
+    if (dropped) void processFile(dropped);
   };
 
   const save = async (file: Prepared) => {
@@ -69,7 +91,21 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
   return (
     <Sheet title={t("documents.sheet.add")} icon={<Plus size={20} strokeWidth={1.75} />} onClose={onClose}>
       {step.kind !== "form" && (
-        <div className="form">
+        <div
+          className={`${styles.dropZone} ${dragActive ? styles.dropZoneActive : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!dragActive) setDragActive(true);
+          }}
+          onDragEnter={(e) => {
+            e.preventDefault();
+            setDragActive(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragActive(false);
+          }}
+          onDrop={handleDrop}
+        >
           <p className="step-question">{t("documents.source.heading")}</p>
           {SOURCES.map(({ src, label, icon: Icon }) => (
             <button key={src} type="button" className="button button-glass button-large button-block" disabled={step.kind === "preparing"} onClick={() => void choose(src)}>
@@ -77,6 +113,7 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
               {t(label)}
             </button>
           ))}
+          <p className="hint">{t("documents.dropHint")}</p>
           {step.kind === "preparing" && (
             <p className="hint" role="status">
               {t("documents.preparing")}
@@ -86,10 +123,25 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
         </div>
       )}
       {step.kind === "form" && (
-        <div className="form">
-          <DocumentFields value={fields} today={today} onChange={setFields} idPrefix="add-doc" />
-          {!fields.type && <p className="hint">{t("documents.typeRequired")}</p>}
-          <p className="hint">{t("documents.deviceOnly")}</p>
+        <div className={`form ${step.previewUrl ? styles.wideSheet : ""}`}>
+          <div className={step.previewUrl ? styles.addSplit : "form"}>
+            {step.previewUrl ? (
+              <div className={styles.addPreviewCard}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={step.previewUrl} alt={t("documents.previewAlt")} className={styles.addPreviewImg} />
+              </div>
+            ) : (
+              <p className="hint" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
+                {t("documents.pdf")}
+              </p>
+            )}
+            <div className="form">
+              <DocumentFields value={fields} today={today} onChange={setFields} idPrefix="add-doc" />
+              {!fields.type && <p className="hint">{t("documents.typeRequired")}</p>}
+              <p className="hint">{t("documents.deviceOnly")}</p>
+            </div>
+          </div>
           <div className="sheet-actions sheet-actions-row">
             <button type="button" className="button button-ghost" onClick={onClose}>
               {t("documents.cancel")}

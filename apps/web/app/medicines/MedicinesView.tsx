@@ -24,16 +24,20 @@ export function MedicinesView() {
         </Link>
       </PageHeader>
       <Onboarding>
-        <section className="card glass" aria-label={t("today.medicines.section")}>
-          <TodayMedications />
-        </section>
-        <section className="card glass" aria-label={t("adherence.heading")}>
-          <AdherenceStrip />
-        </section>
-        <section className="card glass" aria-label={t("refills.heading")}>
-          <RefillNudge />
-        </section>
-        <p className="hint">{t("today.medicines.hint")}</p>
+        <div className="split">
+          <section className="card glass" aria-label={t("today.medicines.section")}>
+            <TodayMedications />
+            <p className="hint">{t("today.medicines.hint")}</p>
+          </section>
+          <div className="stack">
+            <section className="card glass" aria-label={t("adherence.heading")}>
+              <AdherenceStrip />
+            </section>
+            <section className="card glass" aria-label={t("refills.heading")}>
+              <RefillNudge />
+            </section>
+          </div>
+        </div>
       </Onboarding>
     </>
   );

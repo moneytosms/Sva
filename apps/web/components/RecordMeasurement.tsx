@@ -2,6 +2,7 @@
 
 import { Activity, ArrowRight, CalendarDays, Check, Clock, Droplet, Heart, HeartPulse, PencilLine, Plus, Ruler, Scale, Tag, Thermometer, Wind } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { type Observation, ObservationRejected } from "@/lib/db/observations";
@@ -41,7 +42,15 @@ const blank = (tz: string, now: Date): Form => ({
 
 const fmtWhen = (o: { measuredAt: string; measuredLocalDate: string }, tz: string) => `${fmtDate(o.measuredLocalDate)}, ${localTimeIn(new Date(o.measuredAt), tz)}`;
 
-export function RecordMeasurement() {
+export function RecordMeasurement({
+  embeddedFormOnly = false,
+  initialTaskId,
+  onDone,
+}: {
+  embeddedFormOnly?: boolean;
+  initialTaskId?: string;
+  onDone?: () => void;
+} = {}) {
   const { active, plans, observations, session: manager } = useProfiles();
   const t = useT();
   const [data, setData] = useState<Data | null>(null);
@@ -73,13 +82,21 @@ export function RecordMeasurement() {
   useEffect(() => {
     let live = true;
     load().then(
-      (d) => live && d && setData(d),
+      (d) => {
+        if (!live || !d) return;
+        setData(d);
+        if (embeddedFormOnly && active && d.profileId === active.id) {
+          const hasTask = Boolean(initialTaskId && d.tasks.some((x) => x.id === initialTaskId));
+          setForm((prev) => prev ?? { ...blank(active.timezone, new Date()), what: hasTask && initialTaskId ? initialTaskId : "" });
+          if (hasTask) setStep(2);
+        }
+      },
       () => live && setError(t("today.measure.loadError")),
     );
     return () => {
       live = false;
     };
-  }, [load, t]);
+  }, [load, t, embeddedFormOnly, initialTaskId, active]);
 
   if (!active || !observations || !data || data.profileId !== active.id) return null;
   const tz = active.timezone;
@@ -116,12 +133,16 @@ export function RecordMeasurement() {
     const s = preview.s;
     try {
       const r = await manager.commit(s, (pid) => observations.record({ activeProfileId: pid, draft: preview.draft, id: preview.id, now: new Date() }));
+      const savedMessage = r.created ? t("today.measure.saved") : t("today.measure.already");
       setError(null);
-      setNotice(
-        r.created ? t("today.measure.saved") : t("today.measure.already"),
-      );
       setPreview(null);
       setForm(null);
+      if (embeddedFormOnly) {
+        toast(savedMessage);
+        onDone?.();
+        return;
+      }
+      setNotice(savedMessage);
     } catch (e) {
       if (e instanceof StaleSessionError) return;
       setError(
@@ -147,6 +168,229 @@ export function RecordMeasurement() {
   const metricName = task
     ? task.metric
     : form?.metricOther.trim() || t("today.measure.fallback");
+
+  const formContent = form && (
+    <>
+      <Steps at={d ? 4 : step} of={4} />
+      {!d && step === 1 && (
+        <div className="form">
+          <p className="step-question">{t("today.measure.whatMeasured")}</p>
+          <div
+            className="option-grid"
+            role="radiogroup"
+            aria-label={t("today.measure.whatMeasured")}
+          >
+            {data.tasks.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={form.what === x.id} className="option-tile" onClick={() => change({ what: x.id })}>
+                {metricIcon(x.metric)}
+                <span>{x.metric}</span>
+              </button>
+            ))}
+            {PRESETS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={form.what === OTHER && form.metricOther === m}
+                className="option-tile"
+                onClick={() => change({ what: OTHER, metricOther: m })}
+              >
+                {metricIcon(m)}
+                <span>{t(PRESET_KEY[m])}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={form.what === OTHER && !PRESETS.includes(form.metricOther)}
+              className="option-tile"
+              onClick={() => change({ what: OTHER, metricOther: "" })}
+            >
+              <PencilLine size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span>{t("today.measure.other")}</span>
+            </button>
+          </div>
+          {form.what === OTHER && !PRESETS.includes(form.metricOther) && (
+            <IconInput icon={metricIcon(form.metricOther)}>
+              <input
+                className="input"
+                aria-label={t("today.measure.nameAria")}
+                placeholder={t("today.measure.namePlaceholder")}
+                value={form.metricOther}
+                onChange={(e) => change({ metricOther: e.target.value })}
+              />
+            </IconInput>
+          )}
+          <div className="sheet-actions">
+            <button type="button" className="button button-primary button-large" disabled={!step1Ok} onClick={() => setStep(2)}>
+              {t("today.measure.next")}
+              <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+      {!d && step === 2 && (
+        <div className="form">
+          <p className="step-question">
+            {t("today.measure.readingFor", { metric: metricName })}
+          </p>
+          <input
+            id="obs-value"
+            // Focus the reading as soon as the step opens, so typing goes straight in.
+            autoFocus
+            className="input input-hero"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-label={t("today.measure.valueAria")}
+            placeholder="0"
+            value={form.valueRaw}
+            onChange={(e) => change({ valueRaw: e.target.value })}
+          />
+          <p className="field-label">{t("today.measure.unitLabel")}</p>
+          <div
+            className="chip-row"
+            role="radiogroup"
+            aria-label={t("today.measure.unitAria")}
+          >
+            {UNITS.map((u) => (
+              <button key={u} type="button" role="radio" aria-checked={form.unit === u} className="chip" onClick={() => change({ unit: u })}>
+                {u}
+              </button>
+            ))}
+            <button type="button" role="radio" aria-checked={form.unit === OTHER} className="chip" onClick={() => change({ unit: OTHER })}>
+              {t("today.measure.unitOther")}
+            </button>
+          </div>
+          {form.unit === OTHER && (
+            <IconInput icon={<Ruler size={18} strokeWidth={1.75} />}>
+              <input
+                className="input"
+                aria-label={t("today.measure.unitExactAria")}
+                placeholder={t("today.measure.unitExactPlaceholder")}
+                value={form.unitOther}
+                onChange={(e) => change({ unitOther: e.target.value })}
+              />
+            </IconInput>
+          )}
+          <p className="hint">{t("today.measure.exact")}</p>
+          <div className="sheet-actions sheet-actions-row">
+            <button type="button" className="button button-ghost" onClick={() => setStep(1)}>
+              {t("today.measure.back")}
+            </button>
+            <button type="button" className="button button-primary button-large" disabled={!step2Ok} onClick={() => setStep(3)}>
+              {t("today.measure.next")}
+              <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+      {!d && step === 3 && (
+        <div className="form">
+          <p className="step-question">{t("today.measure.whenQuestion")}</p>
+          <div className="field-pair">
+            <IconInput icon={<CalendarDays size={18} strokeWidth={1.75} />}>
+              <input
+                type="date"
+                className="input"
+                aria-label={t("today.measure.dateAria")}
+                value={form.date}
+                onChange={(e) => change({ date: e.target.value })}
+              />
+            </IconInput>
+            <IconInput icon={<Clock size={18} strokeWidth={1.75} />}>
+              <input
+                type="time"
+                className="input"
+                aria-label={t("today.measure.timeAria")}
+                value={form.time}
+                onChange={(e) => change({ time: e.target.value })}
+              />
+            </IconInput>
+          </div>
+          <p className="hint">{t("today.measure.zone", { tz })}</p>
+          <label className="field-label" htmlFor="obs-context">
+            {t("today.measure.noteOptional")}
+          </label>
+          <IconInput icon={<Tag size={18} strokeWidth={1.75} />}>
+            <input
+              id="obs-context"
+              className="input"
+              placeholder={t("today.measure.notePlaceholder")}
+              value={form.context}
+              onChange={(e) => change({ context: e.target.value })}
+            />
+          </IconInput>
+          {issues.length > 0 && (
+            <ul className="problems" role="alert">
+              {issues.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          )}
+          <div className="sheet-actions sheet-actions-row">
+            <button type="button" className="button button-ghost" onClick={() => setStep(2)}>
+              {t("today.measure.back")}
+            </button>
+            <button type="button" className="button button-primary button-large" onClick={check}>
+              {t("today.measure.review")}
+              <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+      {d && (
+        <div
+          className="form"
+          role="group"
+          aria-label={t("today.measure.checkAria")}
+        >
+          <p className="big-figure">
+            <span className="figure">{fmtValue(d)}</span>
+            <span className="row-meta">{d.metric}</span>
+          </p>
+          <dl className="receipt-fields">
+            <div className="receipt-field">
+              <dt>{t("today.measure.savingFor")}</dt>
+              <dd>{active.displayName}</dd>
+            </div>
+            <div className="receipt-field">
+              <dt>{t("today.measure.whenLabel")}</dt>
+              <dd>
+                {fmtWhen(d, tz)} ({tz})
+              </dd>
+            </div>
+            <div className="receipt-field">
+              <dt>{t("today.measure.note")}</dt>
+              <dd>
+                {d.context ?? (
+                  <span className="muted">
+                    {t("today.measure.notGiven")}
+                  </span>
+                )}
+              </dd>
+            </div>
+          </dl>
+          <p className="hint">{t("today.measure.selfNote")}</p>
+          {error && (
+            <p className="notice" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="sheet-actions sheet-actions-row">
+            <button type="button" className="button button-ghost" onClick={() => setPreview(null)}>
+              {t("today.measure.edit")}
+            </button>
+            <button type="button" className="button button-primary button-large" onClick={() => void save()}>
+              <Check size={18} strokeWidth={2} aria-hidden="true" />
+              {t("today.measure.save")}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  if (embeddedFormOnly) return formContent;
 
   return (
     <>
@@ -203,222 +447,7 @@ export function RecordMeasurement() {
           icon={<Activity size={20} strokeWidth={1.75} />}
           onClose={close}
         >
-          <Steps at={d ? 4 : step} of={4} />
-          {!d && step === 1 && (
-            <div className="form">
-              <p className="step-question">{t("today.measure.whatMeasured")}</p>
-              <div
-                className="option-grid"
-                role="radiogroup"
-                aria-label={t("today.measure.whatMeasured")}
-              >
-                {data.tasks.map((x) => (
-                  <button key={x.id} type="button" role="radio" aria-checked={form.what === x.id} className="option-tile" onClick={() => change({ what: x.id })}>
-                    {metricIcon(x.metric)}
-                    <span>{x.metric}</span>
-                  </button>
-                ))}
-                {PRESETS.map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="radio"
-                    aria-checked={form.what === OTHER && form.metricOther === m}
-                    className="option-tile"
-                    onClick={() => change({ what: OTHER, metricOther: m })}
-                  >
-                    {metricIcon(m)}
-                    <span>{t(PRESET_KEY[m])}</span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={form.what === OTHER && !PRESETS.includes(form.metricOther)}
-                  className="option-tile"
-                  onClick={() => change({ what: OTHER, metricOther: "" })}
-                >
-                  <PencilLine size={20} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t("today.measure.other")}</span>
-                </button>
-              </div>
-              {form.what === OTHER && !PRESETS.includes(form.metricOther) && (
-                <IconInput icon={metricIcon(form.metricOther)}>
-                  <input
-                    className="input"
-                    aria-label={t("today.measure.nameAria")}
-                    placeholder={t("today.measure.namePlaceholder")}
-                    value={form.metricOther}
-                    onChange={(e) => change({ metricOther: e.target.value })}
-                  />
-                </IconInput>
-              )}
-              <div className="sheet-actions">
-                <button type="button" className="button button-primary button-large" disabled={!step1Ok} onClick={() => setStep(2)}>
-                  {t("today.measure.next")}
-                  <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          )}
-          {!d && step === 2 && (
-            <div className="form">
-              <p className="step-question">
-                {t("today.measure.readingFor", { metric: metricName })}
-              </p>
-              <input
-                id="obs-value"
-                // Focus the reading as soon as the step opens, so typing goes straight in.
-                autoFocus
-                className="input input-hero"
-                inputMode="decimal"
-                autoComplete="off"
-                aria-label={t("today.measure.valueAria")}
-                placeholder="0"
-                value={form.valueRaw}
-                onChange={(e) => change({ valueRaw: e.target.value })}
-              />
-              <p className="field-label">{t("today.measure.unitLabel")}</p>
-              <div
-                className="chip-row"
-                role="radiogroup"
-                aria-label={t("today.measure.unitAria")}
-              >
-                {UNITS.map((u) => (
-                  <button key={u} type="button" role="radio" aria-checked={form.unit === u} className="chip" onClick={() => change({ unit: u })}>
-                    {u}
-                  </button>
-                ))}
-                <button type="button" role="radio" aria-checked={form.unit === OTHER} className="chip" onClick={() => change({ unit: OTHER })}>
-                  {t("today.measure.unitOther")}
-                </button>
-              </div>
-              {form.unit === OTHER && (
-                <IconInput icon={<Ruler size={18} strokeWidth={1.75} />}>
-                  <input
-                    className="input"
-                    aria-label={t("today.measure.unitExactAria")}
-                    placeholder={t("today.measure.unitExactPlaceholder")}
-                    value={form.unitOther}
-                    onChange={(e) => change({ unitOther: e.target.value })}
-                  />
-                </IconInput>
-              )}
-              <p className="hint">{t("today.measure.exact")}</p>
-              <div className="sheet-actions sheet-actions-row">
-                <button type="button" className="button button-ghost" onClick={() => setStep(1)}>
-                  {t("today.measure.back")}
-                </button>
-                <button type="button" className="button button-primary button-large" disabled={!step2Ok} onClick={() => setStep(3)}>
-                  {t("today.measure.next")}
-                  <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          )}
-          {!d && step === 3 && (
-            <div className="form">
-              <p className="step-question">{t("today.measure.whenQuestion")}</p>
-              <div className="field-pair">
-                <IconInput icon={<CalendarDays size={18} strokeWidth={1.75} />}>
-                  <input
-                    type="date"
-                    className="input"
-                    aria-label={t("today.measure.dateAria")}
-                    value={form.date}
-                    onChange={(e) => change({ date: e.target.value })}
-                  />
-                </IconInput>
-                <IconInput icon={<Clock size={18} strokeWidth={1.75} />}>
-                  <input
-                    type="time"
-                    className="input"
-                    aria-label={t("today.measure.timeAria")}
-                    value={form.time}
-                    onChange={(e) => change({ time: e.target.value })}
-                  />
-                </IconInput>
-              </div>
-              <p className="hint">{t("today.measure.zone", { tz })}</p>
-              <label className="field-label" htmlFor="obs-context">
-                {t("today.measure.noteOptional")}
-              </label>
-              <IconInput icon={<Tag size={18} strokeWidth={1.75} />}>
-                <input
-                  id="obs-context"
-                  className="input"
-                  placeholder={t("today.measure.notePlaceholder")}
-                  value={form.context}
-                  onChange={(e) => change({ context: e.target.value })}
-                />
-              </IconInput>
-              {issues.length > 0 && (
-                <ul className="problems" role="alert">
-                  {issues.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              )}
-              <div className="sheet-actions sheet-actions-row">
-                <button type="button" className="button button-ghost" onClick={() => setStep(2)}>
-                  {t("today.measure.back")}
-                </button>
-                <button type="button" className="button button-primary button-large" onClick={check}>
-                  {t("today.measure.review")}
-                  <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          )}
-          {d && (
-            <div
-              className="form"
-              role="group"
-              aria-label={t("today.measure.checkAria")}
-            >
-              <p className="big-figure">
-                <span className="figure">{fmtValue(d)}</span>
-                <span className="row-meta">{d.metric}</span>
-              </p>
-              <dl className="receipt-fields">
-                <div className="receipt-field">
-                  <dt>{t("today.measure.savingFor")}</dt>
-                  <dd>{active.displayName}</dd>
-                </div>
-                <div className="receipt-field">
-                  <dt>{t("today.measure.whenLabel")}</dt>
-                  <dd>
-                    {fmtWhen(d, tz)} ({tz})
-                  </dd>
-                </div>
-                <div className="receipt-field">
-                  <dt>{t("today.measure.note")}</dt>
-                  <dd>
-                    {d.context ?? (
-                      <span className="muted">
-                        {t("today.measure.notGiven")}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-              <p className="hint">{t("today.measure.selfNote")}</p>
-              {error && (
-                <p className="notice" role="alert">
-                  {error}
-                </p>
-              )}
-              <div className="sheet-actions sheet-actions-row">
-                <button type="button" className="button button-ghost" onClick={() => setPreview(null)}>
-                  {t("today.measure.edit")}
-                </button>
-                <button type="button" className="button button-primary button-large" onClick={() => void save()}>
-                  <Check size={18} strokeWidth={2} aria-hidden="true" />
-                  {t("today.measure.save")}
-                </button>
-              </div>
-            </div>
-          )}
+          {formContent}
         </Sheet>
       )}
     </>

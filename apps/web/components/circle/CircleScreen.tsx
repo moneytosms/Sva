@@ -218,6 +218,13 @@ function CircleBody() {
         </p>
       )}
       {body}
+      <div className="card glass" style={{ marginTop: 20 }}>
+        <div className="actions">
+          <Link className="button button-glass" href="/join">
+            {t("circle.joinLink")}
+          </Link>
+        </div>
+      </div>
     </>
   );
 }

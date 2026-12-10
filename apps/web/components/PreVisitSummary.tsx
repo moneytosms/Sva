@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { localDateIn } from "@/lib/plan/dates";
+import { useEffect, useState } from "react";
+import { addDays, localDateIn } from "@/lib/plan/dates";
 import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, SUMMARY_NOTICE, summaryFileName, summaryRows, summaryText } from "@/lib/plan/summary";
 import { useProfiles, useSession } from "./ProfileProvider";
 
@@ -15,25 +15,42 @@ export function PreVisitSummary() {
   const [shown, setShown] = useState<{ sid: string; profileId: string; summary: Summary } | null>(null);
   const [msg, setMsg] = useState<{ sid: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!active || !exporter) return;
+    let live = true;
+    const sess = s;
+    const def = defaultRange(new Date(), active.timezone);
+    session.guard(sess, exporter.build(active.id)).then(
+      (data) => {
+        if (!live) return;
+        const tz = data.profile.timezone;
+        const summary = buildSummary(summaryRows(data), { from: def.from, to: def.to, timeZone: tz, generatedAt: new Date(data.generatedAt) });
+        setShown({ sid: sess.id, profileId: data.profile.id, summary });
+      },
+      () => {
+        if (live && session.isCurrent(sess)) setMsg({ sid: sess.id, text: "Couldn't read this profile's records. No summary was made." });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [active, exporter, session, s]);
+
   if (!active || !exporter) return <p className="empty">Choose a profile on Today to make a summary.</p>;
 
   const now = new Date();
   const today = localDateIn(now, active.timezone);
-  const cur = range && range.sid === s.id ? range : { sid: s.id, ...defaultRange(now, active.timezone) };
+  const preset7 = { from: addDays(today, -6), to: today };
+  const preset30 = defaultRange(now, active.timezone);
+  const cur = range && range.sid === s.id ? range : { sid: s.id, ...preset30 };
   const problem = rangeProblem(cur.from, cur.to, today);
   const open = shown && shown.sid === s.id && shown.profileId === active.id ? shown.summary : null;
   const note = msg && msg.sid === s.id ? msg.text : null;
 
-  const change = (patch: { from?: string; to?: string }) => {
-    setRange({ ...cur, ...patch });
-    setShown(null);
-    setMsg(null);
-  };
-
-  const make = () => {
-    if (problem) return;
+  const generate = (from: string, to: string) => {
+    if (rangeProblem(from, to, today)) return;
     const sess = session.current();
-    const { from, to } = cur;
     setBusy(true);
     setMsg(null);
     session.guard(sess, exporter.build(active.id)).then(
@@ -48,6 +65,23 @@ export function PreVisitSummary() {
         if (session.isCurrent(sess)) setMsg({ sid: sess.id, text: "Couldn't read this profile's records. No summary was made." });
       },
     );
+  };
+
+  const change = (patch: { from?: string; to?: string }) => {
+    setRange({ ...cur, ...patch });
+    setShown(null);
+    setMsg(null);
+  };
+
+  const applyPreset = (preset: { from: string; to: string }) => {
+    setRange({ sid: s.id, ...preset });
+    setMsg(null);
+    generate(preset.from, preset.to);
+  };
+
+  const make = () => {
+    if (problem) return;
+    generate(cur.from, cur.to);
   };
 
   const download = (sum: Summary) => {
@@ -71,6 +105,26 @@ export function PreVisitSummary() {
         <p className="hint">
           Dates for <strong>{active.displayName}</strong> in {active.timezone}. Start and end days are included.
         </p>
+        <div className="chip-row" role="group" aria-label="Quick date ranges" style={{ marginBottom: 12 }}>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={cur.from === preset7.from && cur.to === preset7.to}
+            disabled={busy}
+            onClick={() => applyPreset(preset7)}
+          >
+            7 days
+          </button>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={cur.from === preset30.from && cur.to === preset30.to}
+            disabled={busy}
+            onClick={() => applyPreset(preset30)}
+          >
+            30 days
+          </button>
+        </div>
         <div className="inline">
           <label className="field">
             <span className="field-label">From</span>

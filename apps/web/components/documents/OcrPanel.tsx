@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
-import type { StoredDocument } from "@/lib/db/documents";
+import type { OcrLine, StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { ShortLocale } from "@/lib/i18n/types";
@@ -19,11 +19,17 @@ function lineLanguage(text: string) {
   if (/[A-Za-z]/.test(text)) return "en";
 }
 
-export function OcrPanel({ doc, session, url, imageAlt, renderFields }: {
+const sameBox = (a?: OcrLine["box"] | null, b?: OcrLine["box"] | null) =>
+  !!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activeBox = null, onFocusBox, renderFields }: {
   doc: StoredDocument;
   session: Session;
   url: string | null;
   imageAlt: string;
+  hideImage?: boolean;
+  activeBox?: OcrLine["box"] | null;
+  onFocusBox?: (box: OcrLine["box"] | null, quote?: string) => void;
   renderFields: (saved: StoredDocument) => ReactNode;
 }) {
   const t = useT();
@@ -72,6 +78,7 @@ export function OcrPanel({ doc, session, url, imageAlt, renderFields }: {
       const updated = await manager.commit(session, (pid) => documents.attachOcr(pid, doc.id, read.result));
       if (signal.aborted) return;
       setSelected(null);
+      onFocusBox?.(null);
       setSkippedLines(read.skippedLines);
       setSaved(updated);
     } catch (error) {
@@ -89,6 +96,7 @@ export function OcrPanel({ doc, session, url, imageAlt, renderFields }: {
     try {
       const updated = await manager.commit(session, (pid) => documents.clearOcr(pid, doc.id));
       setSelected(null);
+      onFocusBox?.(null);
       setSkippedLines(0);
       setSaved(updated);
     } catch {
@@ -100,7 +108,7 @@ export function OcrPanel({ doc, session, url, imageAlt, renderFields }: {
 
   const photoAndText = (
     <section className="form" aria-label={t("ocr.title")} style={{ minWidth: 0, gridTemplateColumns: "minmax(0, 1fr)" }}>
-      {isPhoto && url && (
+      {!hideImage && isPhoto && url && (
         <div ref={photo} style={{ position: "relative", justifySelf: "center", width: "fit-content", maxWidth: "100%" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={styles.image} src={url} alt={imageAlt} />
@@ -163,10 +171,12 @@ export function OcrPanel({ doc, session, url, imageAlt, renderFields }: {
                     <button
                       type="button"
                       className="button button-glass"
-                      aria-pressed={selected === line.id}
+                      aria-pressed={activeBox ? sameBox(activeBox, line.box) : selected === line.id}
                       onClick={() => {
-                        setSelected(selected === line.id ? null : line.id);
-                        if (selected !== line.id) photo.current?.scrollIntoView({ block: "nearest" });
+                        const isSame = activeBox ? sameBox(activeBox, line.box) : selected === line.id;
+                        setSelected(isSame ? null : line.id);
+                        onFocusBox?.(isSame ? null : line.box, isSame ? undefined : line.text);
+                        if (!hideImage && !isSame) photo.current?.scrollIntoView({ block: "nearest" });
                       }}
                       style={{ maxWidth: "100%", textAlign: "start", justifyContent: "start", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
                     >

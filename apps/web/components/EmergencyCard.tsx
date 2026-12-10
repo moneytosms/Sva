@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -11,16 +12,23 @@ import { useT } from "@/lib/i18n/context";
 import { createT } from "@/lib/i18n/t";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
 import { CardEditor } from "./emergency/CardEditor";
-import { CardScreen } from "./emergency/CardScreen";
 import { CardView } from "./emergency/CardView";
+import styles from "./emergency/EmergencyOverhaul.module.css";
 import { useProfiles, useSession } from "./ProfileProvider";
 
-export function EmergencyCardShortcut() {
+const DynamicCardScreen = dynamic(
+  () => import("./emergency/CardScreen").then((mod) => mod.CardScreen),
+  { ssr: false },
+);
+
+export type EmergencyShortcutVariant = "header" | "inline";
+
+export function EmergencyCardShortcut({ variant = "inline" }: { variant?: EmergencyShortcutVariant } = {}) {
   const session = useSession();
-  return <EmergencyCardDialogTrigger key={session.id} />;
+  return <EmergencyCardDialogTrigger key={session.id} variant={variant} />;
 }
 
-function EmergencyCardDialogTrigger() {
+function EmergencyCardDialogTrigger({ variant }: { variant: EmergencyShortcutVariant }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -58,7 +66,11 @@ function EmergencyCardDialogTrigger() {
     <>
       <button
         type="button"
-        className="button emergency-shortcut no-print"
+        className={
+          variant === "header"
+            ? `button button-glass no-print ${styles.headerShortcut}`
+            : "button emergency-shortcut no-print"
+        }
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
@@ -80,7 +92,7 @@ function EmergencyCardDialogTrigger() {
               aria-modal="true"
               aria-label={t("visit.emergency.heading")}
             >
-              <CardScreen onClose={close} />
+              <DynamicCardScreen onClose={close} />
             </div>
           </div>,
           document.body,

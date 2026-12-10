@@ -6,6 +6,7 @@ const STATIC_FILE = /^\/_next\/static\/[A-Za-z0-9._/-]+\.(?:css|js|woff2?)$|^\/f
 const FONTS = ["/fonts/NotoSansMalayalam-v2.104.woff2", "/fonts/NotoSansDevanagari-v2.007.woff2"];
 const PUBLIC_REQUEST = { credentials: "omit", cache: "reload", redirect: "error" };
 let refreshing;
+let activeShell;
 
 function publicAsset(url) {
   return url.origin === self.location.origin && url.search === "" && STATIC_FILE.test(url.pathname);
@@ -49,6 +50,7 @@ async function storeShell() {
       throw error;
     }
   }
+  activeShell = { name, cache };
   return name;
 }
 
@@ -58,10 +60,14 @@ function refreshShell() {
 }
 
 async function latestShell() {
+  if (activeShell) return activeShell;
   const names = (await caches.keys()).filter((name) => name.startsWith(CACHE_FAMILY)).reverse();
   for (const name of names) {
     const cache = await caches.open(name);
-    if (await cache.match(HOME)) return { name, cache };
+    if (await cache.match(HOME)) {
+      activeShell = { name, cache };
+      return activeShell;
+    }
   }
   return undefined;
 }
@@ -77,6 +83,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
+    activeShell = undefined;
     const current = await latestShell();
     if (current) await prune(CACHE_PREFIX, current.name);
     await self.clients.claim();

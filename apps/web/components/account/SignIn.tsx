@@ -95,6 +95,7 @@ export function SignIn() {
             <input
               ref={emailRef}
               id={`${id}-email`}
+              className="input"
               type="email"
               name="email"
               autoComplete="email"
@@ -119,6 +120,7 @@ export function SignIn() {
             <input
               ref={codeRef}
               id={`${id}-code`}
+              className="input"
               type="text"
               name="otp"
               inputMode="numeric"

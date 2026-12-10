@@ -1,8 +1,10 @@
 "use client";
 
+import { Volume2 } from "lucide-react";
 import type { CardRow } from "@/lib/emergency/card";
 import { useT } from "@/lib/i18n/context";
 import type { LocaleCode } from "@/lib/i18n/types";
+import styles from "./EmergencyOverhaul.module.css";
 
 export type PrintSize = "a6" | "wallet" | null;
 
@@ -34,25 +36,26 @@ export function CardView({
         </h3>
       </div>
       {rows.length > 0 ? (
-        <dl className="emergency-details">
+        <dl className={`emergency-details ${styles.details}`}>
           {rows.map(({ field, label, value }, index) => (
-            <div key={`${field}:${index}`}>
-              <dt className="row-meta" lang={cardLocale}>
+            <div key={`${field}:${index}`} className={styles.detailRow}>
+              <dt className={`row-meta ${styles.detailTerm}`} lang={cardLocale}>
                 {label}
               </dt>
-              <dd className="emergency-row-value" lang={cardLocale}>
+              <dd className={`emergency-row-value ${styles.detailValue}`} lang={cardLocale}>
                 {value}
               </dd>
               {onReadRow && (
-                <dd className="emergency-play no-print">
+                <dd className={`emergency-play no-print ${styles.detailPlay}`}>
                   <button
                     type="button"
-                    className="link-button"
+                    className={styles.readIconBtn}
                     disabled={readBusy}
                     aria-label={t("visit.emergency.readAloudAria", { label })}
+                    title={t("visit.emergency.readAloud")}
                     onClick={() => onReadRow(label, value)}
                   >
-                    {t("visit.emergency.readAloud")}
+                    <Volume2 size={15} strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </dd>
               )}

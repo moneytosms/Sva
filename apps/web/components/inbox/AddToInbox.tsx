@@ -1,7 +1,7 @@
 "use client";
 
 import { Mic, Square } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type DragEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cleanText } from "@/lib/consultation/segments";
 import { type InboxInput, MAX_INBOX_CHARS } from "@/lib/db/inbox";
 import type { LocaleCode } from "@/lib/db/profiles";
@@ -12,6 +12,7 @@ import { cloudAvailable, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, CONSULTATION, ConsultationRecorder, type Failure, LIMIT_MS } from "@/lib/voice/recorder";
 import { LANG, LOCALE_NAMES } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
+import styles from "./InboxOverhaul.module.css";
 
 type Mode = "record" | "upload" | "text";
 type Msg = { kind: "ok" | "error"; key: MessageKey };
@@ -64,6 +65,7 @@ export function AddToInbox({ onAdded }: { onAdded: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [, setTick] = useState(0);
   const [cloud, setCloud] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -246,7 +248,27 @@ export function AddToInbox({ onAdded }: { onAdded: () => void }) {
           <p className="hint">{t("inbox.record.unsupported")}</p>
         ))}
       {mode === "upload" && (
-        <div className="form">
+        <div
+          className={`form ${styles.dropZone} ${dragActive ? styles.dropZoneActive : ""}`}
+          onDragOver={(e: DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            if (!dragActive) setDragActive(true);
+          }}
+          onDragEnter={(e: DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            setDragActive(true);
+          }}
+          onDragLeave={(e: DragEvent<HTMLDivElement>) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragActive(false);
+          }}
+          onDrop={(e: DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            setDragActive(false);
+            const dropped = e.dataTransfer.files?.[0] ?? null;
+            if (dropped) pick(dropped);
+          }}
+        >
+          <p className="hint">{t("inbox.upload.dropHint")}</p>
           <label htmlFor="inbox-file" className="field-label">
             {t("inbox.upload.choose")}
           </label>

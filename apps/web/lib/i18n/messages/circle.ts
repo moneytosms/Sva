@@ -70,6 +70,7 @@ const en = {
   "circle.join.signInFirst": "Sign in to join. Keep this page open; the code is not saved.",
   "circle.join.success": "You joined {name}'s circle. You can see: {scopes}.",
   "circle.join.toToday": "Back to today",
+  "circle.joinLink": "Have an invite code? Join a family circle",
 } as const;
 
 type K = keyof typeof en;
@@ -146,6 +147,7 @@ export const circle: FeatureCatalog<K> = {
     "circle.join.signInFirst": { text: "ചേരാൻ സൈൻ ഇൻ ചെയ്യുക. ഈ പേജ് തുറന്നുവയ്ക്കുക; കോഡ് സേവ് ചെയ്യപ്പെടില്ല.", reviewed: false },
     "circle.join.success": { text: "{name} ന്റെ വലയത്തിൽ ചേർന്നു. നിങ്ങൾക്ക് കാണാനാകുന്നവ: {scopes}.", reviewed: false },
     "circle.join.toToday": { text: "ഇന്നത്തേക്ക് മടങ്ങുക", reviewed: false },
+    "circle.joinLink": { text: "ക്ഷണ കോഡ് ഉണ്ടോ? ഒരു കുടുംബ വലയത്തിൽ ചേരുക", reviewed: false },
   },
   hi: {
     "circle.title": { text: "परिवार का घेरा", reviewed: false },
@@ -217,5 +219,6 @@ export const circle: FeatureCatalog<K> = {
     "circle.join.signInFirst": { text: "जुड़ने के लिए साइन इन करें। यह पेज खुला रखें; कोड सेव नहीं होता।", reviewed: false },
     "circle.join.success": { text: "आप {name} के घेरे से जुड़ गए। आप देख सकते हैं: {scopes}।", reviewed: false },
     "circle.join.toToday": { text: "आज पर वापस जाएँ", reviewed: false },
+    "circle.joinLink": { text: "आमंत्रण कोड है? परिवार के घेरे से जुड़ें", reviewed: false },
   },
 };

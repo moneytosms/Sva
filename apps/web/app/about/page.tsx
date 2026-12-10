@@ -1,5 +1,6 @@
 import { BookOpenCheck, Bell, CodeXml, HardDrive, Languages, Mic, ShieldCheck, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/shell/AppShell";
 
 export const metadata: Metadata = { title: "About · Sva" };
@@ -20,8 +21,6 @@ const LIMITS = [
 
 const NEXT = [
   "Hands-free talk with Ayu, with natural Malayalam, Hindi and English voices",
-  "Sending a voice note or audio file for review",
-  "Inviting family caregivers with a care link",
   "Medicine reminders when the app is closed, on Android",
 ];
 
@@ -87,6 +86,12 @@ export default function AboutPage() {
         <CodeXml size={14} strokeWidth={1.75} aria-hidden="true" />
         Source code: github.com/moneytosms/Sva
       </p>
+
+      <div className="actions">
+        <Link href="/" className="button button-glass">
+          Back to Sva
+        </Link>
+      </div>
     </>
   );
 }

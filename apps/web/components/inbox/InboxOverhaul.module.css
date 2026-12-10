@@ -1,0 +1,54 @@
+.inboxSplit {
+  min-width: 0;
+}
+
+.listPane {
+  min-width: 0;
+}
+
+.composerPane {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .inboxSplit {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+
+  .composerPane {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.inboxRow {
+  row-gap: 10px;
+}
+
+.inboxRow > :global(blockquote.evidence),
+.inboxRow > .routePanel,
+.inboxRow > :global(.actions),
+.inboxRow > :global(.form),
+.inboxRow > :global(.urgent),
+.inboxRow > :global(.hint) {
+  grid-column: 1 / -1;
+}
+
+.routePanel {
+  min-width: 0;
+}
+
+.dropZone {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(46, 74, 103, 0.28);
+  background: rgba(255, 255, 255, 0.45);
+  transition: border-color 0.16s var(--sva-ease), background-color 0.16s var(--sva-ease);
+}
+
+.dropZoneActive {
+  border-color: var(--sva-primary);
+  background: var(--sva-primary-soft);
+}

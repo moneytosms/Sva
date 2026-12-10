@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -30,6 +31,14 @@ function clock(hhmm: string, locale: LocaleCode): string {
 function calendarDay(day: string, locale: LocaleCode): string {
   return formatDate(new Date(`${day}T12:00:00Z`), locale, "UTC", { dateStyle: "medium" });
 }
+
+const DOSE_STATE_CLASS = {
+  taken: "state state-ready",
+  skipped: "state",
+  not_reported: "state state-off",
+  due: "state state-pending",
+  upcoming: "state",
+} as const;
 
 const DOSE_KEY = {
   taken: "today.dose.stateTaken",
@@ -81,84 +90,118 @@ export function PersonSummary() {
   const showAdherence = person.scopes.includes("view_adherence");
   const showSummaryScope = person.scopes.includes("view_summary");
 
+  const overviewCard = (
+    <section className="card glass" aria-labelledby="person-name">
+      <h2 id="person-name" className="section-heading">
+        {person.displayName}
+      </h2>
+      <p className="hint">{model.ageText}</p>
+      {model.staleText !== null && (
+        <p role="status">
+          <span className="state state-pending">{model.staleText}</span>
+        </p>
+      )}
+      {model.dotText !== null && (
+        <p>
+          <span className={model.dot === "sos" ? "state state-off" : "state state-pending"}>{model.dotText}</span>
+        </p>
+      )}
+      {summary !== null && <p className="hint">{t("circleView.fromPhone", { name: person.displayName })}</p>}
+    </section>
+  );
+
+  const dosesCard = summary !== null && showAdherence ? (
+    <section className="card glass" aria-labelledby="person-doses">
+      <h2 id="person-doses" className="section-heading">
+        {t("circleView.doses")}
+      </h2>
+      {summary.doses.length === 0 ? (
+        <p className="hint">{t("circleView.noDoses")}</p>
+      ) : (
+        <ul className="rows">
+          {summary.doses.map((dose) => (
+            <li key={dose.occurrenceId} className="row">
+              <span className="row-title">{dose.medicineLabel}</span>
+              <span className={DOSE_STATE_CLASS[dose.status]}>{t(DOSE_KEY[dose.status])}</span>
+              <span className="row-meta">{clock(dose.slotTime, locale)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ) : null;
+
+  const followUpCard = summary !== null && showSummaryScope && summary.nextFollowUp !== null ? (
+    <section className="card glass" aria-labelledby="person-followup">
+      <h2 id="person-followup" className="section-heading">
+        {t("circleView.nextFollowUp")}
+      </h2>
+      <p>
+        {summary.nextFollowUp.time === null
+          ? calendarDay(summary.nextFollowUp.date, locale)
+          : t("circleView.followUp", {
+              date: calendarDay(summary.nextFollowUp.date, locale),
+              time: clock(summary.nextFollowUp.time, locale),
+            })}
+      </p>
+      {summary.nextFollowUp.facility !== null && <p className="hint">{summary.nextFollowUp.facility}</p>}
+    </section>
+  ) : null;
+
+  const readingsCard = summary !== null && showSummaryScope && summary.readings !== null && summary.readings.length > 0 ? (
+    <section className="card glass" aria-labelledby="person-readings">
+      <h2 id="person-readings" className="section-heading">
+        {t("circleView.readings")}
+      </h2>
+      <ul className="rows">
+        {summary.readings.map((reading, index) => (
+          <li key={`${reading.metric}-${reading.recordedAt}-${index}`} className="row">
+            <span className="row-title">{reading.metric}</span>
+            <span className="state">
+              {reading.value}
+              {reading.unit !== null ? ` ${reading.unit}` : ""}
+            </span>
+            <span className="row-meta">{formatDateTime(reading.recordedAt, locale, summary.timezone)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null;
+
   return (
     <>
-      <section className="card glass" aria-labelledby="person-name">
-        <h2 id="person-name" className="section-heading">
-          {person.displayName}
-        </h2>
-        <p>{model.ageText}</p>
-        {model.staleText !== null && (
-          <p role="status" style={{ color: "var(--sva-warning)" }}>
-            {model.staleText}
-          </p>
-        )}
-        {model.dotText !== null && (
-          <p style={{ color: model.dot === "sos" ? "var(--sva-danger)" : "var(--sva-warning)" }}>{model.dotText}</p>
-        )}
-      </section>
-
+      <div className="actions back-row">
+        <Link className="button button-ghost" href="/">
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          {t("circleView.goToday")}
+        </Link>
+      </div>
       {summary === null ? (
-        <p className="hint">{t("circleView.noSummary")}</p>
+        <div className="split">
+          {overviewCard}
+          <section className="card glass">
+            <p className="hint">{t("circleView.noSummary")}</p>
+          </section>
+        </div>
+      ) : dosesCard ? (
+        <div className="split">
+          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>{dosesCard}</div>
+          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
+            {overviewCard}
+            {followUpCard}
+            {readingsCard}
+          </div>
+        </div>
       ) : (
-        <>
-          {showAdherence && (
-            <section className="card glass" aria-labelledby="person-doses">
-              <h2 id="person-doses" className="section-heading">
-                {t("circleView.doses")}
-              </h2>
-              {summary.doses.length === 0 ? (
-                <p className="hint">{t("circleView.noDoses")}</p>
-              ) : (
-                <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 6 }}>
-                  {summary.doses.map((dose) => (
-                    <li key={dose.occurrenceId} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                      <span>{dose.medicineLabel}</span>
-                      <span>{clock(dose.slotTime, locale)}</span>
-                      <span>{t(DOSE_KEY[dose.status])}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
-
-          {showSummaryScope && summary.nextFollowUp !== null && (
-            <section className="card glass" aria-labelledby="person-followup">
-              <h2 id="person-followup" className="section-heading">
-                {t("circleView.nextFollowUp")}
-              </h2>
-              <p>
-                {summary.nextFollowUp.time === null
-                  ? calendarDay(summary.nextFollowUp.date, locale)
-                  : t("circleView.followUp", {
-                      date: calendarDay(summary.nextFollowUp.date, locale),
-                      time: clock(summary.nextFollowUp.time, locale),
-                    })}
-              </p>
-              {summary.nextFollowUp.facility !== null && <p>{summary.nextFollowUp.facility}</p>}
-            </section>
-          )}
-
-          {showSummaryScope && summary.readings !== null && summary.readings.length > 0 && (
-            <section className="card glass" aria-labelledby="person-readings">
-              <h2 id="person-readings" className="section-heading">
-                {t("circleView.readings")}
-              </h2>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 6 }}>
-                {summary.readings.map((reading, index) => (
-                  <li key={`${reading.metric}-${reading.recordedAt}-${index}`}>
-                    {reading.metric}: {reading.value}
-                    {reading.unit !== null ? ` ${reading.unit}` : ""},{" "}
-                    {formatDateTime(reading.recordedAt, locale, summary.timezone)}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <p className="hint">{t("circleView.fromPhone", { name: person.displayName })}</p>
-        </>
+        <div className="split">
+          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
+            {overviewCard}
+          </div>
+          <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
+            {followUpCard}
+            {readingsCard}
+          </div>
+        </div>
       )}
     </>
   );
