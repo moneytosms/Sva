@@ -17,6 +17,9 @@ const en = {
   "shell.ayu.sheetAria": "Talk to Ayu",
   "shell.badge.earlyAccessFull": "Early access · sample data",
   "shell.badge.earlyAccessShort": "Early access",
+  "shell.share.whatsapp": "Share on WhatsApp",
+  "shell.share.whatsappAria": "{label}: {what}",
+  "shell.share.selfSend": "You send this yourself. Sva does not send it.",
 } as const;
 
 type K = keyof typeof en;
@@ -40,6 +43,9 @@ export const shell: FeatureCatalog<K> = {
     "shell.ayu.sheetAria": { text: "Ayu-വിനോട് സംസാരിക്കുക", reviewed: false },
     "shell.badge.earlyAccessFull": { text: "ആദ്യകാല ആക്സസ് · സാമ്പിൾ ഡാറ്റ", reviewed: false },
     "shell.badge.earlyAccessShort": { text: "ആദ്യകാല ആക്സസ്", reviewed: false },
+    "shell.share.whatsapp": { text: "WhatsApp-ൽ പങ്കിടുക", reviewed: false },
+    "shell.share.whatsappAria": { text: "{label}: {what}", reviewed: false },
+    "shell.share.selfSend": { text: "ഇത് നിങ്ങൾ തന്നെ അയയ്ക്കണം. Sva ഇത് അയയ്ക്കില്ല.", reviewed: false },
   },
   hi: {
     "shell.nav.today": { text: "आज", reviewed: false },
@@ -58,5 +64,8 @@ export const shell: FeatureCatalog<K> = {
     "shell.ayu.sheetAria": { text: "Ayu से बात करें", reviewed: false },
     "shell.badge.earlyAccessFull": { text: "शुरुआती पहुँच · नमूना डेटा", reviewed: false },
     "shell.badge.earlyAccessShort": { text: "शुरुआती पहुँच", reviewed: false },
+    "shell.share.whatsapp": { text: "WhatsApp पर साझा करें", reviewed: false },
+    "shell.share.whatsappAria": { text: "{label}: {what}", reviewed: false },
+    "shell.share.selfSend": { text: "इसे आप खुद भेजते हैं। Sva इसे नहीं भेजता।", reviewed: false },
   },
 };

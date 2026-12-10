@@ -92,3 +92,7 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: e2e must use `https://localhost`, not `127.0.0.1`.** Caddy serves host `localhost` only. OTP sends are limited to 5 per 15 minutes per IP, so one stack allows about two caregiver-spec runs; reset with `docker compose down -v`. An erased subject id cannot be registered again (403), so the spec leaves Meera's circle in place (#163).
 - **2026-12-10: `npm run lint` scans `playwright-report/` after a local e2e run** because `eslint.config.mjs` does not ignore it; delete the report or add the ignore in the ticket that owns the config (#163).
 - **2026-12-10: `LocalNotifications.schedule()` opens the Android "Alarms and reminders" settings on every call unless the notification is inexact.** Check the exact-alarm setting first and schedule inexact with a warning when it is denied (#185).
+
+## WhatsApp demo
+- **2026-12-10: The log redactor hides keys, not values.** `createLogger` redacts keys such as `token` or `phone`, but a token or number inside a string value is logged as is. The WhatsApp adapter logs only status, provider code and a reason enum; never pass provider error text or `error.message` to the logger.
+- **2026-12-10: `wa.me` needs digits only.** `+`, spaces and leading zeros break the link; `waLink` strips them and drops numbers outside 10 to 15 digits rather than sending a half-valid link.
