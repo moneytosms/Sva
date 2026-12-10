@@ -33,19 +33,13 @@
   background: rgba(255, 255, 255, 0.88);
 }
 
-.localeLabel {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--sva-muted);
-  white-space: nowrap;
-}
 
 .localeSelect.localeSelect {
   width: auto;
   min-width: 0;
   min-height: 32px;
-  padding: 2px 22px 2px 4px;
+  /* Room for the global select chevron so Indic labels are not cut under it. */
+  padding: 2px 34px 2px 6px;
   border: 0;
   border-radius: 999px;
   background-color: transparent;
@@ -55,24 +49,7 @@
   box-shadow: none;
 }
 
-.urgentBar.urgentBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(176, 58, 62, 0.22);
-  background: rgba(253, 240, 241, 0.72);
-}
 
-.urgentNote {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--sva-ink);
-}
 
 .urgentActions {
   display: flex;
@@ -185,6 +162,13 @@
   gap: 8px;
 }
 
+/* Wrap whole buttons onto a new row instead of breaking labels across two lines. */
+.dockPrimaryRow > :global(.button),
+.shareSummary.shareSummary {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
 .shareMenu {
   flex: 1 1 165px;
   min-width: 0;
@@ -278,166 +262,116 @@
   margin-bottom: 6px;
 }
 
-@media screen {
-  .medicalIdCard.medicalIdCard {
-    border: 1px solid var(--sva-rule);
-    border-radius: 16px;
-    background: #ffffff;
-    box-shadow: 0 2px 14px -6px rgba(23, 43, 64, 0.1);
-    overflow: hidden;
+/* Editor: form left, sticky live preview right. Container query so it also works inside the 820px dialog. */
+.editorWrap {
+  container-type: inline-size;
+}
+
+.editorShell {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@container (min-width: 700px) {
+  .editorShell {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   }
 
-  .medicalIdHeader.medicalIdHeader {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 12px;
-    padding: 14px 16px 12px;
-    border-top: 4px solid var(--sva-danger);
-    border-bottom: 1px solid var(--sva-hairline);
-    background: linear-gradient(180deg, rgba(176, 58, 62, 0.06), rgba(255, 255, 255, 0));
-    color: var(--sva-ink);
+  .previewPane {
+    position: sticky;
+    top: 12px;
   }
 
-  .medicalIdIdentity {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 10px;
+  .previewToggle.previewToggle {
+    display: none;
   }
 
-  .medicalIdBadge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: var(--sva-danger);
-  }
-
-  .medicalIdProfileName {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    color: var(--sva-ink);
-  }
-
-  .medicalIdTitle.medicalIdTitle {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--sva-muted);
-  }
-
-  .medicalIdEmpty {
-    margin: 0;
-    padding: 16px;
-  }
-
-  .details.details {
+  .previewBody.previewBody {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    margin: 0;
-    padding: 6px 16px 10px;
   }
-
-  .details > .detailRow {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "term play"
-      "value play";
-    align-items: center;
-    gap: 2px 12px;
-    padding: 11px 0;
-    border: 0;
-    border-radius: 0;
-    border-bottom: 1px solid var(--sva-hairline);
-    overflow-wrap: anywhere;
-  }
-
-  .details > .detailRow:last-child {
-    border-bottom: 0;
-  }
-
-  .detailTerm {
-    grid-area: term;
-    margin: 0;
-  }
-
-  .details > .detailRow > .detailValue {
-    grid-area: value;
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  .details > .detailRow > .detailPlay {
-    grid-area: play;
-    margin: 0;
-    justify-self: end;
-  }
-
-  @media (min-width: 520px) {
-    .details > .detailRow {
-      grid-template-columns: minmax(110px, 34%) minmax(0, 1fr) auto;
-      grid-template-areas: "term value play";
-      gap: 6px 12px;
-      padding: 10px 0;
-    }
-  }
-}
-
-.readIconBtn {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--sva-rule);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--sva-primary);
-  cursor: pointer;
-  transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
-}
-
-.readIconBtn:hover:not(:disabled) {
-  background: var(--sva-primary-soft);
-  border-color: var(--sva-primary);
-}
-
-.readIconBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .editorForm {
   display: grid;
   gap: 14px;
+  min-width: 0;
 }
 
-.editorGrid {
+.stepNav {
   display: grid;
-  gap: 14px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 6px;
 }
 
-@media (min-width: 768px) {
-  .editorGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.stepTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--sva-rule);
+  border-radius: 12px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--sva-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stepTab[aria-current="step"] {
+  border-color: var(--sva-primary);
+  background: var(--sva-primary-soft);
+  color: var(--sva-ink);
+}
+
+.stepTab:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.stepNum {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--sva-primary);
+  color: var(--sva-on-primary);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 420px) {
+  .stepTab {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.75rem;
   }
 }
 
-.fullSpan {
-  grid-column: 1 / -1;
+.section {
+  display: grid;
+  gap: 14px;
 }
 
-.topSwitchCard {
+.section[hidden] {
+  display: none;
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.nameSwitch {
   padding: 6px 12px;
   border: 1px solid var(--sva-rule);
   border-radius: var(--sva-radius);
@@ -480,11 +414,7 @@
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.micBtn:hover:not(:disabled) {
-  background: var(--sva-primary-soft);
-  border-color: var(--sva-primary);
-}
-
+.micBtn:hover:not(:disabled),
 .micBtn[aria-pressed="true"] {
   background: var(--sva-primary-soft);
   border-color: var(--sva-primary);
@@ -506,22 +436,65 @@
 
 .contactFields {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
 }
 
-@media (min-width: 768px) {
-  .contactFields {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.previewPane {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.previewToggle {
+  justify-self: start;
+}
+
+.previewBody {
+  display: none;
+  gap: 6px;
+}
+
+.previewBody[data-open="true"] {
+  display: grid;
 }
 
 .stickyFooter {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  padding: 12px 0;
-  background: rgba(255, 255, 255, 0.94);
+  align-items: center;
+  margin: 0 -4px;
+  padding: 10px 4px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--sva-hairline);
+}
+
+.footerSpacer {
+  flex: 1 1 0;
+}
+
+.toolbar.toolbar {
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+}
+
+.toolbar .localePill {
+  gap: 4px;
+  color: var(--sva-muted);
+  cursor: pointer;
+}
+
+.editBtn.editBtn {
+  gap: 6px;
+  min-height: 38px;
 }

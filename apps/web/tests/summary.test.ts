@@ -4,7 +4,7 @@ import { buildExport } from "../lib/db/export";
 import { openDb } from "../lib/db/idb";
 import type { FollowUp, MeasurementTask, MedicationPlan } from "../lib/db/plans";
 import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
-import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, SUMMARY_NOTICE, summaryFileName, summaryRows, summaryText } from "../lib/plan/summary";
+import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, summaryFileName, summaryRows, summaryText } from "../lib/plan/summary";
 
 const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
@@ -306,15 +306,13 @@ describe("pre-visit summary", () => {
     const text = summaryText(s);
     expect(summaryText(await summarize(db, MEERA))).toBe(text);
     const lines = text.split("\n");
-    expect(lines.slice(0, 6)).toEqual([
+    expect(lines.slice(0, 5)).toEqual([
       "Sva pre-visit summary",
-      SUMMARY_NOTICE,
       "",
       "Profile: Meera",
       "Period: 1 Nov 2026 to 30 Nov 2026 (Asia/Kolkata)",
       "Generated 30 Nov 2026 14:30 (Asia/Kolkata)",
     ]);
-    expect(SUMMARY_NOTICE).toBe("Demo prototype. Fictional records only.");
     expect(lines).toContain("VERIFIED INSTRUCTIONS");
     expect(lines).toContain("REPORTED BY THE PATIENT");
     expect(lines).toContain("STILL TO REVIEW");

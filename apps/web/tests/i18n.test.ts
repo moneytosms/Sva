@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createT, formatDate, formatDateTime, formatNumber, formatTime, translate } from "@/lib/i18n/t";
-import { MESSAGES } from "@/lib/i18n/messages";
+import { MESSAGES } from "@/lib/i18n/all";
 import { shell } from "@/lib/i18n/messages/shell";
 import type { FeatureCatalog } from "@/lib/i18n/types";
 
@@ -66,5 +66,18 @@ describe("shell catalog", () => {
     for (const v of [...Object.values(shell.ml), ...Object.values(shell.hi)]) expect(v.reviewed).toBe(false);
     for (const k of keys) expect(k.startsWith("shell.")).toBe(true);
     expect(Object.keys(MESSAGES.en)).toEqual(expect.arrayContaining(keys));
+  });
+});
+
+describe("lazy locale bundles", () => {
+  it("ml and hi aggregates cover every catalog key", async () => {
+    const [{ ML }, { HI }, { MESSAGES_EN }] = await Promise.all([
+      import("@/lib/i18n/locales/ml"),
+      import("@/lib/i18n/locales/hi"),
+      import("@/lib/i18n/messages"),
+    ]);
+    expect(Object.keys(ML).sort()).toEqual(Object.keys(MESSAGES.ml).sort());
+    expect(Object.keys(HI).sort()).toEqual(Object.keys(MESSAGES.hi).sort());
+    expect(Object.keys(MESSAGES_EN).sort()).toEqual(Object.keys(MESSAGES.en).sort());
   });
 });

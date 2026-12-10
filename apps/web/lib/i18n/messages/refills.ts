@@ -1,65 +1,7 @@
 import type { FeatureCatalog } from "../types";
+import { en, type K } from "./en/refills";
+import { hi } from "./hi/refills";
+import { ml } from "./ml/refills";
 
-const en = {
-  "refills.heading": "Tablets on hand",
-  "refills.intro": "Optional. Add how many you have and Sva tells you when about 5 days are left. This stays on this device.",
-  "refills.empty": "No medicines to show yet.",
-  "refills.loadFailed": "Couldn't load this. Please try again later.",
-  "refills.notSet": "Not set",
-  "refills.onHand": "{count} left",
-  "refills.set": "Set",
-  "refills.update": "Update",
-  "refills.clear": "Clear",
-  "refills.save": "Save",
-  "refills.cancel": "Cancel",
-  "refills.inputLabel": "How many {name} do you have now?",
-  "refills.invalid": "Enter 0 or a larger number.",
-  "refills.saveFailed": "Couldn't save this. Nothing else was changed.",
-  "refills.nudgeTitle": "Running low",
-  "refills.daysLeft": { one: "About {count} day left at the current schedule.", other: "About {count} days left at the current schedule." },
-  "refills.askRefill": "Remember to ask your pharmacy or doctor for a refill.",
-} as const;
-
-type K = keyof typeof en;
-
-export const refills: FeatureCatalog<K> = {
-  en,
-  ml: {
-    "refills.heading": { text: "കൈവശമുള്ള ഗുളികകൾ", reviewed: false },
-    "refills.intro": { text: "ഓപ്ഷണൽ. എത്രയുണ്ടെന്ന് ചേർത്താൽ ഏകദേശം 5 ദിവസത്തേക്ക് മാത്രം ബാക്കിയുള്ളപ്പോൾ Sva അറിയിക്കും. ഇത് ഈ ഉപകരണത്തിൽ തന്നെ നിൽക്കും.", reviewed: false },
-    "refills.empty": { text: "ഇതുവരെ മരുന്നുകളൊന്നുമില്ല.", reviewed: false },
-    "refills.loadFailed": { text: "ഇത് തുറക്കാനായില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.", reviewed: false },
-    "refills.notSet": { text: "നൽകിയിട്ടില്ല", reviewed: false },
-    "refills.onHand": { text: "{count} ബാക്കി", reviewed: false },
-    "refills.set": { text: "നൽകുക", reviewed: false },
-    "refills.update": { text: "പുതുക്കുക", reviewed: false },
-    "refills.clear": { text: "നീക്കുക", reviewed: false },
-    "refills.save": { text: "സേവ് ചെയ്യുക", reviewed: false },
-    "refills.cancel": { text: "റദ്ദാക്കുക", reviewed: false },
-    "refills.inputLabel": { text: "{name} ഇപ്പോൾ എത്ര കൈവശമുണ്ട്?", reviewed: false },
-    "refills.invalid": { text: "0 അല്ലെങ്കിൽ അതിൽ വലിയ സംഖ്യ നൽകുക.", reviewed: false },
-    "refills.saveFailed": { text: "ഇത് സേവ് ചെയ്യാനായില്ല. മറ്റൊന്നും മാറിയിട്ടില്ല.", reviewed: false },
-    "refills.nudgeTitle": { text: "കുറഞ്ഞു വരുന്നു", reviewed: false },
-    "refills.daysLeft": { one: "നിലവിലെ ക്രമത്തിൽ ഏകദേശം {count} ദിവസം ബാക്കി.", other: "നിലവിലെ ക്രമത്തിൽ ഏകദേശം {count} ദിവസം ബാക്കി.", reviewed: false },
-    "refills.askRefill": { text: "ഫാർമസിയോടോ ഡോക്ടറോടോ റീഫില്ലിനെക്കുറിച്ച് ചോദിക്കാൻ ഓർക്കുക.", reviewed: false },
-  },
-  hi: {
-    "refills.heading": { text: "हाथ में गोलियां", reviewed: false },
-    "refills.intro": { text: "वैकल्पिक। कितनी हैं यह जोड़ें, और लगभग 5 दिन बचने पर Sva बताएगा। यह इसी डिवाइस पर रहता है।", reviewed: false },
-    "refills.empty": { text: "अभी दिखाने के लिए कोई दवा नहीं है।", reviewed: false },
-    "refills.loadFailed": { text: "यह नहीं खुल सका। कृपया बाद में फिर कोशिश करें।", reviewed: false },
-    "refills.notSet": { text: "नहीं भरा", reviewed: false },
-    "refills.onHand": { text: "{count} बची हैं", reviewed: false },
-    "refills.set": { text: "भरें", reviewed: false },
-    "refills.update": { text: "अपडेट करें", reviewed: false },
-    "refills.clear": { text: "हटाएं", reviewed: false },
-    "refills.save": { text: "सहेजें", reviewed: false },
-    "refills.cancel": { text: "रद्द करें", reviewed: false },
-    "refills.inputLabel": { text: "आपके पास अभी कितनी {name} हैं?", reviewed: false },
-    "refills.invalid": { text: "0 या उससे बड़ी संख्या लिखें।", reviewed: false },
-    "refills.saveFailed": { text: "यह सहेजा नहीं जा सका। और कुछ नहीं बदला।", reviewed: false },
-    "refills.nudgeTitle": { text: "कम हो रही हैं", reviewed: false },
-    "refills.daysLeft": { one: "मौजूदा समय-सारणी पर लगभग {count} दिन बचे हैं।", other: "मौजूदा समय-सारणी पर लगभग {count} दिन बचे हैं।", reviewed: false },
-    "refills.askRefill": { text: "फार्मेसी या डॉक्टर से रिफिल के बारे में पूछना याद रखें।", reviewed: false },
-  },
-};
+// Strings live in en/, ml/ and hi/ so the app bundles English only and loads ml or hi on demand (ADR 0012).
+export const refills: FeatureCatalog<K> = { en, ml, hi };

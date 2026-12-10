@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown, HeartPulse, Phone, Printer, Share2, Volume2, X } from "lucide-react";
+import { ChevronDown, HeartPulse, Languages, Pencil, Phone, Printer, Share2, Volume2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { flushSync } from "react-dom";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { LANGUAGES } from "@/components/settings/LanguageSection";
@@ -11,9 +12,8 @@ import { cardRows, cardText } from "@/lib/emergency/card";
 import { renderCardImage, renderCardPdf } from "@/lib/emergency/image";
 import { emergencyQrMatrix, fitQrText } from "@/lib/emergency/qr";
 import { shareCard } from "@/lib/emergency/share";
-import { useT } from "@/lib/i18n/context";
+import { useT, useTFor } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { createT } from "@/lib/i18n/t";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
 import { CardEditor } from "./CardEditor";
 import { CardView, type PrintSize } from "./CardView";
@@ -55,6 +55,9 @@ export function CardScreen({
           </div>
         )}
         <p className="hint">{t("visit.emergency.chooseProfile")}</p>
+        <Link href="/settings" className="button no-print" onClick={onClose}>
+          {t("visit.emergency.openSettings")}
+        </Link>
       </div>
     );
   }
@@ -92,6 +95,7 @@ function CardScreenContent({
   const [shareBusy, setShareBusy] = useState(false);
   const [shareStatus, setShareStatus] = useState<MessageKey | "">("");
   const [captionOpen, setCaptionOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!plans) return;
@@ -107,7 +111,7 @@ function CardScreenContent({
     return () => {
       live = false;
     };
-  }, [plans, profile.id, session, editing]);
+  }, [plans, profile.id, session, editing, reloadKey]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -124,7 +128,7 @@ function CardScreenContent({
 
   const saved = profile.emergencyCard;
   const cardLocale = localeOverride ?? saved?.cardLocale ?? profile.locale;
-  const cardT = useMemo(() => createT(cardLocale), [cardLocale]);
+  const cardT = useTFor(cardLocale);
   const rows = useMemo(
     () => (saved ? cardRows(saved, { profile, medicines, now: new Date(), t: cardT }) : []),
     [saved, profile, medicines, cardT],
@@ -136,6 +140,28 @@ function CardScreenContent({
   const qrSize = qrMatrix.length + QR_QUIET * 2;
   const cardTitle = cardT("visit.emergency.heading");
   const cardNotice = cardT("visit.emergency.doesNotCall");
+
+  const wantsMedicines = !!saved?.medicationIds.length;
+  const medicineNote =
+    wantsMedicines && medicinesFailed ? (
+      <p role="status" className={`no-print ${styles.statusNote}`}>
+        {t("visit.emergency.medicinesFailed")}{" "}
+        <button
+          type="button"
+          className="button button-small"
+          onClick={() => {
+            setMedicinesFailed(false);
+            setReloadKey((key) => key + 1);
+          }}
+        >
+          {t("visit.emergency.retry")}
+        </button>
+      </p>
+    ) : wantsMedicines && medicines === null ? (
+      <p role="status" className={`no-print ${styles.statusNote}`}>
+        {t("visit.emergency.loadingMedicines")}
+      </p>
+    ) : null;
 
   const startPrint = (size: Exclude<PrintSize, null>) => {
     if (typeof window === "undefined") return;
@@ -178,14 +204,14 @@ function CardScreenContent({
   if (editing) {
     return (
       <div className="emergency-screen">
-        <div className={styles.topHeader}>
-          <h2 className={`section-heading ${styles.topTitle}`}>{t("visit.emergency.heading")}</h2>
-          {onClose && (
+        {onClose && (
+          <div className={styles.topHeader}>
+            <h2 className={`section-heading ${styles.topTitle}`}>{t("visit.emergency.heading")}</h2>
             <button type="button" className="icon-button" aria-label={t("visit.emergency.close")} onClick={onClose}>
               <X size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
         <CardEditor profile={profile} medicines={medicines} onClose={() => setEditing(false)} />
       </div>
     );
@@ -193,44 +219,19 @@ function CardScreenContent({
 
   return (
     <div className="emergency-screen">
-      <div className={`no-print ${styles.topHeader}`}>
-        <h2 className={`section-heading ${styles.topTitle}`}>{t("visit.emergency.heading")}</h2>
-        <div className={styles.topActions}>
-          {rows.length > 0 && (
-            <>
-              <div className={styles.localePill}>
-                <label className={styles.localeLabel} htmlFor="emergency-view-locale">
-                  {t("visit.emergency.cardLanguage")}
-                </label>
-                <select
-                  id="emergency-view-locale"
-                  className={`select ${styles.localeSelect}`}
-                  value={cardLocale}
-                  onChange={(event) => setLocaleOverride(event.target.value as LocaleCode)}
-                >
-                  {LANGUAGES.map((l) => (
-                    <option key={l.code} value={l.code} lang={l.lang}>
-                      {l.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button type="button" className="button button-small" onClick={() => setEditing(true)}>
-                {saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}
-              </button>
-            </>
-          )}
-          {onClose && (
-            <button type="button" className="icon-button" aria-label={t("visit.emergency.close")} onClick={onClose}>
-              <X size={18} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          )}
+      {onClose && (
+        <div className={`no-print ${styles.topHeader}`}>
+          <h2 className={`section-heading ${styles.topTitle}`}>{t("visit.emergency.heading")}</h2>
+          <button type="button" className="icon-button" aria-label={t("visit.emergency.close")} onClick={onClose}>
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
+          </button>
         </div>
-      </div>
+      )}
 
-      <div className={`emergency-urgent-bar no-print ${styles.urgentBar}`}>
-        <p className={styles.urgentNote}>{t("visit.emergency.doesNotCall")}</p>
-        <div className={styles.urgentActions}>
+      {/* One slim row so the card itself is the first thing on screen. */}
+      <div className={`emergency-urgent-bar no-print ${styles.toolbar}`}>
+        <div className={styles.urgentActions} role="group" aria-describedby="emergency-no-call">
+          <span id="emergency-no-call" className="visually-hidden">{t("visit.emergency.doesNotCall")}</span>
           <a href="tel:112" className={`button button-danger ${styles.urgentBtn}`}>
             <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("visit.emergency.call112")}
@@ -240,6 +241,30 @@ function CardScreenContent({
             {t("visit.emergency.call108")}
           </a>
         </div>
+        {rows.length > 0 && (
+          <div className={styles.topActions}>
+            <label className={styles.localePill}>
+              <Languages size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span className="visually-hidden">{t("visit.emergency.cardLanguage")}</span>
+              <select
+                id="emergency-view-locale"
+                className={`select ${styles.localeSelect}`}
+                value={cardLocale}
+                onChange={(event) => setLocaleOverride(event.target.value as LocaleCode)}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code} lang={l.lang}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className={`button button-small ${styles.editBtn}`} onClick={() => setEditing(true)}>
+              <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+              {t("visit.emergency.editShort")}
+            </button>
+          </div>
+        )}
       </div>
 
       {rows.length === 0 ? (
@@ -252,11 +277,7 @@ function CardScreenContent({
           <button type="button" className="button button-primary" onClick={() => setEditing(true)}>
             {saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}
           </button>
-          {medicinesFailed && !!saved?.medicationIds.length && (
-            <p role="status" className={styles.statusNote}>
-              {t("visit.emergency.medicinesFailed")}
-            </p>
-          )}
+          {medicineNote}
         </div>
       ) : (
         <div
@@ -268,17 +289,12 @@ function CardScreenContent({
               cardLocale={cardLocale}
               title={cardTitle}
               subtitle={cardT("visit.emergency.medicalId")}
-              profileName={saved?.showName ? profile.displayName : undefined}
               notice={printSize ? cardNotice : undefined}
               printSize={printSize}
               onReadRow={(label, value) => readAloud.play(`${label}. ${value}`, cardLocale)}
               readBusy={readAloud.busy}
             />
-            {medicinesFailed && !!saved?.medicationIds.length && (
-              <p role="status" className={`no-print ${styles.statusNote}`}>
-                {t("visit.emergency.medicinesFailed")}
-              </p>
-            )}
+            {medicineNote}
             {saved && (
               <p className="row-meta no-print">
                 {t("visit.emergency.reviewed", { date: fmtDateLong(localDateIn(saved.reviewedAt, profile.timezone)) })}

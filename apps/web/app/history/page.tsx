@@ -2,114 +2,97 @@
 
 import {
   ChartLine,
-  ChevronRight,
   FileText,
   FolderOpen,
   HeartPulse,
   Inbox,
+  ListChecks,
   MessagesSquare,
 } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Onboarding } from "@/components/Onboarding";
+import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
-import { TodayMeasurements } from "@/components/TodayMeasurements";
-import { TodayNotes } from "@/components/TodayNotes";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
+import styles from "./records.module.css";
 
-type RecordLink = {
+type Counts = { consultations?: number; documents?: number; readings?: number; inboxReview?: number };
+
+type Tile = {
   href: string;
   icon: typeof MessagesSquare;
   titleKey: MessageKey;
-  metaKey: MessageKey;
+  count?: keyof Counts;
+  emergency?: boolean;
 };
 
-const TIMELINE_LINKS: readonly RecordLink[] = [
-  {
-    href: "/consultation",
-    icon: MessagesSquare,
-    titleKey: "shell.records.consultationsTitle",
-    metaKey: "shell.records.consultationsMeta",
-  },
-  {
-    href: "/summary",
-    icon: FileText,
-    titleKey: "shell.records.summaryTitle",
-    metaKey: "shell.records.summaryMeta",
-  },
+const TILES: readonly Tile[] = [
+  { href: "/consultation", icon: MessagesSquare, titleKey: "shell.records.consultationsTitle", count: "consultations" },
+  { href: "/documents", icon: FolderOpen, titleKey: "shell.records.documentsTitle", count: "documents" },
+  { href: "/readings", icon: ChartLine, titleKey: "shell.records.readingsTitle", count: "readings" },
+  { href: "/inbox", icon: Inbox, titleKey: "shell.records.inboxTitle", count: "inboxReview" },
+  { href: "/summary", icon: FileText, titleKey: "shell.records.summaryTitle" },
+  { href: "/checklists", icon: ListChecks, titleKey: "checklists.title" },
+  { href: "/emergency", icon: HeartPulse, titleKey: "shell.records.emergencyTitle", emergency: true },
 ];
 
-const VAULT_LINKS: readonly RecordLink[] = [
-  {
-    href: "/documents",
-    icon: FolderOpen,
-    titleKey: "shell.records.documentsTitle",
-    metaKey: "shell.records.documentsMeta",
-  },
-  {
-    href: "/readings",
-    icon: ChartLine,
-    titleKey: "shell.records.readingsTitle",
-    metaKey: "shell.records.readingsMeta",
-  },
-  {
-    href: "/inbox",
-    icon: Inbox,
-    titleKey: "shell.records.inboxTitle",
-    metaKey: "shell.records.inboxMeta",
-  },
-  {
-    href: "/emergency",
-    icon: HeartPulse,
-    titleKey: "shell.records.emergencyTitle",
-    metaKey: "shell.records.emergencyMeta",
-  },
-];
+function useCounts(): Counts {
+  const { active, consultations, documents, observations, inbox, session } = useProfiles();
+  const [loaded, setLoaded] = useState<{ profileId: string; counts: Counts } | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-function RecordLinkList({ links }: { links: readonly RecordLink[] }) {
-  const t = useT();
-  return (
-    <ul className="link-cards">
-      {links.map(({ href, icon: Icon, titleKey, metaKey }) => (
-        <li key={href}>
-          <Link href={href} className="link-card glass">
-            <span className="link-card-icon" aria-hidden="true">
-              <Icon size={20} strokeWidth={1.75} />
-            </span>
-            <span className="link-card-text">
-              <span className="row-title">{t(titleKey)}</span>
-              <span className="row-meta">{t(metaKey)}</span>
-            </span>
-            <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="link-card-chevron" />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+  useEffect(() => session.onCommit(() => setRefreshKey((k) => k + 1)), [session]);
+
+  useEffect(() => {
+    if (!active) return;
+    let live = true;
+    const sess = session.current();
+    // A failed area just shows no count; the tile still links through.
+    const count = <T,>(p: Promise<T[]> | undefined, keep?: (x: T) => boolean) =>
+      p ? session.guard(sess, p).then((r) => (keep ? r.filter(keep) : r).length, () => undefined) : Promise.resolve(undefined);
+    Promise.all([
+      count(consultations?.list(active.id)),
+      count(documents?.list(active.id)),
+      count(observations?.list(active.id)),
+      count(inbox?.list(active.id), (i) => i.status === "ready"),
+    ]).then(([c, d, r, i]) => live && setLoaded({ profileId: active.id, counts: { consultations: c, documents: d, readings: r, inboxReview: i } }));
+    return () => {
+      live = false;
+    };
+  }, [active, consultations, documents, observations, inbox, session, refreshKey]);
+
+  return loaded && loaded.profileId === active?.id ? loaded.counts : {};
 }
 
 export default function HistoryPage() {
   const t = useT();
+  const counts = useCounts();
   return (
     <>
       <PageHeader title={t("shell.records.title")} />
       <Onboarding>
-        <section aria-labelledby="records-timeline-heading">
-          <h2 id="records-timeline-heading" className="section-heading">
-            {t("shell.records.timelineTitle")}
-          </h2>
-          <RecordLinkList links={TIMELINE_LINKS} />
-          <section className="card glass" aria-label={t("shell.records.tasksAria")}>
-            <TodayMeasurements />
-            <TodayNotes />
-          </section>
-        </section>
-        <section className="section" aria-labelledby="records-vault-heading">
-          <h2 id="records-vault-heading" className="section-heading">
-            {t("shell.records.vaultTitle")}
-          </h2>
-          <RecordLinkList links={VAULT_LINKS} />
-        </section>
+        <ul className={styles.grid} aria-label={t("shell.records.gridAria")}>
+          {TILES.map(({ href, icon: Icon, titleKey, count, emergency }) => {
+            const n = count ? counts[count] : undefined;
+            return (
+              <li key={href} className={styles.item}>
+                <Link href={href} className={`${styles.tile} glass${emergency ? ` ${styles.emergency}` : ""}`}>
+                  <span className={styles.icon} aria-hidden="true">
+                    <Icon size={22} strokeWidth={1.75} />
+                  </span>
+                  <span className={styles.title}>{t(titleKey)}</span>
+                  {n !== undefined && n > 0 ? (
+                    <span className={styles.count}>
+                      {t(count === "inboxReview" ? "shell.records.countReview" : "shell.records.countSaved", { count: n })}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </Onboarding>
     </>
   );

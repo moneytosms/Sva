@@ -113,7 +113,6 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
               {t(label)}
             </button>
           ))}
-          <p className="hint">{t("documents.dropHint")}</p>
           {step.kind === "preparing" && (
             <p className="hint" role="status">
               {t("documents.preparing")}
@@ -139,7 +138,6 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
             <div className="form">
               <DocumentFields value={fields} today={today} onChange={setFields} idPrefix="add-doc" />
               {!fields.type && <p className="hint">{t("documents.typeRequired")}</p>}
-              <p className="hint">{t("documents.deviceOnly")}</p>
             </div>
           </div>
           <div className="sheet-actions sheet-actions-row">

@@ -5,7 +5,13 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { useLocale, useT } from "@/lib/i18n/context";
 import { formatDate, formatDateTime } from "@/lib/i18n/t";
-import { chartGeometry, groupReadings, type ReadingEntry, type ReadingSeries } from "@/lib/plan/readings";
+import {
+  chartGeometry,
+  groupReadings,
+  MIN_CHART_POINTS,
+  type ReadingEntry,
+  type ReadingSeries,
+} from "@/lib/plan/readings";
 import { StaleSessionError } from "@/lib/session/session";
 import styles from "./TodayReadingsChart.module.css";
 
@@ -92,6 +98,110 @@ function Sparkline({
   );
 }
 
+function PairedSparkline({
+  series,
+  timeZone,
+}: {
+  series: ReadingSeries;
+  timeZone: string;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const pairs = series.points
+    .flatMap((p) => (p.values === null ? [] : [{ ...p, values: p.values }]))
+    .sort((a, b) => a.at - b.at);
+  if (pairs.length < MIN_CHART_POINTS) return null;
+
+  const min = Math.min(...pairs.map((p) => Math.min(p.values[0], p.values[1])));
+  const max = Math.max(...pairs.map((p) => Math.max(p.values[0], p.values[1])));
+  const span = max - min;
+  const lo = span === 0 ? min - 1 : min - span * 0.1;
+  const hi = span === 0 ? max + 1 : max + span * 0.1;
+  const innerW = SPARK_BOX.width - SPARK_BOX.padding * 2;
+  const innerH = SPARK_BOX.height - SPARK_BOX.padding * 2;
+  const t0 = pairs[0].at;
+  const t1 = pairs[pairs.length - 1].at;
+
+  const marks = pairs.map((p) => {
+    const upper = Math.max(p.values[0], p.values[1]);
+    const lower = Math.min(p.values[0], p.values[1]);
+    return {
+      x: SPARK_BOX.padding + (t1 === t0 ? innerW / 2 : ((p.at - t0) / (t1 - t0)) * innerW),
+      yUpper: SPARK_BOX.padding + (1 - (upper - lo) / (hi - lo)) * innerH,
+      yLower: SPARK_BOX.padding + (1 - (lower - lo) / (hi - lo)) * innerH,
+    };
+  });
+
+  const upperPath = marks
+    .map((m, i) => `${i === 0 ? "M" : "L"}${m.x.toFixed(2)} ${m.yUpper.toFixed(2)}`)
+    .join(" ");
+  const lowerPath = marks
+    .map((m, i) => `${i === 0 ? "M" : "L"}${m.x.toFixed(2)} ${m.yLower.toFixed(2)}`)
+    .join(" ");
+
+  const minPoint = pairs.find((p) => Math.min(p.values[0], p.values[1]) === min);
+  const maxPoint = pairs.find((p) => Math.max(p.values[0], p.values[1]) === max);
+  const first = formatDate(new Date(t0), locale, timeZone);
+  const last = formatDate(new Date(t1), locale, timeZone);
+
+  return (
+    <svg
+      className={styles.chart}
+      width={SPARK_BOX.width}
+      height={VIEW_HEIGHT}
+      viewBox={`0 0 ${SPARK_BOX.width} ${VIEW_HEIGHT}`}
+      role="img"
+      aria-label={t("today.readings.chartAria", {
+        metric: series.metric,
+        unit: series.unit,
+        count: pairs.length,
+      })}
+      focusable="false"
+    >
+      {marks.map((m, i) => (
+        <line
+          key={`c-${i}`}
+          className={styles.pairConnector}
+          x1={m.x}
+          y1={m.yUpper}
+          x2={m.x}
+          y2={m.yLower}
+        />
+      ))}
+      <path className={styles.pairLower} d={lowerPath} />
+      <path className={styles.pairUpper} d={upperPath} />
+      {marks.map((m, i) => (
+        <g key={`p-${i}`}>
+          <circle
+            className={styles.dot}
+            cx={m.x}
+            cy={m.yUpper}
+            r={i === marks.length - 1 ? 3 : 2.25}
+          />
+          <circle
+            className={styles.dotLower}
+            cx={m.x}
+            cy={m.yLower}
+            r={i === marks.length - 1 ? 3 : 2.25}
+          />
+        </g>
+      ))}
+      <text className={styles.label} x={SPARK_BOX.padding} y={11}>
+        {maxPoint?.valueRaw ?? max} {series.unit}
+      </text>
+      <text className={styles.label} x={SPARK_BOX.padding} y={89}>
+        {minPoint?.valueRaw ?? min} {series.unit}
+      </text>
+      <text className={styles.label} x={SPARK_BOX.padding} y={107}>
+        {first}
+      </text>
+      <text className={styles.label} x={SPARK_BOX.width - SPARK_BOX.padding} y={107} textAnchor="end">
+        {last}
+      </text>
+    </svg>
+  );
+}
+
 export function TodayReadingsChart() {
   const t = useT();
   const locale = useLocale();
@@ -142,7 +252,11 @@ export function TodayReadingsChart() {
 
   const selected = series.find((s) => s.key === selectedKey) ?? series[0] ?? null;
   const latest = selected ? selected.points[selected.points.length - 1] : null;
-  const hasPair = selected ? selected.points.some((p) => p.values !== null) : false;
+  const pairedPoints = selected
+    ? selected.points.flatMap((p) => (p.values === null ? [] : [{ ...p, values: p.values }]))
+    : [];
+  const showPairedChart = !selected?.chartable && pairedPoints.length >= MIN_CHART_POINTS;
+  const hasPair = pairedPoints.length > 0;
   const recentEntries = selected ? [...selected.points].reverse().slice(0, COMPACT_LIST_LIMIT) : [];
 
   return (
@@ -197,6 +311,8 @@ export function TodayReadingsChart() {
 
           {selected.chartable ? (
             <Sparkline series={selected} timeZone={active.timezone} />
+          ) : showPairedChart ? (
+            <PairedSparkline series={selected} timeZone={active.timezone} />
           ) : (
             <>
               {(hasPair || recentEntries.length > 1) && (
@@ -215,9 +331,6 @@ export function TodayReadingsChart() {
                     </li>
                   ))}
                 </ul>
-              )}
-              {!hasPair && (
-                <p className={styles.hint}>{t("today.readings.chartHint")}</p>
               )}
             </>
           )}

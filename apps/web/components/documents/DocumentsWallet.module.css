@@ -1,0 +1,59 @@
+/* Add + filter live in one sticky bar so the primary action never scrolls away. */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px -4px 16px;
+  padding: 10px 4px;
+  background: var(--sva-surface);
+  border-bottom: 1px solid var(--sva-hairline);
+}
+
+.filters {
+  display: flex;
+  flex: 1 1 320px;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+
+.filters :global(.chip) {
+  flex: none;
+  min-height: 44px;
+}
+
+.filters :global(.chip):focus-visible,
+.add:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+.add {
+  flex: none;
+  min-height: 48px;
+}
+
+.skeletons {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 719px) {
+  .add {
+    width: 100%;
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filters {
+    scroll-behavior: auto;
+  }
+}

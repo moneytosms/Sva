@@ -14,7 +14,7 @@ export function MedicinesView() {
   return (
     <>
       <PageHeader title={t("today.medicines.title")}>
-        <Link href="/consultation" className="button button-glass">
+        <Link href="/consultation" className="button button-primary">
           <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("today.medicines.fromConsultation")}
         </Link>
@@ -27,7 +27,6 @@ export function MedicinesView() {
         <div className="split">
           <section className="card glass" aria-label={t("today.medicines.section")}>
             <TodayMedications />
-            <p className="hint">{t("today.medicines.hint")}</p>
           </section>
           <div className="stack">
             <section className="card glass" aria-label={t("adherence.heading")}>

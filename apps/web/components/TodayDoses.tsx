@@ -115,7 +115,6 @@ export function TodayDoses() {
       <div className="empty-state">
         <AyuAvatar state="sleeping" size={88} />
         <span className="row-title">{t("today.dose.noPlanTitle")}</span>
-        <span>{t("today.dose.noPlanBody")}</span>
         <Link href="/consultation" className="button button-primary">
           <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("today.dose.startConsultation")}
@@ -274,11 +273,6 @@ export function TodayDoses() {
                     : t("today.dose.reminderLine", {
                         meal: fmtMeal(o.mealTiming, t) ?? "",
                         time: o.reminderTime ?? "",
-                        choice: t(
-                          o.reminderChosen
-                            ? "today.dose.yourChoice"
-                            : "today.dose.defaultChange",
-                        ),
                       })}
                 </span>
                 <div className="dose-actions">
@@ -552,9 +546,12 @@ export function TodayDoses() {
           {notice}
         </p>
       )}
-      <p className="hint fine-print">
-        {t(isNative() ? "today.dose.fineNative" : "today.dose.fine", { hours: DUE_WINDOW_MIN / 60 })}
-      </p>
+      <details className="dose-fine-details">
+        <summary className="hint">{t("today.dose.howItWorks")}</summary>
+        <p className="hint fine-print">
+          {t(isNative() ? "today.dose.fineNative" : "today.dose.fine", { hours: DUE_WINDOW_MIN / 60 })}
+        </p>
+      </details>
     </>
   );
 }

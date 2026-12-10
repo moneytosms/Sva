@@ -1,0 +1,35 @@
+/* One row: quick ranges, dates and the primary action, so the eye does not travel down the page. */
+.controls {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.row :global(.field) {
+  margin: 0;
+}
+
+.touch {
+  min-height: 44px;
+}
+
+.touch:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+/* Print and Download stay in reach while a long summary scrolls. */
+.actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 0;
+  background: var(--sva-surface);
+}

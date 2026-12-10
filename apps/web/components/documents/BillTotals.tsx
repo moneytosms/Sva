@@ -36,7 +36,6 @@ export function BillTotals({ refreshKey }: { refreshKey: number }) {
   return (
     <section aria-labelledby="bill-totals-title" className="section">
       <h2 id="bill-totals-title" className="section-heading">{t("bills.totals")}</h2>
-      <p className="hint">{t("bills.note")}</p>
       {state.totals === null && <p role="alert">{t("bills.loadError")}</p>}
       {state.totals?.length === 0 && <p className="empty-state">{t("bills.empty")}</p>}
       <div className={styles.yearTotals}>

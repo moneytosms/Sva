@@ -102,7 +102,6 @@ export function AdherenceStrip() {
           );
         })}
       </ul>
-      <p className="hint">{t("adherence.legend")}</p>
     </div>
   );
 }

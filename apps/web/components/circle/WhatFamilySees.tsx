@@ -155,7 +155,6 @@ export function WhatFamilySees() {
         <label className="switch-row">
           <span>
             <span className="row-title">{t("sharing.readings.toggle")}</span>
-            <span className="row-meta">{t("sharing.readings.help")}</span>
           </span>
           <input type="checkbox" role="switch" className="switch" checked={record.shareReadings} onChange={(e) => void setReadings(e.target.checked)} />
         </label>

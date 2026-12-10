@@ -15,7 +15,7 @@ async function signIn(page: Page, email: string) {
 
 async function openSampleProfiles(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: /Meet the sample profiles/ }).click();
+  await page.getByRole("button", { name: /Meet Meera and Arjun/ }).click();
   await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeHidden();
 }
 

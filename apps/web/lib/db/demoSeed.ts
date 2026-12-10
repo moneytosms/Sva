@@ -5,7 +5,7 @@ import { buildFollowUp, FU_FIELDS, type FuField, resolveRelative } from "@/lib/p
 import { buildMeasurement, MS_FIELDS, type MsField } from "@/lib/plan/measurement";
 import { buildProposal, candidateRecord, EMPTY_FORM, evidenceFromSelection, MED_FIELDS, type MedField, type MedForm } from "@/lib/plan/medication";
 import { draftObservation, instantIn } from "@/lib/plan/observation";
-import { localTimeIn, occurrenceId, slotsFor } from "@/lib/plan/occurrences";
+import { DEFAULT_REMINDER, localTimeIn, occurrenceId, slotsFor } from "@/lib/plan/occurrences";
 import { draftSymptom } from "@/lib/plan/symptom";
 import type { EmergencyCardRecord } from "@/lib/plan/visitPreparation";
 import type { z } from "zod";
@@ -370,7 +370,7 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
     "Continue Amlodipine 5 mg, 1 tablet daily after breakfast. " +
     "Take Atorvastatin 10 mg, 1 tablet daily after dinner. " +
     "Check Blood pressure daily in the morning. " +
-    "Follow up at Cardiology clinic (fictional) in 17 days.";
+    "Follow up at Cardiology clinic in 17 days.";
   const transcript = await seedConsultation(
     t,
     profile,
@@ -403,13 +403,16 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
     await addDoseReport(t, profile.id, amlodipine, d, slotsFor(amlodipine)[0].slot, instantIn(d, "09:45", tz) ?? consultAt, deviceId);
     await addDoseReport(t, profile.id, atorvastatin, d, slotsFor(atorvastatin)[0].slot, instantIn(d, "20:45", tz) ?? consultAt, deviceId);
   }
-  await addDoseReport(t, profile.id, amlodipine, today, slotsFor(amlodipine)[0].slot, new Date(now.getTime() - 1000), deviceId);
+  // Only a slot whose reminder time has passed can be reported taken today.
+  const breakfastAt = instantIn(today, DEFAULT_REMINDER.breakfast, tz);
+  if (breakfastAt && breakfastAt <= now)
+    await addDoseReport(t, profile.id, amlodipine, today, slotsFor(amlodipine)[0].slot, new Date(now.getTime() - 1000), deviceId);
 
   await seedFollowUp(t, transcript, consultAt, consultDate, deviceId, {
     candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9113",
     daysFromConsult: 17,
     datePhrase: "in 17 days",
-    facility: "Cardiology clinic (fictional)",
+    facility: "Cardiology clinic",
   });
 
   const bpTask = await seedMeasurementTask(t, transcript, consultAt, deviceId, {
@@ -474,9 +477,9 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
     showName: true,
     bloodGroup: "B+",
     birthYear: 1958,
-    allergies: "Sulfa drugs (fictional)",
-    conditions: "Hypertension (fictional)",
-    preferredHospital: "Lakeshore Clinic (fictional)",
+    allergies: "Sulfa drugs",
+    conditions: "Hypertension",
+    preferredHospital: "Lakeshore Clinic",
     notes: "Carries printed medicine list",
     contacts: [{ name: "Arjun", relation: "Son", phone: "+91 90000 00001" }],
     show: { age: true, bloodGroup: true, allergies: true, conditions: true, contacts: true, preferredHospital: true, notes: true, medicines: true },
@@ -496,7 +499,7 @@ async function seedArjun(t: IDBTransaction, profile: Profile, now: Date, deviceI
     "Take Losartan 50 mg, 1 tablet daily before breakfast. " +
     "Take Vitamin D3 60000 IU, 1 capsule weekly on Monday after breakfast. " +
     "Check Pulse daily in the morning. " +
-    "Follow up at City Care Clinic (fictional) in 21 days.";
+    "Follow up at City Care Clinic in 21 days.";
   const transcript = await seedConsultation(
     t,
     profile,
@@ -539,7 +542,7 @@ async function seedArjun(t: IDBTransaction, profile: Profile, now: Date, deviceI
     candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9213",
     daysFromConsult: 21,
     datePhrase: "in 21 days",
-    facility: "City Care Clinic (fictional)",
+    facility: "City Care Clinic",
   });
 
   const pulseTask = await seedMeasurementTask(t, transcript, consultAt, deviceId, {
@@ -588,9 +591,9 @@ async function seedArjun(t: IDBTransaction, profile: Profile, now: Date, deviceI
     showName: true,
     bloodGroup: "O+",
     birthYear: 1986,
-    allergies: "None known (fictional)",
-    conditions: "Mild hypertension (fictional)",
-    preferredHospital: "City Care Clinic (fictional)",
+    allergies: "None known",
+    conditions: "Mild hypertension",
+    preferredHospital: "City Care Clinic",
     notes: "Prefers English card",
     contacts: [{ name: "Meera", relation: "Mother", phone: "+91 90000 00002" }],
     show: { age: true, bloodGroup: true, allergies: true, conditions: true, contacts: true, preferredHospital: true, notes: true, medicines: true },

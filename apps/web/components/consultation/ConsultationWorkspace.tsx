@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, FileText, Keyboard } from "lucide-react";
+import { ArrowLeft, FileText, Keyboard } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Sheet } from "@/components/ui/Sheet";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
 import { MemoryDraftStore } from "@/lib/consultation/memoryStore";
 import type { ConsultationDraft, DraftStore, NewDraft } from "@/lib/consultation/model";
@@ -11,6 +12,7 @@ import { useLocale, useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
 import { DeleteAction, DeletedNotice } from "../DeleteData";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { ConsultationJourney } from "./ConsultationJourney";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel } from "./labels";
 import { NewTranscriptForm } from "./NewTranscriptForm";
 import { RecordConsultation } from "./RecordConsultation";
@@ -132,7 +134,10 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const current = drafts.find((d) => d.id === selected) ?? null;
   const savedDrafts = drafts.filter((d) => d.retained);
   const showManual = manualOpen && !captureActive;
-  const refresh = () => setVersion((v) => v + 1);
+  const refresh = () => {
+    setError(null);
+    setVersion((v) => v + 1);
+  };
 
   const create = async (input: NewDraft, retain: boolean) => {
     const { draft } = await (retain ? repo : memory).create({
@@ -148,7 +153,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
 
   return (
     <>
-      {error && <ErrorState />}
+      {error && <ErrorState onRetry={refresh} />}
+      <ConsultationJourney at={current ? 2 : preparing ? 0 : 1} />
       <DeletedNotice />
       {current ? (
         <>
@@ -196,22 +202,22 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                   <span className="consultation-option-icon"><Keyboard size={23} strokeWidth={1.75} aria-hidden="true" /></span>
                   <h2 id="manual-entry-heading" className="section-heading">{t("consultation.enter.title")}</h2>
                 </div>
-                <p className="hint">{t("consultation.enter.hint")}</p>
                 <button
                   type="button"
                   className="button button-glass button-large consultation-manual-toggle"
-                  aria-controls="consultation-manual"
-                  aria-expanded={showManual}
+                  aria-haspopup="dialog"
                   disabled={captureActive}
-                  onClick={() => setManualOpen((open) => !open)}
+                  onClick={() => setManualOpen(true)}
                 >
-                  {t("consultation.enter.toggle")} <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
+                  {t("consultation.enter.toggle")}
                 </button>
               </section>
             </div>
-            <section id="consultation-manual" className="card glass" hidden={!showManual} aria-labelledby="new-transcript-heading">
-              <NewTranscriptForm profileId={profileId} defaultLocale={locale} onCreate={create} />
-            </section>
+            {showManual && (
+              <Sheet title={t("consultation.enter.title")} icon={<Keyboard size={20} strokeWidth={1.75} />} onClose={() => setManualOpen(false)}>
+                <NewTranscriptForm profileId={profileId} defaultLocale={locale} onCreate={create} />
+              </Sheet>
+            )}
             <section className="card glass consultation-saved" aria-labelledby="drafts-heading">
               <h2 id="drafts-heading" className="section-heading">
                 {t("consultation.saved.title")}

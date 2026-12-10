@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shell/AppShell";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
+import styles from "./Account.module.css";
 import { failureKey, type MessageKey, SignIn } from "./SignIn";
 
 // The account page body. Signing in is optional: signed out, this is only the sign-in form, and the
@@ -76,7 +77,6 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
   } else if (status === "signed_out" || !user) {
     const signedOutContent = (
       <>
-        <p>{t("account.intro")}</p>
         {error ? (
           <p className="notice" role="alert">
             {t(failureKey(error, "email"))}
@@ -112,7 +112,7 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
     body = (
       <>
         {embedded ? signedInContent : <div className="card glass">{signedInContent}</div>}
-        <div className="delete-action">
+        <div className={`delete-action ${styles.danger}`}>
           <div className="actions">
             <button
               ref={startRef}
@@ -164,10 +164,10 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
   }
 
   return (
-    <>
+    <div className={embedded ? undefined : styles.column}>
       {header}
       {live}
       {body}
-    </>
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
+import { LoadingState } from "@/components/ui/StateView";
 import { CHECKLISTS } from "@/lib/checklists/checklists";
 import { matchChecklistToWallet } from "@/lib/checklists/match";
 import type { StoredDocument } from "@/lib/db/documents";
@@ -17,7 +18,7 @@ export function ChecklistHeader() {
 
 export function ChecklistLink() {
   const t = useT();
-  return <Link className="button" href="/checklists">{t("checklists.title")}</Link>;
+  return <Link className={`button ${styles.link}`} href="/checklists">{t("checklists.title")}</Link>;
 }
 
 export function ChecklistView() {
@@ -47,8 +48,6 @@ export function ChecklistView() {
   const current = result?.profileId === profileId ? result : null;
   const items = matchChecklistToWallet(checklist, current?.docs ?? []);
   return <div className={styles.page}>
-    <p>{t("checklists.intro")}</p>
-    <p className="hint">{t("checklists.english")}</p>
     <fieldset className={styles.switcher}><legend>{t("checklists.choose")}</legend>
       {CHECKLISTS.map((c) => <label className={styles.option} key={c.id}><input type="radio" name="checklist" checked={selected === c.id} onChange={() => setSelected(c.id)} /> <span lang="en">{c.title}</span></label>)}
     </fieldset>
@@ -57,9 +56,8 @@ export function ChecklistView() {
       <p lang="en">{checklist.summary}</p>
       <p className="hint">{t("checklists.verified", { date: checklist.lastVerified, version: checklist.version })}</p>
       <p className="notice" lang="en">{checklist.caveat}</p>
-      <p className="hint">{t("checklists.ticks")}</p>
-      {!current && <p role="status">{t("checklists.loading")}</p>}
-      {current && !current.docs && <div role="alert"><p>{t("checklists.error")}</p><button type="button" className="button" onClick={() => { setResult(null); setRetry((n) => n + 1); }}>{t("checklists.retry")}</button></div>}
+      {!current && <LoadingState lines={3} />}
+      {current && !current.docs && <div role="alert"><p>{t("checklists.error")}</p><button type="button" className={`button ${styles.link}`} onClick={() => { setResult(null); setRetry((n) => n + 1); }}>{t("checklists.retry")}</button></div>}
       <ul className={styles.items}>{items.map((item) => {
         const key = `${profileId}:${checklist.id}:${item.id}`;
         return <li key={item.id} className={styles.item}>

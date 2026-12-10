@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n/context";
 import { computeRefillStatus } from "@/lib/plan/refill";
 import { StaleSessionError } from "@/lib/session/session";
 import { useProfiles, useSession } from "./ProfileProvider";
+import styles from "./refill.module.css";
 
 type Data = { profileId: string; plans: MedicationPlan[]; records: RefillRecord[]; reports: StoredReport[] };
 type Edit = { sid: string; candidateId: string; value: string; error: "invalid" | "failed" | null };
@@ -74,8 +75,13 @@ export function RefillNudge() {
   return (
     <div className="refills">
       <h2 className="adherence-title">{t("refills.heading")}</h2>
-      <p className="hint">{t("refills.intro")}</p>
-      {failed && !mine ? <p className="notice" role="alert">{t("refills.loadFailed")}</p> : null}
+      {failed && !mine ? (
+        <div>
+          <p className="notice" role="alert">{t("refills.loadFailed")}</p>
+          <button type="button" className="button" onClick={() => setReload((n) => n + 1)}>{t("ux.records2.retry")}</button>
+        </div>
+      ) : null}
+      {!failed && !mine ? <div className={styles.skeleton} role="status" aria-label={t("ux.records2.loading")} /> : null}
       {mine && mine.plans.length === 0 ? <p className="empty">{t("refills.empty")}</p> : null}
       {mine?.plans.map((plan) => {
         const record = mine.records.find((r) => r.candidateId === plan.candidateId) ?? null;
@@ -84,13 +90,15 @@ export function RefillNudge() {
         const editing = edit?.sid === session.id && edit.candidateId === plan.candidateId ? edit : null;
         const inputId = `refill-${plan.candidateId}`;
         return (
-          <div key={plan.candidateId} className="adherence-row">
-            <p className="row-title">{plan.nameRaw}</p>
-            <p className="hint">{status.known ? t("refills.onHand", { count: shown(status.remaining) }) : t("refills.notSet")}</p>
+          <div key={plan.candidateId} className={styles.row}>
+            <div className={styles.head}>
+              <p className={styles.name}>{plan.nameRaw}</p>
+              <p className={styles.count}>{status.known ? t("refills.onHand", { count: shown(status.remaining) }) : t("refills.notSet")}</p>
+            </div>
             {status.known && status.shouldNudge ? (
               <div className="notice" role="status">
                 <strong>{t("refills.nudgeTitle")}</strong>
-                <p style={{ margin: "4px 0 0" }}>
+                <p className={styles.nudge}>
                   {Number.isFinite(status.daysLeft) ? `${t("refills.daysLeft", { count: Math.floor(status.daysLeft) })} ` : ""}
                   {t("refills.askRefill")}
                 </p>
@@ -120,7 +128,7 @@ export function RefillNudge() {
                   />
                 </div>
                 {editing.error ? <p className="notice" role="alert">{t(editing.error === "invalid" ? "refills.invalid" : "refills.saveFailed")}</p> : null}
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <div className={styles.actions}>
                   <button type="submit" className="button button-primary">
                     {t("refills.save")}
                   </button>
@@ -133,7 +141,7 @@ export function RefillNudge() {
                 </div>
               </form>
             ) : (
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <div className={styles.actions}>
                 <button id={`refill-open-${plan.candidateId}`} type="button" className="button" onClick={() => setEdit({ sid: session.id, candidateId: plan.candidateId, value: status.known ? String(shown(status.remaining)) : "", error: null })}>
                   {t(record ? "refills.update" : "refills.set")}
                 </button>

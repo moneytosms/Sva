@@ -11,3 +11,7 @@
 .sources { margin-top: 24px; }
 .sources summary { cursor: pointer; font-weight: 600; min-height: 44px; }
 .sources li { overflow-wrap: anywhere; margin-bottom: 12px; }
+.link { min-height: 44px; }
+.link:focus-visible, .wallet:focus-visible { outline: 3px solid var(--sva-primary); outline-offset: 2px; }
+.wallet { display: inline-flex; align-items: center; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .option { transition: none; } }

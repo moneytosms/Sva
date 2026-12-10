@@ -1,0 +1,32 @@
+import type { FeatureCatalog } from "../../types";
+import type { K } from "../en/ux";
+
+export const ml: FeatureCatalog<K>["ml"] = {
+  "ux.help.title": { text: "സഹായം", reviewed: false },
+  "ux.step.counter": { text: "ഘട്ടം {at} / {of}", reviewed: false },
+  "ux.step.back": { text: "പിന്നോട്ട്", reviewed: false },
+  "ux.step.next": { text: "അടുത്തത്", reviewed: false },
+  "ux.step.confirm": { text: "ഉറപ്പാക്കുക", reviewed: false },
+  "ux.step.readAloud": { text: "ഈ ഘട്ടം ഉറക്കെ വായിച്ചു കേൾപ്പിക്കുക", reviewed: false },
+  "ux.state.loading": { text: "ഇപ്പോഴും ലോഡ് ചെയ്യുകയാണ്...", reviewed: false },
+  "ux.offline.title": { text: "നിങ്ങൾ ഓഫ്‌ലൈനിലാണ്", reviewed: false },
+  "ux.offline.body": { text: "സേവ് ചെയ്ത വിവരങ്ങൾ ഈ ഫോണിൽ തന്നെ ഉണ്ടാകും. ചിലത് പ്രവർത്തിക്കാൻ ഇന്റർനെറ്റ് കണക്ഷൻ വേണം.", reviewed: false },
+  "ux.offline.works": { text: "ഓഫ്‌ലൈനിലും പ്രവർത്തിക്കുന്നത്", reviewed: false },
+  "ux.offline.retry": { text: "വീണ്ടും ശ്രമിക്കുക", reviewed: false },
+  "ux.error.title": { text: "ഇത് പ്രവർത്തിച്ചില്ല", reviewed: false },
+  "ux.error.whatLabel": { text: "എന്താണ് സംഭവിച്ചത്", reviewed: false },
+  "ux.error.what": { text: "ഇപ്പോൾ ഇത് പൂർത്തിയാക്കാൻ കഴിഞ്ഞില്ല.", reviewed: false },
+  "ux.error.todoLabel": { text: "എന്ത് ചെയ്യണം", reviewed: false },
+  "ux.error.todo": { text: "ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക. ഇത് തുടർന്നാൽ ഈ സ്ക്രീൻ വിട്ട് പിന്നീട് തിരികെ വരിക.", reviewed: false },
+  "ux.error.retry": { text: "വീണ്ടും ശ്രമിക്കുക", reviewed: false },
+  "ux.coach.label": { text: "സൂചന", reviewed: false },
+  "ux.coach.counter": { text: "സൂചന {at} / {of}", reviewed: false },
+  "ux.coach.next": { text: "അടുത്തത്", reviewed: false },
+  "ux.coach.gotIt": { text: "മനസ്സിലായി", reviewed: false },
+  "ux.coach.dismiss": { text: "ഒഴിവാക്കുക", reviewed: false },
+  "ux.meaning.toggle": { text: "ഇതിന്റെ അർഥം എന്താണ്?", reviewed: false },
+  "ux.records2.loading": { text: "ലോഡ് ചെയ്യുന്നു...", reviewed: false },
+  "ux.records2.loadError": { text: "ഇത് ലോഡ് ചെയ്യാനായില്ല. നിങ്ങളുടെ രേഖകൾ ഈ ഉപകരണത്തിൽ സുരക്ഷിതമാണ്.", reviewed: false },
+  "ux.records2.retry": { text: "വീണ്ടും ശ്രമിക്കുക", reviewed: false },
+  "ux.records2.pastToggle": { text: "കഴിഞ്ഞ ഓർമ്മപ്പെടുത്തലുകൾ ({count})", reviewed: false },
+};

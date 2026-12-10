@@ -1,0 +1,25 @@
+export const en = {
+  "sharing.title": "What your family sees",
+  "sharing.intro": "This is exactly what your caregivers can see. Sva sends it to its server, and your caregivers read it there.",
+  "sharing.selfReported": "Everything here is self-reported by you. Sva does not judge adherence.",
+  "sharing.doses.heading": "Today's medicines",
+  "sharing.doses.empty": "No medicines for today.",
+  "sharing.status.upcoming": "Upcoming",
+  "sharing.status.due": "Due",
+  "sharing.followUp.heading": "Next follow-up",
+  "sharing.followUp.none": "No follow-up planned.",
+  "sharing.readings.heading": "Readings",
+  "sharing.readings.toggle": "Share my readings",
+  "sharing.readings.off": "Readings are not shared.",
+  "sharing.readings.empty": "No readings to share yet.",
+  "sharing.never.heading": "Never shared",
+  "sharing.never.text": "Consultation recordings and transcripts, documents, symptom notes and history.",
+  "sharing.lastSent": "Last sent {time}",
+  "sharing.notShared": "Not shared yet",
+  "sharing.loadError": "Couldn't prepare this summary. Try again.",
+  "sharing.retry": "Try again",
+  "sharing.noProfile": "Choose a profile to see what your family sees.",
+  "sharing.backToCircle": "Back to family circle",
+} as const;
+
+export type K = keyof typeof en;

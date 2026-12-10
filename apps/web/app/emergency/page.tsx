@@ -11,7 +11,6 @@ export default function EmergencyPage() {
     <>
       <div className="no-print">
         <PageHeader title={t("visit.emergency.heading")} />
-        <p className="hint">{t("visit.emergency.pageSubtitle")}</p>
       </div>
       <Onboarding>
         <div className="card glass">

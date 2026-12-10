@@ -1,0 +1,32 @@
+import type { FeatureCatalog } from "../../types";
+import type { K } from "../en/ux";
+
+export const hi: FeatureCatalog<K>["hi"] = {
+  "ux.help.title": { text: "सहायता", reviewed: false },
+  "ux.step.counter": { text: "चरण {at} / {of}", reviewed: false },
+  "ux.step.back": { text: "पीछे", reviewed: false },
+  "ux.step.next": { text: "आगे", reviewed: false },
+  "ux.step.confirm": { text: "पक्का करें", reviewed: false },
+  "ux.step.readAloud": { text: "यह चरण ज़ोर से पढ़कर सुनाएँ", reviewed: false },
+  "ux.state.loading": { text: "अभी भी लोड हो रहा है...", reviewed: false },
+  "ux.offline.title": { text: "आप ऑफ़लाइन हैं", reviewed: false },
+  "ux.offline.body": { text: "सहेजी गई जानकारी इसी फ़ोन पर रहती है। कुछ काम के लिए इंटरनेट चाहिए।", reviewed: false },
+  "ux.offline.works": { text: "ऑफ़लाइन भी काम करता है", reviewed: false },
+  "ux.offline.retry": { text: "फिर से कोशिश करें", reviewed: false },
+  "ux.error.title": { text: "यह काम नहीं हुआ", reviewed: false },
+  "ux.error.whatLabel": { text: "क्या हुआ", reviewed: false },
+  "ux.error.what": { text: "अभी यह पूरा नहीं हो सका।", reviewed: false },
+  "ux.error.todoLabel": { text: "क्या करें", reviewed: false },
+  "ux.error.todo": { text: "इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें। अगर बार-बार हो, तो इस स्क्रीन से बाहर जाकर वापस आएँ।", reviewed: false },
+  "ux.error.retry": { text: "फिर से कोशिश करें", reviewed: false },
+  "ux.coach.label": { text: "सुझाव", reviewed: false },
+  "ux.coach.counter": { text: "सुझाव {at} / {of}", reviewed: false },
+  "ux.coach.next": { text: "आगे", reviewed: false },
+  "ux.coach.gotIt": { text: "समझ गया", reviewed: false },
+  "ux.coach.dismiss": { text: "बंद करें", reviewed: false },
+  "ux.meaning.toggle": { text: "इसका मतलब क्या है?", reviewed: false },
+  "ux.records2.loading": { text: "लोड हो रहा है...", reviewed: false },
+  "ux.records2.loadError": { text: "यह लोड नहीं हो सका। आपके रिकॉर्ड इस डिवाइस पर सुरक्षित हैं।", reviewed: false },
+  "ux.records2.retry": { text: "फिर से कोशिश करें", reviewed: false },
+  "ux.records2.pastToggle": { text: "पुराने रिमाइंडर ({count})", reviewed: false },
+};

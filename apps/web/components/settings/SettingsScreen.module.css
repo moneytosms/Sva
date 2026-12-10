@@ -1,0 +1,110 @@
+.layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+/* Phones: a wrapping row of chips, so no sideways scrolling to find a section. */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--sva-hairline);
+  border-radius: var(--sva-radius);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--sva-ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
+}
+
+.tab:hover {
+  background: var(--sva-primary-soft);
+}
+
+.tab[aria-current="true"] {
+  background: var(--sva-primary);
+  border-color: var(--sva-primary);
+  color: var(--sva-on-primary);
+}
+
+.tab:focus-visible,
+.quick:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+.tab[aria-current="true"]:focus-visible {
+  outline-color: var(--sva-ink);
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.panel > :global(.card) {
+  margin-top: 0;
+}
+
+.links {
+  display: grid;
+  gap: 12px;
+}
+
+.quick {
+  padding: 16px;
+}
+
+/* Deletion sits last and apart, in its own bordered zone. Confirmation flows are unchanged. */
+.danger {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--sva-danger);
+  border-radius: var(--sva-radius-card);
+  background: var(--sva-danger-soft);
+}
+
+.danger :global(.delete-group) {
+  margin-top: 0;
+}
+
+.danger :global(h3.section-heading) {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .nav {
+    position: sticky;
+    top: 24px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .tab {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

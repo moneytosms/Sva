@@ -1,0 +1,33 @@
+import type { FeatureCatalog } from "../../types";
+import type { K } from "../en/ayu-help";
+
+export const ml: FeatureCatalog<K>["ml"] = {
+  "ayuHelp.q.today": { text: "ഇന്ന് കഴിക്കേണ്ട മരുന്ന് ഏതാണ്?", reviewed: false },
+  "ayuHelp.q.evening": { text: "ഇന്ന് വൈകുന്നേരം കഴിക്കേണ്ട മരുന്ന് ഏതാണ്?", reviewed: false },
+  "ayuHelp.q.today2": { text: "ഇന്നത്തെ മരുന്നുകൾ ഏതൊക്കെയാണ്?", reviewed: false },
+  "ayuHelp.q.followUp": { text: "എന്റെ അടുത്ത അപ്പോയിന്റ്മെന്റ് എപ്പോഴാണ്?", reviewed: false },
+  "ayuHelp.q.followUp2": { text: "ഡോക്ടറെ കാണേണ്ട അടുത്ത ദിവസം ഏതാണ്?", reviewed: false },
+  "ayuHelp.q.consult": { text: "ഡോക്ടർ എന്താണ് പറഞ്ഞത്?", reviewed: false },
+  "ayuHelp.q.consult2": { text: "ഡോക്ടർ പറഞ്ഞ നിർദ്ദേശങ്ങൾ എന്തൊക്കെയാണ്?", reviewed: false },
+  "ayuHelp.cat.today": { text: "ഇന്നത്തെ മരുന്നുകൾ", reviewed: false },
+  "ayuHelp.cat.followUp": { text: "ഫോളോ-അപ്പും സന്ദർശനങ്ങളും", reviewed: false },
+  "ayuHelp.cat.consult": { text: "ഡോക്ടർ പറഞ്ഞത്", reviewed: false },
+  "ayuHelp.suggestionsLabel": { text: "നിർദ്ദേശിച്ച ചോദ്യങ്ങൾ", reviewed: false },
+  "ayuHelp.openHelp": { text: "Ayu-വിനോട് എന്തൊക്കെ ചോദിക്കാം?", reviewed: false },
+  "ayuHelp.helpTitle": { text: "നിങ്ങൾക്ക് ചോദിക്കാവുന്നത്", reviewed: false },
+  "ayuHelp.helpIntro": { text: "ചോദിക്കാൻ ഒരു ചോദ്യം തൊടുക.", reviewed: false },
+  "ayuHelp.cannotTitle": { text: "Ayu-വിന് ചെയ്യാൻ കഴിയാത്തത്", reviewed: false },
+  "ayuHelp.cannotBody": { text: "Ayu ഡോസ് മാറ്റില്ല, വൈദ്യോപദേശം നൽകില്ല, റീഡിങ്ങുകൾ വിശദീകരിക്കില്ല. അതിന് ഡോക്ടറോട് ചോദിക്കുക.", reviewed: false },
+  "ayuHelp.meaning": { text: "നിങ്ങൾ പരിശോധിച്ച് സേവ് ചെയ്ത രേഖകൾ മാത്രമാണ് Ayu വായിക്കുന്നത്. ഡോസോ മരുന്നോ ഒരിക്കലും മാറ്റില്ല.", reviewed: false },
+  "ayuHelp.coach.speak.title": { text: "ചോദ്യം പറയുക", reviewed: false },
+  "ayuHelp.coach.speak.body": { text: "സംസാരിക്കുക തൊട്ട് ചോദിച്ച ശേഷം നിർത്തുക. Ayu സ്വയം കേൾക്കുന്നത് നിർത്തും.", reviewed: false },
+  "ayuHelp.coach.chip.title": { text: "അല്ലെങ്കിൽ ഒരു ചോദ്യം തൊടുക", reviewed: false },
+  "ayuHelp.coach.chip.body": { text: "നിർദ്ദേശിച്ച ചോദ്യങ്ങൾ നിങ്ങളുടെ രേഖകളിൽ നിന്നാണ്. ഒന്ന് തൊട്ട് ചോദിക്കുക.", reviewed: false },
+  "ayuHelp.coach.help.title": { text: "എല്ലാ ചോദ്യങ്ങളും കാണുക", reviewed: false },
+  "ayuHelp.coach.help.body": { text: "Ayu-വിന് ഉത്തരം നൽകാവുന്ന എല്ലാ ചോദ്യങ്ങളും കാണാൻ ? ബട്ടൺ തൊടുക.", reviewed: false },
+  "ayuHelp.tip.speak": { text: "ചോദ്യം പറയുക. പൂർത്തിയാകുമ്പോൾ നിർത്തിയാൽ Ayu കേൾക്കുന്നത് നിർത്തും.", reviewed: false },
+  "ayuHelp.tip.stop": { text: "കേൾക്കുന്നത് നിർത്തുക. ഒന്നും അയയ്ക്കില്ല.", reviewed: false },
+  "ayuHelp.tip.stopSpeaking": { text: "ഉത്തരം ഉറക്കെ വായിക്കുന്നത് Ayu നിർത്തുക.", reviewed: false },
+  "ayuHelp.tip.play": { text: "ഉത്തരം വീണ്ടും ഉറക്കെ കേൾക്കുക.", reviewed: false },
+  "ayuHelp.tip.help": { text: "Ayu-വിന് ഉത്തരം നൽകാവുന്ന എല്ലാ ചോദ്യങ്ങളും കാണുക.", reviewed: false },
+};

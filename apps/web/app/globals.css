@@ -315,11 +315,11 @@ textarea,
     top: 16px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 16px;
     height: calc(100dvh - 32px);
     overflow-y: auto;
     margin: 16px 0 16px 16px;
-    padding: 24px 16px 16px;
+    padding: 18px 14px 14px;
   }
 
   .sidebar .wordmark {
@@ -385,8 +385,8 @@ textarea,
 .side-foot {
   margin-top: auto;
   display: grid;
-  gap: 8px;
-  padding-top: 16px;
+  gap: 6px;
+  padding-top: 12px;
   border-top: 1px solid var(--sva-hairline);
 }
 
@@ -2995,6 +2995,22 @@ h3.section-heading {
 
 .fine-print {
   font-size: 13px;
+}
+
+.dose-fine-details {
+  margin-top: 10px;
+}
+
+.dose-fine-details summary {
+  margin-top: 0;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dose-fine-details summary::-webkit-details-marker {
+  display: none;
 }
 
 /* Today: dose rows, with what is due lifted out of the list. */

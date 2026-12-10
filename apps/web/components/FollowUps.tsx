@@ -44,15 +44,11 @@ function Row({ f, featured = false }: { f: FollowUp; featured?: boolean }) {
       </span>
       <span>
         <span className="row-title">{fmtDateLong(f.localDate)}</span>
-        <span className="row-meta">
-          {f.localTime ?? t("today.followUp.noTime")}
-          {f.facility ? ` · ${f.facility}` : ""}
-        </span>
+        <span className="row-meta">{[f.localTime, f.facility].filter(Boolean).join(" · ")}</span>
         <span className="row-meta">
           <span className="state state-pending">
             {t("today.followUp.reminder")}
-          </span>{" "}
-          {t("today.followUp.notConfirmed")}
+          </span>
         </span>
         {f.resolvedFrom && (
           <span className="row-meta">
@@ -111,10 +107,13 @@ function UpcomingVisits({ upcoming, loaded }: { upcoming: FollowUp[]; loaded: bo
           )}
         </>
       ) : (
-        <p className="visit-empty">
-          <CalendarDays size={19} aria-hidden="true" />{" "}
-          {t("today.followUp.noUpcoming")}
-        </p>
+        <div className="visit-empty">
+          <CalendarDays size={19} aria-hidden="true" />
+          <span>{t("today.followUp.noUpcoming")}</span>
+          <Link href="/consultation" className="button button-primary">
+            {t("today.followUp.recordConsultation")}
+          </Link>
+        </div>
       )}
     </section>
   );
@@ -210,6 +209,10 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
       )}
       <div className="visits-timeline split" hidden={!!visit}>
         <div className="stack">
+          <UpcomingVisits upcoming={upcoming} loaded={loaded} />
+          <BeforeNextVisit nextDate={upcoming[0]?.localDate} />
+        </div>
+        <div className="stack">
           <section className="card glass" aria-labelledby="past-consultations">
             <h2
               ref={timelineHeading}
@@ -220,9 +223,10 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
               {t("today.followUp.pastConsultations")}
             </h2>
             {failed ? (
-              <p className="hint" role="status">
-                {t("today.followUp.loadError")}
-              </p>
+              <div role="alert">
+                <p className="hint">{t("today.followUp.loadError")}</p>
+                <button type="button" className="button" onClick={refresh}>{t("ux.records2.retry")}</button>
+              </div>
             ) : visits === null ? (
               <p className="hint" role="status">
                 {t("today.followUp.loadingVisits")}
@@ -277,17 +281,13 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
               )}
           </section>
           {past.length > 0 && (
-            <section className="card glass" aria-labelledby="past-heading">
-              <h2 id="past-heading" className="section-heading">
-                {t("today.followUp.pastReminders")}
-              </h2>
+            <details className="card glass visit-disclosure">
+              <summary className="visit-disclosure-summary">
+                {t("ux.records2.pastToggle", { count: past.length })}
+              </summary>
               <ul className="rows">{past.map((f) => <Row key={f.id} f={f} />)}</ul>
-            </section>
+            </details>
           )}
-        </div>
-        <div className="stack">
-          <UpcomingVisits upcoming={upcoming} loaded={loaded} />
-          <BeforeNextVisit nextDate={upcoming[0]?.localDate} />
         </div>
       </div>
     </>

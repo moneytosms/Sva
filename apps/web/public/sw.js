@@ -106,7 +106,12 @@ self.addEventListener("fetch", (event) => {
   } else if (publicAsset(url)) {
     event.respondWith((async () => {
       const current = await latestShell();
-      return (await current?.cache.match(url.href)) ?? fetch(request);
+      const hit = await current?.cache.match(url.href);
+      if (hit) return hit;
+      const response = await fetch(request);
+      // Lazy chunks (e.g. ml/hi strings) are not linked from the shell, so keep each one the first time it loads.
+      if (current && response?.ok) event.waitUntil(current.cache.put(url.href, response.clone()));
+      return response;
     })());
   }
 });

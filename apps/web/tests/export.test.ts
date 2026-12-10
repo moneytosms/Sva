@@ -128,7 +128,7 @@ describe("profile export", () => {
   it("contains only the chosen profile's retained rows", async () => {
     const { db, meera, arjun } = await seed();
     const e = await buildExport(db, MEERA, NOW);
-    expect(e).toMatchObject({ format: "sva-profile-export", version: 1, synthetic: true, notice: "Fictional demo data. Not medical records." });
+    expect(e).toMatchObject({ format: "sva-profile-export", version: 1, synthetic: true, notice: "Not medical records." });
     expect(e.profile.id).toBe(MEERA);
     for (const { store } of EXPORT_STORES)
       for (const row of e.records[store]) expect((row as { profileId: string }).profileId, store).toBe(MEERA);
