@@ -32,7 +32,8 @@ if ! DATABASE_URL="$DATABASE_URL" docker run --rm --pull never \
 fi
 
 export AZURE_CONFIG_DIR="$scratch/az"
-az login --identity --only-show-errors --output none >/dev/null 2>&1 ||
+# The VM can have Blob data permissions without access to list subscriptions.
+az login --identity --allow-no-subscriptions --only-show-errors --output none >/dev/null 2>&1 ||
   fail "managed identity authentication failed"
 az storage blob upload --account-name "$BACKUP_STORAGE_ACCOUNT" --container-name postgres-backups \
   --name "$blob" --file "$archive" --auth-mode login --tier Cool --overwrite false \
