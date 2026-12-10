@@ -142,3 +142,6 @@ Fill in with real command output when executing (F-OPS-1). Date, who, step, resu
 
 | Date | Who | Step | Result |
 | --- | --- | --- | --- |
+| 2026-12-10 | Deployment owner | Existing VM and application | Reused Ubuntu 24.04 on Standard_B2als_v2 in Central India with a 30 GiB OS disk and 2 GiB swap. The exact published images from `fd55bac` are healthy. |
+| 2026-12-10 | Deployment owner | First public verification (#114) | The temporary Azure hostname redirects HTTP to HTTPS with a valid Let's Encrypt certificate. The live smoke test passed and the account API reported the database ready. Idle container memory was about 1.24 GiB across the four services. |
+| 2026-12-10 | Deployment owner | Auth and backup follow-up (#114) | A Gmail code completed sign-in and created a verified account. Admin verification and the first encrypted upload and off-VM restore are pending. |
