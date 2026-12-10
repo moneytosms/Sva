@@ -1,3 +1,5 @@
+import { isNative } from "@/lib/platform/runtime";
+
 export type ShareKind = "image" | "pdf" | "text";
 
 export type SharePayload = {
@@ -35,6 +37,10 @@ export async function shareCard(kind: ShareKind, payload: SharePayload): Promise
   if (kind === "image" || kind === "pdf") {
     if (!payload.blob) {
       throw new Error("Missing card file to share.");
+    }
+    if (isNative()) {
+      const { shareNativeFile } = await import("@/lib/platform/share.native");
+      return shareNativeFile(payload.blob, kind, payload.title);
     }
     if (nav && typeof nav.share === "function") {
       const mimeType = payload.blob.type || (kind === "pdf" ? "application/pdf" : "image/png");
