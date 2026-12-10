@@ -182,7 +182,9 @@ describe("Composer", () => {
   it("composing makes no request and writes nothing", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const set = vi.spyOn(Storage.prototype, "setItem");
+    const set = vi.fn();
+    vi.stubGlobal("localStorage", { getItem: vi.fn(), setItem: set });
+    vi.stubGlobal("sessionStorage", { getItem: vi.fn(), setItem: set });
     const open = vi.fn();
     vi.stubGlobal("indexedDB", { open });
     render();

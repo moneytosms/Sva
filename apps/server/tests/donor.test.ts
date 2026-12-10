@@ -77,7 +77,7 @@ describe.skipIf(!BASE_URL)("donor circle api", () => {
   });
 
   it("rejects GPS, address, phone or any unknown key", async () => {
-    for (const extra of [{ lat: 9.9, lng: 76.2 }, { address: "12 Synthetic Road" }, { phone: "+919876543210" }, { firstName: "Asha" }]) {
+    for (const extra of [{ lat: 9.9, lng: 76.2 }, { address: "12 Synthetic Road" }, { phone: "+919000003210" }, { firstName: "Asha" }]) {
       expect((await call("PUT", "/donor", "a", { ...body(), ...extra })).status).toBe(400);
     }
     expect((await call("PUT", "/donor", "a", body({ district: "mumbai" as never }))).status).toBe(400);
@@ -154,8 +154,8 @@ describe.skipIf(!BASE_URL)("donor circle api", () => {
     expect(logs).not.toContain("kasaragod");
     expect(logs).not.toContain("22:00");
     // Phone is not accepted at all, but a synthetic one in a rejected body must not be logged either.
-    await call("PUT", "/donor", "c", { ...body(), phone: "+919876543210" });
-    expect(t.logs.join("\n")).not.toContain("9876543210");
+    await call("PUT", "/donor", "c", { ...body(), phone: "+919000003210" });
+    expect(t.logs.join("\n")).not.toContain("9000003210");
   });
 
   it("withdraw deletes profile, log and this donor's matches in one go, and appends a withdrawn event", async () => {

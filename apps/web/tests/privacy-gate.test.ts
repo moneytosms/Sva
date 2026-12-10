@@ -100,6 +100,7 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "github.com": "core-js polyfill license string",
   "json-schema.org": "zod JSON Schema $schema identifiers",
   "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
+  "capacitorjs.com": "documentation link inside @capacitor/camera PWA elements error message",
   "wa.me": "user-opened WhatsApp share link built in lib/platform/share.ts; nothing is fetched (ADR 0010)",
   "t.me": "user-opened Telegram share link built in lib/blood/compose.ts; nothing is fetched (ADR 0010)",
   a: "core-js URL feature-detection with a dummy base",
