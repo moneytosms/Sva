@@ -29,6 +29,7 @@ import { hi as ocrHi } from "../messages/hi/ocr";
 import { hi as ocrExternalHi } from "../messages/hi/ocrExternal";
 import { hi as checklistsHi } from "../messages/hi/checklists";
 import { hi as placesHi } from "../messages/hi/places";
+import { hi as uxPagesHi } from "../messages/hi/ux-pages";
 import { hi as bloodHi } from "../messages/hi/blood";
 import { hi as bloodComposeHi } from "../messages/hi/bloodCompose";
 import { hi as ayuHi } from "../messages/hi/ayu";
@@ -38,4 +39,4 @@ import { hi as summaryHi } from "../messages/hi/summary";
 import { hi as dataControlsHi } from "../messages/hi/dataControls";
 import { hi as settingsHi } from "../messages/hi/settings";
 
-export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, bloodHi, bloodComposeHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi);
+export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, bloodHi, bloodComposeHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi);

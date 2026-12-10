@@ -17,6 +17,7 @@ import { type Session, StaleSessionError } from "@/lib/session/session";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { AyuAvatar } from "./ayu/AyuAvatar";
+import { EmptyState } from "./ui/StateView";
 import { IconInput, Sheet, Steps } from "./ui/Sheet";
 import { useProfiles } from "./ProfileProvider";
 
@@ -112,14 +113,17 @@ export function TodayDoses() {
   if (!active || !data || data.profileId !== active.id) return null;
   if (data.plans.length === 0)
     return (
-      <div className="empty-state">
-        <AyuAvatar state="sleeping" size={88} />
-        <span className="row-title">{t("today.dose.noPlanTitle")}</span>
-        <Link href="/consultation" className="button button-primary">
-          <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
-          {t("today.dose.startConsultation")}
-        </Link>
-      </div>
+      <EmptyState
+        icon={<AyuAvatar state="sleeping" size={88} />}
+        title={t("today.dose.noPlanTitle")}
+        body={t("uxPages.empty.noPlan")}
+        action={
+          <Link href="/consultation" className="button button-primary">
+            <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
+            {t("today.dose.startConsultation")}
+          </Link>
+        }
+      />
     );
   const byId = new Map(data.plans.map((p) => [p.id, p]));
   // Display order only: what needs attention now comes first, reported doses last; times keep their own order.
