@@ -303,8 +303,8 @@ describe("constants, hub and pointers", () => {
     expect(BLOOD_POINTERS.find((p) => p.id === "pol-blood-report")?.url).toBe("mailto:polblood.pol@kerala.gov.in");
     expect(BLOOD_POINTERS[0].url.startsWith("https://")).toBe(true);
   });
-  it("the hub starts empty", () => {
-    expect(BLOOD_HUB_ITEMS).toEqual([]);
+  it("every hub item links to a blood route", () => {
+    for (const i of BLOOD_HUB_ITEMS) expect(i.href).toMatch(/^\/blood\//);
   });
 });
 

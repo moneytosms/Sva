@@ -233,6 +233,7 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - Sample names Meera and Arjun stay in Latin script in every language.
 - Left in English on purpose: Ayu's `SUPPORTED` example questions (they must match the English rule matcher), capability summary text in `lib/status/capability.ts`, and page metadata titles.
 
+- 2026-12-11: The blood request message carries no hospital address, patient name or diagnosis, only group, component, units, hospital name, district, need-by time and an optional user-chosen contact. It may be forwarded widely, so it holds the minimum a donor needs. The Telegram share link passes the Pol-Blood page as the required `url` and the message as `text` (#178).
 ## 2026-12-11: Donor circle API scope (#174)
 
 - Phone and first name are not stored in the donor profile; the lead dropped them from this ticket. Contact comes from the account at reveal time (later ticket). The frozen contract shapes in `contracts/ts/src/server/donors.ts` are used unchanged (channels array, quietStart/quietEnd, sexAtBirth incl. "other", consent with noticeLocale).

@@ -101,6 +101,7 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "json-schema.org": "zod JSON Schema $schema identifiers",
   "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
   "wa.me": "user-opened WhatsApp share link built in lib/platform/share.ts; nothing is fetched (ADR 0010)",
+  "t.me": "user-opened Telegram share link built in lib/blood/compose.ts; nothing is fetched (ADR 0010)",
   a: "core-js URL feature-detection with a dummy base",
   x: "URL parsing with a dummy base",
   n: "Next.js server-side dummy base for new URL()",
@@ -172,7 +173,7 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
       const text = readFileSync(f, "utf-8");
       const allowed = f === join(OUT, "checklists", "index.html") ? CITATION_URLS
         : f === join(OUT, "help", "places", "index.html") ? PLACES_SOURCE_URLS
-        : f === join(OUT, "blood", "index.html") ? BLOOD_POINTER_URLS
+        : f === join(OUT, "blood", "index.html") || f === join(OUT, "blood", "ask", "index.html") ? BLOOD_POINTER_URLS
         : null;
       const references = allowed ? disregardCitationAnchors(text, allowed) : text;
       expect(references, f).not.toMatch(/(src|href)=["']?(https?:)?\/\/[^"'\s>]/);
