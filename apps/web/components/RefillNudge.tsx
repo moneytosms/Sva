@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StoredReport } from "@/lib/db/doses";
 import type { MedicationPlan } from "@/lib/db/plans";
 import type { RefillRecord } from "@/lib/db/refills";
@@ -22,6 +22,14 @@ export function RefillNudge() {
   const [failed, setFailed] = useState(false);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [reload, setReload] = useState(0);
+  // Keyboard users land back on the row's Set/Update button once the form closes.
+  const focusTo = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!focusTo.current || edit) return;
+    document.getElementById(`refill-open-${focusTo.current}`)?.focus();
+    focusTo.current = null;
+  });
 
   useEffect(() => {
     if (!plans || !refills || !active) return;
@@ -50,6 +58,7 @@ export function RefillNudge() {
     try {
       await manager.commit(session, write);
       setEdit(null);
+      focusTo.current = candidateId;
       setReload((n) => n + 1);
     } catch (e) {
       if (!(e instanceof StaleSessionError)) setEdit((cur) => ({ sid: session.id, candidateId, value: cur?.value ?? "", error: "failed" }));
@@ -77,7 +86,7 @@ export function RefillNudge() {
         return (
           <div key={plan.candidateId} className="adherence-row">
             <p className="row-title">{plan.nameRaw}</p>
-            <p className="hint">{status.known ? t("refills.onHand", { count: shown(status.remaining), unit: status.unit }) : t("refills.notSet")}</p>
+            <p className="hint">{status.known ? t("refills.onHand", { count: shown(status.remaining) }) : t("refills.notSet")}</p>
             {status.known && status.shouldNudge ? (
               <div className="notice" role="status">
                 <strong>{t("refills.nudgeTitle")}</strong>
@@ -97,7 +106,7 @@ export function RefillNudge() {
               >
                 <div className="field">
                   <label className="field-label" htmlFor={inputId}>
-                    {t("refills.inputLabel", { unit: plan.dose.unit, name: plan.nameRaw })}
+                    {t("refills.inputLabel", { name: plan.nameRaw })}
                   </label>
                   <input
                     id={inputId}
@@ -115,14 +124,17 @@ export function RefillNudge() {
                   <button type="submit" className="button button-primary">
                     {t("refills.save")}
                   </button>
-                  <button type="button" className="button" onClick={() => setEdit(null)}>
+                  <button type="button" className="button" onClick={() => {
+                    setEdit(null);
+                    focusTo.current = plan.candidateId;
+                  }}>
                     {t("refills.cancel")}
                   </button>
                 </div>
               </form>
             ) : (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button type="button" className="button" onClick={() => setEdit({ sid: session.id, candidateId: plan.candidateId, value: status.known ? String(shown(status.remaining)) : "", error: null })}>
+                <button id={`refill-open-${plan.candidateId}`} type="button" className="button" onClick={() => setEdit({ sid: session.id, candidateId: plan.candidateId, value: status.known ? String(shown(status.remaining)) : "", error: null })}>
                   {t(record ? "refills.update" : "refills.set")}
                 </button>
                 {record ? (

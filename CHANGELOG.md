@@ -77,6 +77,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
 
 ### Fixed
+- Refill card: count and question no longer mix an untranslated unit into the sentence, and focus returns to Set/Update after saving (#171).
 
 - Update the Caddy edge check to expect the CSP token required by local Silero VAD.
 - Publish runtime images with tags and revision metadata derived from the tested commit, including detached checkouts (#204).
