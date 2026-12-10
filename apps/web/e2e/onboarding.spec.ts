@@ -5,11 +5,11 @@ test("first visit: welcome, sample profiles, Today at 360x800", async ({ page })
   const errors = collectErrors(page);
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeVisible();
-  await page.getByRole("button", { name: /Meet Meera and Arjun/ }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeVisible();
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
 
   // Today replaces the welcome once the sample profiles exist.
-  await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
   await expect(page.locator("main")).toBeVisible();
   await expect(page.getByRole("link", { name: /Consultation/i }).first()).toBeVisible();
 
