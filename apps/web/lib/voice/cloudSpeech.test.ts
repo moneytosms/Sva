@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cloudAvailable,
+  cloudProviderName,
   cloudSpeechActive,
   cloudSpeechHeaders,
   readCloudSpeech,
   readSarvamKey,
   sarvamKeyHeaders,
+  userKeysAllowed,
   writeCloudSpeech,
   writeCloudPlayback,
   writeSarvamKey,
@@ -30,13 +32,14 @@ describe("cloud speech preference", () => {
   });
 });
 
-const caps = (externalProvidersAllowed: boolean) => ({
+const caps = (externalProvidersAllowed: boolean, keys = true) => ({
   schemaVersion: "1.0",
   stt: { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] },
   tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] },
   extraction: { provider: "rules", mode: "local", state: "ready" },
   fixturesAvailable: true,
   externalProvidersAllowed,
+  cloud: { provider: externalProvidersAllowed ? "sarvam" : null, userKeysAllowed: externalProvidersAllowed && keys },
   limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
 });
 
@@ -103,5 +106,32 @@ describe("Sarvam key in memory", () => {
     expect(readSarvamKey()).toBe("x".repeat(200));
     expect(writeSarvamKey("")).toBe(true);
     expect(readSarvamKey()).toBe("");
+  });
+});
+
+describe("provider and user key capability", () => {
+  it("reads the provider name and whether user keys are allowed", async () => {
+    expect(cloudProviderName()).toBeNull();
+    expect(userKeysAllowed()).toBe(false);
+    await cloudAvailable(allowed);
+    expect(cloudProviderName()).toBe("sarvam");
+    expect(userKeysAllowed()).toBe(true);
+    await cloudAvailable((async () => Response.json({ ...caps(true, false), cloud: { provider: "azure", userKeysAllowed: false } })) as unknown as typeof fetch);
+    expect(cloudProviderName()).toBe("azure");
+    expect(userKeysAllowed()).toBe(false);
+  });
+
+  it("is null when external providers are on but no provider is configured", async () => {
+    const none = (async () => Response.json({ ...caps(true), cloud: { provider: null, userKeysAllowed: false } })) as unknown as typeof fetch;
+    await expect(cloudAvailable(none)).resolves.toBe(false);
+    expect(cloudProviderName()).toBeNull();
+  });
+
+  it("never sends a user key when the server keeps user keys off", async () => {
+    await cloudAvailable((async () => Response.json(caps(true, false))) as unknown as typeof fetch);
+    writeCloudPlayback(true);
+    writeSarvamKey("sk-test-1");
+    expect(sarvamKeyHeaders()).toEqual({});
+    expect(cloudSpeechHeaders()).toEqual({ "X-Sva-External-Consent": "true" });
   });
 });

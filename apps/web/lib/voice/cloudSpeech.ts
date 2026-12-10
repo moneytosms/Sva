@@ -2,9 +2,13 @@
 // require the server to allow external providers.
 import { Capabilities } from "@sva/contracts";
 
+export type CloudProvider = "sarvam" | "azure" | null;
+
 let cloudSpeech = false;
 let cloudPlayback = false;
 let serverAllowed = false;
+let provider: CloudProvider = null;
+let keysAllowed = false;
 let sarvamKey = "";
 
 export const SARVAM_KEY_MAX = 200;
@@ -47,9 +51,19 @@ export function writeSarvamKey(key: string): boolean {
   return true;
 }
 
-// Only the user's own key, and only when set; the caller decides whether cloud applies at all.
+// The provider the server reported, or null while cloud is off or unknown.
+export function cloudProviderName(): CloudProvider {
+  return serverAllowed ? provider : null;
+}
+
+// True only when the server says users may bring their own Sarvam key.
+export function userKeysAllowed(): boolean {
+  return serverAllowed && keysAllowed;
+}
+
+// The user's own key, only when set and only when the server allows user keys; the caller decides whether cloud applies at all.
 export function sarvamKeyHeaders(): Record<string, string> {
-  return sarvamKey ? { "X-Sarvam-Key": sarvamKey } : {};
+  return sarvamKey && userKeysAllowed() ? { "X-Sarvam-Key": sarvamKey } : {};
 }
 
 // Playback requires its own opt-in, independently of recording.
@@ -61,13 +75,23 @@ export function cloudSpeechHeaders(): Record<string, string> {
 // An aborted check (a component unmounting) leaves the last known server state in place.
 export async function cloudAvailable(fetcher: typeof fetch, signal?: AbortSignal): Promise<boolean> {
   let ok = false;
+  let name: CloudProvider = null;
+  let keys = false;
   try {
     const r = await fetcher("/api/capabilities", { cache: "no-store", signal });
     const c = Capabilities.safeParse(await r.json());
-    ok = c.success && c.data.externalProvidersAllowed;
+    if (c.success && c.data.externalProvidersAllowed && c.data.cloud.provider !== null) {
+      ok = true;
+      name = c.data.cloud.provider;
+      keys = c.data.cloud.userKeysAllowed;
+    }
   } catch {
     ok = false;
   }
-  if (!signal?.aborted) serverAllowed = ok;
+  if (!signal?.aborted) {
+    serverAllowed = ok;
+    provider = name;
+    keysAllowed = keys;
+  }
   return ok;
 }

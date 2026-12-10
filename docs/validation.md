@@ -1,5 +1,25 @@
 # Validation
 
+## Cloud speech (#126)
+
+Real provider calls need a key held by the lead. Nothing below was run; unit tests use recorded or mocked transports only. To fill a row: set `ALLOW_EXTERNAL_PROVIDERS=true`, `CLOUD_SPEECH_PROVIDER`, and the provider key (and `AZURE_SPEECH_REGION` for Azure) in the VM `.env`, open Settings, enable both switches, speak a Malayalam sentence, listen to a reply, then record date, locale and result.
+
+| Provider | Feature | Date | Locale | Result |
+| --- | --- | --- | --- | --- |
+| Sarvam `saaras:v4` | STT (codemix) | not run | ml-IN | not run: needs a key from the lead |
+| Sarvam `saaras:v4` | STT (codemix) | not run | hi-IN | not run: needs a key from the lead |
+| Sarvam `saaras:v4` | STT (transcribe) | not run | en-IN | not run: needs a key from the lead |
+| Sarvam `bulbul:v4-flash` | TTS | not run | ml-IN | not run: needs a key from the lead |
+| Sarvam `bulbul:v4-flash` | TTS | not run | hi-IN | not run: needs a key from the lead |
+| Azure Speech F0 | STT | not run | ml-IN | not run: needs a key from the lead |
+| Azure Speech F0 | STT | not run | hi-IN | not run: needs a key from the lead |
+| Azure Speech F0 | STT | not run | en-IN | not run: needs a key from the lead |
+| Azure Speech F0 | TTS | not run | ml-IN | not run: needs a key from the lead |
+| Azure Speech F0 | TTS | not run | hi-IN | not run: needs a key from the lead |
+| Azure Speech F0 | TTS | not run | en-IN | not run: needs a key from the lead |
+
+Vendor docs read on 2026-12-10: Sarvam speech-to-text (model `saaras:v4`, `mode` values `transcribe`, `translate`, `verbatim`, `translit`, `codemix`; REST meant for clips under about 30 s). Microsoft Learn "Speech to text REST API for short audio" (60 s per request, `Ocp-Apim-Subscription-Key`, `language` query parameter, `RecognitionStatus` values) and "Text to speech REST API" (`X-Microsoft-OutputFormat`, `riff-24khz-16bit-mono-pcm`, regional `<region>.tts.speech.microsoft.com`). Not confirmed from the docs: the regional STT host `<region>.stt.speech.microsoft.com` (the page now shows a custom-subdomain host), the three Azure voice names against the live voice list, the Sarvam TTS per-request character limit, and the F0 quotas.
+
 ## OCR bake-off on synthetic documents (#164, 2026-12-10)
 
 - Commands, from `scripts/ocr-bakeoff`: `npm ci`, `uv venv && uv pip install -r requirements.txt`, `.venv/bin/python generate.py` (42 documents, byte-identical on rerun), `node run-tesseract.mjs` (exit 0, defaults `fast,best_int`), `node score.mjs --engine tesseract` (exit 0), `node run-azure.mjs` (`azure: skipped (no credentials)`, exit 0), `node score.mjs --engine azure` (skipped, exit 0).

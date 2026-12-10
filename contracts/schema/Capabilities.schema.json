@@ -1,5 +1,35 @@
 {
   "$defs": {
+    "CloudCapability": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "enum": [
+                "sarvam",
+                "azure"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider"
+        },
+        "userKeysAllowed": {
+          "title": "Userkeysallowed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "provider",
+        "userKeysAllowed"
+      ],
+      "title": "CloudCapability",
+      "type": "object"
+    },
     "Limits": {
       "additionalProperties": false,
       "properties": {
@@ -110,6 +140,9 @@
   },
   "additionalProperties": false,
   "properties": {
+    "cloud": {
+      "$ref": "#/$defs/CloudCapability"
+    },
     "externalProvidersAllowed": {
       "title": "Externalprovidersallowed",
       "type": "boolean"
@@ -143,6 +176,7 @@
     "extraction",
     "fixturesAvailable",
     "externalProvidersAllowed",
+    "cloud",
     "limits"
   ],
   "title": "Capabilities",

@@ -143,6 +143,7 @@ const caps = (locales: string[]) => ({
   extraction: { provider: "rules", mode: "local", state: "ready" },
   fixturesAvailable: true,
   externalProvidersAllowed: false,
+  cloud: { provider: null, userKeysAllowed: false },
   limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
 });
 const wav = () => new Response(new Uint8Array([82, 73, 70, 70]), { headers: { "content-type": "audio/wav" } });

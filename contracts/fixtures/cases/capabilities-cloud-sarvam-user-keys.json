@@ -1,0 +1,49 @@
+{
+  "schema": "Capabilities",
+  "valid": true,
+  "why": "Sarvam with bring-your-own-key allowed",
+  "data": {
+    "schemaVersion": "1.0",
+    "stt": {
+      "status": {
+        "provider": "faster-whisper",
+        "mode": "local",
+        "state": "ready"
+      },
+      "locales": [
+        "en-IN",
+        "ml-IN",
+        "hi-IN"
+      ]
+    },
+    "tts": {
+      "status": {
+        "provider": "espeak-ng",
+        "mode": "local",
+        "state": "ready"
+      },
+      "locales": [
+        "en-IN",
+        "ml-IN",
+        "hi-IN"
+      ]
+    },
+    "extraction": {
+      "provider": "rules",
+      "mode": "local",
+      "state": "ready"
+    },
+    "fixturesAvailable": true,
+    "externalProvidersAllowed": true,
+    "cloud": {
+      "provider": "sarvam",
+      "userKeysAllowed": true
+    },
+    "limits": {
+      "maxUploadBytes": 20971520,
+      "maxConsultationSeconds": 120,
+      "maxCommandSeconds": 30,
+      "maxSpeakChars": 500
+    }
+  }
+}
