@@ -9,7 +9,6 @@ import { SymptomRejected } from "@/lib/db/symptoms";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { draftSymptom, MAX_SYMPTOM_CHARS, type OnsetKind } from "@/lib/plan/symptom";
-import { URGENT_DISCLAIMER, URGENT_MESSAGE } from "@/lib/plan/urgent";
 import { StaleSessionError } from "@/lib/session/session";
 import { LANG } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
@@ -18,14 +17,14 @@ export function Urgent() {
   const t = useT();
   return (
     <div className="urgent" role="alert">
-      <p className="urgent-message">{URGENT_MESSAGE}</p>
+      <p className="urgent-message">{t("today.urgent.message")}</p>
       <p>
         <a className="button button-danger" href="tel:112">
-          <Phone size={18} strokeWidth={1.75} aria-hidden="true" /> {t("inbox.urgent.call")}
+          <Phone size={18} strokeWidth={1.75} aria-hidden="true" /> {t("today.urgent.call112")}
         </a>
       </p>
       <p className="hint">
-        {URGENT_DISCLAIMER} {t("inbox.urgent.note")}
+        {t("today.urgent.disclaimer")} {t("inbox.urgent.note")}
       </p>
     </div>
   );

@@ -13,6 +13,7 @@ import { useCapability } from "@/lib/status/useCapability";
 import { AskAyu } from "../ayu/AskAyu";
 import { LANG } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { PageHeader } from "../shell/AppShell";
 import { AddToInbox } from "./AddToInbox";
 import { ConsultationPanel, SymptomPanel, Urgent } from "./RoutePanels";
 
@@ -39,6 +40,11 @@ const ROUTED: Record<InboxRouteTargetValue, MessageKey> = {
   symptom: "inbox.routedTo.symptom",
   ayu: "inbox.routedTo.ayu",
 };
+
+export function InboxHeader() {
+  const t = useT();
+  return <PageHeader title={t("inbox.title")} />;
+}
 
 export function InboxView() {
   const t = useT();

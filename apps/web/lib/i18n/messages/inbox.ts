@@ -1,6 +1,7 @@
 import type { FeatureCatalog } from "../types";
 
 const en = {
+  "inbox.title": "Inbox",
   "inbox.intro": "Add a voice note, an audio file or a message. Sva turns it into text for you to check. Nothing is saved as a medicine, symptom or consultation until you confirm it.",
   "inbox.add.heading": "Add to inbox",
   "inbox.mode.aria": "How to add",
@@ -98,6 +99,7 @@ type K = keyof typeof en;
 export const inbox: FeatureCatalog<K> = {
   en,
   ml: {
+    "inbox.title": { text: "ഇൻബോക്സ്", reviewed: false },
     "inbox.intro": { text: "ഒരു വോയ്‌സ് നോട്ട്, ഓഡിയോ ഫയൽ അല്ലെങ്കിൽ സന്ദേശം ചേർക്കുക. Sva അത് നിങ്ങൾക്ക് പരിശോധിക്കാൻ ടെക്സ്റ്റ് ആക്കും. നിങ്ങൾ സ്ഥിരീകരിക്കുന്നതുവരെ ഒന്നും മരുന്നോ ലക്ഷണമോ കൺസൾട്ടേഷനോ ആയി സേവ് ചെയ്യില്ല.", reviewed: false },
     "inbox.add.heading": { text: "ഇൻബോക്സിലേക്ക് ചേർക്കുക", reviewed: false },
     "inbox.mode.aria": { text: "എങ്ങനെ ചേർക്കണം", reviewed: false },
@@ -190,6 +192,7 @@ export const inbox: FeatureCatalog<K> = {
     "inbox.storage": { text: "ഈ ബ്രൗസറിന് ലോക്കൽ സ്റ്റോറേജ് തുറക്കാൻ കഴിഞ്ഞില്ല. സാധാരണ (പ്രൈവറ്റ് അല്ലാത്ത) വിൻഡോ ശ്രമിക്കുക.", reviewed: false },
   },
   hi: {
+    "inbox.title": { text: "इनबॉक्स", reviewed: false },
     "inbox.intro": { text: "वॉयस नोट, ऑडियो फ़ाइल या संदेश जोड़ें। Sva उसे आपके जाँचने के लिए टेक्स्ट में बदलता है। आपके पुष्टि करने तक कुछ भी दवा, लक्षण या परामर्श के रूप में सहेजा नहीं जाता।", reviewed: false },
     "inbox.add.heading": { text: "इनबॉक्स में जोड़ें", reviewed: false },
     "inbox.mode.aria": { text: "कैसे जोड़ें", reviewed: false },
