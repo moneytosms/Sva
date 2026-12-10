@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { type ComponentProps, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { WhatsAppShareButton } from "@/components/share/WhatsAppShareButton";
@@ -61,13 +61,13 @@ describe("openWhatsApp", () => {
 });
 
 describe("WhatsAppShareButton", () => {
-  const html = (props: { text: string; phone?: string; label?: string }) =>
-    renderToStaticMarkup(
-      createElement(
-        LocaleProvider,
-        { value: { locale: "en-IN", t: createT("en-IN"), setOverrideLocale: () => {} }, children: createElement(WhatsAppShareButton, props) },
-      ),
-    );
+  const html = (props: { text: string; phone?: string; label?: string }) => {
+    const lp: ComponentProps<typeof LocaleProvider> = {
+      value: { locale: "en-IN", t: createT("en-IN"), setOverrideLocale: () => {} },
+      children: createElement(WhatsAppShareButton, props),
+    };
+    return renderToStaticMarkup(createElement(LocaleProvider, lp));
+  };
 
   it("renders a real link with rel and target, a name that says what is shared, and the self-send note", () => {
     const h = html({ text: "Emergency card for Arjun\nBlood group: not given" });
