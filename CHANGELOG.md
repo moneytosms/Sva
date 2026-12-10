@@ -85,6 +85,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
 
 ### Fixed
+
+- Run Azure Postgres backups with container-scoped access and schedule them before VM auto-shutdown (#214).
 - Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
 - Android app: the top bar no longer sits under the status bar, and status bar icons stay dark (#184).
 - Long Malayalam and Hindi labels wrap inside buttons, tabs and the sidebar instead of spilling over the page.
