@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Add VM bootstrap, scheduled image refresh, encrypted Postgres backups, restore checks, and a cost guard (#113).
 - Add Postgres verification and a privacy gate to CI, and publish runtime images from tested main revisions (#111).
 - Run the static app, speech API, account server, Postgres and migrations together with keyless Docker Compose and an HTTPS smoke test (#110).
 - Caddy edge image with the static web export, HTTPS, API routing, request limits, and local integration checks (#105).

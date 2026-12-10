@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the Sva subscription cost hourly
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+Unit=sva-cost-guard.service
+
+[Install]
+WantedBy=timers.target
