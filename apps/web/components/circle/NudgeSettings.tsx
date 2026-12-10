@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { useAccount } from "@/lib/account/useAccount";
 import type { MedicationPlan } from "@/lib/db/plans";
@@ -10,32 +10,12 @@ import type { SyncContext } from "@/lib/sharing/publish";
 
 type View = { profileId: string; plans: MedicationPlan[]; muted: Record<string, boolean>; loadFailed: boolean };
 
-// Per-medicine switches for caregiver nudges. A switch changes only after the server accepted it,
-// so the screen never shows a mute the caregivers do not see.
+// Per-medicine switches for caregiver nudges. Unmounting while signed out or switching profiles
+// drops stale view state, and toggles are serialized so rapid changes never overwrite each other.
 export function NudgeSettings() {
   const t = useT();
-  const { active, plans, doses, observations, sharing, session } = useProfiles();
-  const current = useSession();
+  const { active } = useProfiles();
   const { status } = useAccount();
-  const [view, setView] = useState<View | null>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
-
-  useEffect(() => {
-    if (!active || !plans || !doses || !observations || !sharing || status !== "signed_in") return;
-    const profileId = active.id;
-    const ac = new AbortController();
-    const ctx: SyncContext = { manager: session, session: current, profile: active, repos: { plans, doses, observations, sharing }, signedIn: true, signal: ac.signal };
-    Promise.all([plans.listActive(profileId), loadDoseMutes(ctx)]).then(
-      ([list, mutes]) => {
-        if (ac.signal.aborted || !session.isCurrent(current)) return;
-        setView({ profileId, plans: list, muted: mutes.ok ? mutes.muted : {}, loadFailed: !mutes.ok });
-      },
-      () => {
-        if (!ac.signal.aborted && session.isCurrent(current)) setView({ profileId, plans: [], muted: {}, loadFailed: true });
-      },
-    );
-    return () => ac.abort();
-  }, [active, plans, doses, observations, sharing, session, current, status]);
 
   if (status !== "signed_in") {
     return (
@@ -46,24 +26,72 @@ export function NudgeSettings() {
     );
   }
 
+  return <NudgeSettingsLoaded key={active?.id ?? "none"} />;
+}
+
+function NudgeSettingsLoaded() {
+  const t = useT();
+  const { active, plans, doses, observations, sharing, session } = useProfiles();
+  const current = useSession();
+  const [view, setView] = useState<View | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const confirmedRef = useRef<Record<string, boolean>>({});
+  const seqRef = useRef<Record<string, number>>({});
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
+  const toggleAcRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const toggleAc = new AbortController();
+    toggleAcRef.current = toggleAc;
+    return () => {
+      toggleAc.abort();
+      toggleAcRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!active || !plans || !doses || !observations || !sharing) return;
+    const profileId = active.id;
+    const ac = new AbortController();
+    const ctx: SyncContext = { manager: session, session: current, profile: active, repos: { plans, doses, observations, sharing }, signedIn: true, signal: ac.signal };
+    Promise.all([plans.listActive(profileId), loadDoseMutes(ctx)]).then(
+      ([list, mutes]) => {
+        if (ac.signal.aborted || !session.isCurrent(current)) return;
+        const muted = mutes.ok ? mutes.muted : {};
+        confirmedRef.current = { ...muted };
+        setView({ profileId, plans: list, muted, loadFailed: !mutes.ok });
+      },
+      () => {
+        if (!ac.signal.aborted && session.isCurrent(current)) setView({ profileId, plans: [], muted: {}, loadFailed: true });
+      },
+    );
+    return () => ac.abort();
+  }, [active, plans, doses, observations, sharing, session, current]);
+
   const shown = view && active && view.profileId === active.id ? view : null;
 
-  const toggle = async (planKey: string, muted: boolean) => {
+  const toggle = (planKey: string, muted: boolean) => {
     if (!active || !plans || !doses || !observations || !sharing || !shown) return;
     const profileId = active.id;
-    const ctx: SyncContext = { manager: session, session: session.current(), profile: active, repos: { plans, doses, observations, sharing }, signedIn: true };
-    const before = shown.muted[planKey] === true;
+    const signal = toggleAcRef.current?.signal;
+    const ctx: SyncContext = { manager: session, session: session.current(), profile: active, repos: { plans, doses, observations, sharing }, signedIn: true, signal };
+    const nextSeq = (seqRef.current[planKey] ?? 0) + 1;
+    seqRef.current[planKey] = nextSeq;
     const withMute = (value: boolean): void =>
       setView((v) => (v && v.profileId === profileId ? { ...v, muted: { ...v.muted, [planKey]: value } } : v));
     withMute(muted);
-    const result = await setDoseMute(ctx, planKey, muted);
-    if (!session.isCurrent(ctx.session)) return;
-    if (result.status !== "published") {
-      withMute(before);
-      setSaveFailed(true);
-    } else {
-      setSaveFailed(false);
-    }
+    queueRef.current = queueRef.current.then(async () => {
+      if (signal?.aborted || !session.isCurrent(ctx.session)) return;
+      const result = await setDoseMute(ctx, planKey, muted);
+      if (signal?.aborted || !session.isCurrent(ctx.session)) return;
+      if (result.status === "published") {
+        confirmedRef.current[planKey] = muted;
+        if (seqRef.current[planKey] === nextSeq) setSaveFailed(false);
+      } else if (seqRef.current[planKey] === nextSeq) {
+        withMute(confirmedRef.current[planKey] === true);
+        setSaveFailed(true);
+      }
+    });
   };
 
   return (

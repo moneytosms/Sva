@@ -2,7 +2,9 @@ import { careLinks, doseEvents, doseSchedules, newId, notificationOutbox, pushSu
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AuthUser } from "../src/auth/middleware";
+import { startJobs } from "../src/jobs";
 import { registerMissedDoseVars, runMissedDoseScan } from "../src/jobs/missedDose";
+import { scheduledJobs } from "../src/notify/scheduler";
 import { renderTemplate, resolveVars } from "../src/notify/templates";
 import { acceptInvite, createInvite, type Actor } from "../src/services/care";
 import { BASE_URL, SECRET, createTestCtx, createTestUser, type TestCtx } from "./helpers/auth";
@@ -192,5 +194,10 @@ describe.skipIf(!BASE_URL)("missed-dose scan", () => {
     await t.db.update(subjects).set({ erasedAt: new Date() }).where(eq(subjects.id, s.subjectId));
     await runMissedDoseScan(t.db, AT_2100);
     expect(await rowsOf(s.subjectId)).toHaveLength(0);
+  });
+
+  it("registers missed_dose via startJobs without throwing", () => {
+    expect(() => startJobs(t.db)).not.toThrow();
+    expect(scheduledJobs().some((j) => j.name === "missed_dose")).toBe(true);
   });
 });

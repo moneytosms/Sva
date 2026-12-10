@@ -20,9 +20,17 @@ const failed = (code: string, retryable: boolean): PublishResult => ({ status: "
 const capCodePoints = (s: string, max: number) => Array.from(s).slice(0, max).join("");
 
 // Per-profile memory only: nothing about sent events is kept in IndexedDB, so a reload sends the
-// schedule once more and posts the recent reports again, which the server accepts.
+// schedule once more and posts the recent reports again, which the server accepts. Cleared on
+// sign-out; `authEpoch` drops any in-flight sync results that settle after sign-out.
 type ProfileDoseState = { muted: Record<string, boolean> | null; hash: string | null; sent: Set<string> };
 const states = new Map<string, ProfileDoseState>();
+let authEpoch = 0;
+
+export function clearDoseSyncState(): void {
+  authEpoch += 1;
+  states.clear();
+}
+
 function stateFor(profileId: string): ProfileDoseState {
   let s = states.get(profileId);
   if (!s) {
@@ -84,6 +92,7 @@ async function checkLink(ctx: SyncContext): Promise<PublishResult | null> {
   const id = ctx.profile.id;
   const links = await ctx.manager.guard(ctx.session, accountFetch(`/api/v1/subjects/${encodeURIComponent(id)}/links`, ListLinksResponse, { signal: ctx.signal }));
   if (!links.ok) {
+    if (links.code === "UNAUTHENTICATED") states.clear();
     if (links.code === "NOT_FOUND") return skipped("no_active_link");
     return failed(links.code, links.retryable);
   }
@@ -93,19 +102,29 @@ async function checkLink(ctx: SyncContext): Promise<PublishResult | null> {
 // Mutes come from the server once per profile; a sync that cannot read them must not PUT, or it
 // would overwrite the caregiver-facing settings with defaults.
 export async function loadDoseMutes(ctx: SyncContext): Promise<MuteState> {
-  const state = stateFor(ctx.profile.id);
-  if (state.muted) return { ok: true, muted: state.muted };
+  if (!ctx.signedIn) {
+    clearDoseSyncState();
+    return { ok: false, result: skipped("signed_out") };
+  }
+  const epoch = authEpoch;
+  const cached = states.get(ctx.profile.id);
+  if (cached?.muted) return { ok: true, muted: cached.muted };
   const res = await ctx.manager.guard(ctx.session, accountFetch(`/api/v1/subjects/${encodeURIComponent(ctx.profile.id)}/dose-schedule`, PutDoseScheduleRequest, { signal: ctx.signal }));
+  if (epoch !== authEpoch) return { ok: false, result: skipped("signed_out") };
   if (!res.ok) {
+    if (res.code === "UNAUTHENTICATED") {
+      states.clear();
+      return { ok: false, result: failed(res.code, res.retryable) };
+    }
     if (res.code === "NOT_FOUND") {
-      state.muted = {};
+      stateFor(ctx.profile.id).muted = {};
       return { ok: true, muted: {} };
     }
     return { ok: false, result: failed(res.code, res.retryable) };
   }
   const muted: Record<string, boolean> = {};
   for (const item of res.data.items) if (item.muted) muted[item.planKey] = true;
-  state.muted = muted;
+  stateFor(ctx.profile.id).muted = muted;
   return { ok: true, muted };
 }
 
@@ -118,42 +137,59 @@ async function scheduleFor(ctx: SyncContext, muted: Record<string, boolean>) {
 
 async function putSchedule(ctx: SyncContext, schedule: DoseSchedule): Promise<PublishResult | null> {
   const put = await ctx.manager.guard(ctx.session, accountFetch(`/api/v1/subjects/${encodeURIComponent(ctx.profile.id)}/dose-schedule`, z.undefined(), { method: "PUT", body: schedule, signal: ctx.signal }));
-  return put.ok ? null : failed(put.code, put.retryable);
+  if (!put.ok) {
+    if (put.code === "UNAUTHENTICATED") states.clear();
+    return failed(put.code, put.retryable);
+  }
+  return null;
 }
 
 // Sends the schedule when it changed and the unsent taken/skipped reports. Results for a profile
 // that is no longer active are dropped, the same way publishSummary drops them.
 export async function syncDoses(ctx: SyncContext, opts: { now?: Date } = {}): Promise<PublishResult> {
-  if (!ctx.signedIn) return skipped("signed_out");
+  if (!ctx.signedIn) {
+    clearDoseSyncState();
+    return skipped("signed_out");
+  }
   if (ctx.manager.current().profileId !== ctx.profile.id) return skipped("profile_changed");
   try {
-    return await syncOnce(ctx, opts.now ?? new Date());
+    return await syncOnce(ctx, opts.now ?? new Date(), authEpoch);
   } catch (e) {
     if (e instanceof StaleSessionError) return skipped("profile_changed");
     throw e;
   }
 }
 
-async function syncOnce(ctx: SyncContext, now: Date): Promise<PublishResult> {
-  const state = stateFor(ctx.profile.id);
+async function syncOnce(ctx: SyncContext, now: Date, epoch: number): Promise<PublishResult> {
   const link = await checkLink(ctx);
+  if (epoch !== authEpoch) return skipped("signed_out");
   if (link) return link;
   const mutes = await loadDoseMutes(ctx);
+  if (epoch !== authEpoch) return skipped("signed_out");
   if (!mutes.ok) return mutes.result;
   const { schedule, hash, plans } = await scheduleFor(ctx, mutes.muted);
+  if (epoch !== authEpoch) return skipped("signed_out");
+  const state = stateFor(ctx.profile.id);
   let sent = false;
-  if (hash !== state.hash) {
+  // Skip PUT if a concurrent setDoseMute updated mutes while the schedule was being built.
+  if (hash !== state.hash && state.muted === mutes.muted) {
     const failure = await putSchedule(ctx, schedule);
+    if (epoch !== authEpoch) return skipped("signed_out");
     if (failure) return failure;
     state.hash = hash;
     sent = true;
   }
   const reports = await ctx.manager.guard(ctx.session, ctx.repos.doses.reports(ctx.profile.id));
+  if (epoch !== authEpoch) return skipped("signed_out");
   const events = buildDoseEvents({ reports, plans, schedule, now, timezone: ctx.profile.timezone, sent: state.sent }).slice(0, MAX_EVENTS);
   if (events.length > 0) {
     const body = PostDoseEventsRequest.parse({ events });
     const post = await ctx.manager.guard(ctx.session, accountFetch(`/api/v1/subjects/${encodeURIComponent(ctx.profile.id)}/dose-events`, z.undefined(), { method: "POST", body, signal: ctx.signal }));
-    if (!post.ok) return failed(post.code, post.retryable);
+    if (epoch !== authEpoch) return skipped("signed_out");
+    if (!post.ok) {
+      if (post.code === "UNAUTHENTICATED") states.clear();
+      return failed(post.code, post.retryable);
+    }
     for (const e of events) state.sent.add(`${e.occurrenceId}|${e.status}`);
     sent = true;
   }
@@ -167,18 +203,26 @@ export async function syncDosesTask(ctx: SyncContext): Promise<void> {
 // Saves one medicine's mute switch. The schedule is pushed at once so the change does not wait for
 // the next foreground sync; the local copy only changes after the server accepted it.
 export async function setDoseMute(ctx: SyncContext, planKey: string, muted: boolean): Promise<PublishResult> {
-  if (!ctx.signedIn) return skipped("signed_out");
+  if (!ctx.signedIn) {
+    clearDoseSyncState();
+    return skipped("signed_out");
+  }
   if (ctx.manager.current().profileId !== ctx.profile.id) return skipped("profile_changed");
+  const epoch = authEpoch;
   try {
     const link = await checkLink(ctx);
+    if (epoch !== authEpoch) return skipped("signed_out");
     if (link) return link;
-    const state = stateFor(ctx.profile.id);
     const mutes = await loadDoseMutes(ctx);
+    if (epoch !== authEpoch) return skipped("signed_out");
     if (!mutes.ok) return mutes.result;
     const next = { ...mutes.muted, [planKey]: muted };
     const { schedule, hash } = await scheduleFor(ctx, next);
+    if (epoch !== authEpoch) return skipped("signed_out");
     const failure = await putSchedule(ctx, schedule);
+    if (epoch !== authEpoch) return skipped("signed_out");
     if (failure) return failure;
+    const state = stateFor(ctx.profile.id);
     state.muted = next;
     state.hash = hash;
     return { status: "published" };

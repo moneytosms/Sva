@@ -17,6 +17,7 @@ import {
   signOutAccount,
   verifyEmailCode,
 } from "./client";
+import { clearDoseSyncState } from "@/lib/sharing/doses";
 import { clearToken, getToken } from "./token";
 
 export type AccountStatus = "loading" | "signed_out" | "signed_in";
@@ -86,6 +87,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     let alive = true;
     loadInitialSession().then((s) => {
       if (!alive) return;
+      if (s.status !== "signed_in") clearDoseSyncState();
       setUser(s.user);
       setError(s.error);
       setStatus(s.status);
@@ -100,6 +102,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     // cleared it, so the UI only needs to go signed out without an error message.
     const apply = (f: AccountFailure): Outcome => {
       if (f.status === 401) {
+        clearDoseSyncState();
         setUser(null);
         setError(null);
         setStatus("signed_out");
@@ -127,13 +130,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         }
         if (!r.verified) return apply(r.failure);
         // The code was accepted but /me failed: the token is already dropped, so show signed out.
+        clearDoseSyncState();
         setUser(null);
         setError(r.failure.status === 401 ? null : r.failure);
         setStatus("signed_out");
         return apply(r.failure);
       },
       signOut: async () => {
+        clearDoseSyncState();
         await signOutAccount();
+        clearDoseSyncState();
         setUser(null);
         setError(null);
         setStatus("signed_out");
@@ -141,6 +147,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       deleteAccount: async () => {
         const r = await deleteAccountRequest();
         if (r.ok) {
+          clearDoseSyncState();
           setUser(null);
           setError(null);
           setStatus("signed_out");

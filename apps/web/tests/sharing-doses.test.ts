@@ -11,7 +11,7 @@ import { ProfileRepository } from "../lib/db/profiles";
 import { SharingRepository } from "../lib/db/sharing";
 import { dosesNudge } from "../lib/i18n/messages/dosesNudge";
 import { SessionManager } from "../lib/session/session";
-import { buildDoseSchedule, setDoseMute, syncDoses } from "../lib/sharing/doses";
+import { buildDoseSchedule, clearDoseSyncState, setDoseMute, syncDoses } from "../lib/sharing/doses";
 import type { SyncContext } from "../lib/sharing/publish";
 
 const LINK_ID = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02";
@@ -23,6 +23,7 @@ let idb: IDBFactory;
 let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(async () => {
+  clearDoseSyncState();
   idb = new IDBFactory();
   vi.stubGlobal("indexedDB", idb);
   fetchMock = vi.fn();
@@ -66,6 +67,19 @@ const link = (subjectId: string) => ({
 
 const methodOf = (init: unknown) => (init as RequestInit | undefined)?.method ?? "GET";
 const sentPuts = () => fetchMock.mock.calls.filter(([, init]) => methodOf(init) === "PUT");
+const sentPosts = () => fetchMock.mock.calls.filter(([, init]) => methodOf(init) === "POST");
+const sentScheduleGets = () => fetchMock.mock.calls.filter(([url, init]) => methodOf(init) === "GET" && String(url).endsWith("/dose-schedule"));
+
+const NOW = new Date("2026-12-10T06:00:00Z");
+
+const seedWithDose = async () => {
+  const s = await seed();
+  const plan = fakePlan({ explicitTimes: ["08:00"] });
+  const c = s.ctx();
+  c.repos.plans.listActive = async () => [plan];
+  c.repos.doses.reports = async () => [{ id: `${plan.id}:2026-12-10:08:00`, profileId: s.meera.id, status: "taken" }];
+  return s;
+};
 
 // Answers the links GET with an active link, the schedule GET with `schedule`, and PUT/POST with 204.
 const route = (subjectId: string, schedule: unknown = { timezone: "Asia/Kolkata", items: [] }) => {
@@ -175,6 +189,120 @@ describe("syncDoses", () => {
     expect(String(url)).toContain(`/api/v1/subjects/${meera.id}/dose-schedule`);
     const body = JSON.parse(String((init as RequestInit).body));
     expect(PutDoseScheduleRequest.parse(body).items.every((i) => i.planKey !== CAND || i.muted)).toBe(true);
+  });
+
+  it("clears cached mutes, hash, and sent-event memory on clearDoseSyncState so next sign-in re-syncs cleanly", async () => {
+    const { ctx, meera } = await seedWithDose();
+    await setToken("bearer-1");
+    route(meera.id, {
+      timezone: TZ,
+      items: [{ planKey: CAND, medicineLabel: "Metformin", slotKey: "08:00", remindAtLocal: "08:00", delayMinutes: 60, daysOfWeek: null, muted: true }],
+    });
+
+    expect(await syncDoses(ctx(), { now: NOW })).toEqual({ status: "published" });
+    expect(sentScheduleGets()).toHaveLength(1);
+    expect(sentPuts()).toHaveLength(1);
+    expect(sentPosts()).toHaveLength(1);
+    expect(JSON.parse(String((sentPuts()[0]![1] as RequestInit).body)).items[0].muted).toBe(true);
+
+    // Second sync uses cached mutes, hash, and sent set.
+    fetchMock.mockClear();
+    route(meera.id);
+    expect(await syncDoses(ctx(), { now: NOW })).toEqual({ status: "unchanged" });
+    expect(sentScheduleGets()).toHaveLength(0);
+    expect(sentPuts()).toHaveLength(0);
+    expect(sentPosts()).toHaveLength(0);
+
+    // Sign-out clears all per-profile memory; next sign-in re-fetches mutes and re-syncs schedule & events.
+    clearDoseSyncState();
+    fetchMock.mockClear();
+    route(meera.id, {
+      timezone: TZ,
+      items: [{ planKey: CAND, medicineLabel: "Metformin", slotKey: "08:00", remindAtLocal: "08:00", delayMinutes: 60, daysOfWeek: null, muted: false }],
+    });
+
+    expect(await syncDoses(ctx(), { now: NOW })).toEqual({ status: "published" });
+    expect(sentScheduleGets()).toHaveLength(1);
+    expect(sentPuts()).toHaveLength(1);
+    expect(sentPosts()).toHaveLength(1);
+    expect(JSON.parse(String((sentPuts()[0]![1] as RequestInit).body)).items[0].muted).toBe(false);
+  });
+
+  it("syncDoses with signedIn: false clears cached mutes, hash, and sent events", async () => {
+    const { ctx, meera } = await seedWithDose();
+    await setToken("bearer-1");
+    route(meera.id);
+
+    expect(await syncDoses(ctx(), { now: NOW })).toEqual({ status: "published" });
+    expect(sentScheduleGets()).toHaveLength(1);
+    expect(sentPuts()).toHaveLength(1);
+    expect(sentPosts()).toHaveLength(1);
+
+    fetchMock.mockClear();
+    expect(await syncDoses(ctx(false), { now: NOW })).toEqual({ status: "skipped", reason: "signed_out" });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    route(meera.id);
+    expect(await syncDoses(ctx(true), { now: NOW })).toEqual({ status: "published" });
+    expect(sentScheduleGets()).toHaveLength(1);
+    expect(sentPuts()).toHaveLength(1);
+    expect(sentPosts()).toHaveLength(1);
+  });
+
+  it("setDoseMute with signedIn: false clears cached state without calling fetch", async () => {
+    const { ctx, meera } = await seedWithDose();
+    await setToken("bearer-1");
+    route(meera.id);
+    expect(await syncDoses(ctx(), { now: NOW })).toEqual({ status: "published" });
+
+    fetchMock.mockClear();
+    expect(await setDoseMute(ctx(false), CAND, true)).toEqual({ status: "skipped", reason: "signed_out" });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    route(meera.id);
+    expect(await syncDoses(ctx(true), { now: NOW })).toEqual({ status: "published" });
+    expect(sentScheduleGets()).toHaveLength(1);
+    expect(sentPuts()).toHaveLength(1);
+    expect(sentPosts()).toHaveLength(1);
+  });
+
+  it("clears cached state when the server responds with 401 and drops in-flight results on sign-out", async () => {
+    const { ctx, meera } = await seedWithDose();
+    await setToken("bearer-1");
+    route(meera.id);
+    expect(await syncDoses(ctx(), { now: NOW })).toEqual({ status: "published" });
+
+    // 401 on a subsequent call resets memory so re-authentication re-fetches mutes and re-syncs.
+    fetchMock.mockClear();
+    fetchMock.mockResolvedValueOnce(json({ error: { code: "UNAUTHENTICATED", message: "Sign in.", retryable: false }, requestId: LINK_ID }, 401));
+    expect(await setDoseMute(ctx(), CAND, true)).toEqual({ status: "failed", reason: "UNAUTHENTICATED", retryable: false });
+
+    await setToken("bearer-2");
+    fetchMock.mockClear();
+    route(meera.id);
+    expect(await syncDoses(ctx(), { now: NOW })).toEqual({ status: "published" });
+    expect(sentScheduleGets()).toHaveLength(1);
+    expect(sentPuts()).toHaveLength(1);
+    expect(sentPosts()).toHaveLength(1);
+
+    // Clearing state while a sync is in flight drops the result and leaves memory empty.
+    clearDoseSyncState();
+    fetchMock.mockClear();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).endsWith("/links")) {
+        await gate;
+        return json({ links: [link(meera.id)] });
+      }
+      return json({ timezone: TZ, items: [] });
+    });
+    const pending = syncDoses(ctx(), { now: NOW });
+    clearDoseSyncState();
+    release();
+    expect(await pending).toEqual({ status: "skipped", reason: "signed_out" });
+    expect(sentScheduleGets()).toHaveLength(0);
+    expect(sentPuts()).toHaveLength(0);
   });
 });
 
