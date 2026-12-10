@@ -120,13 +120,14 @@ self.addEventListener("fetch", (event) => {
 const PUSH_FALLBACK = { title: "Sva", body: "Sva: you have an update." };
 
 function safeNotificationUrl(raw) {
-  return typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  // "/\host" is parsed like "//host" by browsers, so a slash or backslash after the first slash is off-origin.
+  return typeof raw === "string" && /^\/(?![/\\])/.test(raw) ? raw : "/";
 }
 
 self.addEventListener("push", (event) => {
   let payload = {};
   try {
-    payload = event.data ? event.data.json() : {};
+    payload = (event.data && event.data.json()) || {};
   } catch {
     payload = {};
   }

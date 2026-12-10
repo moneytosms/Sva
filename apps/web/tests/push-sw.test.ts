@@ -110,6 +110,7 @@ describe("push notifications in sw.js", () => {
   it.each([
     "https://evil.test/x",
     "//evil.test",
+    "/\\evil.test",
     "javascript:alert(1)",
     "relative",
     42,
@@ -124,6 +125,12 @@ describe("push notifications in sw.js", () => {
       tag: "sva-update",
       data: { url: "/" },
     });
+  });
+
+  it("shows the fallback when the payload is JSON null", async () => {
+    const { dispatch, showNotification } = workerHarness();
+    await dispatch("push", pushWith(() => null));
+    expect(showNotification).toHaveBeenCalledWith("Sva", { body: FALLBACK_BODY, tag: "sva-update", data: { url: "/" } });
   });
 
   it("keeps a same-origin path", async () => {
