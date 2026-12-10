@@ -65,6 +65,12 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: `beforeinstallprompt` fires once at page load.** Capture it app-wide in `lib/platform/install.ts`, not in the component that shows the install button; a component mounted later misses the event.
 - **2026-12-10: Account tokens live in their own IndexedDB database.** They sit in `sva-auth`, separate from `sva`, so health resets never sign out and account deletion never touches health records.
 
+## Cloud speech
+
+- **2026-12-10: `Capabilities.cloud` is a required key.** Any web test or fixture that builds a `Capabilities` object fails the zod parse without it (`cloud: { provider: null, userKeysAllowed: false }`); `cloudAvailable()` then silently reports false.
+- **2026-12-10: Azure Learn pages now show custom-subdomain hosts** (`<name>.cognitiveservices.azure.com`). The regional `<region>.stt.speech.microsoft.com` and `<region>.tts.speech.microsoft.com` hosts used here were not re-confirmed against a live key; verify on the first real call.
+- **2026-12-10: Sandbox tests without jsdom** can still render a client component: mock `react` `useState`/`useEffect` and use `renderToStaticMarkup` (see `apps/web/tests/cloud-speech-ui.test.ts`).
+
 ## Copy and wording gates
 
 - **2026-12-10: Copy greps match code comments.** The #103 acceptance grep (`rg -i "open demo|this demo|..." apps/web/app apps/web/components`) also hits `//` comments, so `components/ProfileProvider.tsx` (line 131, "Open demo profiles") fails it even though no user sees it. Reword such comments in the ticket that owns the file, or exclude comments from the grep.

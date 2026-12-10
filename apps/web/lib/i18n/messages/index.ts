@@ -1,4 +1,5 @@
 import type { FeatureCatalog } from "../types";
+import { cloudSpeech } from "./cloudSpeech";
 import { account } from "./account";
 import { ayuHelp } from "./ayu-help";
 import { circle } from "./circle";
@@ -39,6 +40,7 @@ const CATALOGS = [
   voice,
   ayuHelp,
   refills,
+  cloudSpeech,
   reminders,
 ] as const;
 

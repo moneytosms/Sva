@@ -1,7 +1,71 @@
-import { describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { askCopy } from "../lib/ayu/answer";
 import { sourceLabel } from "../components/consultation/labels";
+import { createT } from "../lib/i18n/t";
 import { type AudioLike, SpeechPlayer, type Voice } from "../lib/voice/player";
+import { CloudSpeechSection } from "../app/settings/CloudSpeechSection";
+import { cloudAvailable, cloudSpeechHeaders, writeCloudPlayback, writeSarvamKey } from "../lib/voice/cloudSpeech";
+
+// The section reads state through hooks; the test pins them: the capability check is "done" (the
+// only state that starts as null) and effects do not run, so the module state set below is what renders.
+vi.mock("react", async (orig) => ({
+  ...(await orig<typeof import("react")>()),
+  useState: (init: unknown) => [typeof init === "function" ? (init as () => unknown)() : init === null ? true : init, () => {}],
+  useEffect: () => {},
+}));
+vi.mock("@/lib/i18n", () => ({ useT: () => createT("en-IN") }));
+
+const caps = (cloud: { provider: "sarvam" | "azure" | null; userKeysAllowed: boolean }, external = true) => ({
+  schemaVersion: "1.0",
+  stt: { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] },
+  tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] },
+  extraction: { provider: "rules", mode: "local", state: "ready" },
+  fixturesAvailable: true,
+  externalProvidersAllowed: external,
+  cloud,
+  limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
+});
+const serve = (c: ReturnType<typeof caps>) => cloudAvailable((async () => Response.json(c)) as unknown as typeof fetch);
+const html = () => renderToStaticMarkup(createElement(CloudSpeechSection));
+
+afterEach(async () => {
+  writeCloudPlayback(false);
+  writeSarvamKey("");
+  await serve(caps({ provider: null, userKeysAllowed: false }, false));
+});
+
+describe("cloud speech section", () => {
+  it("names Sarvam, shows the processing place and the key field when user keys are allowed", async () => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: true }));
+    const out = html();
+    expect(out).toContain("Cloud speech (Sarvam AI)");
+    expect(out).toContain("outside the Sva server");
+    expect(out).toContain('id="sarvam-key"');
+  });
+
+  it("names Azure and has no key input, and headers never carry a user key", async () => {
+    await serve(caps({ provider: "azure", userKeysAllowed: false }));
+    writeCloudPlayback(true);
+    writeSarvamKey("sk-user-1");
+    const out = html();
+    expect(out).toContain("Microsoft Azure Speech");
+    expect(out).not.toContain('id="sarvam-key"');
+    expect(cloudSpeechHeaders()).toEqual({ "X-Sva-External-Consent": "true" });
+  });
+
+  it("hides the key field for Sarvam when the server keeps user keys off", async () => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    expect(html()).not.toContain('id="sarvam-key"');
+  });
+
+  it("stays hidden when no provider is reported", async () => {
+    await serve(caps({ provider: null, userKeysAllowed: false }));
+    expect(html()).toBe("");
+  });
+});
+
 
 const wav = () => {
   const b = new Uint8Array(200);
