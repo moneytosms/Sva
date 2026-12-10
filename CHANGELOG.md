@@ -64,6 +64,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Fixed
 
+- Update the Caddy edge check to expect the CSP token required by local Silero VAD.
 - Publish runtime images with tags and revision metadata derived from the tested commit, including detached checkouts (#204).
 
 ## [1.0.0-hackathon] - 2026-12-01
