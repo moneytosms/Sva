@@ -14,10 +14,13 @@ export type BargeInOptions = {
   now: () => number;
   createVad?: (opts: VadOptions) => Promise<VadHandle>;
   setTimer?: (fn: () => void, ms: number) => () => void;
+  // Early-fire count shared by every handle of one panel, since a handle lives for one playback only.
+  strikes?: { early: number };
 };
 
 export type BargeInHandle = {
-  arm: () => Promise<void>;
+  // Resolves true only when the mic and VAD are actually listening.
+  arm: () => Promise<boolean>;
   disarm: () => void;
 };
 
@@ -34,7 +37,7 @@ export function createBargeIn(opts: BargeInOptions): BargeInHandle {
   let stream: MediaStream | null = null;
   let vad: VadHandle | null = null;
   let cancelTimer: (() => void) | null = null;
-  let earlyFires = 0;
+  const strikes = opts.strikes ?? { early: 0 };
 
   const release = () => {
     token++;
@@ -48,17 +51,18 @@ export function createBargeIn(opts: BargeInOptions): BargeInHandle {
     stream = null;
   };
 
-  const arm = async (): Promise<void> => {
-    if (active) return;
+  const arm = async (): Promise<boolean> => {
+    if (active) return vad !== null;
     active = true;
     const mine = ++token;
-    const armedAt = opts.now();
+    // Set once the VAD is ready: speech cannot be heard before that, so the window starts there.
+    let armedAt = 0;
     const fire = () => {
       cancelTimer = null;
       const early = opts.now() - armedAt < SELF_TRIGGER_WINDOW_MS;
-      earlyFires = early ? earlyFires + 1 : 0;
+      strikes.early = early ? strikes.early + 1 : 0;
       release();
-      if (earlyFires >= 2) opts.onSelfTrigger();
+      if (strikes.early >= 2) opts.onSelfTrigger();
       else opts.onBargeIn();
     };
     let s: MediaStream | null = null;
@@ -69,11 +73,11 @@ export function createBargeIn(opts: BargeInOptions): BargeInHandle {
     }
     if (token !== mine) {
       for (const t of s?.getTracks() ?? []) t.stop();
-      return;
+      return false;
     }
     if (!s) {
       active = false;
-      return;
+      return false;
     }
     stream = s;
     try {
@@ -97,11 +101,14 @@ export function createBargeIn(opts: BargeInOptions): BargeInHandle {
       });
       if (token !== mine) {
         void Promise.resolve(v.destroy()).catch(() => {});
-        return;
+        return false;
       }
+      armedAt = opts.now();
       vad = v;
+      return true;
     } catch {
       if (token === mine) release();
+      return false;
     }
   };
 

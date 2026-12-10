@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BARGE_MIN_SPEECH_MS, BARGE_THRESHOLD, createBargeIn, SELF_TRIGGER_WINDOW_MS } from "../lib/voice/bargein";
 import type { VadHandle, VadOptions } from "../lib/voice/vad";
 
-function setup(stream: "ok" | "none" = "ok") {
+function setup(stream: "ok" | "none" = "ok", strikes?: { early: number }, vadLoadMs = 0) {
   let clock = 0;
   const timers: { at: number; fn: () => void; live: boolean }[] = [];
   const tracksStopped = vi.fn();
@@ -11,6 +11,7 @@ function setup(stream: "ok" | "none" = "ok") {
   const vads: VadOptions[] = [];
   const createVad = vi.fn(async (o: VadOptions): Promise<VadHandle> => {
     vads.push(o);
+    clock += vadLoadMs;
     return { destroy };
   });
   const onBargeIn = vi.fn();
@@ -22,6 +23,7 @@ function setup(stream: "ok" | "none" = "ok") {
     onSelfTrigger,
     now: () => clock,
     createVad,
+    strikes,
     setTimer: (fn, ms) => {
       const t = { at: clock + ms, fn, live: true };
       timers.push(t);
@@ -47,6 +49,37 @@ describe("barge-in", () => {
     const s = setup("none");
     await s.b.arm();
     expect(s.createVad).not.toHaveBeenCalled();
+  });
+
+  it("arm resolves false without a stream and true once listening", async () => {
+    expect(await setup("none").b.arm()).toBe(false);
+    expect(await setup().b.arm()).toBe(true);
+  });
+
+  it("counts early fires across handles that share strikes (one handle per playback)", async () => {
+    const strikes = { early: 0 };
+    const first = setup("ok", strikes);
+    await first.b.arm();
+    first.last().onSpeechStart();
+    first.advance(BARGE_MIN_SPEECH_MS);
+    const second = setup("ok", strikes);
+    await second.b.arm();
+    second.last().onSpeechStart();
+    second.advance(BARGE_MIN_SPEECH_MS);
+    expect(first.onBargeIn).toHaveBeenCalledTimes(1);
+    expect(second.onSelfTrigger).toHaveBeenCalledTimes(1);
+    expect(second.onBargeIn).not.toHaveBeenCalled();
+  });
+
+  it("starts the self-trigger window when the VAD is ready, not when arming began", async () => {
+    const strikes = { early: 0 };
+    for (let i = 0; i < 2; i++) {
+      const s = setup("ok", strikes, 2000);
+      await s.b.arm();
+      s.last().onSpeechStart();
+      s.advance(BARGE_MIN_SPEECH_MS);
+    }
+    expect(strikes.early).toBe(2);
   });
 
   it("arms a VAD with threshold 0.8 and 400 ms minimum speech", async () => {

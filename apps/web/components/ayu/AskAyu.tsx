@@ -95,6 +95,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
   const [bargedIn, setBargedIn] = useState(false);
   const [bargeHint, setBargeHint] = useState("");
   const barge = useRef<BargeInHandle | null>(null);
+  const bargeStrikes = useRef({ early: 0 });
   // Same opt-in as consultations: cloud only when this tab opted in and the server has a provider.
   const [rec] = useState(() => {
     const base = browserDeps();
@@ -156,6 +157,7 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
     const h = createBargeIn({
       getStream: getGrantedMicStream,
       now: () => performance.now(),
+      strikes: bargeStrikes.current,
       onBargeIn: () => {
         if (!live || !manager.isCurrent(session)) return;
         setBargeArmed(false);
@@ -170,8 +172,11 @@ export function AskAyu({ sttReady, ttsReady, onClose }: Props) {
       },
     });
     barge.current = h;
-    void h.arm().then(() => live && setBargeArmed(true));
-    const off = () => h.disarm();
+    void h.arm().then((ok) => live && ok && setBargeArmed(true));
+    const off = () => {
+      h.disarm();
+      setBargeArmed(false);
+    };
     window.addEventListener("pagehide", off);
     return () => {
       live = false;

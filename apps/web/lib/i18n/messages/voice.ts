@@ -13,7 +13,7 @@ const en = {
   "voice.endSilence.slow": "Slow (1.3 s)",
   "voice.settings.saved": "Saved on this device.",
   "voice.bargeIn.go": "Go ahead, I am listening.",
-  "voice.bargeIn.selfTrigger": "Ayu heard herself, so interrupting is off for now. Tap Stop, or use headphones.",
+  "voice.bargeIn.selfTrigger": "Ayu heard herself, so interrupting is off for now. Tap Stop speaking, or use headphones.",
   "voice.bargeIn.micOn": "Mic is on so you can interrupt",
 } as const;
 
