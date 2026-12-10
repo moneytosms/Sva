@@ -84,7 +84,6 @@ describe("captions for spoken output (static)", () => {
   it("finds the audio paths", () => {
     expect(players.map((s) => s.file).sort()).toEqual([
       "components/AyuWelcome.tsx",
-      "components/EmergencyCard.tsx",
       "components/ayu/AskAyu.tsx",
       "components/consultation/VisitQuestions.tsx",
       "components/receipt/ReadAloud.tsx",
@@ -165,7 +164,7 @@ describe("skip link and focus return (static, #70)", () => {
 
   it("every dialog, sheet and inline preview returns focus to its opener", () => {
     const dialogs = SOURCES.filter((s) => /role="dialog"|aria-modal/.test(s.text)).map((s) => s.file);
-    expect(dialogs.sort()).toEqual(["components/consultation/RecordConsultation.tsx", "components/shell/AppShell.tsx", "components/ui/Sheet.tsx"]);
+    expect(dialogs.sort()).toEqual(["components/EmergencyCard.tsx", "components/consultation/RecordConsultation.tsx", "components/shell/AppShell.tsx", "components/ui/Sheet.tsx"]);
     for (const f of [...dialogs, "components/DeleteData.tsx", "components/ExportProfile.tsx"]) expect(SOURCES.find((s) => s.file === f)!.text, f).toMatch(/useReturnFocus\(/);
     // Every other sheet is the shared Sheet, which restores focus itself.
     const sheets = SOURCES.filter((s) => /<Sheet\b/.test(s.text));

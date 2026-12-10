@@ -4,6 +4,7 @@ import type { TranscriptSegment } from "@sva/contracts";
 import { ArrowLeft, ArrowRight, ChevronDown, ClipboardCheck, FileText } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type ConsultationDraft, DraftConflict, type DraftStore, type StoredRevision } from "@/lib/consultation/model";
+import { ErrorState, LoadingState } from "@/components/ui/StateView";
 import { editSegment, sameSegments } from "@/lib/consultation/segments";
 import { useLocale, useT } from "@/lib/i18n/context";
 import { FollowUpReceipt } from "../receipt/FollowUpReceipt";
@@ -86,7 +87,7 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
 
   const latest = revs.at(-1);
   const shown = revs.find((r) => r.revision === view) ?? latest;
-  if (!latest || !shown) return <p className="hint">{error ?? t("consultation.transcript.loading")}</p>;
+  if (!latest || !shown) return error ? <ErrorState /> : <LoadingState lines={4} />;
   const lang = LANG[draft.locale];
   const current = {
     consultationId: latest.consultationId,
