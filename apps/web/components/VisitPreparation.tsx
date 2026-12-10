@@ -3,6 +3,7 @@
 import { LoadingState } from "@/components/ui/StateView";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/shell/AppShell";
+import { AreaHelp } from "@/components/ux/AreaHelp";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
@@ -11,7 +12,11 @@ import { useProfiles, useSession } from "./ProfileProvider";
 
 export function VisitsHeader() {
   const t = useT();
-  return <PageHeader title={t("visit.title")} />;
+  return (
+    <PageHeader title={t("visit.title")}>
+      <AreaHelp area="appointments" />
+    </PageHeader>
+  );
 }
 
 export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {

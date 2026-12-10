@@ -29,6 +29,7 @@ import { ml as ocrMl } from "../messages/ml/ocr";
 import { ml as ocrExternalMl } from "../messages/ml/ocrExternal";
 import { ml as checklistsMl } from "../messages/ml/checklists";
 import { ml as placesMl } from "../messages/ml/places";
+import { ml as uxPagesMl } from "../messages/ml/ux-pages";
 import { ml as ayuMl } from "../messages/ml/ayu";
 import { ml as ayuAnswerMl } from "../messages/ml/ayuAnswer";
 import { ml as ayuPanelMl } from "../messages/ml/ayuPanel";
@@ -36,4 +37,4 @@ import { ml as summaryMl } from "../messages/ml/summary";
 import { ml as dataControlsMl } from "../messages/ml/dataControls";
 import { ml as settingsMl } from "../messages/ml/settings";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl);

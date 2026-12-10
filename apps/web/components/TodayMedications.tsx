@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import type { MedicationPlan } from "@/lib/db/plans";
 import { fmtDate, localDateIn } from "@/lib/plan/dates";
 import { fmtDay, fmtFreq, fmtMeal, fmtQty } from "@/lib/plan/format";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
+import { MeaningExplainer } from "@/components/ui/HelpSheet";
 import { useT } from "@/lib/i18n/context";
 import { useProfiles } from "./ProfileProvider";
 import styles from "./medications.module.css";
@@ -25,28 +27,31 @@ export function TodayMedications() {
   }, [plans, active, reload]);
 
   const mine = list && active && list.profileId === active.id ? list : null;
-  if (!mine)
-    return <div className={styles.skeleton} role="status" aria-label={t("ux.records2.loading")} />;
+  if (!mine) return <LoadingState />;
   if (mine.error)
     return (
-      <div className={styles.empty}>
-        <p className="hint" role="alert">{t("ux.records2.loadError")}</p>
-        <button type="button" className="button button-primary" onClick={() => { setList(null); setReload((n) => n + 1); }}>
-          {t("ux.records2.retry")}
-        </button>
-      </div>
+      <ErrorState
+        onRetry={() => {
+          setList(null);
+          setReload((n) => n + 1);
+        }}
+      />
     );
   const items = mine.items;
   if (items.length === 0)
     return (
-      <div className={styles.empty}>
-        <p className="empty">{t("today.med.empty")}</p>
-        <Link href="/consultation" className="button button-primary">
-          {t("today.medicines.fromConsultation")}
-        </Link>
-      </div>
+      <EmptyState
+        title={t("today.medicines.section")}
+        body={t("uxPages.empty.noPlan")}
+        action={
+          <Link href="/consultation" className="button button-primary">
+            {t("today.medicines.fromConsultation")}
+          </Link>
+        }
+      />
     );
   return (
+    <>
     <ul className={styles.grid}>
       {items.map((p) => (
         <li key={p.id} className={styles.card}>
@@ -75,5 +80,9 @@ export function TodayMedications() {
         </li>
       ))}
     </ul>
+    <MeaningExplainer>
+      <p className="hint">{t("uxPages.meaning.verified")}</p>
+    </MeaningExplainer>
+    </>
   );
 }
