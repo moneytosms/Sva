@@ -28,9 +28,12 @@
   },
   "dependencies": {
     "@capacitor/app": "9.0.2",
+    "@capacitor/camera": "9.0.1",
     "@capacitor/core": "9.1.1",
+    "@capacitor/filesystem": "9.0.0",
     "@capacitor/haptics": "9.0.0",
     "@capacitor/local-notifications": "9.0.0",
+    "@capacitor/share": "9.0.2",
     "@ricky0123/vad-web": "0.0.31",
     "@sva/contracts": "file:../../contracts/ts",
     "lucide-react": "1.84.0",
