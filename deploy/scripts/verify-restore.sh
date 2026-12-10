@@ -36,14 +36,14 @@ if [[ $archive == --latest ]]; then
     source "$env_file" >/dev/null 2>&1 || fail "the Sva environment file could not be loaded"
   fi
   [[ -n ${BACKUP_STORAGE_ACCOUNT:-} ]] || fail "the backup storage account is missing"
-  blob=$(az storage blob list --account-name "$BACKUP_STORAGE_ACCOUNT" --container-name pg \
+  blob=$(az storage blob list --account-name "$BACKUP_STORAGE_ACCOUNT" --container-name postgres-backups \
     --auth-mode login --only-show-errors \
     --query "sort_by([?ends_with(name, '.dump.age')], &properties.lastModified)[-1].name" \
     --output tsv 2>/dev/null) || fail "the backup list could not be read"
   [[ -n $blob && $blob != None && $blob != null ]] || fail "no encrypted backup was found"
   scratch=$(mktemp -d)
   archive="$scratch/latest.dump.age"
-  az storage blob download --account-name "$BACKUP_STORAGE_ACCOUNT" --container-name pg \
+  az storage blob download --account-name "$BACKUP_STORAGE_ACCOUNT" --container-name postgres-backups \
     --name "$blob" --file "$archive" --auth-mode login --only-show-errors --output none \
     >/dev/null 2>&1 || fail "the encrypted backup could not be downloaded"
 fi

@@ -79,6 +79,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
 
 ### Fixed
+- Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
 - Android app: the top bar no longer sits under the status bar, and status bar icons stay dark (#184).
 - Android app: reminders now reschedule as soon as a change is saved, and the Today footnote no longer says reminders only work while Sva is open (#185).
 - Android app: opening a page address such as `/medicines/` directly now shows that page instead of Today (#184).

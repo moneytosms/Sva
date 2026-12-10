@@ -34,7 +34,7 @@ fi
 export AZURE_CONFIG_DIR="$scratch/az"
 az login --identity --only-show-errors --output none >/dev/null 2>&1 ||
   fail "managed identity authentication failed"
-az storage blob upload --account-name "$BACKUP_STORAGE_ACCOUNT" --container-name pg \
+az storage blob upload --account-name "$BACKUP_STORAGE_ACCOUNT" --container-name postgres-backups \
   --name "$blob" --file "$archive" --auth-mode login --tier Cool --overwrite false \
   --only-show-errors --output none >/dev/null 2>&1 ||
   fail "encrypted blob upload failed"
