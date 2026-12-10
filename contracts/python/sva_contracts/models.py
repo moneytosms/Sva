@@ -49,7 +49,7 @@ Revision = Annotated[int, Field(ge=1, le=MAX_SAFE_INT)]
 NonNegInt = Annotated[int, Field(ge=0, le=MAX_SAFE_INT)]
 
 Locale = Literal["en-IN", "ml-IN", "hi-IN"]
-TranscriptSource = Literal["local", "cloud", "fixture", "manual"]
+TranscriptSource = Literal["local", "cloud", "fixture", "manual", "ocr"]
 SpeechSource = Literal["local", "cloud", "fixture"]
 ProcessingMode = Literal["local", "cloud"]
 Speaker = Literal["unknown", "doctor", "patient"]

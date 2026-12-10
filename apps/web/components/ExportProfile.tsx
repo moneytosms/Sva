@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { EXPORT_STORES, type ExportStore, exportFileName, type ProfileExport } from "@/lib/db/export";
+import { createT } from "@/lib/i18n/t";
 import { useProfiles, useSession } from "./ProfileProvider";
 
 export const LABELS: Record<ExportStore, string> = {
@@ -23,6 +24,7 @@ export const LABELS: Record<ExportStore, string> = {
   inbox: "Voice note and message inbox",
   sharing: "Family sharing settings",
   refills: "Tablets on hand",
+  bills: createT("en-IN")("bills.exportLabel"),
 };
 
 // The preview is tied to the session it was built in. Switching profile starts a

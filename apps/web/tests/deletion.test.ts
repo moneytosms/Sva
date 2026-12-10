@@ -172,6 +172,7 @@ describe("deletion scope (#28)", () => {
       snoozes: 1,
       observations: 1,
       symptoms: 1,
+      bills: 0,
       documents: 0,
       documentBlobs: 0,
       inbox: 1,

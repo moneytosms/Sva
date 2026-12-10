@@ -8,6 +8,7 @@ import { DOCUMENT_TYPES, type DocumentType, type StoredDocument } from "@/lib/db
 import { useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
 import { AddDocumentSheet } from "./AddDocumentSheet";
+import { BillTotals } from "./BillTotals";
 import { DocumentCard } from "./DocumentCard";
 import { DocumentView } from "./DocumentView";
 import { TYPE_KEY } from "./labels";
@@ -119,6 +120,7 @@ export function DocumentWallet() {
           ))}
         </ul>
       )}
+      <BillTotals key={active.id} refreshKey={rev} />
       {open.kind === "add" && <AddDocumentSheet session={open.session} onClose={() => setOpen({ kind: "closed" })} onSaved={() => done(t("documents.saved"))} />}
       {open.kind === "view" && opened && (
         <DocumentView
@@ -128,6 +130,7 @@ export function DocumentWallet() {
           onClose={() => setOpen({ kind: "closed" })}
           onChanged={() => done(t("documents.updated"))}
           onDeleted={(type) => done(t("documents.deleted", { type }))}
+          onBillConfirmed={() => setRev((r) => r + 1)}
         />
       )}
     </>
