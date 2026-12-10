@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Run the static app, speech API, account server, Postgres and migrations together with keyless Docker Compose and an HTTPS smoke test (#110).
 - Caddy edge image with the static web export, HTTPS, API routing, request limits, and local integration checks (#105).
 - Piper local voices for en-IN, ml-IN and hi-IN in the speech API, with eSpeak NG fallback and an `X-Sva-Voice` header naming the engine that spoke (#123).
 
