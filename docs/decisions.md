@@ -224,3 +224,11 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 
 - 2026-12-11: Switching °C/°F in the reading form converts the in-progress number (one decimal) so the slider stays meaningful; the user reviews it and Sva stores exactly the confirmed value and unit, so the "no conversion of saved readings" rule holds. °F and lb were added to the unit list.
 - 2026-12-11: Documents gain an optional user-entered `validUntil` (expand-only; old rows lack it) so Today can list renewals within 30 days past to 60 days ahead. The Android release runs only from a manual workflow_dispatch on main, per the lead.
+
+## 2026-12-11: i18n catalogs for #134 and #135
+
+- Keys use the ticket namespaces (`ayu.panel`, `ayu.answer`, `ayu.readback`, `ayu.readaloud`, `settings.export`, `settings.delete`, `settings.profile`, `settings.status`, `settings.offline`, `settings.welcome`, `settings.onboarding`, `summary`, `about`) but live in six catalog files (`ayu`, `ayuAnswer`, `ayuPanel`, `summary`, `dataControls`, `settings`) so parallel work never shared a file. Nothing ties file names to key prefixes.
+- The downloaded pre-visit summary follows the interface language (ticket assumption); a clinician-language toggle is left to the lead.
+- The read-aloud fallback note ("<language> voice is not available here. Reading in English.") is shown in the user's language.
+- Sample names Meera and Arjun stay in Latin script in every language.
+- Left in English on purpose: Ayu's `SUPPORTED` example questions (they must match the English rule matcher), capability summary text in `lib/status/capability.ts`, and page metadata titles.
