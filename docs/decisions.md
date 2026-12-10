@@ -161,3 +161,9 @@ Caddy applies request body limits. Request rate limiting stays in the account se
 - **Emergency card QR UTF-8 (#157):** `emergencyQrMatrix` overrides `qrcode-generator`'s `stringToBytes` with UTF-8 encoding (`TextEncoder`) in a `try`/`finally` so Malayalam and Hindi cards encode and decode cleanly.
 - **Missed-dose dedupe and routes (#153):** `runMissedDoseScan` derives the `<occurrenceId>` segment of `dedupeKey` from `sha256(planKey, slotKey, localDate)` because the scan runs without client occurrence IDs. `PUT /dose-schedule` and `POST /dose-events` return `FORBIDDEN` for non-owners (`subject.update`), and `GET /dose-schedule` parses items with `PutDoseScheduleRequest` (404 maps to empty mutes; other read errors block `PUT` so saved mutes are never overwritten).
 - **Receipt steps (#145):** `MedicationReceipt`, `FollowUpReceipt`, `MeasurementReceipt`, and `NoteReceipt` keep all form, evidence, method, and check state in the receipt component across `StepFlow` steps so `Back` never discards inputs, and verification/edit invalidation rules remain unchanged.
+
+## 2026-12-10: Gate runtime image publishing on tested main (#111)
+
+The image workflow checks out the exact revision of a successful `ci` push run on this repository's `main` and skips superseded revisions. The Compose production tag and the long and short commit tags are published using the GitHub token. A manual run on `main` validates builds without logging into GHCR. Publish and manual builds use separate cache scopes for each image.
+
+The privacy gate scans indexed text and reports filenames without matched values. It flags identifier formats as a repository hygiene check and accepts only synthetic `90000` and `00000` phone prefixes for Indian fixture numbers. The existing server CLI may log the count of promoted accounts.
