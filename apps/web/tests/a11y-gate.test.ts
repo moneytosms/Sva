@@ -166,11 +166,11 @@ describe("skip link and focus return (static, #70)", () => {
 
   it("every dialog, sheet and inline preview returns focus to its opener", () => {
     const dialogs = SOURCES.filter((s) => /role="dialog"|aria-modal/.test(s.text)).map((s) => s.file);
-    expect(dialogs.sort()).toEqual(["components/EmergencyCard.tsx", "components/consultation/RecordConsultation.tsx", "components/shell/AppShell.tsx", "components/ui/Sheet.tsx"]);
+    expect(dialogs.sort()).toEqual(["components/EmergencyCard.tsx", "components/consultation/RecordConsultation.tsx", "components/shell/AppShell.tsx", "components/sos/SosScreen.tsx", "components/ui/Sheet.tsx"]);
     for (const f of [...dialogs, "components/DeleteData.tsx", "components/ExportProfile.tsx"]) expect(SOURCES.find((s) => s.file === f)!.text, f).toMatch(/useReturnFocus\(/);
     // Every other sheet is the shared Sheet, which restores focus itself.
     const sheets = SOURCES.filter((s) => /<Sheet\b/.test(s.text));
-    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/TodayMeasurements.tsx", "components/circle/InviteSheet.tsx", "components/consultation/ConsultationWorkspace.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/inbox/InboxView.tsx", "components/native/DoseActionSheet.tsx", "components/readings/ReadingsView.tsx", "components/shell/ProfileSwitcherSheet.tsx", "components/today/TodayCustomizer.tsx", "components/today/TodayQuickActions.tsx", "components/ui/HelpSheet.tsx"]);
+    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/TodayMeasurements.tsx", "components/circle/InviteSheet.tsx", "components/consultation/ConsultationWorkspace.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/inbox/InboxView.tsx", "components/native/DoseActionSheet.tsx", "components/readings/ReadingsView.tsx", "components/shell/ProfileSwitcherSheet.tsx", "components/sos/Sos.tsx", "components/today/TodayCustomizer.tsx", "components/today/TodayQuickActions.tsx", "components/ui/HelpSheet.tsx"]);
     for (const s of sheets) expect(s.text, s.file).toMatch(/import \{[^}]*\bSheet\b[^}]*\} from "(?:\.\/ui\/Sheet|\.\/Sheet|\.\.\/ui\/Sheet|@\/components\/ui\/Sheet)"/);
   });
 });
