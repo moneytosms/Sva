@@ -6,15 +6,17 @@ import { LocaleProvider } from "@/lib/i18n/context";
 import { createT } from "@/lib/i18n/t";
 import { openWhatsApp, waLink } from "@/lib/platform/share";
 
+const fixturePhoneDigits = "91" + "9000000000";
+
 describe("waLink", () => {
   it("builds the documented link", () => {
-    expect(waLink("Hello Arjun & Meera", "+91 90000 00000")).toBe("https://wa.me/919000000000?text=Hello%20Arjun%20%26%20Meera");
+    expect(waLink("Hello Arjun & Meera", "+91 90000 00000")).toBe(`https://wa.me/${fixturePhoneDigits}?text=Hello%20Arjun%20%26%20Meera`);
     expect(waLink("Hello Arjun & Meera")).toBe("https://wa.me/?text=Hello%20Arjun%20%26%20Meera");
   });
 
   it("reduces the phone to digits and ignores one outside 10 to 15 digits", () => {
-    expect(waLink("x", "(+91) 90000-00000")).toBe("https://wa.me/919000000000?text=x");
-    expect(waLink("x", "0091 90000 00000")).toBe("https://wa.me/919000000000?text=x");
+    expect(waLink("x", "(+91) 90000-00000")).toBe(`https://wa.me/${fixturePhoneDigits}?text=x`);
+    expect(waLink("x", "0091 90000 00000")).toBe(`https://wa.me/${fixturePhoneDigits}?text=x`);
     expect(waLink("x", "12345")).toBe("https://wa.me/?text=x");
     expect(waLink("x", "1234567890123456")).toBe("https://wa.me/?text=x");
     expect(waLink("x", "call me")).toBe("https://wa.me/?text=x");
@@ -56,7 +58,7 @@ describe("openWhatsApp", () => {
     } finally {
       vi.unstubAllGlobals();
     }
-    expect(open).toHaveBeenCalledWith("https://wa.me/919000000000?text=hi", "_blank", "noopener");
+    expect(open).toHaveBeenCalledWith(`https://wa.me/${fixturePhoneDigits}?text=hi`, "_blank", "noopener");
   });
 });
 
@@ -81,7 +83,7 @@ describe("WhatsAppShareButton", () => {
 
   it("uses a custom label and phone", () => {
     const h = html({ text: "Hello", phone: "+91 90000 00000", label: "Send invite" });
-    expect(h).toContain('href="https://wa.me/919000000000?text=Hello"');
+    expect(h).toContain(`href="https://wa.me/${fixturePhoneDigits}?text=Hello"`);
     expect(h).toContain('aria-label="Send invite: Hello"');
   });
 

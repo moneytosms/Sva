@@ -146,7 +146,7 @@ describe.skipIf(!BASE_URL)("whatsapp channel", () => {
     expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`);
     expect(JSON.parse(init.body as string)).toEqual({
       messaging_product: "whatsapp",
-      to: "919000000001",
+      to: P1.slice(1),
       type: "template",
       template: { name: "sva_demo_nudge", language: { code: "en_US" } },
     });
@@ -208,7 +208,7 @@ describe.skipIf(!BASE_URL)("whatsapp channel", () => {
       expect(row?.status).toBe("dead");
       expect(row?.lastError).toBe("recipient_not_allowed");
       const all = logs.join("\n") + JSON.stringify(row);
-      for (const s of [TOKEN, "9000000002", "919000000002"]) expect(all).not.toContain(s);
+      for (const s of [TOKEN, "9000000002", P2.slice(1)]) expect(all).not.toContain(s);
     } finally {
       off();
     }
