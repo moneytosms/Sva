@@ -7,4 +7,5 @@ export const ml: TemplateTable = {
   sos_alert: { title: "SOS", text: "{name} {time}-ന് SOS അമർത്തി. ദയവായി അവരെ വിളിക്കൂ. അടിയന്തര സാഹചര്യത്തിൽ 112-ൽ വിളിക്കൂ.", reviewed: false },
   daily_digest: { title: "ഇന്നത്തെ സംഗ്രഹം", text: "{name}: ഇന്ന് {total}-ൽ {taken} ഡോസുകൾ കഴിച്ചതായി റിപ്പോർട്ട് ചെയ്തു.", reviewed: false },
   link_joined: { title: "കെയർ സർക്കിൾ", text: "{name} നിങ്ങളുടെ കെയർ സർക്കിളിൽ ചേർന്നു.", reviewed: false },
+  blood_request: { title: "അടുത്ത് രക്തം ആവശ്യമുണ്ട്", text: "{district}-ൽ ഒരാൾക്ക് {component}, ഗ്രൂപ്പ് {group}, {units} യൂണിറ്റ് ആവശ്യമുണ്ട്. സഹായിക്കാൻ കഴിയുമെങ്കിൽ /blood/respond?id={requestId} തുറക്കൂ. നിങ്ങൾക്ക് രക്തം നൽകാമോ എന്ന് ബ്ലഡ് സെന്റർ തീരുമാനിക്കും. രക്തത്തിന് ഒരിക്കലും പണം നൽകരുത്.", reviewed: false },
 };

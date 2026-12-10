@@ -1,5 +1,5 @@
 export type Channel = "push" | "telegram" | "whatsapp" | "email" | "sms";
-export type TemplateId = "generic_update" | "missed_dose" | "sos_alert" | "daily_digest" | "link_joined";
+export type TemplateId = "generic_update" | "missed_dose" | "sos_alert" | "daily_digest" | "link_joined" | "blood_request";
 export type Locale = "en" | "ml" | "hi";
 export type ParamValue = string | number | boolean;
 export type Params = Record<string, ParamValue>;
@@ -25,7 +25,7 @@ export interface RenderedMessage {
 export type SendResult = { ok: true } | { ok: false; retryable: boolean; reason: string };
 
 export const CHANNELS: readonly Channel[] = ["push", "telegram", "whatsapp", "email", "sms"];
-export const TEMPLATE_IDS: readonly TemplateId[] = ["generic_update", "missed_dose", "sos_alert", "daily_digest", "link_joined"];
+export const TEMPLATE_IDS: readonly TemplateId[] = ["generic_update", "missed_dose", "sos_alert", "daily_digest", "link_joined", "blood_request"];
 export const LOCALES: readonly Locale[] = ["en", "ml", "hi"];
 
 // Accepts "ml", "ml-IN" or null; anything unknown falls back to English.
