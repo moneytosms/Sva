@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { AyuAvatar } from "./ayu/AyuAvatar";
 import { useProfiles } from "./ProfileProvider";
 import { LANGUAGES } from "./settings/LanguageSection";
+import { SkeletonCard } from "./ui/Skeleton";
 
 const STEPS = [
   { icon: Mic, title: "Record the visit", text: "With everyone's agreement, Ayu transcribes what the doctor said." },
@@ -25,11 +26,13 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
 
   if (status === "loading")
     return (
-      <div className="card glass loading-card" aria-busy="true" aria-label="Loading">
-        <AyuAvatar state="thinking" size={64} />
-        <div className="skeleton skeleton-line" style={{ width: "40%" }} />
-        <div className="skeleton skeleton-line" />
-        <div className="skeleton skeleton-line" style={{ width: "70%" }} />
+      <div style={{ display: "grid", gap: "16px" }}>
+        <SkeletonCard
+          header={<AyuAvatar state="thinking" size={64} />}
+          lines={3}
+          widths={["40%", "100%", "70%"]}
+        />
+        <SkeletonCard lines={2} widths={["55%", "85%"]} decorative />
       </div>
     );
   if (status === "unavailable")

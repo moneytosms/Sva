@@ -10,7 +10,7 @@
             "blockBlob"
           ],
           "prefixMatch": [
-            "pg/"
+            "postgres-backups/"
           ]
         },
         "actions": {

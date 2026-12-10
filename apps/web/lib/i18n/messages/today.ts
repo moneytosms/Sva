@@ -250,6 +250,8 @@ const en = {
   "today.dose.saveReport": "Save report",
   "today.dose.fine":
     "A dose shows as due for {hours} hours after its time. Reminders only appear while Sva is open; they are not alarms. A reminder time or snooze never changes the doctor's instruction. Reports are self-reported and kept only on this device.",
+  "today.dose.fineNative":
+    "A dose shows as due for {hours} hours after its time. Reminders are not alarms and may not arrive if the phone is off or restricts Sva. A reminder time or snooze never changes the doctor's instruction. Reports are self-reported and kept only on this device.",
   "today.followUp.noTime": "No time given",
   "today.followUp.reminder": "Follow-up reminder",
   "today.followUp.notConfirmed": "Booking not confirmed",
@@ -292,6 +294,9 @@ const en = {
   "today.empty.noDoses": "No doses scheduled today.",
   "today.empty.allReported": "No more scheduled doses today.",
   "today.empty.askAyu": "Ask Ayu",
+  "today.quick.aria": "Quick log",
+  "today.quick.logReading": "Log reading",
+  "today.quick.logSymptom": "Log symptom",
 } as const;
 
 type K = keyof typeof en;
@@ -814,6 +819,10 @@ export const today: FeatureCatalog<K> = {
       text: "ഒരു ഡോസിന്റെ സമയത്തിനുശേഷം {hours} മണിക്കൂർ വരെ അത് സമയമായി കാണിക്കും. Sva തുറന്നിരിക്കുമ്പോൾ മാത്രമേ റിമൈൻഡറുകൾ കാണിക്കൂ; അവ അലാറങ്ങളല്ല. റിമൈൻഡർ സമയമോ സ്നൂസോ ഡോക്ടറുടെ നിർദേശം മാറ്റില്ല. റിപ്പോർട്ടുകൾ സ്വയം രേഖപ്പെടുത്തിയതാണ്, ഈ ഉപകരണത്തിൽ മാത്രമേ സൂക്ഷിക്കൂ.",
       reviewed: false,
     },
+    "today.dose.fineNative": {
+      text: "ഒരു ഡോസിന്റെ സമയത്തിനുശേഷം {hours} മണിക്കൂർ വരെ അത് സമയമായി കാണിക്കും. റിമൈൻഡറുകൾ അലാറങ്ങളല്ല; ഫോൺ ഓഫ് ആണെങ്കിലോ Sva-യെ നിയന്ത്രിച്ചിട്ടുണ്ടെങ്കിലോ അവ എത്തിയേക്കില്ല. റിമൈൻഡർ സമയമോ സ്നൂസോ ഡോക്ടറുടെ നിർദേശം മാറ്റില്ല. റിപ്പോർട്ടുകൾ സ്വയം രേഖപ്പെടുത്തിയതാണ്, ഈ ഉപകരണത്തിൽ മാത്രമേ സൂക്ഷിക്കൂ.",
+      reviewed: false,
+    },
     "today.followUp.noTime": { text: "സമയം നൽകിയിട്ടില്ല", reviewed: false },
     "today.followUp.reminder": { text: "ഫോളോ-അപ്പ് റിമൈൻഡർ", reviewed: false },
     "today.followUp.notConfirmed": {
@@ -909,6 +918,9 @@ export const today: FeatureCatalog<K> = {
     "today.empty.noDoses": { text: "ഇന്ന് ഡോസുകളൊന്നും ഷെഡ്യൂൾ ചെയ്തിട്ടില്ല.", reviewed: false },
     "today.empty.allReported": { text: "ഇന്ന് ഷെഡ്യൂൾ ചെയ്ത ഡോസുകൾ ഇനി ബാക്കിയില്ല.", reviewed: false },
     "today.empty.askAyu": { text: "ആയുവിനോട് ചോദിക്കുക", reviewed: false },
+    "today.quick.aria": { text: "വേഗത്തിൽ രേഖപ്പെടുത്തുക", reviewed: false },
+    "today.quick.logReading": { text: "അളവ് രേഖപ്പെടുത്തുക", reviewed: false },
+    "today.quick.logSymptom": { text: "ലക്ഷണം രേഖപ്പെടുത്തുക", reviewed: false },
   },
   hi: {
     "today.title": { text: "आज", reviewed: false },
@@ -1381,6 +1393,10 @@ export const today: FeatureCatalog<K> = {
       text: "किसी खुराक का समय निकलने के बाद {hours} घंटे तक वह बाकी दिखती है। याद दिलाने वाले संदेश केवल तब दिखते हैं जब Sva खुला हो; ये अलार्म नहीं हैं। याद दिलाने का समय या स्नूज़ डॉक्टर के निर्देश को नहीं बदलते। रिपोर्ट खुद दर्ज की गई हैं और केवल इसी उपकरण पर रहती हैं।",
       reviewed: false,
     },
+    "today.dose.fineNative": {
+      text: "किसी खुराक का समय निकलने के बाद {hours} घंटे तक वह बाकी दिखती है। याद दिलाने वाले संदेश अलार्म नहीं हैं; फ़ोन बंद हो या Sva पर रोक लगी हो तो वे नहीं भी आ सकते। याद दिलाने का समय या स्नूज़ डॉक्टर के निर्देश को नहीं बदलते। रिपोर्ट खुद दर्ज की गई हैं और केवल इसी उपकरण पर रहती हैं।",
+      reviewed: false,
+    },
     "today.followUp.noTime": { text: "समय नहीं दिया गया", reviewed: false },
     "today.followUp.reminder": { text: "फ़ॉलो-अप याद दिलाना", reviewed: false },
     "today.followUp.notConfirmed": {
@@ -1467,5 +1483,8 @@ export const today: FeatureCatalog<K> = {
     "today.empty.noDoses": { text: "आज के लिए कोई खुराक तय नहीं है।", reviewed: false },
     "today.empty.allReported": { text: "आज की और कोई निर्धारित खुराक नहीं है।", reviewed: false },
     "today.empty.askAyu": { text: "आयु से पूछें", reviewed: false },
+    "today.quick.aria": { text: "त्वरित लॉग", reviewed: false },
+    "today.quick.logReading": { text: "रीडिंग दर्ज करें", reviewed: false },
+    "today.quick.logSymptom": { text: "लक्षण दर्ज करें", reviewed: false },
   },
 };

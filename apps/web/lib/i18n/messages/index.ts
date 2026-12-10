@@ -1,4 +1,7 @@
 import type { FeatureCatalog } from "../types";
+import { bills } from "./bills";
+import { docProposals } from "./docProposals";
+import { ocr } from "./ocr";
 import { documents } from "./documents";
 import { inbox } from "./inbox";
 import { cloudSpeech } from "./cloudSpeech";
@@ -46,6 +49,9 @@ const CATALOGS = [
   reminders,
   inbox,
   documents,
+  bills,
+  docProposals,
+  ocr,
 ] as const;
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;

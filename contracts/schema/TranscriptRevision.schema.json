@@ -111,7 +111,8 @@
         "local",
         "cloud",
         "fixture",
-        "manual"
+        "manual",
+        "ocr"
       ],
       "title": "Source",
       "type": "string"

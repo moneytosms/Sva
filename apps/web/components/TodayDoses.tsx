@@ -9,6 +9,7 @@ import type { MedicationPlan } from "@/lib/db/plans";
 import { SnoozeRejected, type SnoozeMinutes } from "@/lib/db/snoozes";
 import { fmtDateLong } from "@/lib/plan/dates";
 import { fmtMeal, fmtQty } from "@/lib/plan/format";
+import { isNative } from "@/lib/platform/runtime";
 import { DUE_WINDOW_MIN, type DoseSnooze, type DoseState, earlierVersionReport, localTimeIn, type Occurrence, todaysOccurrences } from "@/lib/plan/occurrences";
 import { snoozeChoices, snoozeEnd } from "@/lib/plan/snooze";
 import { nextDose, todayState } from "@/lib/plan/today";
@@ -547,7 +548,7 @@ export function TodayDoses() {
         </p>
       )}
       <p className="hint fine-print">
-        {t("today.dose.fine", { hours: DUE_WINDOW_MIN / 60 })}
+        {t(isNative() ? "today.dose.fineNative" : "today.dose.fine", { hours: DUE_WINDOW_MIN / 60 })}
       </p>
     </>
   );

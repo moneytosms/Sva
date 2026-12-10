@@ -3,14 +3,13 @@ import { NextFollowUp } from "@/components/FollowUps";
 import { EmergencyCardShortcut } from "@/components/EmergencyCard";
 import { OfflineShellStatus } from "@/components/OfflineShellStatus";
 import { Onboarding } from "@/components/Onboarding";
-import { RecordMeasurement } from "@/components/RecordMeasurement";
-import { RecordSymptom } from "@/components/RecordSymptom";
 import { SinceYesterday } from "@/components/SinceYesterday";
 import { PageHeader } from "@/components/shell/AppShell";
 import { TodayDate } from "@/components/TodayDate";
 import { TodayDoses } from "@/components/TodayDoses";
 import { TodayMeasurements } from "@/components/TodayMeasurements";
 import { TodayNotes } from "@/components/TodayNotes";
+import { TodayQuickActions } from "@/components/today/TodayQuickActions";
 import { CircleSlot } from "@/components/today/slots/CircleSlot";
 import { SosSlot } from "@/components/today/slots/SosSlot";
 import { useT } from "@/lib/i18n/context";
@@ -42,18 +41,7 @@ export default function TodayPage() {
               <NextFollowUp />
               <TodayMeasurements />
             </section>
-            <section
-              className="card glass"
-              aria-label={t("today.page.measurements")}
-            >
-              <RecordMeasurement />
-            </section>
-            <section
-              className="card glass"
-              aria-label={t("today.page.symptoms")}
-            >
-              <RecordSymptom />
-            </section>
+            <TodayQuickActions />
           </div>
         </div>
       </Onboarding>

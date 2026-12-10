@@ -165,14 +165,24 @@ a {
 
 .mobile-bar {
   position: sticky;
-  top: 8px;
+  top: calc(8px + env(safe-area-inset-top));
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 8px 8px 0;
+  margin: calc(8px + env(safe-area-inset-top)) 8px 0;
   padding: 8px 8px 8px 16px;
   border-radius: 18px;
+}
+
+/* Keeps scrolled content from showing behind the transparent status bar (Android app). */
+.app::before {
+  content: "";
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--sva-canvas);
 }
 
 .spacer {
@@ -199,7 +209,7 @@ a {
   right: 12px;
   bottom: calc(12px + env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 4px;
   padding: 6px;
@@ -211,8 +221,11 @@ a {
   justify-items: center;
   gap: 2px;
   min-height: 52px;
-  padding: 6px 4px;
+  padding: 6px 2px;
   border-radius: 18px;
+  text-align: center;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
   color: var(--sva-muted);
   font-size: 12px;
   font-weight: 500;
@@ -239,6 +252,11 @@ a {
   transition: transform 0.12s var(--sva-ease);
 }
 
+.tab:lang(ml),
+.tab:lang(hi) {
+  font-size: 10.5px;
+}
+
 .tab-record:active {
   transform: scale(0.95);
 }
@@ -256,12 +274,20 @@ a {
     flex-direction: column;
     gap: 24px;
     height: calc(100dvh - 32px);
+    overflow-y: auto;
     margin: 16px 0 16px 16px;
     padding: 24px 16px 16px;
   }
 
   .sidebar .wordmark {
     padding-left: 12px;
+  }
+
+  .sidebar .demo-tag {
+    height: auto;
+    min-height: 24px;
+    padding-block: 4px;
+    white-space: normal;
   }
 
   .mobile-bar,
@@ -335,6 +361,7 @@ a {
   font-weight: 650;
   letter-spacing: -0.035em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .wordmark-dot {
@@ -345,6 +372,7 @@ a {
 }
 
 .mobile-bar .wordmark {
+  flex: none;
   font-size: 24px;
 }
 
@@ -432,6 +460,7 @@ a {
 
 .page-head-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -584,6 +613,10 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease), transform 0.12s var(--sva-ease);
 }
 
+.button > svg {
+  flex: none;
+}
+
 .button:hover:not(:disabled) {
   background: #fff;
   border-color: rgba(23, 43, 64, 0.18);
@@ -646,10 +679,13 @@ h3.section-heading {
   border-radius: 14px;
 }
 
+/* Malayalam and Hindi labels are much longer than English: wrap, never spill out. */
 .button-block {
   width: 100%;
-  white-space: nowrap;
+  padding-block: 8px;
   font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .button-link {
@@ -2133,9 +2169,19 @@ h3.section-heading {
 }
 
 /* ---------- Ask Ayu ---------- */
+#ayu-sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 16px;
+  overflow: visible;
+}
+
 .ayu-panel {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
+  min-height: 0;
+  flex: 1;
 }
 
 .ayu-panel-head {
@@ -2143,6 +2189,47 @@ h3.section-heading {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+.ayu-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ayu-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sva-primary);
+  background: var(--sva-primary-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 10rem;
+}
+
+.ayu-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ayu-head-actions .tooltip {
+  top: 100%;
+  bottom: auto;
+  left: auto;
+  right: 0;
+  margin-top: 6px;
+  margin-bottom: 0;
+  width: max-content;
+  max-width: 220px;
 }
 
 .sheet > .section {
@@ -2155,32 +2242,94 @@ h3.section-heading {
   margin: 0;
 }
 
-.listening-strip {
-  display: grid;
-  gap: 4px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(46, 74, 103, 0.22);
-  background: var(--sva-primary-soft);
+.ayu-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 4px 2px;
 }
 
-.listening-strip p {
-  margin: 0;
+.ayu-body-urgent {
+  align-items: stretch;
 }
 
-.ayu-ask {
+.ayu-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+  flex-shrink: 0;
+}
+
+.ayu-status {
   display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-height: 44px;
+}
+
+.ayu-status-label {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sva-ink);
 }
 
-.ayu-ask .input {
-  flex: 1 1 16rem;
-  min-width: 0;
+.ayu-status-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ayu-stage-live .ayu-status-label {
+  color: var(--sva-danger);
+}
+
+.ayu-ready-extras {
+  display: grid;
+  gap: 10px;
+}
+
+.ayu-turn-area {
+  display: grid;
+  gap: 10px;
+}
+
+.ayu-you {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(23, 43, 64, 0.04);
+}
+
+.ayu-you-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sva-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.ayu-you .segment-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .ayu-turn {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
 .ayu-turn p {
@@ -2189,42 +2338,90 @@ h3.section-heading {
 
 .ayu-response {
   --ayu-tint: #e8f5f1;
-  padding: 10px 14px 14px;
+  padding: 12px 14px 14px;
   border: 1px solid #b4d8cf;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--ayu-tint);
+}
+
+.ayu-response .ayu-caption {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--sva-ink);
 }
 
 .ayu-response-head,
 .ayu-response-head .row-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .ayu-response-head {
   justify-content: space-between;
   flex-wrap: wrap;
   color: #154e47;
+  font-size: 14px;
 }
 
-.ayu-response-head .link-button {
+.ayu-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
   color: #154e47;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.ayu-stage-live .listening-strip {
-  border-color: var(--sva-danger);
-  background: var(--sva-danger-soft);
+.ayu-response-meta {
+  font-size: 12px;
+  margin-top: 2px;
 }
 
-.ayu-stage-live .record-state {
-  color: var(--sva-danger);
-}
-
-.ayu-stop {
+.ayu-dock {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sva-hairline);
   flex-shrink: 0;
+}
+
+.ayu-ask {
+  display: grid;
+  gap: 6px;
+}
+
+.ayu-ask .input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.ayu-dock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+}
+
+.ayu-dock-bar > .icon-button {
+  position: absolute;
+  left: 0;
+}
+
+.ayu-dock-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ayu-pill {
+  min-width: 148px;
+  min-height: 46px;
+  border-radius: 999px;
+  justify-content: center;
 }
 
 .readback-caption {
@@ -2879,27 +3076,6 @@ h3.section-heading {
 }
 
 /* ---------- Ayu avatar placements ---------- */
-.ayu-stage {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.ayu-stage .listening-strip {
-  flex: 1;
-}
-
-@media (max-width: 440px) {
-  .ayu-stage-live {
-    flex-wrap: wrap;
-  }
-  .ayu-stage-live .listening-strip {
-    flex-basis: 50%;
-  }
-  .ayu-stage-live .ayu-stop {
-    margin-inline-start: auto;
-  }
-}
 
 .record-head {
   display: flex;

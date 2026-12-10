@@ -9,8 +9,10 @@ import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { fmtDate, localDateIn } from "@/lib/plan/dates";
 import { type Session, StaleSessionError } from "@/lib/session/session";
+import { BillFields } from "./BillFields";
 import { clean, DocumentFields, type Fields } from "./DocumentFields";
-import styles from "./documents.module.css";
+import { DocumentProposals } from "./DocumentProposals";
+import { OcrPanel } from "./OcrPanel";
 import { fileExt, TYPE_KEY, useObjectUrl } from "./labels";
 
 type Mode = "view" | "edit" | "confirm";
@@ -23,15 +25,17 @@ export function DocumentView({
   onClose,
   onChanged,
   onDeleted,
+  onBillConfirmed,
 }: {
   doc: StoredDocument;
   session: Session;
   onClose: () => void;
   onChanged: () => void;
   onDeleted: (typeLabel: string) => void;
+  onBillConfirmed: () => void;
 }) {
   const t = useT();
-  const { active, documents, session: manager } = useProfiles();
+  const { active, documents, plans, session: manager } = useProfiles();
   const [mode, setMode] = useState<Mode>("view");
   const [fields, setFields] = useState<Fields>({ type: doc.type, docDate: doc.docDate ?? "", facility: doc.facility ?? "", notes: doc.notes ?? "" });
   const [error, setError] = useState<MessageKey | null>(null);
@@ -113,10 +117,29 @@ export function DocumentView({
         </div>
       ) : (
         <div className="form">
-          {!isPdf && url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className={styles.image} src={url} alt={t("documents.view.imageAlt", { type })} />
-          )}
+          <OcrPanel
+            doc={doc}
+            session={session}
+            url={url}
+            imageAlt={t("documents.view.imageAlt", { type })}
+            renderFields={(saved) => {
+              if (saved.type === "bill") return <BillFields doc={saved} session={session} onConfirmed={onBillConfirmed} />;
+              const firstLine = saved.ocr?.lines[0];
+              if (saved.type !== "prescription" || !firstLine || !plans) return null;
+              return (
+                <DocumentProposals
+                  key={firstLine.id}
+                  doc={saved}
+                  imageUrl={url}
+                  session={session}
+                  manager={manager}
+                  plans={plans}
+                  locale={active.locale}
+                  timezone={active.timezone}
+                />
+              );
+            }}
+          />
           {isPdf && url && (
             <a className="button button-glass button-large" href={url} target="_blank" rel="noopener">
               <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -149,14 +172,8 @@ export function DocumentView({
               <dd>{kb(doc.byteSize)}</dd>
             </div>
           </dl>
-          {doc.ocr && (
-            <section aria-label={t("documents.view.ocr")}>
-              <p className="row-meta">{t("documents.view.ocr")}</p>
-              <p className="segment-text">{doc.ocr.lines.map((l) => l.text).join("\n")}</p>
-            </section>
-          )}
           <p className="hint">{t("documents.deviceOnly")}</p>
-          <div className="sheet-actions sheet-actions-row">
+          <div className="sheet-actions sheet-actions-row" style={{ flexWrap: "wrap" }}>
             <button type="button" className="button button-glass" onClick={() => setMode("edit")}>
               <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
               {t("documents.view.edit")}

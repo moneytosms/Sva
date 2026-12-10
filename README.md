@@ -12,6 +12,8 @@ Built for **India Runs on Voice** (healthcare access, Kerala).
 <p align="center">
   <a href="https://youtu.be/QilSAeDPArM"><b>▶ Watch the demo (3 min)</b></a>
   &nbsp;·&nbsp;
+  <a href="https://sva.centralindia.cloudapp.azure.com/"><b>Open Sva (early access)</b></a>
+  &nbsp;·&nbsp;
   <a href="https://moneytosms.github.io/Sva/"><b>Project site and guide</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/moneytosms/Sva/blob/main/docs/pitch/sva-pitch-deck.pdf"><b>Pitch deck (PDF)</b></a>

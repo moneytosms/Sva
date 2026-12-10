@@ -5,6 +5,11 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+
+- Review medicine suggestions from prescription photos with highlighted evidence and written-prescription verification (#168).
+- Confirm bill details in the wallet and see yearly spending by payer (#169).
+
+- Read and highlight printed English, Malayalam and Hindi text in wallet photos on this device (#166).
 - WhatsApp share links (`waLink`, `WhatsAppShareButton`) and an optional, off-by-default Cloud API demo channel sending a content-free template to at most 5 allowlisted testers (#161).
 - Native exact dose reminders on Android: 7-day rolling window, generic lock-screen text, and Taken or Snooze actions that open a confirm sheet before anything is recorded (#185).
 - Playwright e2e specs for onboarding, consultation verification and the caregiver link, with a CI `e2e` job against the compose stack (#163).
@@ -63,6 +68,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 
+- Simplified Today quick actions into sheets, added a 1-tap profile switcher and mobile `Ask Ayu` pill in `AppShell`, added session turn history and listening/speaking indicators to `AskAyu`, and added calm skeleton loading placeholders to `Onboarding`.
+- Simplified Talk to Ayu (`AskAyu`) into a centered live-voice layout with an anchored bottom control dock, icon-tucked secondary actions, and matching `sva.` web app icons.
+
 - `DESIGN.md`: updated to 1.0 early-access contract for animated Ayu states, readings, adherence strip, SOS/emergency card, caregiver status pill, inbox, documents and localization (#141).
 - Product posture moves from hackathon demo to showcase product with invited testers; medical-safety rules unchanged (ADR 0001, 0014).
 - Hackathon-era `AGENTS.md` issue protocol replaced by the cold-start ticket workflow (ADR 0015).
@@ -77,6 +85,12 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
 
 ### Fixed
+- Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
+- Android app: the top bar no longer sits under the status bar, and status bar icons stay dark (#184).
+- Long Malayalam and Hindi labels wrap inside buttons, tabs and the sidebar instead of spilling over the page.
+- Android app: the launcher icon, splash screen and notification icon now use the `sva.` wordmark instead of the Capacitor defaults (#184).
+- Android app: reminders now reschedule as soon as a change is saved, and the Today footnote no longer says reminders only work while Sva is open (#185).
+- Android app: opening a page address such as `/medicines/` directly now shows that page instead of Today (#184).
 - Fix production PostgreSQL startup and remove privacy-check violations in WhatsApp test fixtures and demo CLI output (#206).
 - Refill card: count and question no longer mix an untranslated unit into the sentence, and focus returns to Set/Update after saving (#171).
 

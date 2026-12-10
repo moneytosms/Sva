@@ -10,6 +10,8 @@ import { LocaleProvider, useLocaleState, useT } from "@/lib/i18n/context";
 import { useCapability } from "@/lib/status/useCapability";
 import { AskAyu } from "../ayu/AskAyu";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { ProfileSwitcherSheet } from "./ProfileSwitcherSheet";
+import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
 import { DoseActionSheet } from "@/components/native/DoseActionSheet";
 import { ReminderSync } from "@/components/native/ReminderSync";
@@ -42,17 +44,23 @@ function Wordmark() {
   );
 }
 
-function ProfileButton() {
+function ProfileButton({ open, onOpen }: { open: boolean; onOpen: () => void }) {
   const { active, status } = useProfiles();
   const t = useT();
   const label = active ? active.displayName : status === "loading" ? t("shell.profile.loading") : t("shell.profile.default");
   return (
-    <Link href="/settings" className="profile-button" aria-label={t("shell.profile.aria", { name: label })}>
+    <button
+      type="button"
+      className={`profile-button ${styles.profileBtn}`}
+      aria-label={t("shell.profile.aria", { name: label })}
+      aria-expanded={open}
+      onClick={onOpen}
+    >
       <span className="avatar" aria-hidden="true">
         {active ? initials(active.displayName) : <Settings size={16} strokeWidth={1.75} />}
       </span>
       <span className="profile-button-name">{label}</span>
-    </Link>
+    </button>
   );
 }
 
@@ -62,6 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const session = useSession();
   const cap = useCapability();
   const [ayuOpen, setAyuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const i18n = useLocaleState();
   const { t } = i18n;
   useReturnFocus(ayuOpen && !!active);
@@ -78,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [ayuOpen]);
 
-  const ayuButton = (cls: string) => (
+  const ayuButton = (cls: string, label?: string) => (
     <button
       type="button"
       className={cls}
@@ -89,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       onClick={() => setAyuOpen((o) => !o)}
     >
       <AudioLines size={18} strokeWidth={1.75} aria-hidden="true" />
-      <span>{t("shell.ayu.talk")}</span>
+      <span>{label ?? t("shell.ayu.talk")}</span>
     </button>
   );
 
@@ -118,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {ayuButton("button button-glass button-block")}
         </div>
         <div className="side-foot">
-          <ProfileButton />
+          <ProfileButton open={profileOpen} onOpen={() => setProfileOpen(true)} />
           <Link href="/about" className="nav-item nav-item-small" aria-current={path.startsWith("/about") ? "page" : undefined}>
             <Info size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("shell.nav.about")}
@@ -131,8 +140,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Wordmark />
         <span className="demo-tag">{t("shell.badge.earlyAccessShort")}</span>
         <span className="spacer" />
-        {ayuButton("icon-button")}
-        <ProfileButton />
+        {ayuButton(styles.ayuPill, "Ask Ayu")}
+        <ProfileButton open={profileOpen} onOpen={() => setProfileOpen(true)} />
       </header>
 
       <main className="content" id="main" tabIndex={-1}>
@@ -168,6 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
+      {profileOpen && <ProfileSwitcherSheet onClose={() => setProfileOpen(false)} />}
     </div>
     </LocaleProvider>
   );

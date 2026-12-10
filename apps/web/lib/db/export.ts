@@ -1,6 +1,7 @@
 import type { ZodType } from "zod";
 import { ConsultationDraft, RetentionConsent, StoredRevision } from "@/lib/consultation/model";
 import { localDateIn } from "@/lib/plan/dates";
+import { StoredBill } from "./bills";
 import { StoredDocument } from "./documents";
 import { FollowUp, MeasurementTask, MedicationPlan } from "./plans";
 import { InboxItem } from "./inbox";
@@ -29,6 +30,7 @@ export const EXPORT_STORES = [
   { store: "snoozes", via: "profileId", schema: StoredSnooze },
   { store: "observations", via: "profileId", schema: Observation },
   { store: "symptoms", via: "profileId", schema: StoredSymptom },
+  { store: "bills", via: "profileId", schema: StoredBill },
   { store: "documents", via: "profileId", schema: StoredDocument },
   // Counted, never serialised: the files stay on the device and are downloaded one by one from the wallet.
   { store: "documentBlobs", via: "profileId", schema: null, countOnly: true },
