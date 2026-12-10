@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { FolderOpen, Plus } from "lucide-react";
 import Link from "next/link";
 import { AdherenceStrip } from "@/components/AdherenceStrip";
 import { Onboarding } from "@/components/Onboarding";
@@ -17,6 +17,10 @@ export function MedicinesView() {
         <Link href="/consultation" className="button button-glass">
           <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("today.medicines.fromConsultation")}
+        </Link>
+        <Link href="/documents" className="button button-glass">
+          <FolderOpen size={18} strokeWidth={1.75} aria-hidden="true" />
+          {t("documents.title")}
         </Link>
       </PageHeader>
       <Onboarding>

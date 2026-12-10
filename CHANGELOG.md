@@ -22,6 +22,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Pre-rendered Ayu phrases (nine per locale in en-IN, ml-IN, hi-IN) as AAC `.m4a` from pinned Piper voices, replacing the MMS welcome clips (#125).
 - Opt-in cloud voice: Azure Speech (F0) beside Sarvam, Sarvam `codemix` mode for Malayalam and Hindi, `Capabilities.cloud`, `ALLOW_USER_PROVIDER_KEYS` gate for bring-your-own keys, and `X-Sva-Voice: azure` (#126).
 - Voice note, audio file (up to 20 MB) and text inbox (`/inbox`, `InboxRepository`) with confirmation-gated routing to consultation review, symptom note or Ask Ayu (#130).
+- On-device document wallet (`/documents`, `DocumentRepository`, `OcrResult` contract) with JPEG EXIF normalization and scaling, PDF storage, type filters, viewer sheet, delete and metadata-only export (#165).
 
 - IndexedDB v8 (sync-ready records): 8 pre-created 1.0 stores, `STORE_REGISTRY` with sync modes, UUIDv7 `newId()`, per-device `deviceId` in `meta`, and `stamp()` (`createdAt`, `updatedAt`, `rev`, `deviceId`) on every repository write; v7 rows read unchanged (`apps/web/lib/db`).
 - Ayu `concerned` state, pure `mapVoiceToAyuState` mapping, and a real-level `--level` meter (`lib/voice/level.ts`) driving mouth and gills; the fixed talk, pulse and flutter loops are gone (#128).

@@ -1,6 +1,7 @@
 import type { ZodType } from "zod";
 import { ConsultationDraft, RetentionConsent, StoredRevision } from "@/lib/consultation/model";
 import { localDateIn } from "@/lib/plan/dates";
+import { StoredDocument } from "./documents";
 import { FollowUp, MeasurementTask, MedicationPlan } from "./plans";
 import { InboxItem } from "./inbox";
 import { Observation } from "./observations";
@@ -28,10 +29,13 @@ export const EXPORT_STORES = [
   { store: "snoozes", via: "profileId", schema: StoredSnooze },
   { store: "observations", via: "profileId", schema: Observation },
   { store: "symptoms", via: "profileId", schema: StoredSymptom },
+  { store: "documents", via: "profileId", schema: StoredDocument },
+  // Counted, never serialised: the files stay on the device and are downloaded one by one from the wallet.
+  { store: "documentBlobs", via: "profileId", schema: null, countOnly: true },
   { store: "inbox", via: "profileId", schema: InboxItem },
   { store: "sharing", via: "profileId", schema: SharingRecord },
   { store: "refills", via: "profileId", schema: RefillRecord },
-] as const satisfies readonly { store: StoreName; via: "profileId" | "consultation"; schema: ZodType | null }[];
+] as const satisfies readonly { store: StoreName; via: "profileId" | "consultation"; schema: ZodType | null; countOnly?: true }[];
 
 export type ExportStore = (typeof EXPORT_STORES)[number]["store"];
 
@@ -65,17 +69,24 @@ export async function buildExport(db: IDBDatabase, profileId: string, now: Date)
     const p = Profile.safeParse(await request(t.objectStore("profiles").get(profileId)));
     if (!p.success) throw new ProfileNotFound();
     const records = {} as Record<ExportStore, unknown[]>;
+    const counts = {} as Record<ExportStore, number>;
     for (const s of EXPORT_STORES.filter((x) => x.via === "profileId")) {
-      const rows = (await request(t.objectStore(s.store).index("profileId").getAll(profileId))) as unknown[];
-      records[s.store] = keep(rows, s.schema, profileId);
+      const index = t.objectStore(s.store).index("profileId");
+      if ("countOnly" in s) {
+        records[s.store] = [];
+        counts[s.store] = (await request(index.getAllKeys(profileId))).length;
+        continue;
+      }
+      records[s.store] = keep((await request(index.getAll(profileId))) as unknown[], s.schema, profileId);
+      counts[s.store] = records[s.store].length;
     }
     const ids = (records.consultations as ConsultationDraft[]).map((c) => c.id);
     for (const s of EXPORT_STORES.filter((x) => x.via === "consultation")) {
       const rows: unknown[] = [];
       for (const id of ids) rows.push(...((await request(t.objectStore(s.store).index("consultationId").getAll(id))) as unknown[]));
       records[s.store] = keep(rows, s.schema, profileId);
+      counts[s.store] = records[s.store].length;
     }
-    const counts = Object.fromEntries(EXPORT_STORES.map((s) => [s.store, records[s.store].length])) as Record<ExportStore, number>;
     return {
       format: "sva-profile-export",
       version: 1,
