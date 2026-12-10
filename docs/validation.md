@@ -10,8 +10,8 @@
 | Idle memory | About 1.24 GiB across the four Compose services, below the 3.2 GiB gate. |
 | Email sign-in | SMTP accepted a sign-in-code request. The operator completed sign-in, and the database showed a verified account and an active session. |
 | First admin | Sva Settings showed Admin after the configured account completed Gmail verification. The existing admin seed command exited successfully with no additional promotions. |
-| Encrypted backup | A one-time run of the backup script with tenant-only identity login uploaded an 80,908-byte encrypted archive to the private Blob container. The VM identity has access scoped to that container. The timer remains disabled while the default login is unresolved. |
-| Restore drill | Downloaded the encrypted Blob and ran the repository restore check with the off-VM key on a separate workstation. The isolated Docker database restored successfully and contained all four required tables. |
+| Encrypted backup | The production systemd timer triggered the installed backup service without a manual start and uploaded an 81,794-byte encrypted archive using container-scoped VM identity. The recurring timer is enabled at 18:30 UTC (midnight IST) before shutdown. PR #215 tracks the matching repository defaults. |
+| Restore drill | Downloaded the archive produced by the production timer and ran the repository restore check with the off-VM key. The isolated Docker database restored successfully and contained all four required tables. |
 
 ## Cloud speech (#126)
 
