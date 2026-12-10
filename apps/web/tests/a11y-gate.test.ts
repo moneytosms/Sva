@@ -85,6 +85,7 @@ describe("captions for spoken output (static)", () => {
     expect(players.map((s) => s.file).sort()).toEqual([
       "components/AyuWelcome.tsx",
       "components/ayu/AskAyu.tsx",
+      "components/blood/EligibilityCheck.tsx",
       "components/consultation/VisitQuestions.tsx",
       "components/receipt/ReadAloud.tsx",
     ]);
