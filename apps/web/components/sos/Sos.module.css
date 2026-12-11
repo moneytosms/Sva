@@ -1,6 +1,7 @@
 /* SOS (#158). Big targets, high contrast, almost no text: built for a shaking hand at 360 px. */
 
 .holdWrap {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -11,18 +12,17 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  min-width: 56px;
-  min-height: 56px;
+  /* Sits in the page header next to 56 px buttons, so it matches their height. */
+  width: 56px;
+  height: 56px;
   border: 0;
   border-radius: 50%;
   background: var(--sva-danger);
   color: var(--sva-on-primary);
   font: inherit;
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
   cursor: pointer;
   /* Long press must not select text, open the callout or the context menu. */
   touch-action: manipulation;
@@ -53,7 +53,12 @@
   stroke-width: 4;
 }
 
+/* The ring shows only during a hold, so the idle button is a clean disc. */
 .ringTrack {
+  stroke: transparent;
+}
+
+.sosButton[data-holding="true"] .ringTrack {
   stroke: var(--sva-hairline);
 }
 
@@ -96,9 +101,18 @@
   }
 }
 
+/* Floats below the button so the header row never grows. */
 .tapHint {
-  display: block;
-  margin: 0;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: var(--sva-radius);
+  background: var(--sva-surface);
+  border: 1px solid var(--sva-rule);
+  width: max-content;
+  max-width: min(260px, 80vw);
   font-weight: 600;
   color: var(--sva-ink);
 }
@@ -253,8 +267,3 @@
   line-height: 1.5;
 }
 
-.slot {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 14px;
-}

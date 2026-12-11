@@ -73,13 +73,13 @@ export default function TodayPage() {
   return (
     <>
       <PageHeader eyebrow={<TodayDate />} title={t("today.title")}>
+        <SosSlot />
         <EmergencyCardShortcut variant="header" />
         <TodayCustomizer layout={layout} />
         <AreaHelp area="today" />
       </PageHeader>
       <OfflineShellStatus />
       <Onboarding>
-        <SosSlot />
         <TodayCoach />
         <div className={styles.board}>
           {column("left")}
