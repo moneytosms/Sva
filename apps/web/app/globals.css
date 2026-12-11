@@ -4225,3 +4225,17 @@ h3.section-heading {
     animation: none;
   }
 }
+
+/* Back navigation (see app/template.tsx): slide in from the left, like going back a level. */
+@media (prefers-reduced-motion: no-preference) {
+  .content.route-back {
+    animation: route-back 0.26s var(--sva-ease);
+  }
+}
+
+@keyframes route-back {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
