@@ -1,0 +1,10 @@
+{
+  "schema": "GuideAnswerRequest",
+  "valid": true,
+  "why": "Civic guide question with a v4 session ID",
+  "data": {
+    "sessionId": "a1b2c3d4-e5f6-4a7b-8c9d-0123456789ab",
+    "question": "What is PM-JAY?",
+    "locale": "en-IN"
+  }
+}

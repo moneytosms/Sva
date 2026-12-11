@@ -4,6 +4,7 @@
 // rejected. Lengths and evidence offsets count Unicode code points, not
 // UTF-16 units, so astral characters agree with Python.
 import { z } from "zod";
+import { guideSchemas } from "./guides";
 import { OCR_SCHEMAS } from "./ocr";
 
 export const SCHEMA_VERSION = "1.0" as const;
@@ -510,6 +511,10 @@ export const IntentResponse = z.strictObject({
   result: IntentResult,
 });
 
+const GUIDE_SCHEMAS = guideSchemas(Uuid, LocalDate, Locale, text);
+export const { GuideAnswerRequest, GuideCitation, GuideAnswerMatch, GuideAnswerResponse } = GUIDE_SCHEMAS;
+export type GuideAnswerMatch = z.infer<typeof GuideAnswerMatch>;
+
 export const SCHEMAS = {
   ErrorEnvelope,
   Health,
@@ -528,6 +533,7 @@ export const SCHEMAS = {
   IntentRequest,
   IntentResponse,
   ...OCR_SCHEMAS,
+  ...GUIDE_SCHEMAS,
 } as const;
 
 export * from "./server/index";

@@ -1,0 +1,15 @@
+{
+  "schema": "GuideAnswerMatch",
+  "valid": false,
+  "why": "An answer needs at least one citation",
+  "data": {
+    "guideId": "example-scheme",
+    "guideTitle": "Example scheme guide",
+    "sectionHeading": "About the scheme",
+    "blockId": "example-scheme.about.1",
+    "text": "This is a synthetic guide block for the contract test.",
+    "caveat": null,
+    "lastVerified": "2026-12-11",
+    "sources": []
+  }
+}
