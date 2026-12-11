@@ -1,0 +1,251 @@
+.page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  padding: clamp(1.25rem, 4.5vw, 2.75rem);
+  background: linear-gradient(125deg, #172b40 12%, #274968 100%);
+  border-radius: 20px;
+  color: #fff;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at right, #5c72966b, transparent 58%);
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1.24;
+  margin: 0;
+}
+
+.hero p {
+  color: #ecf2fb;
+  max-width: 46ch;
+  margin: 0.55rem 0 0;
+}
+
+.heroIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(48px, 9vw, 78px);
+  aspect-ratio: 1;
+  border: 1px solid #ffffff57;
+  border-radius: 18px;
+  color: #ffd4d8;
+  background: #ffffff13;
+}
+
+.layout {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+}
+
+.main, .rail {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.back {
+  justify-self: start;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 920px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(230px, 0.42fr); }
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.card :is(h2,h3,p) {
+  margin: 0;
+}
+
+.card fieldset {
+  min-width: 0;
+}
+
+.groups {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 58px), 1fr));
+  max-width: 440px;
+}
+
+.group {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0.3rem;
+  border: 1px solid var(--sva-control-border);
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--sva-ink);
+  background: var(--sva-surface);
+  cursor: pointer;
+}
+
+.group input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.group:has(:checked) {
+  border-color: var(--sva-danger);
+  color: #862b3a;
+  background: #fdf0f1;
+  box-shadow: inset 0 0 0 1px var(--sva-danger);
+}
+
+.group:focus-within {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+.fields, .facts {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+  min-width: 0;
+}
+
+.fields label {
+  min-width: 0;
+}
+
+.fields :is(input,select) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.detail {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.detailLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  padding-block-end: 0.85rem;
+  border-block-end: 1px solid var(--sva-rule);
+}
+
+.groupMark {
+  background: #fbecef;
+  border: 1px solid #eccdd5;
+  color: #7f263b;
+  border-radius: 13px;
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-weight: 750;
+  padding: 0.4rem 0.7rem;
+  flex: none;
+}
+
+.facts dt {
+  color: var(--sva-muted);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  margin: 0.16rem 0 0;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.state {
+  justify-self: start;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.7rem;
+  font-weight: 650;
+  color: #2d4560;
+  background: #e8eef5;
+}
+
+.state[data-open="true"] {
+  color: #285345;
+  background: #e1f2ea;
+}
+
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
+  gap: 0.55rem;
+}
+
+.stat {
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--sva-rule);
+  border-radius: 12px;
+  background: #edf3fa;
+  color: #284665;
+  overflow-wrap: anywhere;
+}
+
+.stat:nth-child(2) { color: #235448; background: #e6f3ec; }
+.stat:nth-child(3) { color: #694b30; background: #fbf1e6; }
+
+.stat dd {
+  margin: 0;
+  line-height: 1.15;
+  font-size: 1.65rem;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--sva-rule);
+  background: var(--sva-surface);
+  overflow-wrap: anywhere;
+}
+
+.contacts {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .heroIcon { display: none; }
+  .card :global(.actions) > :is(a,button) { min-height: 48px; }
+}
