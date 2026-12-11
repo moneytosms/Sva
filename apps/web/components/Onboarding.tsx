@@ -26,7 +26,11 @@ export function Onboarding({ children }: { children: React.ReactNode }) {
         onDone={() => {
           setShown(false);
           setReplay(false);
-          if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+          const url = new URL(window.location.href);
+          if (url.searchParams.has("onboarding")) {
+            url.searchParams.delete("onboarding");
+            window.history.replaceState(null, "", url);
+          }
         }}
       />
       </FirstRunLayer>

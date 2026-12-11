@@ -320,3 +320,7 @@ Curated civic guides are English-only in Sva 1.0 because translated scheme or fr
 - Private-chat replies are limited to the linked account’s authorized shared dose counts and recorded slot statuses. A caregiver needs both summary and adherence scope to see adherence. Voice uses the internal speech API in local command mode. An urgent match shows the existing 112 copy and opens the SOS confirmation screen when an HTTPS app URL is available. Detection is a convenience and does not monitor for emergencies.
 - A text or transcription is held in process memory for up to 60 seconds. Only an explicit button press enqueues it for the linked Telegram account, with 72-hour expiration. The web Inbox commits through the active local profile session, deduplicates by relay ID, and acknowledges only after the local write succeeds.
 - The existing Inbox list subscribes to successful session commits so an imported note appears without reopening the page. The relay routes reuse the existing contract and table. No schema migration is needed.
+
+## 2026-12-11: Scheme guide read-aloud and checklist link (#181)
+
+Read aloud sends only the selected English corpus summary to the Sva speech service. Age and state stay in the current form session. The checklist link carries only the public checklist ID, which the checklist screen validates before selection.

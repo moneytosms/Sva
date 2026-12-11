@@ -132,10 +132,53 @@ const BLOOD_POINTER_URLS = new Set([
   "https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/stockAvailability.cnt",
 ]);
 
+// Exact civic citations reviewed in docs/guides-sources.md, plus the 1930 portal.
+const SCHEME_SOURCE_URLS = new Set([
+  "https://aiimsbhubaneswar.nic.in/schemes/ayushman-bharat-pm-jay/",
+  "https://arogyakeralam.gov.in/esanjeevanikerala/",
+  "https://sha.kerala.gov.in/?lang=en",
+  "https://sha.kerala.gov.in/?page_id=110&lang=en",
+  "https://sha.kerala.gov.in/?page_id=742&lang=en",
+  "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jan/doc202513480101.pdf",
+  "https://www.onmanorama.com/news/kerala/2025/06/17/kerala-halts-vay-vandana-yojana.html",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1809569&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1830743&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2082288&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116209&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330009&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2346163&reg=1&lang=1",
+]);
+
+const SCAM_SOURCE_URLS = new Set([
+  "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2022-07/1491_1.pdf",
+  "https://thesouthfirst.com/keralam/kerala-police-warns-public-against-rising-blood-donation-scams/",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2082288&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347847&reg=1&lang=1",
+  "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2082761&reg=1&lang=1",
+  "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=53185",
+  "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+]);
+
+const REPORT_SOURCE_URLS = new Set([
+  "https://cybercrime.gov.in",
+  "https://the420.in/cybercrime-helpline-1930-report-fraud-money-recovery-india/",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1814120&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287674&reg=1&lang=1",
+  "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347847&reg=1&lang=1",
+  "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+]);
+
+// The shared guide bundle carries these references without rendering them on a civic route.
+const BUNDLED_GUIDE_URLS = new Set([
+  "https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/eraktkoshfaq.cnt",
+]);
+
+const citationUrl = (url: string) => url.replaceAll("&amp;", "&");
+
 const disregardCitationAnchors = (html: string, allowed: ReadonlySet<string>) => html.replace(/<a\s[^<>]*>/gi, (tag) => {
   const href = tag.match(/\shref="([^"]+)"/i);
   const rel = tag.match(/\srel="([^"]+)"/i)?.[1].split(/\s+/) ?? [];
-  if (!href || !allowed.has(href[1]) || !rel.includes("noopener") || !rel.includes("noreferrer")) return tag;
+  if (!href || !allowed.has(citationUrl(href[1])) || !rel.includes("noopener") || !rel.includes("noreferrer")) return tag;
   return tag.replace(href[0], "");
 });
 
@@ -154,6 +197,30 @@ it("permits only exact reviewed directory citations in user-opened anchors", () 
 
 const OUT = join(WEB, "out");
 const STATIC = join(OUT, "_next/static");
+const CITATIONS_BY_PAGE = new Map([
+  [join(OUT, "checklists", "index.html"), CITATION_URLS],
+  [join(OUT, "help", "places", "index.html"), PLACES_SOURCE_URLS],
+  [join(OUT, "help", "schemes", "index.html"), SCHEME_SOURCE_URLS],
+  [join(OUT, "help", "scam", "index.html"), SCAM_SOURCE_URLS],
+  [join(OUT, "help", "1930", "index.html"), REPORT_SOURCE_URLS],
+  [join(OUT, "blood", "index.html"), BLOOD_POINTER_URLS],
+  [join(OUT, "blood", "ask", "index.html"), BLOOD_POINTER_URLS],
+]);
+const CITATION_LITERALS = new Set([...CITATIONS_BY_PAGE.values()].flatMap((urls) => [...urls]).concat([...BUNDLED_GUIDE_URLS]));
+
+it("permits a scheme citation with HTML-encoded query parameters on the scheme page only", () => {
+  const url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116209&amp;reg=1&amp;lang=1";
+  const anchor = `<a href="${url}" target="_blank" rel="noopener noreferrer">Source</a>`;
+  expect(disregardCitationAnchors(anchor, SCHEME_SOURCE_URLS)).not.toContain("href=");
+  expect(disregardCitationAnchors(anchor, REPORT_SOURCE_URLS)).toBe(anchor);
+  const blocked = [
+    anchor.replace("2116209", "2116210"),
+    anchor.replace("noopener noreferrer", "noopener"),
+    `<iframe src="${url}"></iframe>`,
+    `<link rel="prefetch" href="${url}">`,
+  ];
+  for (const markup of blocked) expect(disregardCitationAnchors(markup, SCHEME_SOURCE_URLS)).toBe(markup);
+});
 
 // Skipped with a visible title until `npm run build` has produced apps/web/out.
 describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; skipped when out/ is missing)", () => {
@@ -166,16 +233,13 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
     for (const f of built) {
       const text = readFileSync(f, "utf-8");
       for (const [, url, host] of text.matchAll(/(https?:\/\/([A-Za-z0-9.-]+)[^"'\s\\<>`]*?)(?=["'\s\\<>`]|$)/g)) {
-        if (!CITATION_URLS.has(url) && !PLACES_SOURCE_URLS.has(url) && !BLOOD_POINTER_URLS.has(url)) hosts.set(host, relative(WEB, f));
+        if (!CITATION_LITERALS.has(citationUrl(url))) hosts.set(host, relative(WEB, f));
       }
     }
     expect([...hosts.keys()].filter((h) => !(h in HOST_ALLOWLIST))).toEqual([]);
     for (const f of built) {
       const text = readFileSync(f, "utf-8");
-      const allowed = f === join(OUT, "checklists", "index.html") ? CITATION_URLS
-        : f === join(OUT, "help", "places", "index.html") ? PLACES_SOURCE_URLS
-        : f === join(OUT, "blood", "index.html") || f === join(OUT, "blood", "ask", "index.html") ? BLOOD_POINTER_URLS
-        : null;
+      const allowed = CITATIONS_BY_PAGE.get(f);
       const references = allowed ? disregardCitationAnchors(text, allowed) : text;
       expect(references, f).not.toMatch(/(src|href)=["']?(https?:)?\/\/[^"'\s>]/);
       expect(text, f).not.toMatch(/url\(\s*["']?(https?:)?\/\//);
