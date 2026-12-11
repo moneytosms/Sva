@@ -17,6 +17,7 @@ import { pushRoutes } from "./push";
 import { sosRoutes } from "./sos";
 import { subjectRoutes } from "./subjects";
 import { summaryRoutes } from "./summary";
+import { telegramRoutes } from "./telegram";
 
 // Each feature ticket appends its mount here.
 export function mountRoutes(app: Hono<AppEnv>, deps: AppDeps): void {
@@ -36,4 +37,6 @@ export function mountRoutes(app: Hono<AppEnv>, deps: AppDeps): void {
   app.route("/api/v1", donorRoutes(deps, secret));
   app.route("/api/v1", bloodRequestRoutes(deps, secret));
   app.route("/api/v1", adminRoutes(deps, secret));
+  // Mounted at the root: the bot webhook is /api/telegram/webhook, outside /api/v1 (ADR 0010).
+  app.route("/", telegramRoutes(deps, secret));
 }

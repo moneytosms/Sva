@@ -32,6 +32,7 @@ import { ml as placesMl } from "../messages/ml/places";
 import { ml as uxPagesMl } from "../messages/ml/ux-pages";
 import { ml as sosMl } from "../messages/ml/sos";
 import { ml as notificationsMl } from "../messages/ml/notifications";
+import { ml as telegramMl } from "../messages/ml/telegram";
 import { ml as adminMl } from "../messages/ml/admin";
 import { ml as bloodMl } from "../messages/ml/blood";
 import { ml as bloodComposeMl } from "../messages/ml/bloodCompose";
@@ -44,4 +45,4 @@ import { ml as dataControlsMl } from "../messages/ml/dataControls";
 import { ml as onboardingMl } from "../messages/ml/onboarding";
 import { ml as settingsMl } from "../messages/ml/settings";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, bloodMl, bloodComposeMl, donorMl, sosMl, notificationsMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, bloodMl, bloodComposeMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl);

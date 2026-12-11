@@ -19,6 +19,7 @@ import { LanguageSection } from "./LanguageSection";
 import { NotificationsSection } from "./NotificationsSection";
 import { ReplayOnboardingButton } from "@/components/onboarding/ReplayOnboardingButton";
 import { RemindersSection } from "./RemindersSection";
+import { TelegramSection } from "./TelegramSection";
 import styles from "./SettingsScreen.module.css";
 import { VoiceSection } from "./VoiceSection";
 
@@ -131,6 +132,11 @@ export function SettingsScreen() {
           {tab === "account" && (
             <Card>
               <NotificationsSection />
+            </Card>
+          )}
+          {tab === "account" && (
+            <Card>
+              <TelegramSection />
             </Card>
           )}
 
