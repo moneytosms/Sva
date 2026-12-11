@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SosSmsPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getBridge().getWebView().setWebViewClient(new BridgeWebViewClient(getBridge()) {

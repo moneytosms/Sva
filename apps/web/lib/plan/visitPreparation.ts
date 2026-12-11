@@ -21,6 +21,8 @@ export const CardContact = z.strictObject({
   name: z.string().trim().max(60),
   phone: z.string().trim().max(40),
   relation: z.string().trim().max(30),
+  // Opt-in to receive the fixed SOS text (#240). Absent means off, so older records still parse.
+  sosMessage: z.boolean().optional(),
 });
 export type CardContact = z.infer<typeof CardContact>;
 // Each "show on card" choice is optional: an absent key means shown, so records saved before the switches still parse.
@@ -46,6 +48,8 @@ const EmergencyCardFields = z.strictObject({
   preferredHospital: z.string().trim().max(80).default(""),
   notes: z.string().trim().max(200).default(""),
   cardLocale: Locale.optional(),
+  // Android only: send the SOS text to opted-in contacts after the cancel window (#240).
+  sosAutoText: z.boolean().optional(),
   show: CardShow.optional(),
   medicationIds: z.array(z.string().min(1)).max(20),
 });

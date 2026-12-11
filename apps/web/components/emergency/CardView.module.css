@@ -227,3 +227,61 @@
     padding: 2pt 6pt;
   }
 }
+
+/* Compact ID-card view for SOS: credit-card proportions, content clipped, full card one tap away. */
+.compact {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  aspect-ratio: 85.6 / 54;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid var(--sva-rule);
+  border-radius: var(--sva-radius-card);
+  background: var(--sva-surface);
+  color: var(--sva-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.compact:focus-visible {
+  outline: 3px solid var(--sva-ink);
+  outline-offset: 3px;
+}
+
+.compactBody {
+  display: grid;
+  gap: 4px;
+  min-height: 0;
+}
+
+.compactName {
+  font-size: 1.35rem;
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.compactLine {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.compactLabel {
+  font-weight: 500;
+  color: var(--sva-muted);
+}
+
+.compactHint {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--sva-primary);
+}

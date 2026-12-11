@@ -267,3 +267,54 @@
   line-height: 1.5;
 }
 
+
+.texts {
+  display: grid;
+  gap: 8px;
+}
+
+.textRows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.textRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.textName {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.textBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--sva-primary);
+  border-radius: var(--sva-radius);
+  color: var(--sva-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.textBtn:focus-visible {
+  outline: 3px solid var(--sva-ink);
+  outline-offset: 3px;
+}
+
+/* 108 stays one tap away but is clearly second to 112. */
+.call108 {
+  min-height: 56px;
+  font-size: 1.2rem;
+}

@@ -118,3 +118,9 @@ Donor matching is by district, so integration tests that share one database must
 ## Push and SOS (#152, #160, #190)
 
 `tests/privacy-gate.test.ts` forbids localStorage, sessionStorage and cookies anywhere under lib, components and app: keep small client state in memory or IndexedDB. The SOS machine maps both `not_signed_in` and `no_recipients` to kind `none`, and it never emits a cancel after a server `sosId` exists (it sends only after the 5 s window), so `cancelSos` is exported but unused by the UI. `@capacitor/camera` 9 marks `Camera.getPhoto` deprecated in favour of `takePhoto`/`chooseFromGallery`.
+
+## Native phone SOS cannot be triggered by an app (#240)
+iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages have no public API for web, PWA, Capacitor or native apps. Android blocks `ACTION_CALL` to emergency numbers, so `tel:112` only opens the dialer and the person taps Call. Do not build "trigger phone SOS" or auto-dial (it would also hide the card a bystander needs), and never imply Sva does either.
+
+## SEND_SMS on Google Play needs a declaration (#240)
+`SEND_SMS` is a restricted permission: a Play release needs a Play Console permissions declaration (emergency alert use), reviewed case by case. The CI debug and GitHub Release APKs are unaffected. The SOS text goes only to contacts the person opted in, after the 5 s cancel window; iPhone and web use `sms:` and `wa.me` links the person taps.
