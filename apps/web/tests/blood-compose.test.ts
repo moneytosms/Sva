@@ -199,6 +199,6 @@ describe("Composer", () => {
 
 describe("hub", () => {
   it("lists the composer without an account", () => {
-    expect(BLOOD_HUB_ITEMS.find((i) => i.href === "/blood/ask")?.needsAccount).toBe(false);
+    expect(BLOOD_HUB_ITEMS.find((i) => i.href === "/blood/ask")?.needsAccount).toBe(true);
   });
 });

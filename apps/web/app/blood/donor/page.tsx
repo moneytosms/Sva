@@ -6,7 +6,7 @@ import { DonationLog } from "@/components/blood/DonationLog";
 import { DonorOptIn, WithdrawDonor, donorErrorKey } from "@/components/blood/DonorOptIn";
 import { Recognition } from "@/components/blood/Recognition";
 import styles from "@/components/blood/donor.module.css";
-import { SignIn } from "@/components/account/SignIn";
+import { SignedInRoute } from "@/components/account/SignedInGate";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
 import { LoadingState } from "@/components/ui/StateView";
@@ -101,19 +101,14 @@ export default function DonorPage() {
   const { t } = useI18n();
   const account = useAccount();
   const session = useSession();
-  let body = <LoadingState />;
-  // Signed-out visitors see only the sign-in prompt; nothing is requested from /api/v1.
-  if (account.status === "signed_out") {
-    body = (
-      <div className="card glass">
-        <SignIn />
-      </div>
-    );
-  } else if (account.status === "signed_in") body = <DonorHome key={session.id} name={account.user?.name} />;
   return (
     <>
       <PageHeader title={t("donor.title")} />
-      <div className="stack">{body}</div>
+      <div className="stack">
+        <SignedInRoute>
+          <DonorHome key={session.id} name={account.user?.name} />
+        </SignedInRoute>
+      </div>
     </>
   );
 }

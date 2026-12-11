@@ -4,6 +4,6 @@ export type HubItem = { key: string; href: string; titleKey: MessageKey; needsAc
 
 // Later blood tickets append one item each. Empty means the hub shows only the eligibility check.
 export const BLOOD_HUB_ITEMS: HubItem[] = [
-  { key: "ask", href: "/blood/ask", titleKey: "bloodCompose.hub.title", needsAccount: false },
+  { key: "ask", href: "/blood/ask", titleKey: "bloodCompose.hub.title", needsAccount: true },
   { key: "donor", href: "/blood/donor", titleKey: "donor.title", needsAccount: true },
 ];

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { SignedInRoute } from "@/components/account/SignedInGate";
 import { PersonHeader, PersonSummary } from "@/components/circle/PersonSummary";
 
 export const metadata: Metadata = { title: "Care summary · Sva" };
@@ -9,9 +10,11 @@ export default function PersonPage() {
   return (
     <>
       <PersonHeader />
-      <Suspense fallback={null}>
-        <PersonSummary />
-      </Suspense>
+      <SignedInRoute>
+        <Suspense fallback={null}>
+          <PersonSummary />
+        </Suspense>
+      </SignedInRoute>
     </>
   );
 }

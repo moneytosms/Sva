@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NudgeSettings } from "@/components/circle/NudgeSettings";
 import { SharingHeader, WhatFamilySees } from "@/components/circle/WhatFamilySees";
+import { SignedInRoute } from "@/components/account/SignedInGate";
 import styles from "@/components/circle/Circle.module.css";
 import { Onboarding } from "@/components/Onboarding";
 
@@ -11,10 +12,12 @@ export default function SharingPage() {
     <>
       <SharingHeader />
       <Onboarding>
+        <SignedInRoute>
         <div className={styles.stack}>
           <WhatFamilySees />
           <NudgeSettings />
         </div>
+        </SignedInRoute>
       </Onboarding>
     </>
   );

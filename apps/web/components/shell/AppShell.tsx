@@ -9,7 +9,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { LocaleProvider, useLocaleState, useT } from "@/lib/i18n/context";
 import { useCapability } from "@/lib/status/useCapability";
-import { useProfiles, useSession } from "../ProfileProvider";
+import { useCanSwitchProfiles, useProfiles, useSession } from "../ProfileProvider";
 import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
 
@@ -105,6 +105,8 @@ function ProfileButton() {
   const { active, status } = useProfiles();
   const t = useT();
   const { profileOpen, setProfileOpen } = useShellOverlays();
+  const canSwitch = useCanSwitchProfiles();
+  if (!canSwitch) return null;
   const label = active ? active.displayName : status === "loading" ? t("shell.profile.loading") : t("shell.profile.default");
   return (
     <button
@@ -129,6 +131,7 @@ function ShellOverlays() {
   const cap = useCapability();
   const t = useT();
   const { ayuOpen, setAyuOpen, profileOpen, setProfileOpen } = useShellOverlays();
+  const canSwitch = useCanSwitchProfiles();
   useReturnFocus(ayuOpen && !!active);
 
   useEffect(() => {
@@ -148,7 +151,7 @@ function ShellOverlays() {
           </div>
         </div>
       )}
-      {profileOpen && <ProfileSwitcherSheet onClose={() => setProfileOpen(false)} />}
+      {profileOpen && canSwitch && <ProfileSwitcherSheet onClose={() => setProfileOpen(false)} />}
     </>
   );
 }

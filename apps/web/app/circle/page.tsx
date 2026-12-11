@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SignedInRoute } from "@/components/account/SignedInGate";
 import { Onboarding } from "@/components/Onboarding";
 import { CircleHeader, CircleScreen } from "@/components/circle/CircleScreen";
 
@@ -9,7 +10,9 @@ export default function CirclePage() {
     <>
       <CircleHeader />
       <Onboarding>
-        <CircleScreen />
+        <SignedInRoute>
+          <CircleScreen />
+        </SignedInRoute>
       </Onboarding>
     </>
   );
