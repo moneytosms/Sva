@@ -187,7 +187,6 @@ export function CardEditor({
       disabled={saving || (recording && dictationKey !== key)}
       aria-label={t("visit.emergency.dictateAria", { label: fieldLabel })}
       aria-pressed={dictationKey === key}
-      title={t("visit.emergency.dictateAria", { label: fieldLabel })}
       onClick={() => toggleDictation(key)}
     >
       <Mic size={15} strokeWidth={1.75} aria-hidden="true" />

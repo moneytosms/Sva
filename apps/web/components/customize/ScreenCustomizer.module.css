@@ -1,0 +1,38 @@
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--sva-hairline);
+}
+
+.item :global(.switch-row) {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.reset {
+  margin-top: 16px;
+  min-height: 44px;
+}

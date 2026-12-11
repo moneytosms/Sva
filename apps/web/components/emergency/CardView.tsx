@@ -41,7 +41,6 @@ export function CardView({
         className={`no-print ${styles.readIconBtn}`}
         disabled={readBusy}
         aria-label={t("visit.emergency.readAloudAria", { label: row.label })}
-        title={t("visit.emergency.readAloud")}
         onClick={() => onReadRow(row)}
       >
         <Volume2 size={15} strokeWidth={1.75} aria-hidden="true" />

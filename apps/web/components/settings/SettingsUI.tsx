@@ -25,7 +25,7 @@ export function SettingsGroup({ children, title, tone = "primary" }: { children:
 export function SettingsRow({ href, icon: Icon, label, value }: { href: string; icon: LucideIcon; label: string; value?: string }) {
   return (
     <li>
-      <Link href={href} className={styles.row}>
+      <Link href={href} transitionTypes={["nav-forward"]} className={styles.row}>
         <span className={styles.icon} aria-hidden="true">
           <Icon size={18} strokeWidth={1.75} />
         </span>
@@ -43,7 +43,7 @@ export function SettingsDetail({ title, children }: { title: string; children: R
   return (
     <div className={styles.detail}>
       <header className={styles.bar}>
-        <Link href="/settings" className={styles.back} aria-label={t("settings.back")}>
+        <Link href="/settings" transitionTypes={["nav-back"]} className={styles.back} aria-label={t("settings.back")}>
           <ChevronLeft size={22} strokeWidth={1.75} aria-hidden="true" />
         </Link>
         <h1 className={styles.title}>{title}</h1>

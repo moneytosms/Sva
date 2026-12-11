@@ -212,7 +212,7 @@ textarea,
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin: calc(8px + env(safe-area-inset-top)) 8px 0;
   padding: 8px 8px 8px 16px;
   border-radius: 18px;
@@ -273,7 +273,7 @@ textarea,
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.16s var(--sva-ease), color 0.16s var(--sva-ease);
+  transition: background-color 0.16s var(--sva-ease), color 0.16s var(--sva-ease), transform 0.16s var(--sva-ease);
 }
 
 .tab[aria-current="page"] {
@@ -362,9 +362,11 @@ textarea,
   transition: background-color 0.16s var(--sva-ease), color 0.16s var(--sva-ease);
 }
 
-.nav-item:hover {
-  background: rgba(255, 255, 255, 0.5);
-  color: var(--sva-ink);
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover {
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--sva-ink);
+  }
 }
 
 .nav-item[aria-current="page"] {
@@ -460,8 +462,10 @@ textarea,
   transition: background-color 0.16s var(--sva-ease);
 }
 
-.profile-button:hover {
-  background: rgba(255, 255, 255, 0.6);
+@media (hover: hover) and (pointer: fine) {
+  .profile-button:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
 }
 
 .mobile-bar .profile-button-name {
@@ -667,9 +671,11 @@ h3.section-heading {
   flex: none;
 }
 
-.button:hover:not(:disabled) {
-  background: #fff;
-  border-color: rgba(23, 43, 64, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    background: #fff;
+    border-color: rgba(23, 43, 64, 0.18);
+  }
 }
 
 .button-primary {
@@ -679,9 +685,11 @@ h3.section-heading {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 16px -8px rgba(23, 43, 64, 0.7);
 }
 
-.button-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--sva-primary), var(--sva-primary-hover));
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .button-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, var(--sva-primary), var(--sva-primary-hover));
+    border-color: transparent;
+  }
 }
 
 .button-primary:focus-visible {
@@ -702,10 +710,12 @@ h3.section-heading {
   color: var(--sva-muted);
 }
 
-.button-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.6);
-  border-color: transparent;
-  color: var(--sva-ink);
+@media (hover: hover) and (pointer: fine) {
+  .button-ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: transparent;
+    color: var(--sva-ink);
+  }
 }
 
 .button-danger {
@@ -714,8 +724,10 @@ h3.section-heading {
   color: var(--sva-on-primary);
 }
 
-.button-danger:hover:not(:disabled) {
-  background: #962f33;
+@media (hover: hover) and (pointer: fine) {
+  .button-danger:hover:not(:disabled) {
+    background: #962f33;
+  }
 }
 
 .button-large {
@@ -776,8 +788,10 @@ h3.section-heading {
   display: none;
 }
 
-.icon-button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.7);
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.7);
+  }
 }
 
 .icon-button:disabled {
@@ -798,9 +812,11 @@ h3.section-heading {
   border-radius: 8px;
 }
 
-.link-button:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .link-button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .link-button[aria-current="true"] {
@@ -866,10 +882,12 @@ h3.section-heading {
   width: auto;
 }
 
-.input:hover,
-.select:hover,
-.textarea:hover {
-  border-color: rgba(23, 43, 64, 0.32);
+@media (hover: hover) and (pointer: fine) {
+  .input:hover,
+  .select:hover,
+  .textarea:hover {
+    border-color: rgba(23, 43, 64, 0.32);
+  }
 }
 
 .input:focus-visible,
@@ -941,9 +959,11 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.choice:hover {
-  border-color: rgba(23, 43, 64, 0.3);
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover {
+    border-color: rgba(23, 43, 64, 0.3);
+    background: #fff;
+  }
 }
 
 .choice:has(> input:checked) {
@@ -1156,8 +1176,10 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease);
 }
 
-.row-button:hover {
-  background: rgba(255, 255, 255, 0.7);
+@media (hover: hover) and (pointer: fine) {
+  .row-button:hover {
+    background: rgba(255, 255, 255, 0.7);
+  }
 }
 
 .row-title {
@@ -1352,8 +1374,10 @@ h3.section-heading {
   transition: transform 0.16s var(--sva-ease);
 }
 
-.link-card:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .link-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .link-card-icon {
@@ -1493,8 +1517,10 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.profile-option:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .profile-option:hover {
+    background: #fff;
+  }
 }
 
 .profile-option[aria-pressed="true"] {
@@ -2871,8 +2897,10 @@ h3.section-heading {
   color: var(--sva-primary);
 }
 
-.option-tile:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .option-tile:hover {
+    background: #fff;
+  }
 }
 
 .option-tile:active {
@@ -2906,16 +2934,23 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.chip:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    background: #fff;
+  }
 }
 
 .button:active:not(:disabled),
 .icon-button:active:not(:disabled),
 .link-card:active,
-.chip:active,
-.tab:active {
+.chip:active {
   transform: scale(0.98);
+  transition: transform 80ms var(--sva-ease);
+}
+
+.tab:active,
+.button-primary:active:not(:disabled) {
+  transform: scale(0.97);
   transition: transform 80ms var(--sva-ease);
 }
 
@@ -3256,8 +3291,10 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.verify-item:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .verify-item:hover {
+    background: #fff;
+  }
 }
 
 .verify-item:has(.check:focus-visible) {
@@ -4004,5 +4041,117 @@ h3.section-heading {
 
   .print-wallet .emergency-qr-svg {
     max-width: 24mm;
+  }
+}
+
+/* ---------- Route transitions (app/template.tsx) ---------- */
+/* The bars stay put while page content moves. */
+.mobile-bar {
+  view-transition-name: sva-mobile-bar;
+}
+
+.tab-bar {
+  view-transition-name: sva-tab-bar;
+}
+
+.sidebar {
+  view-transition-name: sva-sidebar;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(sva-mobile-bar),
+::view-transition-group(sva-tab-bar),
+::view-transition-group(sva-sidebar) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(sva-mobile-bar),
+::view-transition-old(sva-tab-bar),
+::view-transition-old(sva-sidebar) {
+  display: none;
+}
+
+::view-transition-new(sva-mobile-bar),
+::view-transition-new(sva-tab-bar),
+::view-transition-new(sva-sidebar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.nav-fade) {
+    animation: 120ms ease-out both vt-fade reverse;
+  }
+
+  ::view-transition-new(.nav-fade) {
+    animation: 180ms ease-out 60ms both vt-fade;
+  }
+
+  ::view-transition-old(.nav-tab) {
+    animation: 100ms ease-out both vt-fade reverse;
+  }
+
+  ::view-transition-new(.nav-tab) {
+    --vt-x: 0px;
+    --vt-y: 8px;
+    animation:
+      200ms ease-out 40ms both vt-fade,
+      200ms var(--sva-ease) 40ms both vt-move;
+  }
+
+  ::view-transition-old(.nav-forward) {
+    --vt-x: -16px;
+    --vt-y: 0px;
+    animation:
+      120ms ease-in both vt-fade reverse,
+      240ms var(--sva-ease) both vt-move reverse;
+  }
+
+  ::view-transition-new(.nav-forward) {
+    --vt-x: 24px;
+    --vt-y: 0px;
+    animation:
+      200ms ease-out 80ms both vt-fade,
+      260ms var(--sva-ease) 80ms both vt-move;
+  }
+
+  ::view-transition-old(.nav-back) {
+    --vt-x: 16px;
+    --vt-y: 0px;
+    animation:
+      120ms ease-in both vt-fade reverse,
+      240ms var(--sva-ease) both vt-move reverse;
+  }
+
+  ::view-transition-new(.nav-back) {
+    --vt-x: -24px;
+    --vt-y: 0px;
+    animation:
+      200ms ease-out 80ms both vt-fade,
+      260ms var(--sva-ease) 80ms both vt-move;
+  }
+
+  @keyframes vt-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-move {
+    from {
+      translate: var(--vt-x) var(--vt-y);
+    }
+  }
+}
+
+/* Reduced motion: pages swap instantly, nothing moves or fades. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

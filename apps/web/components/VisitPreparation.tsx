@@ -1,19 +1,23 @@
 "use client";
 
+import { ScreenCustomizer } from "@/components/customize/ScreenCustomizer";
 import { LoadingState } from "@/components/ui/StateView";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/shell/AppShell";
 import { AreaHelp } from "@/components/ux/AreaHelp";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { useScreenLayout } from "@/lib/layout/screenLayout";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
 import type { VisitTaskChange } from "@/lib/plan/visitPreparation";
 import { useProfiles, useSession } from "./ProfileProvider";
 
 export function VisitsHeader() {
   const t = useT();
+  const layout = useScreenLayout("visits");
   return (
     <PageHeader title={t("visit.title")}>
+      <ScreenCustomizer screen="visits" layout={layout} />
       <AreaHelp area="appointments" />
     </PageHeader>
   );

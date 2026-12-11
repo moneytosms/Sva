@@ -13,9 +13,11 @@
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.readIconBtn:hover:not(:disabled) {
-  background: var(--sva-primary-soft);
-  border-color: var(--sva-primary);
+@media (hover: hover) and (pointer: fine) {
+  .readIconBtn:hover:not(:disabled) {
+    background: var(--sva-primary-soft);
+    border-color: var(--sva-primary);
+  }
 }
 
 .readIconBtn:disabled {

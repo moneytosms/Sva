@@ -178,7 +178,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Wordmark />
             <nav className="side-nav">
               {NAV.map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} className="nav-item" aria-current={isActive(path, href) ? "page" : undefined}>
+                <Link key={href} href={href} transitionTypes={["nav-tab"]} className="nav-item" aria-current={isActive(path, href) ? "page" : undefined}>
                   <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                   {t(label)}
                 </Link>
@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
                 <span>{t("shell.nav.record")}</span>
               </Link>
-              <AyuButton className="button button-glass button-block button-wrap" />
+              <AyuButton className={`${styles.ayuPill} ${styles.ayuSide}`} />
             </div>
             <div className="side-foot">
               <ProfileButton />
@@ -217,6 +217,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <CircleHelp size={20} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <AyuButton className={styles.ayuPill} />
+            <Link href="/settings" className="icon-button" aria-label={t("account.settings.title")}
+              aria-current={isActive(path, "/settings") ? "page" : undefined}>
+              <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
+            </Link>
             <ProfileButton />
           </header>
 
@@ -229,7 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <nav className="tab-bar glass" aria-label={t("shell.nav.ariaMain")}>
             {NAV.slice(0, 2).map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} className="tab" aria-current={isActive(path, href) ? "page" : undefined}>
+              <Link key={href} href={href} transitionTypes={["nav-tab"]} className="tab" aria-current={isActive(path, href) ? "page" : undefined}>
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{t(label)}</span>
               </Link>
@@ -238,7 +242,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Mic size={22} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             {NAV.slice(2).map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} className="tab" aria-current={isActive(path, href) ? "page" : undefined}>
+              <Link key={href} href={href} transitionTypes={["nav-tab"]} className="tab" aria-current={isActive(path, href) ? "page" : undefined}>
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
                 <span>{t(label)}</span>
               </Link>

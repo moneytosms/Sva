@@ -94,8 +94,10 @@
   transition: background-color 0.16s var(--sva-ease);
 }
 
-.row:hover {
-  background: var(--sva-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--sva-primary-soft);
+  }
 }
 
 /* One hue per group, from existing tokens. */
@@ -167,8 +169,10 @@
   color: var(--sva-primary);
 }
 
-.back:hover {
-  background: var(--sva-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    background: var(--sva-primary-soft);
+  }
 }
 
 .title {
