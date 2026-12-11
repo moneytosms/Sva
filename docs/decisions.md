@@ -291,3 +291,9 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 ## 2026-12-11: Cited civic guide corpus format (#179)
 
 Curated civic guides are English-only in Sva 1.0 because translated scheme or fraud claims would require expert review per language, while retrieval matches Malayalam and Hindi questions against the English blocks. Guide JSON files live under `apps/web/content/guides/` because Turbopack's root is `apps/web` and static exports bundle them through `apps/web/lib/civic/guides.ts` without touching `fs` at runtime (`backend` copies them into its image when building).
+
+## 2026-12-11: Asset pipeline SVG and icon tooling (#191)
+
+- `assets/pipeline/` pins `svgo` `4.1.0` (`MIT`) and `@resvg/resvg-js` `2.6.2` (`MPL-2.0`, weak copyleft; used solely as a build-time CLI rasterizer and never bundled into app runtime).
+- `tokens.json` mirrors `apps/web/app/globals.css` `:root` CSS variables (`--sva-canvas` `#eef1f5`, etc.) and `apps/web/components/ayu/AyuAvatar.tsx` palette hexes, plus `tileCanvas` `#F1F3F6` from `DESIGN.md` section 4.1 for icon backgrounds; `check_manifest.mjs` enforces alignment with both `globals.css` and `AyuAvatar.tsx`.
+- `assets/out/` and `assets/pipeline/node_modules/` remain gitignored; `#118` and `#193` consume icons via `node icons/generate.mjs --out <dir>`.
