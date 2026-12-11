@@ -347,3 +347,9 @@ The guide endpoint shares the packaged E5 ranker and its inference slot with con
 - **Copy and honesty:** Headline plus one short sentence (12 to 22 words) per beat; no em dashes, no emojis, no SaaS buzzwords. Health records stay on the device; apps cannot trigger the phone's built-in SOS mode; family circle and donor features are explicitly labelled "After you sign in."
 - **Sign-in redesign:** `apps/web/components/account/**` adopts the matching Hybrid Deep Navy header band + Porcelain form card while keeping `?next=` return, focus management, i18n keys (`en`, `ml`, `hi`), and all existing tests unchanged.
 
+## 2026-12-11: Showcase build and seed boundary (#194)
+
+- `NEXT_PUBLIC_SVA_SHOWCASE` is a public build switch with one allowed read in `lib/showcase/flag.ts`. The default static bundle hides the Settings entry point.
+- The loader requires a deliberate Settings confirmation while signed in to the dedicated synthetic account. A fresh device can make Ammachi its owner. If a local owner exists, the loader preserves that profile and adds Ammachi and Priya as the rehearsal account's managed profiles. The loader refreshes the app after committing the active profile.
+- Existing repositories validate the fixture's evidence and field-by-field verification. The prescription source PNG is also generated as a JPEG for the wallet's existing image contract.
+- Server rehearsal accounts, the care link and the donor opt-in are seeded explicitly against a local database with a dedicated rehearsal name. No fixture health data is uploaded by the seed. Care summary sharing, nudge permissions and notification subscriptions use the existing consent flows.

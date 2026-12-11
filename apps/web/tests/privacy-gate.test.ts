@@ -5,11 +5,12 @@
 // through apiUrl(), and the built client references no third-party host it could fetch from.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 import { API_PATHS } from "../lib/platform/api";
 
-const WEB = new URL("..", import.meta.url).pathname;
+const WEB = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "http://localhost:3000";
 
 function files(dir: string, ext: RegExp): string[] {
@@ -53,7 +54,7 @@ describe("service worker never handles /api", () => {
   });
 });
 
-const SOURCES = ["app", "components", "lib"].flatMap((d) => files(join(WEB, d), /\.(ts|tsx|js|mjs)$/)).map((p) => relative(WEB, p));
+const SOURCES = ["app", "components", "lib"].flatMap((d) => files(join(WEB, d), /\.(ts|tsx|js|mjs)$/)).map((p) => relative(WEB, p).replaceAll("\\", "/"));
 const scan = (re: RegExp) =>
   SOURCES.flatMap((f) =>
     readFileSync(join(WEB, f), "utf-8")
@@ -77,9 +78,17 @@ describe("client storage and logging", () => {
     expect(scan(/sendBeacon|new WebSocket|new EventSource/)).toEqual([]);
   });
 
-  it("reads the build-time API origin only in lib/platform/api.ts, and only as NEXT_PUBLIC_SVA_API_ORIGIN", () => {
-    expect(scan(/NEXT_PUBLIC_/).filter((hit) => !hit.startsWith("lib/platform/api.ts:"))).toEqual([]);
-    expect(scan(/NEXT_PUBLIC_(?!SVA_API_ORIGIN\b)/)).toEqual([]);
+  it("keeps the build-time API origin and showcase flag confined to their own modules", () => {
+    const variables = [
+      [/NEXT_PUBLIC_SVA_API_ORIGIN\b/, "lib/platform/api.ts:"],
+      [/NEXT_PUBLIC_SVA_SHOWCASE\b/, "lib/showcase/flag.ts:"],
+    ] as const;
+    for (const [token, file] of variables) {
+      const hits = scan(token);
+      expect(hits).toHaveLength(1);
+      expect(hits[0]?.startsWith(file)).toBe(true);
+    }
+    expect(scan(/NEXT_PUBLIC_(?!SVA_API_ORIGIN\b|SVA_SHOWCASE\b)/)).toEqual([]);
   });
 });
 
@@ -88,7 +97,7 @@ describe("browser code runs zod without eval", () => {
     // Zod must skip its `new Function` probe in the browser or every parse reports a violation.
     expect(readFileSync(join(WEB, "lib/zodConfig.ts"), "utf-8")).toMatch(/z\.config\(\{ jitless: true \}\)/);
     for (const f of ["components/ProfileProvider.tsx", "components/shell/AppShell.tsx"])
-      expect(readFileSync(join(WEB, f), "utf-8").split("\n").find((l) => l.startsWith("import ")), f).toBe('import "@/lib/zodConfig";');
+      expect(readFileSync(join(WEB, f), "utf-8").split(/\r?\n/).find((l) => l.startsWith("import ")), f).toBe('import "@/lib/zodConfig";');
   });
 });
 
