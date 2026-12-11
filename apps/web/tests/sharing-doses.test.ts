@@ -13,6 +13,7 @@ import { dosesNudge } from "../lib/i18n/messages/dosesNudge";
 import { SessionManager } from "../lib/session/session";
 import { buildDoseSchedule, clearDoseSyncState, setDoseMute, syncDoses } from "../lib/sharing/doses";
 import type { SyncContext } from "../lib/sharing/publish";
+import { seedTwo } from "./helpers/twoProfiles";
 
 const LINK_ID = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02";
 const GRANTEE = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c03";
@@ -38,7 +39,7 @@ afterEach(() => {
 const seed = async () => {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  const [meera, arjun] = await profiles.seedDemo();
+  const [meera, arjun] = await seedTwo(profiles);
   await profiles.setActive(meera.id);
   const repos = {
     plans: new PlanRepository(db),

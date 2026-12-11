@@ -114,7 +114,7 @@ export function TodayDoses() {
   if (data.plans.length === 0)
     return (
       <EmptyState
-        icon={<AyuAvatar state="sleeping" size={88} />}
+        icon={<AyuAvatar state="sleeping" size={44} />}
         title={t("today.dose.noPlanTitle")}
         body={t("uxPages.empty.noPlan")}
         action={

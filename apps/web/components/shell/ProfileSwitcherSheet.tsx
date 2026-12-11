@@ -3,7 +3,8 @@
 import { Activity, Check, ClipboardList, FileText, Inbox, Info, Settings, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/context";
-import { useProfiles } from "../ProfileProvider";
+import { useAccount } from "@/lib/account/useAccount";
+import { useCanSwitchProfiles, useProfiles } from "../ProfileProvider";
 import { Sheet } from "../ui/Sheet";
 import styles from "./ShellExtras.module.css";
 
@@ -23,6 +24,8 @@ type Props = {
 
 export function ProfileSwitcherSheet({ onClose }: Props) {
   const { profiles, active, switchProfile } = useProfiles();
+  const canSwitch = useCanSwitchProfiles();
+  const { status } = useAccount();
   const t = useT();
 
   const destinations = [
@@ -35,6 +38,8 @@ export function ProfileSwitcherSheet({ onClose }: Props) {
     { href: "/settings", label: t("account.settings.title"), icon: Settings },
     { href: "/about", label: t("shell.nav.about"), icon: Info },
   ] as const;
+  // Gated features are hidden, not locked, while signed out (ADR 0016).
+  const shown = destinations.filter((d) => status === "signed_in" || d.href !== "/circle");
 
   const handleSelect = (id: string) => {
     if (id !== active?.id) {
@@ -45,7 +50,7 @@ export function ProfileSwitcherSheet({ onClose }: Props) {
 
   return (
     <Sheet title={t("shell.profile.default")} onClose={onClose}>
-      {profiles.length > 0 && (
+      {canSwitch && (
         <section className={styles.section} aria-label={t("shell.profile.default")}>
           <p className={styles.sectionLabel}>{t("shell.profile.default")}</p>
           <div className={styles.profileList}>
@@ -82,7 +87,7 @@ export function ProfileSwitcherSheet({ onClose }: Props) {
       <section className={styles.section} aria-label={t("shell.more.title")}>
         <p className={styles.sectionLabel}>{t("shell.more.title")}</p>
         <nav className={styles.linksGrid} aria-label={t("shell.more.title")}>
-          {destinations.map(({ href, label, icon: Icon }) => (
+          {shown.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className={styles.linkCard} onClick={onClose}>
               <span className={styles.linkCardIcon} aria-hidden="true">
                 <Icon size={18} strokeWidth={1.75} />

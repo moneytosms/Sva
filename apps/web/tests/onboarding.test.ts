@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
-import { initialDraft, probeMicrophone, reduce, STEPS, validateWho } from "../components/onboarding/flow";
+import { initialDraft, probeMicrophone, reduce, STEPS, validateName } from "../components/onboarding/flow";
 import { openDb } from "../lib/db/idb";
 import { DEFAULT_TIMEZONE, ProfileRepository } from "../lib/db/profiles";
 import { MESSAGES } from "../lib/i18n/all";
@@ -10,53 +10,56 @@ import { MESSAGES } from "../lib/i18n/all";
 const DIR = join(__dirname, "..", "components", "onboarding");
 const source = (f: string) => readFileSync(join(DIR, f), "utf-8");
 
-describe("who-is-it-for step", () => {
-  it("needs a relation and a trimmed name of 1 to 60 characters", () => {
-    expect(validateWho({ who: "", name: "Asha" }).ok).toBe(false);
-    expect(validateWho({ who: "self", name: "   " }).ok).toBe(false);
-    expect(validateWho({ who: "self", name: "x".repeat(61) }).ok).toBe(false);
-    expect(validateWho({ who: "parent", name: "  Asha  " })).toEqual({ ok: true, relation: "Parent", displayName: "Asha" });
-    expect(validateWho({ who: "other", name: "x".repeat(60) }).ok).toBe(true);
+describe("name step", () => {
+  it("needs a trimmed name of 1 to 60 characters", () => {
+    expect(validateName({ name: "   " }).ok).toBe(false);
+    expect(validateName({ name: "x".repeat(61) }).ok).toBe(false);
+    expect(validateName({ name: "  Asha  " })).toEqual({ ok: true, displayName: "Asha" });
+    expect(validateName({ name: "x".repeat(60) }).ok).toBe(true);
   });
 
-  it("keeps the relation and name when going back and forward", () => {
+  it("keeps the name when going back and forward", () => {
     let d = reduce(initialDraft, { type: "next" });
     d = reduce(d, { type: "next" });
-    d = reduce(d, { type: "who", who: "parent" });
     d = reduce(d, { type: "name", name: "Asha" });
     d = reduce(d, { type: "next" });
     d = reduce(d, { type: "back" });
     d = reduce(d, { type: "back" });
     d = reduce(d, { type: "back" });
     expect(d.step).toBe(0);
-    expect(d.who).toBe("parent");
     expect(d.name).toBe("Asha");
     expect(reduce(d, { type: "back" }).step).toBe(0);
     for (let i = 0; i < 10; i++) d = reduce(d, { type: "next" });
     expect(d.step).toBe(STEPS.length - 1);
   });
 
-  it("starts with nothing chosen", () => {
-    expect(initialDraft.who).toBe("");
+  it("has no who step and starts empty", () => {
+    expect(STEPS).not.toContain("who");
     expect(initialDraft.name).toBe("");
+  });
+
+  it("setting up again renames the owner and never creates a profile", () => {
+    const g = source("GuidedOnboarding.tsx");
+    expect(g).toMatch(/if \(owner\)[\s\S]*renameProfile\(owner\.id/);
+    expect(g).toMatch(/else \{[\s\S]*createProfile\(/);
   });
 });
 
 describe("profile creation", () => {
   it("saves a synthetic local profile and makes it active", async () => {
     const r = new ProfileRepository(await openDb(new IDBFactory()));
-    const v = validateWho({ who: "parent", name: " Asha " });
+    const v = validateName({ name: " Asha " });
     if (!v.ok) throw new Error("invalid");
-    const p = await r.create({ displayName: v.displayName, relation: v.relation, locale: "ml-IN", timezone: DEFAULT_TIMEZONE });
+    const p = await r.create({ displayName: v.displayName, relation: "Self", locale: "ml-IN", timezone: DEFAULT_TIMEZONE });
     await r.setActive(p.id);
     expect((await r.getActive())?.id).toBe(p.id);
     expect(p.synthetic).toBe(true);
-    expect(p).toMatchObject({ displayName: "Asha", relation: "Parent", locale: "ml-IN" });
+    expect(p).toMatchObject({ displayName: "Asha", relation: "Self", locale: "ml-IN" });
   });
 
-  it("the demo skip seeds Meera and Arjun", async () => {
+  it("the demo skip seeds Meera, the one local profile", async () => {
     const r = new ProfileRepository(await openDb(new IDBFactory()));
-    expect((await r.seedDemo()).map((p) => p.displayName).sort()).toEqual(["Arjun", "Meera"]);
+    expect((await r.seedDemo()).map((p) => p.displayName).sort()).toEqual(["Meera"]);
   });
 });
 

@@ -212,7 +212,7 @@ textarea,
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   margin: calc(8px + env(safe-area-inset-top)) 8px 0;
   padding: 8px 8px 8px 16px;
   border-radius: 18px;
@@ -254,7 +254,7 @@ textarea,
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   padding: 6px;
   border-radius: 24px;
 }
@@ -264,16 +264,18 @@ textarea,
   justify-items: center;
   gap: 2px;
   min-height: 52px;
-  padding: 6px 2px;
+  padding: 6px 0;
   border-radius: 18px;
   text-align: center;
   line-height: 1.3;
-  overflow-wrap: anywhere;
+  /* Break only words that cannot fit (long ml/hi labels), never "Medicines" mid-word. */
+  overflow-wrap: break-word;
+  letter-spacing: -0.01em;
   color: var(--sva-muted);
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.16s var(--sva-ease), color 0.16s var(--sva-ease);
+  transition: background-color 0.16s var(--sva-ease), color 0.16s var(--sva-ease), transform 0.16s var(--sva-ease);
 }
 
 .tab[aria-current="page"] {
@@ -362,9 +364,11 @@ textarea,
   transition: background-color 0.16s var(--sva-ease), color 0.16s var(--sva-ease);
 }
 
-.nav-item:hover {
-  background: rgba(255, 255, 255, 0.5);
-  color: var(--sva-ink);
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:hover {
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--sva-ink);
+  }
 }
 
 .nav-item[aria-current="page"] {
@@ -460,8 +464,10 @@ textarea,
   transition: background-color 0.16s var(--sva-ease);
 }
 
-.profile-button:hover {
-  background: rgba(255, 255, 255, 0.6);
+@media (hover: hover) and (pointer: fine) {
+  .profile-button:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
 }
 
 .mobile-bar .profile-button-name {
@@ -474,8 +480,14 @@ textarea,
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 768px) {
+  .page-head {
+    margin-bottom: 24px;
+  }
 }
 
 .date,
@@ -509,7 +521,7 @@ textarea,
 }
 
 .card {
-  padding: 20px;
+  padding: 16px;
   min-width: 0;
 }
 
@@ -661,9 +673,11 @@ h3.section-heading {
   flex: none;
 }
 
-.button:hover:not(:disabled) {
-  background: #fff;
-  border-color: rgba(23, 43, 64, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    background: #fff;
+    border-color: rgba(23, 43, 64, 0.18);
+  }
 }
 
 .button-primary {
@@ -673,9 +687,11 @@ h3.section-heading {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 16px -8px rgba(23, 43, 64, 0.7);
 }
 
-.button-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--sva-primary), var(--sva-primary-hover));
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .button-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, var(--sva-primary), var(--sva-primary-hover));
+    border-color: transparent;
+  }
 }
 
 .button-primary:focus-visible {
@@ -696,10 +712,12 @@ h3.section-heading {
   color: var(--sva-muted);
 }
 
-.button-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.6);
-  border-color: transparent;
-  color: var(--sva-ink);
+@media (hover: hover) and (pointer: fine) {
+  .button-ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: transparent;
+    color: var(--sva-ink);
+  }
 }
 
 .button-danger {
@@ -708,8 +726,10 @@ h3.section-heading {
   color: var(--sva-on-primary);
 }
 
-.button-danger:hover:not(:disabled) {
-  background: #962f33;
+@media (hover: hover) and (pointer: fine) {
+  .button-danger:hover:not(:disabled) {
+    background: #962f33;
+  }
 }
 
 .button-large {
@@ -770,8 +790,10 @@ h3.section-heading {
   display: none;
 }
 
-.icon-button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.7);
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.7);
+  }
 }
 
 .icon-button:disabled {
@@ -792,9 +814,11 @@ h3.section-heading {
   border-radius: 8px;
 }
 
-.link-button:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .link-button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .link-button[aria-current="true"] {
@@ -860,10 +884,12 @@ h3.section-heading {
   width: auto;
 }
 
-.input:hover,
-.select:hover,
-.textarea:hover {
-  border-color: rgba(23, 43, 64, 0.32);
+@media (hover: hover) and (pointer: fine) {
+  .input:hover,
+  .select:hover,
+  .textarea:hover {
+    border-color: rgba(23, 43, 64, 0.32);
+  }
 }
 
 .input:focus-visible,
@@ -935,9 +961,11 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.choice:hover {
-  border-color: rgba(23, 43, 64, 0.3);
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover {
+    border-color: rgba(23, 43, 64, 0.3);
+    background: #fff;
+  }
 }
 
 .choice:has(> input:checked) {
@@ -1150,8 +1178,10 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease);
 }
 
-.row-button:hover {
-  background: rgba(255, 255, 255, 0.7);
+@media (hover: hover) and (pointer: fine) {
+  .row-button:hover {
+    background: rgba(255, 255, 255, 0.7);
+  }
 }
 
 .row-title {
@@ -1233,7 +1263,17 @@ h3.section-heading {
 
 /* ---------- Today ---------- */
 .day-sheet .rows .row {
-  padding: 16px 0;
+  padding: 12px 0;
+}
+
+/* A state view inside a card is part of that card, not a second card. */
+.card .state-view-empty {
+  padding: 4px 0;
+  background: transparent;
+}
+
+.card .empty-state {
+  padding: 8px 0;
 }
 
 .card:empty {
@@ -1346,8 +1386,10 @@ h3.section-heading {
   transition: transform 0.16s var(--sva-ease);
 }
 
-.link-card:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .link-card:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .link-card-icon {
@@ -1371,50 +1413,95 @@ h3.section-heading {
   color: var(--sva-muted);
 }
 
-/* Caregiver status pill (#150). Grid keeps each row a block-level line; the dot takes its colour
-   from its wrapper through currentColor so the SOS modifier only has to change one colour. */
+/* Family circle group tiles (#239). Compact tile: avatar, name, relationship, one status chip. The
+   chip text carries the status; its dot only adds colour through currentColor. */
+.circle-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .circle-group {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+.circle-group > li {
+  display: flex;
+  min-width: 0;
+}
+
 .circle-pill {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  gap: 8px 10px;
+  width: 100%;
+  padding: 12px;
+  margin: 0;
   color: var(--sva-ink);
+  text-align: left;
   text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.circle-pill[aria-current="true"] {
+  box-shadow: 0 0 0 2px var(--sva-primary);
+}
+
+.circle-pill-text {
+  display: grid;
+  min-width: 0;
 }
 
 .circle-pill-title {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .circle-pill-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--sva-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
-.circle-pill-stale {
-  color: var(--sva-warning);
-}
-
-.circle-pill-dot {
+.circle-pill-chip {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 6px;
+  font-size: 13px;
+  color: var(--sva-muted);
+}
+
+.circle-pill-chip-warn {
   color: var(--sva-warning);
 }
 
-.circle-pill-dot-sos {
+.circle-pill-chip-sos {
   color: var(--sva-danger);
+  font-weight: 600;
 }
 
 .circle-pill-dot-mark {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: currentColor;
 }
 
-.circle-pill-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.circle-group-action {
+  margin-top: 16px;
 }
 
 /* ---------- Profiles ---------- */
@@ -1442,8 +1529,10 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.profile-option:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .profile-option:hover {
+    background: #fff;
+  }
 }
 
 .profile-option[aria-pressed="true"] {
@@ -2820,8 +2909,10 @@ h3.section-heading {
   color: var(--sva-primary);
 }
 
-.option-tile:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .option-tile:hover {
+    background: #fff;
+  }
 }
 
 .option-tile:active {
@@ -2855,16 +2946,23 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.chip:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    background: #fff;
+  }
 }
 
 .button:active:not(:disabled),
 .icon-button:active:not(:disabled),
 .link-card:active,
-.chip:active,
-.tab:active {
+.chip:active {
   transform: scale(0.98);
+  transition: transform 80ms var(--sva-ease);
+}
+
+.tab:active,
+.button-primary:active:not(:disabled) {
+  transform: scale(0.97);
   transition: transform 80ms var(--sva-ease);
 }
 
@@ -3205,8 +3303,10 @@ h3.section-heading {
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.verify-item:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .verify-item:hover {
+    background: #fff;
+  }
 }
 
 .verify-item:has(.check:focus-visible) {
@@ -3591,6 +3691,12 @@ h3.section-heading {
   color: var(--sva-ink);
 }
 
+.state-view-empty {
+  gap: 4px;
+  padding: 12px 16px;
+  justify-items: start;
+}
+
 .state-view-title {
   margin: 0;
   font-size: 1.05rem;
@@ -3947,5 +4053,189 @@ h3.section-heading {
 
   .print-wallet .emergency-qr-svg {
     max-width: 24mm;
+  }
+}
+
+/* ---------- Route transitions (app/template.tsx) ---------- */
+/* The bars stay put while page content moves. */
+.mobile-bar {
+  view-transition-name: sva-mobile-bar;
+}
+
+.tab-bar {
+  view-transition-name: sva-tab-bar;
+}
+
+.sidebar {
+  view-transition-name: sva-sidebar;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(sva-mobile-bar),
+::view-transition-group(sva-tab-bar),
+::view-transition-group(sva-sidebar) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(sva-mobile-bar),
+::view-transition-old(sva-tab-bar),
+::view-transition-old(sva-sidebar) {
+  display: none;
+}
+
+::view-transition-new(sva-mobile-bar),
+::view-transition-new(sva-tab-bar),
+::view-transition-new(sva-sidebar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.nav-fade) {
+    animation: 120ms ease-out both vt-fade reverse;
+  }
+
+  ::view-transition-new(.nav-fade) {
+    animation: 180ms ease-out 60ms both vt-fade;
+  }
+
+  ::view-transition-old(.nav-tab) {
+    animation: 100ms ease-out both vt-fade reverse;
+  }
+
+  ::view-transition-new(.nav-tab) {
+    --vt-x: 0px;
+    --vt-y: 8px;
+    animation:
+      200ms ease-out 40ms both vt-fade,
+      200ms var(--sva-ease) 40ms both vt-move;
+  }
+
+  ::view-transition-old(.nav-forward) {
+    --vt-x: -16px;
+    --vt-y: 0px;
+    animation:
+      120ms ease-in both vt-fade reverse,
+      240ms var(--sva-ease) both vt-move reverse;
+  }
+
+  ::view-transition-new(.nav-forward) {
+    --vt-x: 24px;
+    --vt-y: 0px;
+    animation:
+      200ms ease-out 80ms both vt-fade,
+      260ms var(--sva-ease) 80ms both vt-move;
+  }
+
+  ::view-transition-old(.nav-back) {
+    --vt-x: 16px;
+    --vt-y: 0px;
+    animation:
+      120ms ease-in both vt-fade reverse,
+      240ms var(--sva-ease) both vt-move reverse;
+  }
+
+  ::view-transition-new(.nav-back) {
+    --vt-x: -24px;
+    --vt-y: 0px;
+    animation:
+      200ms ease-out 80ms both vt-fade,
+      260ms var(--sva-ease) 80ms both vt-move;
+  }
+
+  @keyframes vt-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-move {
+    from {
+      translate: var(--vt-x) var(--vt-y);
+    }
+  }
+}
+
+/* Reduced motion: pages swap instantly, nothing moves or fades. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* React Aria controls */
+/* Sheet (components/ui/Sheet.tsx): Modal wrapper adds no box so `.sheet > .section` and wide-sheet rules keep working. */
+.sheet-modal {
+  display: contents;
+}
+
+.sheet:focus-visible {
+  outline: none;
+}
+
+.sheet-grabber {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: rgba(23, 43, 64, 0.22);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 719px) {
+  .sheet-backdrop {
+    padding: 0;
+  }
+
+  .sheet {
+    border-radius: 24px 24px 0 0;
+    padding-top: 32px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 16px);
+    animation: sheet-up 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+
+@media (min-width: 720px) {
+  .sheet-backdrop {
+    align-items: center;
+  }
+
+  .sheet-grabber {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-backdrop {
+    animation: none;
+  }
+}
+
+/* Back navigation (see app/template.tsx): slide in from the left, like going back a level. */
+@media (prefers-reduced-motion: no-preference) {
+  .content.route-back {
+    animation: route-back 0.26s var(--sva-ease);
+  }
+}
+
+@keyframes route-back {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
   }
 }

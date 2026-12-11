@@ -45,6 +45,7 @@ export const PutSummaryRequest = z.strictObject({ summary: SharedSummary });
 export const CirclePerson = z.strictObject({
   subjectId: AnyUuid,
   displayName: cpText(1, 60),
+  relation: cpText(1, 40).nullable().optional(),
   scopes: CareScopes,
   summary: SharedSummary.nullable(),
   publishedAt: Instant.nullable(),

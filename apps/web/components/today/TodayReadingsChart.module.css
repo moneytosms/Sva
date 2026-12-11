@@ -17,8 +17,10 @@
   text-decoration: none;
 }
 
-.allLink:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .allLink:hover {
+    text-decoration: underline;
+  }
 }
 
 .tabs {
@@ -42,8 +44,10 @@
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.tab:hover {
-  background: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    background: #fff;
+  }
 }
 
 .tab[aria-selected="true"] {

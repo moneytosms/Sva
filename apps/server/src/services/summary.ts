@@ -1,6 +1,6 @@
 import { CARE_SCOPES, CirclePerson, SharedSummary, type CareScope } from "@sva/contracts";
 import { careLinks, consentEvents, sharedSummaries, sosEvents, subjects, type Db } from "@sva/db";
-import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import type { z } from "zod";
 import { audit } from "../audit";
@@ -135,18 +135,21 @@ async function sosActive(tx: DbTx, subjectId: string, now: Date): Promise<boolea
     .where(
       and(
         eq(sosEvents.subjectId, subjectId),
-        or(eq(sosEvents.status, "pending"), and(eq(sosEvents.status, "sent"), gt(sosEvents.createdAt, since))),
+        // Nothing moves pending to sent, so both count as active until SOS_ACTIVE_MS after creation.
+        inArray(sosEvents.status, ["pending", "sent"]),
+        gt(sosEvents.createdAt, since),
       ),
     )
     .limit(1);
   return Boolean(r);
 }
 
-async function toPerson(tx: DbTx, subjectId: string, displayName: string, scopes: CareScope[], now: Date): Promise<Person> {
+async function toPerson(tx: DbTx, subjectId: string, displayName: string, relation: string | null, scopes: CareScope[], now: Date): Promise<Person> {
   const cur = await currentRow(tx, subjectId, now);
   return CirclePerson.parse({
     subjectId,
     displayName,
+    relation,
     scopes,
     summary: cur ? filterSummaryByScopes(cur.payload, scopes) : null,
     publishedAt: cur ? cur.publishedAt.toISOString() : null,
@@ -157,19 +160,19 @@ async function toPerson(tx: DbTx, subjectId: string, displayName: string, scopes
 
 // The reader's effective scopes: everything for the owner and claimed patient, the link's
 // scopes for a caregiver. Null for anyone else, admins included (ADR 0005).
-async function readerScopes(tx: DbTx, u: AuthUser, subjectId: string): Promise<{ displayName: string; scopes: CareScope[] } | null> {
+async function readerScopes(tx: DbTx, u: AuthUser, subjectId: string): Promise<{ displayName: string; relation: string | null; scopes: CareScope[] } | null> {
   if (u.role === "admin") return null;
   const allowed = (await can(tx, u, "view_summary", subjectId)) || (await can(tx, u, "view_adherence", subjectId));
   if (!allowed) return null;
   const [s] = await tx.select().from(subjects).where(and(eq(subjects.id, subjectId), isNull(subjects.erasedAt))).limit(1);
   if (!s) return null;
-  if (s.ownerUserId === u.id || s.claimedByUserId === u.id) return { displayName: s.displayName, scopes: [...CARE_SCOPES] };
+  if (s.ownerUserId === u.id || s.claimedByUserId === u.id) return { displayName: s.displayName, relation: s.relation, scopes: [...CARE_SCOPES] };
   const [l] = await tx
-    .select({ scopes: careLinks.scopes })
+    .select({ scopes: careLinks.scopes, relation: careLinks.relation })
     .from(careLinks)
     .where(and(eq(careLinks.subjectId, subjectId), eq(careLinks.granteeUserId, u.id), eq(careLinks.status, "active")))
     .limit(1);
-  return l ? { displayName: s.displayName, scopes: asScopes(l.scopes) } : null;
+  return l ? { displayName: s.displayName, relation: l.relation, scopes: asScopes(l.scopes) } : null;
 }
 
 // NOT_FOUND for every refusal so the endpoint is not an oracle for subject ids.
@@ -177,7 +180,7 @@ export async function getSummaryForUser(tx: DbTx, a: Actor, subjectId: string, n
   await setRlsUser(tx, a.user.id);
   const r = await readerScopes(tx, a.user, subjectId);
   if (!r) throw new AppError("NOT_FOUND", "Not found.");
-  const p = await toPerson(tx, subjectId, r.displayName, r.scopes, now);
+  const p = await toPerson(tx, subjectId, r.displayName, r.relation, r.scopes, now);
   await audit(tx, {
     ...base(a),
     action: "summary.view",
@@ -206,7 +209,7 @@ export async function listCircleForUser(tx: DbTx, a: Actor, now: Date = new Date
   const people: Person[] = [];
   if (a.user.role !== "admin") {
     const rows = await tx
-      .select({ subjectId: careLinks.subjectId, scopes: careLinks.scopes, displayName: subjects.displayName })
+      .select({ subjectId: careLinks.subjectId, scopes: careLinks.scopes, relation: careLinks.relation, displayName: subjects.displayName })
       .from(careLinks)
       .innerJoin(subjects, eq(subjects.id, careLinks.subjectId))
       .where(
@@ -218,7 +221,7 @@ export async function listCircleForUser(tx: DbTx, a: Actor, now: Date = new Date
         ),
       )
       .orderBy(careLinks.createdAt);
-    for (const r of rows) people.push(await toPerson(tx, r.subjectId, r.displayName, asScopes(r.scopes), now));
+    for (const r of rows) people.push(await toPerson(tx, r.subjectId, r.displayName, r.relation, asScopes(r.scopes), now));
   }
   await audit(tx, { ...base(a), action: "circle.view", outcome: "ok", meta: { count: people.length } });
   return people;

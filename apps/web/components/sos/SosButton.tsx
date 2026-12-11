@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
 import { tap } from "@/lib/platform/haptics";
 import { HOLD_MS } from "@/lib/sos/machine";
@@ -10,6 +11,8 @@ import type { SosController } from "./useSos";
 // Pointer: press and hold 2 s. Keyboard and assistive tech: a click with detail 0 opens the confirm step instead.
 export function SosButton({ sos }: { sos: SosController }) {
   const t = useT();
+  // Signed out nothing reaches family (ADR 0016), so the hint does not promise it.
+  const signedIn = useAccount().status === "signed_in";
   const descId = useId();
   const [tapped, setTapped] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -60,7 +63,7 @@ export function SosButton({ sos }: { sos: SosController }) {
         {holding && <span className={styles.counter}>{t("sos.button.counter", { n: left })}</span>}
       </button>
       <span id={descId} className="visually-hidden">
-        {t("sos.button.description")}
+        {t(signedIn ? "sos.button.description" : "sos.button.descriptionLocal")}
       </span>
       {tapped && (
         <span role="status" className={styles.tapHint}>

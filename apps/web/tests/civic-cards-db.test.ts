@@ -5,10 +5,11 @@ import { CivicCardRepository } from "../lib/db/civicCards";
 import { DeletionRepository, confirmDeletion } from "../lib/db/deletion";
 import { buildExport } from "../lib/db/export";
 import { openDb, request, transact } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { SessionManager } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [meera, arjun] = DEMO_PROFILES;
+const [meera, arjun] = TWO_PROFILES;
 const now = new Date("2026-12-11T09:00:00Z");
 const draft = { amount: " 250 ", transactionId: "TXN-TEST-001", accountHint: "1234" };
 let db: IDBDatabase;
@@ -19,7 +20,7 @@ beforeEach(async () => {
   vi.stubGlobal("indexedDB", new IDBFactory());
   db = await openDb();
   profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   await profiles.setActive(meera.id);
   cards = new CivicCardRepository(db, () => now);
 });

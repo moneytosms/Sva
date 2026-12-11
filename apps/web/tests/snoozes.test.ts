@@ -3,12 +3,13 @@ import { describe, expect, it } from "vitest";
 import { DoseRepository } from "../lib/db/doses";
 import { openDb } from "../lib/db/idb";
 import type { MedicationPlan } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { SnoozeRejected } from "../lib/db/snoozes";
 import { todaysOccurrences } from "../lib/plan/occurrences";
 import { resolveSnooze, snoozeChoices, snoozeEnd } from "../lib/plan/snooze";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 const at = (localDate: string, hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
@@ -52,7 +53,7 @@ const id = `${twice.id}:2026-11-30:08:00`;
 async function setup(plans: MedicationPlan[]) {
   const f = new IDBFactory();
   const db = await openDb(f);
-  await new ProfileRepository(db).seedDemo();
+  await seedTwo(new ProfileRepository(db));
   await new ProfileRepository(db).setActive(MEERA);
   await new Promise<void>((r) => {
     const t = db.transaction("medicationPlans", "readwrite");

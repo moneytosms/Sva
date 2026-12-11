@@ -10,12 +10,13 @@ import { DoseRepository } from "../lib/db/doses";
 import { openDb } from "../lib/db/idb";
 import { NoteRejected, NoteRepository } from "../lib/db/notes";
 import { PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { buildProposal, candidateRecord, EMPTY_FORM, evidenceFromSelection, MED_FIELDS, type MedForm, type Verification } from "../lib/plan/medication";
 import { buildNote, type NoteKind, noteBlockers, noteRecord } from "../lib/plan/note";
 import { todaysOccurrences } from "../lib/plan/occurrences";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const DOCTOR = "Take metformin 500 milligram, one tablet after breakfast every day. Walk for thirty minutes daily.";
 const PATIENT = "I already take metformin 500 milligram, one tablet after breakfast every day.";
 const UNCLEAR = "Maybe stop the other tablet, we will see.";
@@ -23,7 +24,7 @@ const UNCLEAR = "Maybe stop the other tablet, we will see.";
 async function world(retain: boolean) {
   const f = new IDBFactory();
   const db = await openDb(f);
-  await new ProfileRepository(db).seedDemo();
+  await seedTwo(new ProfileRepository(db));
   await new ProfileRepository(db).setActive(MEERA);
   const store: DraftStore = retain ? new ConsultationRepository(db) : new MemoryDraftStore();
   const { draft, revision } = await store.create({

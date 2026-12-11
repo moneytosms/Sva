@@ -1,5 +1,6 @@
 "use client";
 
+import { Switch } from "@/components/ui/Switch";
 import { useT } from "@/lib/i18n/context";
 import { END_SILENCE_CHOICES, useVoiceSettings } from "@/lib/voice/settings";
 
@@ -10,17 +11,16 @@ export function VoiceSection() {
   const { settings, loaded, saved, update } = useVoiceSettings();
   if (!loaded) return null;
   return (
-    <section className="card glass" aria-labelledby="voice-settings-heading">
+    <section aria-labelledby="voice-settings-heading">
       <h2 id="voice-settings-heading" className="section-heading">
         {t("voice.settings.heading")}
       </h2>
-      <label className="switch-row">
+      <Switch isSelected={settings.bargeIn} onChange={(on) => update({ bargeIn: on })}>
         <span>
           <span className="row-title">{t("voice.bargeIn.label")}</span>
           <span className="row-meta">{t("voice.bargeIn.note")}</span>
         </span>
-        <input type="checkbox" role="switch" className="switch" checked={settings.bargeIn} onChange={(e) => update({ bargeIn: e.target.checked })} />
-      </label>
+      </Switch>
       <fieldset className="field">
         <legend className="field-label">{t("voice.endSilence.legend")}</legend>
         {END_SILENCE_CHOICES.map((ms) => (

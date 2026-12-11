@@ -5,6 +5,10 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Customize on Medicines, Visits, Records and Help; page transitions on tab and back navigation; a light pink Talk to Ayu pill and a Settings gear on phones; switches and sheets on React Aria Components (#239, #245).
+- Settings is a grouped list with a page per topic, Today's header fits on one row (SOS, card, customize, help), and the SOS screen shows one countdown line, a cancelled state and an SMS button that opens the default Messages app on Android (#239, #240).
+- One private local profile per device, named at onboarding; dependants, the family circle, caregivers, Telegram, Web Push and the donor circle need sign-in and are hidden when signed out, gated links return after sign-in, older multi-profile installs keep every record as dependants claimed on sign-in, `relation` on subjects and care links, a group view of the circle on Today and a dev-only `seed:dev` server script (#239).
+- SOS contacts in Settings with SMS and WhatsApp buttons on the SOS screen, automatic texts on Android through an in-repo `SosSmsPlugin` (`SEND_SMS`), a compact ID-card view of the emergency card and Call 112 first (#240).
 - Add responsive blood-request creation, tracking and donor response screens with Telegram response buttons and contact details gated by acceptance (#177).
 - Add linked Telegram text and voice quick help for shared dose summaries, with an explicit inbox hand-off that expires after 72 hours (#156).
 - Add a cited scam check and a profile-scoped 1930 report card with on-device read-aloud through Community help (#180).
@@ -126,6 +130,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+- Caregivers no longer see "SOS active" forever for an uncancelled SOS: it ends one hour after the SOS was raised (#240).
 - Telegram alerts from a localhost dev server no longer fail: the app link button is left out, since Telegram rejects localhost URLs.
 - SOS on Today sits in the page header as a 56 px button instead of its own row; the hold ring shows only while holding.
 - Say all eight blood groups as positive or negative in emergency card and SOS audio in English, Malayalam, and Hindi while displaying compact symbols (#233).

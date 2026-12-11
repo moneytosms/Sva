@@ -28,6 +28,7 @@ import {
 } from "@/lib/voice/recorder";
 import { AyuAvatar } from "../ayu/AyuAvatar";
 import { LANG, LOCALE_NAMES } from "./labels";
+import { Switch } from "@/components/ui/Switch";
 
 type Props = {
   profileId: string;
@@ -275,12 +276,11 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
                       ))}
                     </select>
                   </div>
-                  <label className="switch-row">
+                  <Switch isSelected={retain} onChange={(on) => setRetain(on)}>
                     <span>
                       <span className="row-title">{t("consultation.record.consent.keepLabel")}</span>
                     </span>
-                    <input type="checkbox" role="switch" className="switch" checked={retain} onChange={(e) => setRetain(e.target.checked)} />
-                  </label>
+                  </Switch>
                   <MeaningExplainer>
                     <p className="hint">{t("consultationFlow.capture.retainExplain")}</p>
                   </MeaningExplainer>

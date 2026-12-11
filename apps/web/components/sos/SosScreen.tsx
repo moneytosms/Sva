@@ -4,7 +4,7 @@ import { Phone, Volume2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
-import { CardView } from "@/components/emergency/CardView";
+import { CardView, CompactCard } from "@/components/emergency/CardView";
 import { EmergencyDictation } from "@/components/emergency/EmergencyDictation";
 import { useReadAloud } from "@/components/emergency/useReadAloud";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
@@ -12,10 +12,13 @@ import { useAccount } from "@/lib/account/useAccount";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { MedicationPlan } from "@/lib/db/plans";
 import { cardRowForSpeech, cardRows } from "@/lib/emergency/card";
+import { sosRecipients } from "@/lib/emergency/sosMessage";
+import { smsBridgeAvailable } from "@/lib/platform/sms";
 import { useT, useTFor } from "@/lib/i18n/context";
 import { syncEmergencyCard } from "@/lib/sharing/emergencyCard";
 import { EXTRA_MAX, buildScript } from "@/lib/sos/script";
 import { WINDOW_MS, type SosAlert } from "@/lib/sos/machine";
+import { ContactTexts } from "./ContactTexts";
 import { LocationChoice } from "./LocationChoice";
 import { SosCountdown } from "./SosCountdown";
 import styles from "./Sos.module.css";
@@ -47,6 +50,7 @@ export function SosScreen({ sos }: { sos: SosController }) {
   const [medicines, setMedicines] = useState<MedicationPlan[] | null>(null);
   const [place, setPlace] = useState("");
   const [happened, setHappened] = useState("");
+  const [cardOpen, setCardOpen] = useState(false);
 
   useReturnFocus(true);
 
@@ -111,8 +115,13 @@ export function SosScreen({ sos }: { sos: SosController }) {
   };
 
   const remaining = alert?.kind === "window" && state.phase === "active" ? Math.max(0, Math.min(WINDOW_MS / 1000, Math.ceil((alert.deadline - now) / 1000))) : 0;
-  // The machine folds "not signed in" into "none"; the account says which one is true.
-  const statusKey = kind === "none" && account === "signed_out" ? "sos.alert.notSignedIn" : kind ? STATUS[kind] : undefined;
+  // Signed out, the circle is never mentioned: no alert status, no "sent to family" countdown.
+  const signedIn = account === "signed_in";
+  const recipients = sosRecipients(saved);
+  const autoText = smsBridgeAvailable() && saved?.sosAutoText === true && recipients.length > 0;
+  // ContactTexts already shows the cancelled line when there are contacts.
+  const statusKey = signedIn && kind && !(kind === "cancelled" && recipients.length > 0) ? STATUS[kind] : undefined;
+  const showCountdown = alert?.kind === "window" && (signedIn || autoText);
 
   return createPortal(
     <div ref={root} className={styles.screen} role="dialog" aria-modal="true" aria-label={t("sos.screen.label")} tabIndex={-1} onKeyDown={onKeyDown}>
@@ -125,28 +134,34 @@ export function SosScreen({ sos }: { sos: SosController }) {
         )}
       </div>
 
-      {alert?.kind === "window" && <SosCountdown remaining={remaining} onCancel={() => dispatch({ type: "cancelAlert" })} />}
-      <div role="status" aria-live="polite">
-        {statusKey && <p className={styles.status}>{t(statusKey)}</p>}
-        {alert?.kind === "sent" && <p className={styles.status}>{t("sos.alert.sent", { count: alert.recipients })}</p>}
-        {alert?.kind === "failed" && <p className={styles.status}>{t(alert.reason === "expired" ? "sos.alert.expired" : "sos.alert.failed")}</p>}
-      </div>
+      <a href="tel:112" className={`${styles.call} ${styles.call112}`}>
+        <Phone size={30} strokeWidth={2} aria-hidden="true" />
+        {t("sos.call112")}
+      </a>
 
-      <div className={styles.calls}>
-        <a href="tel:112" className={`${styles.call} ${styles.call112}`}>
-          <Phone size={30} strokeWidth={2} aria-hidden="true" />
-          {t("sos.call112")}
-        </a>
-        <a href="tel:108" className={`${styles.call} ${styles.call108}`}>
-          <Phone size={30} strokeWidth={2} aria-hidden="true" />
-          {t("sos.call108")}
-        </a>
-      </div>
-      <p className={styles.fixed}>{t("sos.fixed")}</p>
+      {showCountdown && <SosCountdown remaining={remaining} messageKey={signedIn ? "sos.alert.window" : "sos.texts.window"} onCancel={() => dispatch({ type: "cancelAlert" })} />}
+      <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} cancelled={kind === "cancelled"} />
+      {rows.length > 0 && <CompactCard rows={rows} cardLocale={cardLocale} expanded={cardOpen} onToggle={() => setCardOpen((v) => !v)} controls="sos-full-card" />}
+      {cardOpen && rows.length > 0 && (
+        <div id="sos-full-card">
+          <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />
+        </div>
+      )}
 
       {alert?.kind === "window" && <LocationChoice sos={sos} />}
+      {signedIn && (
+        <div role="status" aria-live="polite">
+          {statusKey && <p className={styles.status}>{t(statusKey)}</p>}
+          {alert?.kind === "sent" && <p className={styles.status}>{t("sos.alert.sent", { count: alert.recipients })}</p>}
+          {alert?.kind === "failed" && <p className={styles.status}>{t(alert.reason === "expired" ? "sos.alert.expired" : "sos.alert.failed")}</p>}
+        </div>
+      )}
 
-      {rows.length > 0 && <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />}
+      <a href="tel:108" className={`${styles.call} ${styles.call108}`}>
+        <Phone size={22} strokeWidth={2} aria-hidden="true" />
+        {t("sos.call108")}
+      </a>
+      <p className={styles.fixed}>{t("sos.fixed")}</p>
 
       <details className={styles.details}>
         <summary>{t("sos.details")}</summary>

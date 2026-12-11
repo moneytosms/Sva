@@ -1,4 +1,6 @@
 .headerShortcut {
+  width: 48px;
+  height: 48px;
   margin-bottom: 0;
 }
 
@@ -220,9 +222,11 @@
   font-size: 0.9375rem;
 }
 
-.shareMenuItem.shareMenuItem:hover:not(:disabled) {
-  background: var(--sva-primary-soft);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .shareMenuItem.shareMenuItem:hover:not(:disabled) {
+    background: var(--sva-primary-soft);
+    border-color: transparent;
+  }
 }
 
 .shareDivider {
@@ -371,7 +375,7 @@
   min-width: 0;
 }
 
-.nameSwitch {
+.nameSwitch.nameSwitch {
   padding: 6px 12px;
   border: 1px solid var(--sva-rule);
   border-radius: var(--sva-radius);
@@ -414,10 +418,16 @@
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.micBtn:hover:not(:disabled),
 .micBtn[aria-pressed="true"] {
   background: var(--sva-primary-soft);
   border-color: var(--sva-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .micBtn:hover:not(:disabled) {
+    background: var(--sva-primary-soft);
+    border-color: var(--sva-primary);
+  }
 }
 
 .micBtn:disabled {

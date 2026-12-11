@@ -7,12 +7,13 @@ import { editSegment, newSegment } from "../lib/consultation/segments";
 import { ConsultationRepository } from "../lib/db/consultations";
 import { openDb } from "../lib/db/idb";
 import { ApplyRejected, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { addDays, fmtDate, fmtDateLong, localDateIn } from "../lib/plan/dates";
 import { buildFollowUp, emptyFuForm, followUpBlockers, FU_FIELDS, type FuField, type FuForm, resolvedDate } from "../lib/plan/followup";
 import { candidateRecord, evidenceFromSelection, type Verification } from "../lib/plan/medication";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const DOCTOR = "Return for a follow-up in two weeks at the district hospital.";
 const ALL: Verification = { method: "clinician_confirmed", verifiedAt: "2026-11-30T10:00:00Z", attestedFields: [...FU_FIELDS] };
 
@@ -52,7 +53,7 @@ describe("calendar dates", () => {
 async function world(retain: boolean, createdAt = "2026-11-30T05:00:00Z") {
   const f = new IDBFactory();
   const db = await openDb(f);
-  await new ProfileRepository(db).seedDemo();
+  await seedTwo(new ProfileRepository(db));
   await new ProfileRepository(db).setActive(MEERA);
   const clock = () => new Date(createdAt);
   const store: DraftStore = retain ? new ConsultationRepository(db, clock) : new MemoryDraftStore(clock);

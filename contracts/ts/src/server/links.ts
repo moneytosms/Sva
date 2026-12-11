@@ -13,6 +13,7 @@ export const CareLink = z
     granteeName: cpText(1, 80).nullable(),
     scopes: CareScopes,
     status: LinkStatus,
+    relation: cpText(1, 40).nullable().optional(),
     createdAt: Instant,
     revokedAt: Instant.nullable(),
   })

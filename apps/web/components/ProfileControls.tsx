@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useT } from "@/lib/i18n/context";
-import { useProfiles } from "./ProfileProvider";
+import { useCanSwitchProfiles, useProfiles } from "./ProfileProvider";
 
 const initials = (name: string) =>
   name
@@ -16,6 +16,7 @@ const initials = (name: string) =>
 export function ProfileSection() {
   const t = useT();
   const { status, profiles, active, error, openDemo, switchProfile } = useProfiles();
+  const canSwitch = useCanSwitchProfiles();
   return (
     <section aria-labelledby="profile-heading">
       <h2 id="profile-heading" className="section-heading">
@@ -34,7 +35,7 @@ export function ProfileSection() {
           </button>
         </div>
       )}
-      {profiles.length > 0 && (
+      {canSwitch && (
         <ul className="profile-list" aria-label={t("shell.profile.default")}>
           {profiles.map((p) => {
             const on = p.id === active?.id;

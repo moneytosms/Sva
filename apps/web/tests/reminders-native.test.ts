@@ -30,7 +30,7 @@ vi.mock("@capacitor/local-notifications", () => ({ LocalNotifications: plugin.ap
 import { DoseRepository } from "../lib/db/doses";
 import { openDb } from "../lib/db/idb";
 import type { MedicationPlan } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { MESSAGES } from "../lib/i18n/all";
 import { createNativeScheduler } from "../lib/platform/reminders.native";
 import type { DoseAction, ReminderCopy } from "../lib/platform/reminders";
@@ -38,6 +38,7 @@ import { type ReminderEntry } from "../lib/plan/reminderSchedule";
 import { todaysOccurrences } from "../lib/plan/occurrences";
 import { SessionManager, StaleSessionError } from "../lib/session/session";
 import { confirmDoseAction, resolveDoseAction } from "../components/native/DoseActionSheet";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
 const copy: ReminderCopy = { title: "Sva reminder", body: "A dose reminder is due. Open Sva to check it.", takenLabel: "Taken", snoozeLabel: "Snooze" };
 const entries: ReminderEntry[] = [
@@ -147,7 +148,7 @@ describe("reminder text safety", () => {
 
 // Notification actions only open a sheet; every write needs the confirm press and goes through session.commit.
 describe("dose action safety (fake IndexedDB)", () => {
-  const [A, B] = DEMO_PROFILES.map((p) => p.id);
+  const [A, B] = TWO_PROFILES.map((p) => p.id);
   const TZ = "Asia/Kolkata";
   const NOW = new Date("2026-11-30T04:30:00Z"); // 10:00 in Kolkata, breakfast reminder 09:30 is due
   const PLAN: MedicationPlan = {
@@ -176,7 +177,7 @@ describe("dose action safety (fake IndexedDB)", () => {
   async function world() {
     const db = await openDb(new IDBFactory());
     const profiles = new ProfileRepository(db);
-    await profiles.seedDemo();
+    await seedTwo(profiles);
     await profiles.setActive(A);
     await new Promise<void>((r) => {
       const t = db.transaction("medicationPlans", "readwrite");

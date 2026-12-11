@@ -1,163 +1,112 @@
 "use client";
 
-import { ChevronRight, Globe, Info, type LucideIcon, ShieldAlert, SmartphoneNfc, UserRound, Users, Database } from "lucide-react";
+import { BellRing, Database, Globe, Info, LifeBuoy, Mic, PhoneCall, Send, ShieldAlert, UserRound, UserRoundCog, Users } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useEffect, useState } from "react";
-import { AccountSection } from "@/components/account/AccountSection";
-import { AyuWelcome } from "@/components/AyuWelcome";
-import { DeleteAndReset } from "@/components/DeleteData";
-import { ExportProfile } from "@/components/ExportProfile";
-import { InstallPrompt } from "@/components/InstallPrompt";
-import { ProfileSection } from "@/components/ProfileControls";
-import { ServiceStatus } from "@/components/ServiceStatus";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
+import { SignedInOnly } from "@/components/account/SignedInGate";
 import { AreaHelp } from "@/components/ux/AreaHelp";
+import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
-import type { MessageKey } from "@/lib/i18n/messages";
-import { CloudSpeechSection } from "@/app/settings/CloudSpeechSection";
-import { LanguageSection } from "./LanguageSection";
-import { NotificationsSection } from "./NotificationsSection";
-import { ReplayOnboardingButton } from "@/components/onboarding/ReplayOnboardingButton";
-import { RemindersSection } from "./RemindersSection";
-import { TelegramSection } from "./TelegramSection";
+import { onAppResume } from "@/lib/platform/lifecycle";
+import { reminderScheduler } from "@/lib/platform/reminders";
+import { isNative } from "@/lib/platform/runtime";
+import { LANGUAGES } from "./LanguageSection";
+import { MovedNotice } from "./MovedNotice";
+import { SettingsGroup, SettingsRow } from "./SettingsUI";
 import styles from "./SettingsScreen.module.css";
-import { VoiceSection } from "./VoiceSection";
 
-type Tab = "language" | "reminders" | "data" | "account" | "about";
+// Older links named a heading on the one-page settings (for example "Export first" from a delete preview).
+const HASH_PAGE = ["#export-heading", "#profile-heading", "#delete-heading"];
 
-const TABS: { id: Tab; icon: LucideIcon; label: MessageKey }[] = [
-  { id: "language", icon: Globe, label: "settings.tab.language" },
-  { id: "reminders", icon: SmartphoneNfc, label: "settings.tab.reminders" },
-  { id: "data", icon: Database, label: "settings.tab.data" },
-  { id: "account", icon: UserRound, label: "settings.tab.account" },
-  { id: "about", icon: Info, label: "settings.tab.about" },
-];
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
 
-// Links into this page (for example "Export first" from a delete preview) name a heading that lives in one tab.
-const HASH_TAB: Record<string, Tab> = { "#export-heading": "data", "#profile-heading": "data", "#delete-heading": "data" };
-
-function Card({ children }: { children: ReactNode }) {
-  return <div className="card glass">{children}</div>;
+// Closed-app reminder permission, shown only on the Android app where it can change.
+function useReminderState(): boolean | null {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!isNative()) return;
+    const read = () => void reminderScheduler().permissions().then((p) => setOn(p.notifications === "granted"), () => setOn(null));
+    read();
+    return onAppResume(read);
+  }, []);
+  return on;
 }
 
-function QuickLink({ href, icon: Icon, title }: { href: string; icon: LucideIcon; title: string }) {
-  return (
-    <Link href={href} className={`link-card glass ${styles.quick}`}>
-      <span className="link-card-icon" aria-hidden="true">
-        <Icon size={20} strokeWidth={1.75} />
-      </span>
-      <span className="link-card-text">
-        <span className="row-title">{title}</span>
-      </span>
-      <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="link-card-chevron" />
-    </Link>
-  );
-}
-
-// One section at a time: fewer cards to scroll past, and one narrow column so the eye stays in one place.
+// Phone-style settings: a profile row, then grouped lists. Each row opens its own page under /settings/.
 export function SettingsScreen() {
   const t = useT();
-  const [tab, setTab] = useState<Tab>("language");
+  const router = useRouter();
+  const { owner, active } = useProfiles();
+  const { status, user } = useAccount();
+  const remindersOn = useReminderState();
 
   useEffect(() => {
-    const next = HASH_TAB[window.location.hash];
-    if (next) Promise.resolve().then(() => setTab(next));
-  }, []);
+    if (HASH_PAGE.includes(window.location.hash)) router.replace(`/settings/data/${window.location.hash}`);
+  }, [router]);
 
-  const current = TABS.find((x) => x.id === tab) ?? TABS[0];
+  const name = owner?.displayName ?? t("settings.you.heading");
+  const language = LANGUAGES.find((l) => l.code === active?.locale)?.label;
+  const signedIn = status === "signed_in";
 
   return (
-    <>
+    <div className={styles.root}>
       <PageHeader title={t("settings.title")}>
         <AreaHelp area="settings" />
       </PageHeader>
-      <div className={styles.layout}>
-        <nav className={styles.nav} aria-label={t("settings.nav")}>
-          {TABS.map(({ id, icon: Icon, label }) => (
-            <button key={id} type="button" id={`settings-tab-${id}`} className={styles.tab} aria-current={tab === id ? "true" : undefined} onClick={() => setTab(id)}>
-              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>{t(label)}</span>
-            </button>
-          ))}
-        </nav>
+      <MovedNotice />
+      <Link href="/settings/profile" className={styles.me}>
+        <span className={styles.avatar} aria-hidden="true">
+          {initials(name) || <UserRound size={22} strokeWidth={1.75} />}
+        </span>
+        <span className={styles.meText}>
+          <span className={styles.meName}>{name}</span>
+          <span className={styles.meSub}>{signedIn && user ? t("settings.signedInAs", { email: user.email }) : t("settings.notSignedIn")}</span>
+        </span>
+      </Link>
 
-        <div className={styles.panel} role="region" aria-labelledby={`settings-tab-${current.id}`}>
-          {tab === "language" && (
-            <>
-              <Card>
-                <LanguageSection />
-              </Card>
-              <VoiceSection />
-              <Card>
-                <AyuWelcome />
-              </Card>
-              <CloudSpeechSection />
-            </>
-          )}
+      <SettingsGroup>
+        <SettingsRow href="/settings/profile" icon={UserRoundCog} label={t("settings.row.profile")} />
+        <SettingsRow href="/settings/account" icon={UserRound} label={t("settings.row.account")} value={signedIn ? t("settings.signedIn") : t("settings.notSignedIn")} />
+      </SettingsGroup>
 
-          {tab === "reminders" && (
-            <>
-              <Card>
-                <RemindersSection />
-              </Card>
-              <Card>
-                <InstallPrompt />
-              </Card>
-            </>
-          )}
+      <SettingsGroup title={t("settings.group.prefs")} tone="ok">
+        <SettingsRow href="/settings/language" icon={Globe} label={t("settings.row.language")} value={language} />
+        <SettingsRow href="/settings/voice" icon={Mic} label={t("settings.row.voice")} />
+        <SettingsRow
+          href="/settings/reminders"
+          icon={BellRing}
+          label={t("settings.row.reminders")}
+          value={remindersOn === null ? undefined : remindersOn ? t("settings.on") : t("settings.off")}
+        />
+      </SettingsGroup>
 
-          {tab === "data" && (
-            <>
-              <Card>
-                <ProfileSection />
-                <ReplayOnboardingButton />
-              </Card>
-              <Card>
-                <ExportProfile />
-              </Card>
-              <section className={styles.danger} aria-labelledby="settings-danger-heading">
-                <h2 id="settings-danger-heading" className="section-heading">
-                  {t("settings.danger.heading")}
-                </h2>
-                <DeleteAndReset />
-              </section>
-            </>
-          )}
+      <SettingsGroup title={t("settings.group.safety")} tone="danger">
+        <SettingsRow href="/emergency" icon={ShieldAlert} label={t("settings.row.emergency")} />
+        <SettingsRow href="/settings/sos" icon={PhoneCall} label={t("settings.row.sos")} />
+      </SettingsGroup>
 
-          {tab === "account" && (
-            <Card>
-              <AccountSection embedded />
-            </Card>
-          )}
-          {tab === "account" && (
-            <Card>
-              <NotificationsSection />
-            </Card>
-          )}
-          {tab === "account" && (
-            <Card>
-              <TelegramSection />
-            </Card>
-          )}
+      <SignedInOnly>
+        <SettingsGroup title={t("settings.group.circle")} tone="warning">
+          <SettingsRow href="/circle" icon={Users} label={t("settings.row.family")} />
+          <SettingsRow href="/settings/telegram" icon={Send} label={t("settings.row.telegram")} />
+        </SettingsGroup>
+      </SignedInOnly>
 
-          {tab === "about" && (
-            <>
-              <div className={styles.links}>
-                <QuickLink href="/emergency" icon={ShieldAlert} title={t("settings.link.emergency")} />
-                <QuickLink href="/circle" icon={Users} title={t("settings.link.circle")} />
-                <QuickLink href="/about" icon={Info} title={t("settings.link.about")} />
-              </div>
-              <Card>
-                <ServiceStatus />
-              </Card>
-              <Card>
-                <h2 className="section-heading">{t("settings.early.heading")}</h2>
-                <p>{t("settings.early.body")}</p>
-              </Card>
-            </>
-          )}
-        </div>
-      </div>
-    </>
+      <SettingsGroup title={t("settings.group.more")}>
+        <SettingsRow href="/settings/data" icon={Database} label={t("settings.row.data")} />
+        <SettingsRow href="/help" icon={LifeBuoy} label={t("civic.hub.title")} />
+        <SettingsRow href="/settings/about" icon={Info} label={t("settings.row.about")} />
+      </SettingsGroup>
+    </div>
   );
 }

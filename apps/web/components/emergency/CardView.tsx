@@ -41,7 +41,6 @@ export function CardView({
         className={`no-print ${styles.readIconBtn}`}
         disabled={readBusy}
         aria-label={t("visit.emergency.readAloudAria", { label: row.label })}
-        title={t("visit.emergency.readAloud")}
         onClick={() => onReadRow(row)}
       >
         <Volume2 size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -112,5 +111,28 @@ export function CardView({
         </p>
       )}
     </div>
+  );
+}
+
+const COMPACT_FIELDS = ["name", "bloodGroup", "allergies", "conditions"] as const;
+
+// ID-card sized summary (85.6 x 54) for the SOS screen. Tapping it toggles the full card, which the parent renders.
+export function CompactCard({ rows, cardLocale, expanded, onToggle, controls }: { rows: CardRow[]; cardLocale: LocaleCode; expanded: boolean; onToggle: () => void; controls: string }) {
+  const t = useT();
+  const shown = COMPACT_FIELDS.map((field) => rows.find((row) => row.field === field)).filter((row): row is CardRow => !!row);
+  const contact = rows.find((row) => row.field === "contacts");
+  const lines = contact ? [...shown, contact] : shown;
+  return (
+    <button type="button" className={`emergency-card-surface ${styles.compact}`} aria-expanded={expanded} aria-controls={controls} onClick={onToggle}>
+      <span className={styles.compactBody}>
+        {lines.map((row) => (
+          <span key={row.field} className={row.field === "name" ? styles.compactName : styles.compactLine} lang={cardLocale}>
+            {row.field !== "name" && <span className={styles.compactLabel}>{row.label}: </span>}
+            {row.value}
+          </span>
+        ))}
+      </span>
+      <span className={styles.compactHint}>{expanded ? t("sos.card.collapse") : t("sos.card.expand")}</span>
+    </button>
   );
 }

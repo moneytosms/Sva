@@ -73,6 +73,32 @@
         "createdAt": "2026-02-30T08:30:00Z",
         "updatedAt": "2026-12-10T08:30:00Z"
       }
+    },
+    {
+      "valid": true,
+      "why": "relation set",
+      "data": {
+        "id": "3f2b8c1d-4e5a-4b6c-8d7e-9f0a1b2c3d4e",
+        "displayName": "Amma",
+        "synthetic": true,
+        "isOwner": true,
+        "createdAt": "2026-12-10T08:30:00Z",
+        "updatedAt": "2026-12-10T08:30:00Z",
+        "relation": "Son"
+      }
+    },
+    {
+      "valid": false,
+      "why": "relation over 40 characters",
+      "data": {
+        "id": "3f2b8c1d-4e5a-4b6c-8d7e-9f0a1b2c3d4e",
+        "displayName": "Amma",
+        "synthetic": true,
+        "isOwner": true,
+        "createdAt": "2026-12-10T08:30:00Z",
+        "updatedAt": "2026-12-10T08:30:00Z",
+        "relation": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
     }
   ]
 }

@@ -125,6 +125,15 @@ describe("pillModel", () => {
     expect(model.dotText).toBe("SOS active");
   });
 
+  it("shows the relation and puts it in the label, and the chip is one status", () => {
+    const model = pillModel(person({ relation: "Son", sosActive: true, publishedAt: minutesAgo(25 * 60) }), NOW, "en-IN");
+    expect(model.relation).toBe("Son");
+    expect(model.chip).toEqual({ text: "SOS active", tone: "sos" });
+    expect(model.ariaLabel.startsWith("Sample Person. Son. ")).toBe(true);
+    expect(pillModel(person({ publishedAt: minutesAgo(25 * 60) }), NOW, "en-IN").chip).toEqual({ text: "May be out of date", tone: "warn" });
+    expect(pillModel(person({ scopes: ["view_summary"] }), NOW, "en-IN").chip).toEqual({ text: "Updated 40 minutes ago", tone: "muted" });
+  });
+
   it("builds one aria label for the whole pill", () => {
     const model = pillModel(person(), NOW, "en-IN");
     expect(model.ariaLabel).toBe(
@@ -140,9 +149,9 @@ describe("StatusPillView", () => {
   it("links to the person page as one element", () => {
     const html = render({ subjectId: SUBJECT_ID, model: pillModel(person(), NOW, "en-IN") });
     expect(html).toContain(`href="/person?id=${SUBJECT_ID}"`);
-    expect(html).toContain("2 of 3 reported taken today");
     expect(html).toContain("Not reported");
     expect(html).not.toContain("May be out of date");
+    expect(html).toContain("SP");
   });
 
   it("shows the stale words on a stale summary", () => {
@@ -158,7 +167,6 @@ describe("StatusPillView", () => {
       subjectId: SUBJECT_ID,
       model: pillModel(person({ scopes: ["view_summary"] }), NOW, "en-IN"),
     });
-    expect(html).not.toContain("taken today");
     expect(html).toContain("Updated 40 minutes ago");
   });
 

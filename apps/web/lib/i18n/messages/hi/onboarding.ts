@@ -13,10 +13,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "onboarding.welcome.play": { text: "आयु को सुनें", reviewed: false },
   "onboarding.welcome.stop": { text: "रोकें", reviewed: false },
   "onboarding.language.q": { text: "अपनी भाषा चुनें", reviewed: false },
-  "onboarding.who.q": { text: "यह किसके लिए है?", reviewed: false },
-  "onboarding.who.self": { text: "मेरे लिए", reviewed: false },
-  "onboarding.who.parent": { text: "मेरे माता-पिता के लिए", reviewed: false },
-  "onboarding.who.other": { text: "किसी और के लिए", reviewed: false },
+  "onboarding.name.q": { text: "आयु आपको क्या कहकर बुलाए?", reviewed: false },
   "onboarding.who.name": { text: "नाम", reviewed: false },
   "onboarding.mic.q": { text: "आयु से बात करें", reviewed: false },
   "onboarding.mic.privacy": { text: "बोलें दबाने तक कुछ भी रिकॉर्ड नहीं होता। Sva सर्वर पर प्रोसेस होता है। टेक्स्ट बनने के बाद ऑडियो हटा दिया जाता है।", reviewed: false },
@@ -29,4 +26,5 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "onboarding.try.failed": { text: "आयु अभी जवाब नहीं दे सकी। आप बाद में पूछ सकते हैं।", reviewed: false },
   "onboarding.try.go": { text: "आज पर जाएँ", reviewed: false },
   "onboarding.replay": { text: "स्वागत गाइड फिर से दिखाएँ", reviewed: false },
+  "onboarding.signIn": { text: "परिवार को जोड़ने के लिए साइन इन करें", reviewed: false },
 };

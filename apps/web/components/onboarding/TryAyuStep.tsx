@@ -12,7 +12,7 @@ import styles from "./onboarding.module.css";
 const TRY_MS = 20_000;
 
 // One safe starter question, answered by the same path as Ask Ayu. Tapping it is optional; Today is always one tap away.
-export function TryAyuStep(props: StepProps) {
+export function TryAyuStep({ onSignIn, ...props }: StepProps & { onSignIn: () => void }) {
   const { t, locale } = useI18n();
   const { active, plans, doses, consultations } = useProfiles();
   const session = useSession();
@@ -59,6 +59,9 @@ export function TryAyuStep(props: StepProps) {
           {step.kind === "thinking" ? t("onboarding.try.thinking") : t("ayuHelp.q.today")}
         </button>
       )}
+      <button type="button" className={styles.skip} onClick={onSignIn}>
+        {t("onboarding.signIn")}
+      </button>
       {step.kind === "failed" && (
         <p className={`${styles.status} hint`} role="status">
           {t("onboarding.try.failed")}

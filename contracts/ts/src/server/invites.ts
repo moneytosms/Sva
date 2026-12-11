@@ -7,6 +7,8 @@ export const CreateInviteRequest = z.strictObject({
   scopes: CareScopes,
   // Masked hint for the owner's own list ("S... on Telegram"); never a full contact.
   inviteeHint: cpText(1, 80).nullable(),
+  // The owner's label for the invitee ("Son", "Nurse"); copied onto the care link on accept.
+  relation: cpText(1, 40).nullable().optional(),
 });
 
 // token and shortCode are shown once; the server stores only their hashes.

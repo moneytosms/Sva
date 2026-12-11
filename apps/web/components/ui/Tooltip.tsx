@@ -15,9 +15,10 @@ export function Tooltip({ label, children }: Props) {
   return (
     <span
       className="tooltip-wrap"
-      onMouseEnter={() => setOpen(true)}
+      // Touch taps fire mouseenter and return focus after a sheet closes; only a real mouse or keyboard opens it.
+      onMouseEnter={() => setOpen(matchMedia("(hover: hover) and (pointer: fine)").matches)}
       onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
+      onFocus={(e) => setOpen(e.target instanceof Element && e.target.matches(":focus-visible"))}
       onBlur={() => setOpen(false)}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {

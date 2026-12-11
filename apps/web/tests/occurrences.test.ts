@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { DoseRepository } from "../lib/db/doses";
 import { openDb } from "../lib/db/idb";
 import type { MedicationPlan } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { todaysOccurrences } from "../lib/plan/occurrences";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 // 30 Nov 2026 (a Monday) in Kolkata = UTC+5:30.
 const at = (localDate: string, hhmm: string) => {
@@ -96,7 +97,7 @@ describe("today's dose occurrences (frozen clock)", () => {
   it("reported doses show their report; ids are stable across reload", async () => {
     const f = new IDBFactory();
     const db = await openDb(f);
-    await new ProfileRepository(db).seedDemo();
+    await seedTwo(new ProfileRepository(db));
     await new Promise<void>((r) => {
       const t = db.transaction(["medicationPlans", "doseReports"], "readwrite");
       t.objectStore("medicationPlans").add(twice);
@@ -114,7 +115,7 @@ describe("today's dose occurrences (frozen clock)", () => {
 
   it("reminder preferences are per profile and never change the plan", async () => {
     const db = await openDb(new IDBFactory());
-    await new ProfileRepository(db).seedDemo();
+    await seedTwo(new ProfileRepository(db));
     await new ProfileRepository(db).setActive(MEERA);
     await new Promise<void>((r) => {
       const t = db.transaction("medicationPlans", "readwrite");

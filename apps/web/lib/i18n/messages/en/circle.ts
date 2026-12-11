@@ -77,6 +77,18 @@ export const en = {
   "circle.steps.two": "Invite someone with a code or link.",
   "circle.steps.three": "They join and see only what you choose.",
   "circle.stop.heading": "Stop sharing",
+  "circle.group.you": "You",
+  "circle.group.youAre": "You are their {relation}",
+  "circle.group.empty": "Nobody else here yet.",
+  "circle.group.invite": "Invite family",
+  "circle.add.button": "Add someone you look after",
+  "circle.add.name": "Name",
+  "circle.add.relation": "Relationship",
+  "circle.add.relationExample": "Father, Mother",
+  "circle.add.save": "Add",
+  "circle.add.error": "Could not add. Try again.",
+  "circle.invite.relation": "Their relationship to you (optional)",
+  "circle.invite.relationExample": "Son, Nurse",
 } as const;
 
 export type K = keyof typeof en;

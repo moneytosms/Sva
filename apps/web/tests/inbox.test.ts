@@ -2,17 +2,18 @@ import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
 import { InboxItem, InboxRejected, InboxRepository } from "../lib/db/inbox";
 import { openDb } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { ACCEPTED_EXTENSIONS, MAX_INBOX_BYTES, refuseFile, transcribeInboxFile } from "../lib/inbox/ingest";
 import { SessionManager } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const T0 = new Date("2026-11-30T10:00:00Z");
 
 async function setup() {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db, () => T0);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   await profiles.setActive(MEERA);
   let tick = 0;
   const repo = new InboxRepository(db, () => new Date(T0.getTime() + 1000 * tick++));

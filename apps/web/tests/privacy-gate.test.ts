@@ -102,6 +102,7 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
   "capacitorjs.com": "documentation link inside @capacitor/camera PWA elements error message",
   "wa.me": "user-opened WhatsApp share link built in lib/platform/share.ts; nothing is fetched (ADR 0010)",
+  "maps.google.com": "user-sent SOS location link built in lib/emergency/sosMessage.ts, only after the person chooses to share location; nothing is fetched",
   "t.me": "user-opened Telegram share link built in lib/blood/compose.ts; nothing is fetched (ADR 0010)",
   a: "core-js URL feature-detection with a dummy base",
   x: "URL parsing with a dummy base",

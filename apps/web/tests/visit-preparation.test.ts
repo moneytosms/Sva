@@ -1,15 +1,16 @@
 import { IDBFactory } from "fake-indexeddb";
 import { expect, it } from "vitest";
 import { openDb } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { EMPTY_EMERGENCY_CARD } from "../lib/plan/visitPreparation";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
 it("keeps tasks and card details with their own profile across a reload", async () => {
   const dbFactory = new IDBFactory();
   const db = await openDb(dbFactory);
   const profiles = new ProfileRepository(db, () => new Date("2026-12-09T04:00:00Z"));
-  const [meera, arjun] = DEMO_PROFILES;
-  await profiles.seedDemo();
+  const [meera, arjun] = TWO_PROFILES;
+  await seedTwo(profiles);
   await profiles.setActive(meera.id);
   const task = { id: crypto.randomUUID(), text: "Bring the fictional report", dueDate: "2026-12-12", completed: false };
   await profiles.changeVisitTask(meera.id, { kind: "add", task });

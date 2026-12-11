@@ -24,6 +24,7 @@ export interface SubjectRow {
   id: string;
   displayName: string;
   synthetic: boolean;
+  relation: string | null;
   isOwner: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -37,6 +38,7 @@ export interface LinkView {
   granteeName: string | null;
   scopes: CareScope[];
   status: "active" | "revoked";
+  relation: string | null;
   createdAt: Date;
   revokedAt: Date | null;
 }
@@ -65,16 +67,24 @@ const maskName = (name: string, email: string): string | null => {
   return p ? `${Array.from(p)[0]}***` : null;
 };
 
-export async function registerSubject(tx: DbTx, a: Actor, input: { id: string; displayName: string; synthetic: boolean }): Promise<SubjectRow> {
+export const cleanRelation = (r: string | null | undefined): string | null => r?.trim() || null;
+
+export async function registerSubject(
+  tx: DbTx,
+  a: Actor,
+  input: { id: string; displayName: string; synthetic: boolean; relation?: string | null },
+): Promise<SubjectRow> {
   if (a.user.role === "admin") throw new AppError("FORBIDDEN", "You do not have access to this.");
   const [s] = await tx.select().from(subjects).where(eq(subjects.id, input.id)).for("update").limit(1);
   if (s && (s.ownerUserId !== a.user.id || s.erasedAt)) throw new AppError("FORBIDDEN", "You do not have access to this.");
+  // Omitted keeps the stored relation; null clears it.
+  const relation = input.relation === undefined ? s?.relation ?? null : cleanRelation(input.relation);
   const [row] = s
-    ? await tx.update(subjects).set({ displayName: input.displayName, synthetic: input.synthetic, updatedAt: new Date() }).where(eq(subjects.id, input.id)).returning()
-    : await tx.insert(subjects).values({ id: input.id, ownerUserId: a.user.id, displayName: input.displayName, synthetic: input.synthetic }).returning();
+    ? await tx.update(subjects).set({ displayName: input.displayName, synthetic: input.synthetic, relation, updatedAt: new Date() }).where(eq(subjects.id, input.id)).returning()
+    : await tx.insert(subjects).values({ id: input.id, ownerUserId: a.user.id, displayName: input.displayName, synthetic: input.synthetic, relation }).returning();
   if (!row) throw new AppError("INTERNAL_ERROR", "Could not save.");
   await audit(tx, { ...base(a), action: "subject.register", outcome: "ok", subjectId: row.id, resourceType: "subject", resourceId: row.id, meta: { created: !s } });
-  return { id: row.id, displayName: row.displayName, synthetic: row.synthetic, isOwner: true, createdAt: row.createdAt, updatedAt: row.updatedAt };
+  return { id: row.id, displayName: row.displayName, synthetic: row.synthetic, relation: row.relation, isOwner: true, createdAt: row.createdAt, updatedAt: row.updatedAt };
 }
 
 // Deletes every subject-scoped row the erasure registry lists; consent and audit rows are
@@ -95,7 +105,7 @@ export async function createInvite(
   tx: DbTx,
   a: Actor,
   secret: string,
-  input: { subjectId: string; scopes?: readonly CareScope[]; inviteeHint?: string | null; channel?: "web" | "android" },
+  input: { subjectId: string; scopes?: readonly CareScope[]; inviteeHint?: string | null; relation?: string | null; channel?: "web" | "android" },
   now: Date = new Date(),
 ): Promise<CreatedInvite> {
   await assertCan(tx, a.user, "manage_circle", input.subjectId);
@@ -130,6 +140,7 @@ export async function createInvite(
           shortCodeHash: hashInviteCode(secret, shortCode),
           scopes,
           inviteeHint: input.inviteeHint ?? null,
+          relation: cleanRelation(input.relation),
           expiresAt,
           createdAt: now,
         });
@@ -175,6 +186,7 @@ function toView(r: { l: typeof careLinks.$inferSelect; subjectName: string; name
     granteeName: maskName(r.name, r.email),
     scopes: asScopes(r.l.scopes),
     status: r.l.status === "revoked" ? "revoked" : "active",
+    relation: r.l.relation,
     createdAt: r.l.createdAt,
     revokedAt: r.l.revokedAt,
   };
@@ -231,7 +243,7 @@ async function acceptInTx(tx: DbTx, a: Actor, secret: string, code: string, now:
   const linkId = newId();
   await tx
     .insert(careLinks)
-    .values({ id: linkId, subjectId: inv.subjectId, granteeUserId: a.user.id, scopes: inv.scopes, grantedBy: inv.createdBy, consentEventId: consent.id })
+    .values({ id: linkId, subjectId: inv.subjectId, granteeUserId: a.user.id, scopes: inv.scopes, relation: inv.relation, grantedBy: inv.createdBy, consentEventId: consent.id })
     .catch((e: unknown) => {
       if (isUniqueViolation(e)) throw new AppError("CONFLICT", "You are already in this care circle.");
       throw e;

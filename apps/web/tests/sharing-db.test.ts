@@ -4,6 +4,7 @@ import { buildExport } from "../lib/db/export";
 import { openDb } from "../lib/db/idb";
 import { ProfileRepository } from "../lib/db/profiles";
 import { SharingRejected, SharingRepository } from "../lib/db/sharing";
+import { seedTwo } from "./helpers/twoProfiles";
 
 const NOW = new Date("2026-12-10T06:00:00Z");
 const AT = new Date("2026-12-10T06:01:00Z");
@@ -11,7 +12,7 @@ const AT = new Date("2026-12-10T06:01:00Z");
 const seed = async () => {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  const [meera, arjun] = await profiles.seedDemo();
+  const [meera, arjun] = await seedTwo(profiles);
   await profiles.setActive(meera.id);
   return { db, meera: meera.id, arjun: arjun.id, profiles, repo: new SharingRepository(db) };
 };

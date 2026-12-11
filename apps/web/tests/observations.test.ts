@@ -2,10 +2,11 @@ import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
 import { openDb, request, transact } from "../lib/db/idb";
 import { ObservationRejected, ObservationRepository } from "../lib/db/observations";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { draftObservation, type ObservationDraft, type ObservationInput, OTHER } from "../lib/plan/observation";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const NOW = new Date("2026-11-30T06:00:00Z"); // 11:30 in Asia/Kolkata
 const BASE: ObservationInput = {
   metric: "fasting blood glucose",
@@ -34,7 +35,7 @@ async function world(active = MEERA) {
   const f = new IDBFactory();
   const db = await openDb(f);
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   await profiles.setActive(active);
   return { f, db, repo: new ObservationRepository(db) };
 }

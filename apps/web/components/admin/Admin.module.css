@@ -105,66 +105,6 @@
   gap: 8px;
 }
 
-.switchRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  cursor: pointer;
-}
-
-/* A native checkbox drawn as a switch, so keyboard, label and screen reader behaviour stay native. */
-.switchInput {
-  appearance: none;
-  position: relative;
-  width: 44px;
-  height: 26px;
-  margin: 0;
-  flex: none;
-  border-radius: 999px;
-  background: var(--sva-control-border);
-  cursor: pointer;
-  transition: background var(--sva-dur-fast) ease;
-}
-
-.switchInput::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--sva-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-  transition: transform var(--sva-dur-fast) ease;
-}
-
-.switchInput:checked {
-  background: var(--sva-primary);
-}
-
-.switchInput:checked::before {
-  transform: translateX(18px);
-}
-
-.switchInput:focus-visible {
-  outline: 2px solid var(--sva-primary);
-  outline-offset: 2px;
-}
-
-.switchInput:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switchInput,
-  .switchInput::before {
-    transition: none;
-  }
-}
-
 .grid {
   display: grid;
   gap: 16px;

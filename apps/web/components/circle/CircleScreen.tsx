@@ -12,6 +12,7 @@ import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { StaleSessionError } from "@/lib/session/session";
 import styles from "./Circle.module.css";
+import { AddDependantSheet } from "./AddDependantSheet";
 import { InviteSheet } from "./InviteSheet";
 import { LinkList } from "./LinkList";
 
@@ -33,7 +34,7 @@ export function CircleScreen() {
 function CircleBody() {
   const t = useT();
   const account = useAccount();
-  const { active, session: manager, sharing } = useProfiles();
+  const { active, owner, session: manager, sharing } = useProfiles();
   const activeId = active?.id ?? null;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -42,6 +43,7 @@ function CircleBody() {
   const [consent, setConsent] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
   const [inviteFor, setInviteFor] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -196,7 +198,7 @@ function CircleBody() {
               type="button"
               className="button button-primary"
               disabled={busy || !consent}
-              onClick={() => perform((signal) => registerSubject({ id: active.id, displayName: active.displayName }, signal), () => {
+              onClick={() => perform((signal) => registerSubject({ id: active.id, displayName: active.displayName, relation: active.id === owner?.id ? undefined : active.relation }, signal), () => {
                 setConsent(false);
                 resetSharing(active.id);
               })}
@@ -231,10 +233,16 @@ function CircleBody() {
       )}
       {body}
       <div className="actions">
+        {signedIn && (
+          <button type="button" className="button button-glass" onClick={() => setAdding(true)}>
+            {t("circle.add.button")}
+          </button>
+        )}
         <Link className="button button-ghost" href="/join">
           {t("circle.joinLink")}
         </Link>
       </div>
+      {adding && <AddDependantSheet onClose={() => setAdding(false)} />}
     </div>
   );
 }

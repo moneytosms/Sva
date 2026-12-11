@@ -51,7 +51,10 @@ export function LinkList({ links, timezone, busy, onSave, onRemove }: Props) {
             const isEditing = editing?.linkId === l.id;
             return (
               <li key={l.id} className="card glass">
-                <p className="row-title">{name}</p>
+                <p className="row-title">
+                  {name}
+                  {l.relation ? ` (${l.relation})` : ""}
+                </p>
                 <p className="hint">{t("circle.links.joined", { date: formatDate(l.createdAt, locale, timezone, { day: "numeric", month: "short", year: "numeric" }) })}</p>
                 {isEditing ? (
                   <>

@@ -50,7 +50,7 @@ export function subjectRoutes(deps: AppDeps, secret: string): Hono<AppEnv> {
     const id = idParam(c.req.param("id"));
     const b = await body(c, CreateInviteRequest);
     const inv = await deps.db.transaction((tx) =>
-      createInvite(tx, actorOf(c, secret), secret, { subjectId: id, scopes: b.scopes, inviteeHint: b.inviteeHint }),
+      createInvite(tx, actorOf(c, secret), secret, { subjectId: id, scopes: b.scopes, inviteeHint: b.inviteeHint, relation: b.relation }),
     );
     return c.json(CreateInviteResponse.parse({ ...inv, expiresAt: inv.expiresAt.toISOString() }), 201);
   });

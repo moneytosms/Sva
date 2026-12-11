@@ -1,11 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { LocaleCode } from "@/lib/i18n/types";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
-import { sosReducer, type SosEffect, type SosEvent, type SosState } from "@/lib/sos/machine";
+import { sosMessageBody, sosRecipients, smsNumber } from "@/lib/emergency/sosMessage";
+import { createT } from "@/lib/i18n/t";
+import type { EmergencyCardDetails } from "@/lib/plan/visitPreparation";
+import { sendSms, smsBridgeAvailable, smsPermissionGranted } from "@/lib/platform/sms";
+import { sosReducer, type SosEffect, type SosEvent, type SosLocation, type SosState } from "@/lib/sos/machine";
 import { dropQueued, sendSos } from "@/lib/sos/send";
 
 export type LocationStatus = "idle" | "getting" | "included" | "unavailable";
+
+type CardSms = Pick<EmergencyCardDetails, "contacts" | "sosAutoText" | "cardLocale">;
+
+export type TextStatus = "idle" | "sent" | "failed";
 
 export type SosController = {
   state: SosState;
@@ -14,6 +23,10 @@ export type SosController = {
   dispatch: (event: SosEvent) => void;
   location: LocationStatus;
   requestLocation: () => void;
+  // Set only after the person pressed "Include my approximate location"; the SMS and WhatsApp links use it.
+  sharedLocation: SosLocation | null;
+  // Result of the automatic Android text (sent after the cancel window); idle everywhere else.
+  texts: TextStatus;
 };
 
 const IDLE: SosState = { phase: "idle" };
@@ -27,13 +40,17 @@ export function useSos(): SosController {
   const [state, setState] = useState<SosState>(IDLE);
   const [now, setNow] = useState(0);
   const [location, setLocation] = useState<LocationStatus>("idle");
+  const [sharedLocation, setSharedLocation] = useState<SosLocation | null>(null);
+  const [texts, setTexts] = useState<TextStatus>("idle");
   const ref = useRef<SosState>(IDLE);
   const sendCtl = useRef<AbortController | null>(null);
   const live = useRef({
     session,
     subjectId: active?.id ?? null,
     locale: active?.locale ?? "en-IN",
+    card: active?.emergencyCard,
   });
+  const smsFor = useRef<string | null>(null);
   const locationAsked = useRef(false);
 
   useEffect(() => {
@@ -41,17 +58,39 @@ export function useSos(): SosController {
       session,
       subjectId: active?.id ?? null,
       locale: active?.locale ?? "en-IN",
+      card: active?.emergencyCard,
     };
   });
 
   const dispatchRef = useRef<(event: SosEvent) => void>(() => {});
 
+  // Android only, only when the person turned it on and Android still allows it. Numbers and text are never logged.
+  const autoText = useCallback(
+    async (card: CardSms | undefined, location: SosLocation | null, locale: LocaleCode, eventId: string) => {
+      const to = sosRecipients(card).map((r) => smsNumber(r.phone));
+      if (!smsBridgeAvailable() || !card?.sosAutoText || to.length === 0) return;
+      const { session: s } = live.current;
+      const granted = await smsPermissionGranted();
+      const cur = ref.current;
+      if (!granted || s.signal.aborted || cur.phase !== "active" || cur.eventId !== eventId) return setTexts("failed");
+      const body = sosMessageBody(createT(card.cardLocale ?? locale), location);
+      const ok = await sendSms(to, body);
+      if (!s.signal.aborted) setTexts(ok ? "sent" : "failed");
+    },
+    [],
+  );
+
   const run = useCallback(
     (effect: SosEffect) => {
       if (effect.type === "dropQueued") return dropQueued(effect.clientEventId);
       if (effect.type === "startScript") return; // the card and script panel show as soon as the state is active
-      const { session: s, subjectId, locale } = live.current;
+      const { session: s, subjectId, locale, card } = live.current;
       const eventId = effect.clientEventId;
+      // callSend only fires after the cancel window, so a cancelled SOS never reaches here. Once per event (a queued retry repeats it).
+      if (smsFor.current !== eventId) {
+        smsFor.current = eventId;
+        void autoText(card, effect.location, locale, eventId);
+      }
       if (!subjectId) return dispatchRef.current({ type: "sendResult", eventId, result: { status: "not_signed_in" } });
       const mine = new AbortController();
       sendCtl.current = mine;
@@ -68,7 +107,7 @@ export function useSos(): SosController {
         dispatchRef.current({ type: "sendResult", eventId, result });
       });
     },
-    [manager],
+    [manager, autoText],
   );
 
   const dispatch = useCallback(
@@ -79,6 +118,8 @@ export function useSos(): SosController {
       if (step.state.phase === "active" && ref.current.phase !== "active") {
         locationAsked.current = false;
         setLocation("idle");
+        setSharedLocation(null);
+        setTexts("idle");
       }
       ref.current = step.state;
       setState(step.state);
@@ -137,7 +178,9 @@ export function useSos(): SosController {
           const cur = ref.current;
           // Late fixes (after the window, a close or a profile switch) are dropped, and the UI never claims them.
           if (!manager.isCurrent(s) || cur.phase !== "active" || cur.eventId !== start.eventId || cur.alert.kind !== "window") return fail();
-          dispatch({ type: "includeLocation", location: { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracyM: Math.round(pos.coords.accuracy) } });
+          const fix = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracyM: Math.round(pos.coords.accuracy) };
+          dispatch({ type: "includeLocation", location: fix });
+          setSharedLocation(fix);
           setLocation("included");
         },
         fail,
@@ -148,5 +191,5 @@ export function useSos(): SosController {
     }
   }, [dispatch, manager]);
 
-  return { state, now, dispatch, location, requestLocation };
+  return { state, now, dispatch, location, requestLocation, sharedLocation, texts };
 }

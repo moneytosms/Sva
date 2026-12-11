@@ -28,6 +28,9 @@ export const Profile = z.strictObject({
   preparedQuestions: PreparedQuestions.optional(),
   visitTasks: VisitTasks.optional(),
   emergencyCard: EmergencyCardRecord.optional(),
+  // Absent = the device owner's own profile (ADR 0016). Otherwise a dependant: the managing
+  // account's user id, or UNCLAIMED until the first account signs in. Optional so old rows parse.
+  dependantOf: z.string().min(1).max(200).optional(),
   timezone: z.string().refine(isTimezone, "unknown IANA timezone"),
   synthetic: z.literal(true),
   createdAt: z.iso.datetime(),
@@ -40,10 +43,31 @@ export type LocaleCode = z.infer<typeof Locale>;
 export const NewProfile = Profile.pick({ displayName: true, relation: true, locale: true, timezone: true });
 export type NewProfile = z.infer<typeof NewProfile>;
 
+export const UNCLAIMED = "unclaimed";
+const MIGRATED_KEY = "ownerMigrated";
+const MOVED_NOTICE_KEY = "movedNotice";
+
+// Upgrade from several local profiles (ADR 0016). Only an install where no profile carries
+// `dependantOf` yet qualifies: the "Self" profile (else the oldest) stays the owner and every
+// other one becomes an unclaimed dependant. Pure; never deletes.
+export function planOwnerMigration(profiles: readonly Profile[]): { ownerId: string | null; unclaimedIds: string[]; moved: Profile[] } {
+  const sorted = [...profiles].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  if (sorted.length === 0 || sorted.some((p) => p.dependantOf !== undefined)) return { ownerId: null, unclaimedIds: [], moved: [] };
+  // Older demo rows say "Self (fictional)", so match the word, not the whole string.
+  const owner = sorted.find((p) => /^self\b/i.test(p.relation)) ?? sorted[0];
+  const moved = sorted.filter((p) => p.id !== owner.id);
+  return { ownerId: owner.id, unclaimedIds: moved.map((p) => p.id), moved };
+}
+
+export const ownerOf = (profiles: readonly Profile[]): Profile | null => profiles.find((p) => p.dependantOf === undefined) ?? null;
+
+// The owner plus the dependants this account manages. Signed out or another account: owner only.
+export const visibleProfiles = (profiles: readonly Profile[], userId: string | null): Profile[] =>
+  profiles.filter((p) => p.dependantOf === undefined || (userId !== null && p.dependantOf === userId));
+
 // Fixed ids keep the explicit demo seed idempotent across double clicks and reloads.
 export const DEMO_PROFILES: readonly (NewProfile & { id: string })[] = [
-  { id: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c01", displayName: "Meera", relation: "Mother", locale: "ml-IN", timezone: DEFAULT_TIMEZONE },
-  { id: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02", displayName: "Arjun", relation: "Self", locale: "en-IN", timezone: DEFAULT_TIMEZONE },
+  { id: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c01", displayName: "Meera", relation: "Self", locale: "ml-IN", timezone: DEFAULT_TIMEZONE },
 ];
 
 export class ProfileNotFound extends Error {
@@ -97,11 +121,11 @@ export class ProfileRepository {
     return p.success ? p.data : null;
   }
 
-  async create(input: NewProfile, id: string = crypto.randomUUID()): Promise<Profile> {
+  async create(input: NewProfile, id: string = crypto.randomUUID(), dependantOf?: string): Promise<Profile> {
     const now = this.now();
     const base = NewProfile.parse(input);
     return transact(this.db, ["profiles", "meta"], "readwrite", async (t) => {
-      const p = Profile.parse({ ...base, id, synthetic: true, ...stamp(null, { now, deviceId: await getDeviceId(t) }), schemaVersion: PROFILE_SCHEMA_VERSION });
+      const p = Profile.parse({ ...base, ...(dependantOf === undefined ? {} : { dependantOf }), id, synthetic: true, ...stamp(null, { now, deviceId: await getDeviceId(t) }), schemaVersion: PROFILE_SCHEMA_VERSION });
       await request(t.objectStore("profiles").add(p));
       return p;
     });
@@ -113,7 +137,11 @@ export class ProfileRepository {
     return this.list();
   }
 
-  private async patch(id: string, change: Partial<Pick<Profile, "locale" | "voiceLocale" | "timezone">>): Promise<Profile> {
+  async createDependant(input: NewProfile, dependantOf: string): Promise<Profile> {
+    return this.create(input, crypto.randomUUID(), dependantOf);
+  }
+
+  private async patch(id: string, change: Partial<Pick<Profile, "locale" | "voiceLocale" | "timezone" | "displayName" | "relation" | "dependantOf">>): Promise<Profile> {
     return transact(this.db, ["profiles", "meta"], "readwrite", async (t) => {
       const store = t.objectStore("profiles");
       const cur = Profile.safeParse(await request(store.get(id)));
@@ -137,6 +165,69 @@ export class ProfileRepository {
     const change: Partial<Pick<Profile, "locale" | "voiceLocale">> = { locale: Locale.parse(locales.locale) };
     if (locales.voiceLocale !== undefined) change.voiceLocale = Locale.parse(locales.voiceLocale);
     return this.patch(id, change);
+  }
+
+  async rename(id: string, displayName: string): Promise<Profile> {
+    return this.patch(id, { displayName: Profile.shape.displayName.parse(displayName) });
+  }
+
+  async setRelation(id: string, relation: string): Promise<Profile> {
+    return this.patch(id, { relation: Profile.shape.relation.parse(relation) });
+  }
+
+  async setDependantOf(id: string, dependantOf: string): Promise<Profile> {
+    return this.patch(id, { dependantOf: Profile.shape.dependantOf.unwrap().parse(dependantOf) });
+  }
+
+  // One-time upgrade step, guarded by a meta key so a reload never repeats it. The moved names
+  // are kept in meta until the notice is dismissed.
+  async migrateOwner(): Promise<void> {
+    await transact(this.db, ["profiles", "meta"], "readwrite", async (t) => {
+      const meta = t.objectStore("meta");
+      if (((await request(meta.get(MIGRATED_KEY))) as Meta | undefined)?.value) return;
+      const store = t.objectStore("profiles");
+      const rows = (await request(store.getAll() as IDBRequest<unknown[]>)).flatMap((r) => {
+        const p = Profile.safeParse(r);
+        return p.success ? [p.data] : [];
+      });
+      const plan = planOwnerMigration(rows);
+      const deviceId = await getDeviceId(t);
+      for (const p of plan.moved) {
+        await request(store.put(Profile.parse({ ...p, dependantOf: UNCLAIMED, ...stamp(p, { now: this.now(), deviceId }) })));
+      }
+      if (plan.moved.length > 0) {
+        await request(meta.put({ key: MOVED_NOTICE_KEY, value: JSON.stringify(plan.moved.map((p) => p.displayName)) } satisfies Meta));
+      }
+      await request(meta.put({ key: MIGRATED_KEY, value: "1" } satisfies Meta));
+    });
+  }
+
+  async movedNotice(): Promise<string[]> {
+    const m = (await transact(this.db, ["meta"], "readonly", (t) => request(t.objectStore("meta").get(MOVED_NOTICE_KEY)))) as Meta | undefined;
+    const names = z.array(z.string()).safeParse(m?.value ? JSON.parse(m.value) : []);
+    return names.success ? names.data : [];
+  }
+
+  async dismissMovedNotice(): Promise<void> {
+    await transact(this.db, ["meta"], "readwrite", (t) => request(t.objectStore("meta").delete(MOVED_NOTICE_KEY)));
+  }
+
+  // First account to sign in takes every unclaimed dependant, in one transaction.
+  async claimUnclaimed(userId: string): Promise<Profile[]> {
+    const owner = Profile.shape.dependantOf.unwrap().parse(userId);
+    return transact(this.db, ["profiles", "meta"], "readwrite", async (t) => {
+      const store = t.objectStore("profiles");
+      const deviceId = await getDeviceId(t);
+      const claimed: Profile[] = [];
+      for (const r of (await request(store.getAll() as IDBRequest<unknown[]>))) {
+        const p = Profile.safeParse(r);
+        if (!p.success || p.data.dependantOf !== UNCLAIMED) continue;
+        const next = Profile.parse({ ...p.data, dependantOf: owner, ...stamp(p.data, { now: this.now(), deviceId }) });
+        await request(store.put(next));
+        claimed.push(next);
+      }
+      return claimed;
+    });
   }
 
   async setTimezone(id: string, timezone: string): Promise<Profile> {

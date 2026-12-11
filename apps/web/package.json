@@ -41,6 +41,7 @@
     "onnxruntime-web": "1.31.1",
     "qrcode-generator": "2.0.4",
     "react": "19.3.1",
+    "react-aria-components": "1.23.0",
     "react-dom": "19.3.1",
     "sonner": "2.0.8",
     "tesseract.js": "7.0.0",

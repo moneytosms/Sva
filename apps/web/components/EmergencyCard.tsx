@@ -1,5 +1,6 @@
 "use client";
 
+import { IdCard } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -67,13 +68,14 @@ function EmergencyCardDialogTrigger({ variant }: { variant: EmergencyShortcutVar
         type="button"
         className={
           variant === "header"
-            ? `button button-glass no-print ${styles.headerShortcut}`
+            ? `icon-button no-print ${styles.headerShortcut}`
             : "button emergency-shortcut no-print"
         }
+        aria-label={variant === "header" ? t("visit.emergency.shortcut") : undefined}
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        {t("visit.emergency.shortcut")}
+        {variant === "header" ? <IdCard size={22} strokeWidth={1.75} aria-hidden="true" /> : t("visit.emergency.shortcut")}
       </button>
       {open &&
         typeof document !== "undefined" &&

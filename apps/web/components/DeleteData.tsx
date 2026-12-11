@@ -167,7 +167,7 @@ export function DeleteAction({ scope, label }: { scope: DeletionScope; label: st
       </ul>
       <p className="hint">{t("settings.delete.stopsNow", { who })}</p>
       <p className="notice">
-        <strong>{t("settings.delete.irreversible")}</strong> <Link href="/settings#export-heading">{t("settings.delete.exportFirst")}</Link> {t("settings.delete.exportCopy")}
+        <strong>{t("settings.delete.irreversible")}</strong> <Link href="/settings/data#export-heading">{t("settings.delete.exportFirst")}</Link> {t("settings.delete.exportCopy")}
       </p>
       <div className="actions">
         <button type="button" className="button button-danger" disabled={busy} onClick={() => confirm(open)}>

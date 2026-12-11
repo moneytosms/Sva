@@ -30,8 +30,10 @@
   transition: background-color 0.16s var(--sva-ease);
 }
 
-.option:hover {
-  background: var(--sva-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .option:hover {
+    background: var(--sva-primary-soft);
+  }
 }
 
 .option:focus-visible,

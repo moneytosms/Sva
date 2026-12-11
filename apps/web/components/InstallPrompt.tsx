@@ -100,7 +100,7 @@ export function StoragePersistenceCheck() {
         </p>
       )}
       <p className="hint">
-        <Link href="/settings">Open Settings to export a JSON backup</Link>
+        <Link href="/settings/data">Open Settings to export a JSON backup</Link>
       </p>
     </section>
   );

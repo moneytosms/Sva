@@ -22,7 +22,7 @@ import { openDb, PRECREATED_STORES } from "../lib/db/idb";
 import { NoteRejected, NoteRepository } from "../lib/db/notes";
 import { ObservationRejected, ObservationRepository } from "../lib/db/observations";
 import { ApplyRejected, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { SnoozeRejected } from "../lib/db/snoozes";
 import { SymptomRejected, SymptomRepository } from "../lib/db/symptoms";
 import { buildFollowUp, emptyFuForm, FU_FIELDS } from "../lib/plan/followup";
@@ -35,8 +35,9 @@ import { draftSymptom } from "../lib/plan/symptom";
 import { type Session, SessionManager, StaleSessionError } from "../lib/session/session";
 import { type AudioLike, SpeechPlayer } from "../lib/voice/player";
 import { ConsultationRecorder, type RecorderLike } from "../lib/voice/recorder";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [A, B] = DEMO_PROFILES.map((p) => p.id);
+const [A, B] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 const NOW = new Date("2026-11-30T04:30:00Z"); // 10:00 in Kolkata
 const LATER = new Date(NOW.getTime() + 60_000);
@@ -125,7 +126,7 @@ async function world() {
   const notes = new NoteRepository(db);
   const observations = new ObservationRepository(db);
   const symptoms = new SymptomRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
 
   const labeled = async (pid: string, texts: string[], speakers: ("doctor" | "patient")[]) => {
     const { draft, revision } = await consultations.create({ profileId: pid, source: "manual", fixtureId: null, locale: "en-IN", segments: texts.map((x) => newSegment(x)) });

@@ -7,6 +7,7 @@ import { MemoryDraftStore } from "../lib/consultation/memoryStore";
 import { DraftConflict, DraftNotFound, type DraftStore } from "../lib/consultation/model";
 import { editSegment, segmentsFromText } from "../lib/consultation/segments";
 import { matchingAnswers, semanticQuestionBatch, type VisitQuestion } from "../lib/consultation/questions";
+import { seedTwo } from "./helpers/twoProfiles";
 
 const A = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c01";
 const B = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02";
@@ -27,7 +28,7 @@ const input = (profileId = A) => ({
 const activeDb = async (f = new IDBFactory()) => {
   const db = await openDb(f);
   const p = new ProfileRepository(db);
-  await p.seedDemo();
+  await seedTwo(p);
   await p.setActive(A);
   return db;
 };
@@ -224,7 +225,7 @@ describe("retention scope", () => {
       };
     });
     const db1 = await openDb(f);
-    await new ProfileRepository(db1).seedDemo();
+    await seedTwo(new ProfileRepository(db1));
     db1.close();
     const db2 = await openDb(f);
     expect((await new ProfileRepository(db2).list()).length).toBe(2);

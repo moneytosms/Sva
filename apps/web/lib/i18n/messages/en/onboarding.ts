@@ -9,10 +9,7 @@ export const en = {
   "onboarding.welcome.play": "Hear Ayu",
   "onboarding.welcome.stop": "Stop",
   "onboarding.language.q": "Choose your language",
-  "onboarding.who.q": "Who is this for?",
-  "onboarding.who.self": "Me",
-  "onboarding.who.parent": "My parent",
-  "onboarding.who.other": "Someone else",
+  "onboarding.name.q": "What should Ayu call you?",
   "onboarding.who.name": "Name",
   "onboarding.mic.q": "Talk to Ayu",
   "onboarding.mic.privacy": "Nothing is recorded until you press Speak. Speech is turned into text on the Sva server, then the audio is deleted.",
@@ -25,6 +22,7 @@ export const en = {
   "onboarding.try.failed": "Ayu could not answer just now. You can ask later.",
   "onboarding.try.go": "Go to Today",
   "onboarding.replay": "Show the welcome guide again",
+  "onboarding.signIn": "Sign in to connect family",
 } as const;
 
 export type K = keyof typeof en;

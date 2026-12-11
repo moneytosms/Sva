@@ -53,6 +53,30 @@
         ],
         "inviteeHint": "S... on Telegram"
       }
+    },
+    {
+      "valid": true,
+      "why": "relation set",
+      "data": {
+        "scopes": [
+          "view_summary",
+          "receive_sos"
+        ],
+        "inviteeHint": "S... on Telegram",
+        "relation": "Son"
+      }
+    },
+    {
+      "valid": false,
+      "why": "relation over 40 characters",
+      "data": {
+        "scopes": [
+          "view_summary",
+          "receive_sos"
+        ],
+        "inviteeHint": "S... on Telegram",
+        "relation": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
     }
   ]
 }

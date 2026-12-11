@@ -2,10 +2,11 @@ import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DocumentRejected, DocumentRepository, type NewDocument, OcrResult, StoredDocument } from "../lib/db/documents";
 import { openDb } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { SessionManager, StaleSessionError } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [A, B] = DEMO_PROFILES.map((p) => p.id);
+const [A, B] = TWO_PROFILES.map((p) => p.id);
 const NOW = new Date("2026-11-30T04:30:00Z");
 const bytes = (n = 8) => new Blob([new Uint8Array(n).fill(7)], { type: "image/jpeg" });
 const input = (over: Partial<NewDocument> = {}): NewDocument => ({
@@ -31,7 +32,7 @@ const OCR = {
 async function setup() {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   await profiles.setActive(A);
   return { db, profiles, repo: new DocumentRepository(db, () => NOW) };
 }

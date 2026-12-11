@@ -4,17 +4,18 @@ import { afterEach, expect, it, vi } from "vitest";
 import { DocumentRepository } from "../lib/db/documents";
 import { openDb } from "../lib/db/idb";
 import { ApplyRejected, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { extractDocumentProposals, revisionFromOcr } from "../lib/documents/proposals";
 import { buildProposal, candidateRecord, MED_FIELDS } from "../lib/plan/medication";
 import { SessionManager } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const profileId = DEMO_PROFILES[0].id;
+const profileId = TWO_PROFILES[0].id;
 const text = "Continue metformin 500 milligram tablets. Take one tablet after breakfast every day.";
 async function world() {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo(); await profiles.setActive(profileId);
+  await seedTwo(profiles); await profiles.setActive(profileId);
   const docs = new DocumentRepository(db);
   const added = await docs.add(profileId, { type: "prescription", docDate: null, facility: null, notes: null, blob: new Blob(["synthetic"]), mime: "image/jpeg", width: 100, height: 100 });
   const doc = await docs.attachOcr(profileId, added.id, { engine: "tesseract.js", engineVersion: "test", processingPlace: "device", languages: ["eng"], createdAt: new Date().toISOString(), lines: [{ id: crypto.randomUUID(), text, box: { x: 0.1, y: 0.2, w: 0.5, h: 0.1 } }] });
@@ -59,7 +60,7 @@ it("requires attribution, each field and prescription method inside the transact
   await expect(apply(candidateRecord(transcript, built.data, 1, { ...all, method: "clinician_confirmed" }))).rejects.toBeInstanceOf(ApplyRejected);
   expect([await count(db, "candidates"), await count(db, "medicationPlans")]).toEqual([0, 0]);
   const record = candidateRecord(transcript, built.data, 1, all);
-  await profiles.setActive(DEMO_PROFILES[1].id);
+  await profiles.setActive(TWO_PROFILES[1].id);
   await expect(apply(record)).rejects.toThrow("profile is not the active profile");
   await profiles.setActive(profileId);
   const [a, b] = await Promise.all([apply(record), apply(record)]);
@@ -82,7 +83,7 @@ it("drops pending extraction when switching profiles", async () => {
     profileId, locale: "en-IN", timezone: "Asia/Kolkata", signal: session.signal,
   }));
   expect(fetch).toHaveBeenCalledWith("/api/extract", expect.objectContaining({ signal: session.signal }));
-  manager.switchTo(DEMO_PROFILES[1].id);
+  manager.switchTo(TWO_PROFILES[1].id);
   await expect(pending).rejects.toMatchObject({ name: "AbortError" });
   expect([await count(db, "candidates"), await count(db, "medicationPlans")]).toEqual([0, 0]);
 });

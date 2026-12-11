@@ -1,4 +1,6 @@
+/* Ayu's pink comes from assets/pipeline/tokens.json (ayuGillTip, lightened toward white). Ink text keeps >= 10:1 contrast. */
 .ayuPill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -6,26 +8,65 @@
   min-height: 44px;
   min-width: 44px;
   max-width: 148px;
-  padding: 6px 8px;
-  border: 1px solid var(--sva-glass-border, rgba(255, 255, 255, 0.55));
+  padding: 6px 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  color: var(--sva-primary, #254b72);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #fde8ee, #f7c9d5);
+  color: var(--sva-ink);
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.35;
   flex: 0 1 auto;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(18, 34, 52, 0.06);
-  transition: background-color 0.16s var(--sva-ease), transform 0.12s var(--sva-ease);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 4px 12px -8px rgba(232, 138, 163, 0.6);
+  transition: filter 0.16s var(--sva-ease), transform 0.12s var(--sva-ease);
+}
+
+/* Soft sheen that drifts across now and then; stays still under reduced motion. */
+.ayuPill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ayuPill::after {
+    animation: ayuSheen 7s var(--sva-ease) 2s infinite;
+  }
+}
+
+@keyframes ayuSheen {
+  0%,
+  70% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.ayuSide {
+  width: 100%;
+  max-width: none;
+  min-height: 48px;
+  padding: 8px 16px;
+  font-size: 15px;
 }
 
 .ayuPill > svg {
+  position: relative;
   flex: none;
 }
 
 .ayuPill > span {
+  position: relative;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -36,8 +77,10 @@
   background: var(--sva-hairline, rgba(18, 34, 52, 0.08));
 }
 
-.ayuPill:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.94);
+@media (hover: hover) and (pointer: fine) {
+  .ayuPill:hover:not(:disabled) {
+    filter: brightness(1.04) saturate(1.05);
+  }
 }
 
 .ayuPill:active:not(:disabled) {
@@ -100,8 +143,10 @@
   transition: background-color 0.16s var(--sva-ease), border-color 0.16s var(--sva-ease);
 }
 
-.profileItem:hover {
-  background: rgba(255, 255, 255, 0.85);
+@media (hover: hover) and (pointer: fine) {
+  .profileItem:hover {
+    background: rgba(255, 255, 255, 0.85);
+  }
 }
 
 .profileItemActive {
@@ -160,8 +205,10 @@
   transition: background-color 0.16s var(--sva-ease);
 }
 
-.linkCard:hover {
-  background: rgba(255, 255, 255, 0.85);
+@media (hover: hover) and (pointer: fine) {
+  .linkCard:hover {
+    background: rgba(255, 255, 255, 0.85);
+  }
 }
 
 .linkCardIcon {
@@ -192,6 +239,13 @@
 /* Icon-only below 360 px; the button keeps its aria-label. */
 @media (max-width: 359px) {
   .ayuPill > span {
+    display: none;
+  }
+}
+
+/* With a profile button in the bar there is no room for the label at phone widths. */
+@media (max-width: 399px) {
+  :global(.mobile-bar):has(:global(.profile-button)) .ayuPill > span {
     display: none;
   }
 }

@@ -6,6 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useT } from "@/lib/i18n/context";
 import type { TodayLayoutState } from "@/lib/today/layout";
 import styles from "./TodayCustomizer.module.css";
+import { Switch } from "@/components/ui/Switch";
 
 export function TodayCustomizer({ layout }: { layout: TodayLayoutState }) {
   const t = useT();
@@ -13,9 +14,8 @@ export function TodayCustomizer({ layout }: { layout: TodayLayoutState }) {
   const { items } = layout;
   return (
     <>
-      <button type="button" className={`button button-glass button-small ${styles.trigger}`} onClick={() => setOpen(true)}>
-        <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
-        {t("today.customize.button")}
+      <button type="button" className="icon-button" aria-label={t("today.customize.button")} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <SlidersHorizontal size={20} strokeWidth={1.75} aria-hidden="true" />
       </button>
       {open && (
         <Sheet title={t("today.customize.title")} icon={<SlidersHorizontal size={18} aria-hidden="true" />} onClose={() => setOpen(false)}>
@@ -24,17 +24,14 @@ export function TodayCustomizer({ layout }: { layout: TodayLayoutState }) {
               const widget = t(`today.customize.widget.${item.id}`);
               return (
                 <li key={item.id} className={styles.item}>
-                  <label className="switch-row">
+                  <Switch
+                    className={styles.switchRow}
+                    aria-label={t("today.customize.toggleAria", { widget })}
+                    isSelected={item.visible}
+                    onChange={() => layout.toggle(item.id)}
+                  >
                     <span>{widget}</span>
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      className="switch"
-                      aria-label={t("today.customize.toggleAria", { widget })}
-                      checked={item.visible}
-                      onChange={() => layout.toggle(item.id)}
-                    />
-                  </label>
+                  </Switch>
                   <div className={styles.controls}>
                     <button type="button" className="icon-button" aria-label={t("today.customize.moveUpAria", { widget })} disabled={i === 0} onClick={() => layout.move(item.id, "up")}>
                       <ArrowUp size={18} aria-hidden="true" />

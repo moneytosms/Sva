@@ -15,13 +15,16 @@ import { Onboarding } from "@/components/Onboarding";
 import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
 import { AreaHelp } from "@/components/ux/AreaHelp";
+import { ScreenCustomizer } from "@/components/customize/ScreenCustomizer";
 import { useT } from "@/lib/i18n/context";
+import { useScreenLayout, visibleIds } from "@/lib/layout/screenLayout";
 import type { MessageKey } from "@/lib/i18n/messages";
 import styles from "./records.module.css";
 
 type Counts = { consultations?: number; documents?: number; readings?: number; inboxReview?: number };
 
 type Tile = {
+  id: string;
   href: string;
   icon: typeof MessagesSquare;
   titleKey: MessageKey;
@@ -30,13 +33,13 @@ type Tile = {
 };
 
 const TILES: readonly Tile[] = [
-  { href: "/consultation", icon: MessagesSquare, titleKey: "shell.records.consultationsTitle", count: "consultations" },
-  { href: "/documents", icon: FolderOpen, titleKey: "shell.records.documentsTitle", count: "documents" },
-  { href: "/readings", icon: ChartLine, titleKey: "shell.records.readingsTitle", count: "readings" },
-  { href: "/inbox", icon: Inbox, titleKey: "shell.records.inboxTitle", count: "inboxReview" },
-  { href: "/summary", icon: FileText, titleKey: "shell.records.summaryTitle" },
-  { href: "/checklists", icon: ListChecks, titleKey: "checklists.title" },
-  { href: "/emergency", icon: HeartPulse, titleKey: "shell.records.emergencyTitle", emergency: true },
+  { id: "consultations", href: "/consultation", icon: MessagesSquare, titleKey: "shell.records.consultationsTitle", count: "consultations" },
+  { id: "documents", href: "/documents", icon: FolderOpen, titleKey: "shell.records.documentsTitle", count: "documents" },
+  { id: "readings", href: "/readings", icon: ChartLine, titleKey: "shell.records.readingsTitle", count: "readings" },
+  { id: "inbox", href: "/inbox", icon: Inbox, titleKey: "shell.records.inboxTitle", count: "inboxReview" },
+  { id: "summary", href: "/summary", icon: FileText, titleKey: "shell.records.summaryTitle" },
+  { id: "checklists", href: "/checklists", icon: ListChecks, titleKey: "checklists.title" },
+  { id: "emergency", href: "/emergency", icon: HeartPulse, titleKey: "shell.records.emergencyTitle", emergency: true },
 ];
 
 function useCounts(): Counts {
@@ -70,14 +73,19 @@ function useCounts(): Counts {
 export default function HistoryPage() {
   const t = useT();
   const counts = useCounts();
+  const layout = useScreenLayout("records");
+  // The emergency card is safety content: always shown, last, not customizable.
+  const order = visibleIds(layout);
+  const tiles = [...order.flatMap((id) => TILES.filter((tile) => tile.id === id)), ...TILES.filter((tile) => tile.emergency)];
   return (
     <>
       <PageHeader title={t("shell.records.title")}>
+        <ScreenCustomizer screen="records" layout={layout} />
         <AreaHelp area="history" />
       </PageHeader>
       <Onboarding>
         <ul className={styles.grid} aria-label={t("shell.records.gridAria")}>
-          {TILES.map(({ href, icon: Icon, titleKey, count, emergency }) => {
+          {tiles.map(({ href, icon: Icon, titleKey, count, emergency }) => {
             const n = count ? counts[count] : undefined;
             return (
               <li key={href} className={styles.item}>

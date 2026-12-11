@@ -3,12 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { StoredReport } from "../lib/db/doses";
 import { openDb, request, transact } from "../lib/db/idb";
 import type { MedicationPlan } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { RefillRepository, type RefillRecord } from "../lib/db/refills";
 import { MESSAGES } from "../lib/i18n/all";
 import { computeRefillStatus, countTakenSince, dailyUsage } from "../lib/plan/refill";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const CAND = "7a9e2c1e-0b7d-4e57-9a43-3c5f1d2b8e10";
 const OTHER_PROFILE_CAND = "cccccccc-0b7d-4e57-9a43-3c5f1d2b8e10";
 const SUPERSEDED_CAND = "bbbbbbbb-0b7d-4e57-9a43-3c5f1d2b8e10";
@@ -104,7 +105,7 @@ describe("countTakenSince", () => {
 async function setup(now = "2026-12-01T06:00:00Z") {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   await profiles.setActive(MEERA);
   const put = (store: "medicationPlans" | "doseReports" | "refills", row: unknown) =>
     transact(db, [store], "readwrite", async (t) => void (await request(t.objectStore(store).put(row))));

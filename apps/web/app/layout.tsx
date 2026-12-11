@@ -27,11 +27,11 @@ export default function RootLayout({
   return (
     <html lang="en-IN">
       <body>
-        <ProfileProvider>
-          <AccountProvider>
+        <AccountProvider>
+          <ProfileProvider>
             <AppShell>{children}</AppShell>
-          </AccountProvider>
-        </ProfileProvider>
+          </ProfileProvider>
+        </AccountProvider>
         <Toaster position="top-center" toastOptions={{ className: "toast" }} />
         <InstallCapture />
       </body>

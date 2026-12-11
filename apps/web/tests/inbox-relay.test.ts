@@ -2,9 +2,10 @@ import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
 import { openDb } from "../lib/db/idb";
 import { InboxRepository } from "../lib/db/inbox";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { pullInboxRelay } from "../lib/sharing/inboxRelay";
 import { SessionManager } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
 const item = { id: "4fdb3f4b-2ffd-45e1-a3f1-8a68c9777d66", source: "telegram" as const, kind: "text" as const, body: "Synthetic note", locale: "en-IN" as const,
   receivedAt: "2026-12-11T12:00:00.000Z", expiresAt: "2026-12-14T12:00:00.000Z" };
@@ -26,8 +27,8 @@ describe("Telegram inbox import", () => {
     const db = await openDb(factory);
     try {
       const profiles = new ProfileRepository(db);
-      const [profile] = DEMO_PROFILES;
-      await profiles.seedDemo();
+      const [profile] = TWO_PROFILES;
+      await seedTwo(profiles);
       await profiles.setActive(profile!.id);
       const manager = new SessionManager(profile!.id);
       const repo = new InboxRepository(db);
