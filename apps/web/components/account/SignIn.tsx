@@ -1,5 +1,6 @@
 "use client";
 
+import { LogIn, Mail } from "lucide-react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { AccountFailure } from "@/lib/account/client";
 import { useAccount } from "@/lib/account/useAccount";
@@ -87,7 +88,7 @@ export function SignIn() {
   return (
     <div className="sign-in">
       <p className={styles.step}>{step === "email" ? t("account.signIn.step1") : t("account.signIn.step2")}</p>
-      <p className="hint">{t("account.signIn.processing")}</p>
+      <p className={`hint ${styles.processing}`}>{t("account.signIn.processing")}</p>
       {step === "email" ? (
         <form onSubmit={sendCode}>
           <div className="field">
@@ -109,6 +110,7 @@ export function SignIn() {
           </div>
           <div className="actions">
             <button type="submit" className="button button-primary" disabled={busy}>
+              <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
               {t("account.signIn.sendCode")}
             </button>
           </div>
@@ -137,6 +139,7 @@ export function SignIn() {
           </div>
           <div className="actions">
             <button type="submit" className="button button-primary" disabled={busy}>
+              <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
               {busy
                 ? t("account.signIn.verifying")
                 : t("account.signIn.verify")}

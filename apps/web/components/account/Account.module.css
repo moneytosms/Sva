@@ -18,10 +18,30 @@
 .danger {
   margin-top: 24px;
   padding-top: 16px;
-  border-top: 1px solid var(--sva-danger);
+  border-top: 1px solid var(--sva-rule);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.who > svg {
+  flex: none;
+  color: var(--sva-ok);
+}
+
+.deleteStart {
+  color: var(--sva-danger);
 }
 
 /* The status line stays mounted for screen readers; idle, it takes no space. */
 .liveIdle {
   margin: 0;
+}
+
+.processing {
+  margin: 0 0 12px;
 }
