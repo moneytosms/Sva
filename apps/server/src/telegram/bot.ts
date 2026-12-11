@@ -7,6 +7,7 @@ import { telegramLinks, telegramLinkTokens } from "@sva/db";
 import { audit } from "../audit";
 import type { TelegramConfig } from "../env";
 import type { Logger } from "../log";
+import { registerBloodCallbacks } from "./blood";
 import { registerQuickHelp } from "./quickhelp";
 
 // Deep-link tokens are short, single use and hashed at rest. Telegram caps the ?start payload at
@@ -231,6 +232,7 @@ export function createTelegramBot(
     await send(String(ctx.chat.id), REPLIES.unlinked);
   });
 
+  registerBloodCallbacks(bot, deps.db, cfg.token);
   registerQuickHelp(bot, deps.db, { token: cfg.token, apiInternalUrl: process.env.API_INTERNAL_URL ?? "http://api:8000", appOrigin: process.env.APP_ORIGIN ?? "http://localhost:3000" });
 
   return {
