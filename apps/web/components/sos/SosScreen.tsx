@@ -87,9 +87,9 @@ export function SosScreen({ sos }: { sos: SosController }) {
   const rows = useMemo(() => (active && saved ? cardRows(saved, { profile: active, medicines, now: new Date(), t: cardT }) : []), [active, saved, medicines, cardT]);
   const script = useMemo(() => buildScript(rows, cardLocale, { place, happened }, cardT), [rows, cardLocale, place, happened, cardT]);
 
-  function readScript() {
+  function spokenScriptText() {
     const speechRows = rows.map((row) => cardRowForSpeech(row, cardLocale));
-    readAloud.play(buildScript(speechRows, cardLocale, { place, happened }, cardT).text, cardLocale);
+    return buildScript(speechRows, cardLocale, { place, happened }, cardT).text;
   }
 
   const close = () => dispatch({ type: "close" });
@@ -163,7 +163,7 @@ export function SosScreen({ sos }: { sos: SosController }) {
           {script.text && (
             <>
               <div className="actions">
-                <button type="button" className="button button-large" disabled={readAloud.busy} onClick={readScript}>
+                <button type="button" className="button button-large" disabled={readAloud.busy} onClick={() => readAloud.play(spokenScriptText(), cardLocale)}>
                   <Volume2 size={20} strokeWidth={1.75} aria-hidden="true" />
                   {t("sos.read")}
                 </button>
