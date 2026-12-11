@@ -1,6 +1,6 @@
 // Run against `npm run build` + `npm run preview`, including the Pages base path.
-// Checks what breaks silently: overflow at 3 widths, both themes, interactive controls,
-// no-JS, reduced motion, console errors, and placeholder screenshots.
+// Checks what breaks silently: overflow at 4 viewports (including scaled laptop 1280x720),
+// both themes, interactive components, no-JS, reduced motion, console errors, and placeholders.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { existsSync, readdirSync } from "node:fs";
@@ -23,11 +23,18 @@ const extraRoutes = readdirSync("dist", { recursive: true })
   .filter((f) => f.endsWith("/index.html") && !/^(_astro)\//.test(f))
   .map((f) => f.slice(0, -"index.html".length));
 
+const VIEWPORTS = [
+  { width: 375, height: 812 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+];
+
 try {
-  for (const width of [375, 768, 1440]) {
+  for (const vp of VIEWPORTS) {
     for (const colorScheme of ["light", "dark"]) {
-      const label = `${width}-${colorScheme}`;
-      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
+      const label = `${vp.width}-${colorScheme}`;
+      const context = await browser.newContext({ viewport: vp, colorScheme });
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -37,21 +44,28 @@ try {
 
       for (const id of await page.locator(".chapter").evaluateAll((els) => els.map((e) => e.id))) {
         await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(90);
         assert.equal(await overflow(page), false, `${label}/${id}: horizontal overflow`);
       }
 
-      // Exercise key interactive demos on the product page.
+      // Exercise all interactive widgets.
+      await page.getByRole("tab", { name: "2. Check" }).click();
+      await page.getByText("Waiting for your check").waitFor();
       await page.getByRole("tab", { name: "മലയാളം" }).click();
       await page.getByText("ഭക്ഷണത്തിന് ശേഷം").waitFor();
       await page.getByRole("button", { name: "Mark taken" }).click();
       await page.getByRole("button", { name: "Reported taken" }).waitFor();
+      await page.getByRole("tab", { name: "BP" }).click();
+      await page.getByText("mmHg").waitFor();
       await page.getByRole("tab", { name: "iPhone" }).click();
       await page.getByText("Add Sva to your iPhone Home Screen in three taps.").waitFor();
 
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await page.waitForTimeout(120);
       await page.screenshot({ path: path.join(output, `${label}.png`), fullPage: true });
+      if (vp.width === 1280 || vp.width === 1440) {
+        await page.screenshot({ path: path.join(output, `${label}-hero.png`) });
+      }
 
       for (const route of extraRoutes) {
         assert.equal((await page.goto(`${origin}${cfg.base}/${route}`)).status(), 200, `${label}/${route}: status`);
@@ -72,7 +86,7 @@ try {
     await context.close();
     runs++;
   }
-  console.log(`Site smoke passed: ${runs} runs (3 widths x 2 themes, interactive demos, no-js, reduced-motion).`);
+  console.log(`Site smoke passed: ${runs} runs (4 viewports x 2 themes, interactive demos, no-js, reduced-motion).`);
 } finally {
   await browser.close();
 }

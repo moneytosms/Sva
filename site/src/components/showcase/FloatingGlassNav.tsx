@@ -17,8 +17,8 @@ export interface FloatingGlassNavProps {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { id: "how-it-works", label: "How it works", href: "#how-it-works" },
-  { id: "voice", label: "Try it", href: "#voice" },
-  { id: "tools", label: "Everyday tools", href: "#tools" },
+  { id: "features", label: "Features", href: "#features" },
+  { id: "tools", label: "Tools", href: "#tools" },
   { id: "safety", label: "Safety", href: "#safety" },
   { id: "get-sva", label: "Get Sva", href: "#get-sva" },
 ];
