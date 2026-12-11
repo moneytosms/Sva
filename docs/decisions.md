@@ -337,3 +337,10 @@ Read aloud sends only the selected English corpus summary to the Sva speech serv
 ## 2026-12-11: Guide answer match thresholds (#183)
 
 The guide endpoint shares the packaged E5 ranker and its inference slot with consultation matching. For general guide queries, compare the best block in each guide at cosine 0.81 with a 0.025 inter-guide lead. An explicit guide name or fraud-reporting request can select the guide first. Require a civic facet for named scheme questions that ask for more than a definition, and keep the same 0.81 floor on the selected block. This let the pinned model answer the native-script Vay Vandana age and UPI reporting fixtures without lowering the general gate for unrelated questions.
+
+## 2026-12-11: Showcase build and seed boundary (#194)
+
+- `NEXT_PUBLIC_SVA_SHOWCASE` is a public build switch with one allowed read in `lib/showcase/flag.ts`. The default static bundle hides the Settings entry point.
+- The loader requires a deliberate Settings confirmation while signed in to the dedicated synthetic account. A fresh device can make Ammachi its owner. If a local owner exists, the loader preserves that profile and adds Ammachi and Priya as the rehearsal account's managed profiles. The loader refreshes the app after committing the active profile.
+- Existing repositories validate the fixture's evidence and field-by-field verification. The prescription source PNG is also generated as a JPEG for the wallet's existing image contract.
+- Server rehearsal accounts, the care link and the donor opt-in are seeded explicitly against a local database with a dedicated rehearsal name. No fixture health data is uploaded by the seed. Care summary sharing, nudge permissions and notification subscriptions use the existing consent flows.

@@ -49,4 +49,6 @@ import { ml as dataControlsMl } from "../messages/ml/dataControls";
 import { ml as onboardingMl } from "../messages/ml/onboarding";
 import { ml as settingsMl } from "../messages/ml/settings";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl);
+import { ml as showcaseLocale } from "../messages/ml/showcase";
+
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale);
