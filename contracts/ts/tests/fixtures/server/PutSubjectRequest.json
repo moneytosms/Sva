@@ -44,6 +44,24 @@
           "x"
         ]
       }
+    },
+    {
+      "valid": true,
+      "why": "relation set",
+      "data": {
+        "displayName": "അമ്മ",
+        "synthetic": true,
+        "relation": "Son"
+      }
+    },
+    {
+      "valid": false,
+      "why": "relation over 40 characters",
+      "data": {
+        "displayName": "അമ്മ",
+        "synthetic": true,
+        "relation": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
     }
   ]
 }

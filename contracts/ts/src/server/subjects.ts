@@ -5,12 +5,14 @@ import { AnyUuid, Instant, cpText } from "./common";
 export const PutSubjectRequest = z.strictObject({
   displayName: cpText(1, 60),
   synthetic: z.boolean(),
+  relation: cpText(1, 40).nullable().optional(),
 });
 
 export const SubjectResponse = z.strictObject({
   id: AnyUuid,
   displayName: cpText(1, 60),
   synthetic: z.boolean(),
+  relation: cpText(1, 40).nullable().optional(),
   isOwner: z.boolean(),
   createdAt: Instant,
   updatedAt: Instant,

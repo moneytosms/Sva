@@ -252,6 +252,34 @@ describe.skipIf(!BASE_URL)("shared summary API", () => {
       expect((await get("both")).sosActive).toBe(false);
     });
 
+    it("SOS stops being active SOS_ACTIVE_MS after creation; cancelled never counts", async () => {
+      const ago = (ms: number) => new Date(Date.now() - ms);
+      const add = (status: string, createdAt: Date) =>
+        t.db.insert(sosEvents).values({ subjectId: subject, clientEventId: newId(), triggeredBy: uid.owner!, status, sendAfter: createdAt, createdAt });
+      await t.db.delete(sosEvents).where(eq(sosEvents.subjectId, subject));
+      await add("pending", ago(2 * 60 * 60 * 1000));
+      expect((await get("both")).sosActive).toBe(false);
+      await add("cancelled", ago(1000));
+      expect((await get("both")).sosActive).toBe(false);
+      await add("pending", ago(10 * 60 * 1000));
+      expect((await get("both")).sosActive).toBe(true);
+      await t.db.delete(sosEvents).where(eq(sosEvents.subjectId, subject));
+    });
+
+    it("carries relation: subject's for the owner path, the link's for a caregiver", async () => {
+      const sub = newId();
+      expect((await call("PUT", `/subjects/${sub}`, "owner", { displayName: "Appa", synthetic: true, relation: "  Father " })).status).toBe(200);
+      const inv = await t.db.transaction((tx) =>
+        createInvite(tx, { user: asUser("owner") }, SECRET, { subjectId: sub, scopes: ["view_summary"], relation: "Nurse" }),
+      );
+      const l = await acceptInvite(t.db, { user: asUser("sum") }, SECRET, inv.token);
+      expect(l.relation).toBe("Nurse");
+      const r = await call("PUT", `/subjects/${sub}`, "owner", { displayName: "Appa", synthetic: true });
+      expect(((await r.json()) as { relation: string }).relation).toBe("Father");
+      const person = (await ((await call("GET", "/circle", "sum")).json()) as { people: { subjectId: string; relation: string }[] }).people.find((p) => p.subjectId === sub);
+      expect(person?.relation).toBe("Nurse");
+    });
+
     it("never writes medicine names or readings to logs or audit meta", async () => {
       const all = JSON.stringify(await t.db.select({ m: auditLog.meta }).from(auditLog));
       for (const s of [MED, READING]) {

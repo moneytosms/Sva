@@ -36,6 +36,7 @@ export const subjects = pgTable(
       .references(() => user.id),
     claimedByUserId: text("claimed_by_user_id").references(() => user.id),
     displayName: text("display_name").notNull(),
+    relation: text("relation"),
     synthetic: boolean("synthetic").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -56,6 +57,7 @@ export const careLinks = pgTable(
       .references(() => user.id),
     scopes: text("scopes").array().notNull(),
     status: text("status").notNull().default("active"),
+    relation: text("relation"),
     grantedBy: text("granted_by")
       .notNull()
       .references(() => user.id),
@@ -93,6 +95,7 @@ export const invites = pgTable(
     failedAttempts: smallint("failed_attempts").notNull().default(0),
     scopes: text("scopes").array().notNull(),
     inviteeHint: text("invitee_hint"),
+    relation: text("relation"),
     expiresAt: tstz("expires_at").notNull(),
     acceptedBy: text("accepted_by").references(() => user.id),
     acceptedAt: tstz("accepted_at"),
