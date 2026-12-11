@@ -297,3 +297,12 @@ Curated civic guides are English-only in Sva 1.0 because translated scheme or fr
 - `assets/pipeline/` pins `svgo` `4.1.0` (`MIT`) and `@resvg/resvg-js` `2.6.2` (`MPL-2.0`, weak copyleft; used solely as a build-time CLI rasterizer and never bundled into app runtime).
 - `tokens.json` mirrors `apps/web/app/globals.css` `:root` CSS variables (`--sva-canvas` `#eef1f5`, etc.) and `apps/web/components/ayu/AyuAvatar.tsx` palette hexes, plus `tileCanvas` `#F1F3F6` from `DESIGN.md` section 4.1 for icon backgrounds; `check_manifest.mjs` enforces alignment with both `globals.css` and `AyuAvatar.tsx`.
 - `assets/out/` and `assets/pipeline/node_modules/` remain gitignored; `#118` and `#193` consume icons via `node icons/generate.mjs --out <dir>`.
+
+## 2026-12-11: Telegram linking (#154)
+
+- `grammy` `1.48.0` (MIT) pinned in `apps/server`; `botInfo` is passed at creation so `getMe` is never called and building the app stays offline. The bot does not log tokens, usernames, chat ids or message text, and it ignores every chat type except a private chat.
+- The frozen contracts decide the surface: `TelegramLinkTokenResponse` returns `{ deepLink, expiresAt }` only (no plaintext token) and `TelegramLinkStatusResponse` has no `configured` or `botUsername` field. The Settings section therefore learns "not set up on this server" from a `PROVIDER_UNAVAILABLE` or `NOT_FOUND` reply, instead of a status flag that would need a contract change. `digestTime` is the stored value, or `08:00` (the column default), when unlinked.
+- The bot needs both `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME`: the deep link is built from the username. A webhook secret defaults the mode to webhook; without one it polls, which is local development only.
+- The operator registers the webhook with Telegram once per deployment (`setWebhook` to `https://<domain>/api/telegram/webhook` with the secret token header); this ticket does not call `setWebhook`, so no outbound call runs at boot.
+- Telegram lives in Settings, Account tab, under Notifications (Settings is tabbed; the ticket assumed a single page). The section sits in `components/settings/TelegramSection.tsx` and is mounted from `SettingsScreen.tsx`.
+- Bot replies are short English sentences with no health data and no personal names. Localized bot copy and the digest and nudge templates arrive with the message templates ticket.

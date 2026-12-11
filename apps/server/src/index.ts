@@ -2,12 +2,13 @@ import { serve } from "@hono/node-server";
 import { createApp } from "./app";
 import { createAuth } from "./auth/betterAuth";
 import { closeDb, initDb } from "./db";
-import { getEnv } from "./env";
+import { getEnv, telegramConfig } from "./env";
 import { createLogger } from "./log";
 import { selectMailer } from "./mail/mailer";
 import { registerOptionalChannels } from "./notify/index";
 import { startJobs } from "./jobs";
 import { startNotifyRuntime } from "./notify/scheduler";
+import { startTelegramBot } from "./telegram/bot";
 
 const env = getEnv();
 const logger = createLogger(undefined, env.LOG_LEVEL);
@@ -25,6 +26,9 @@ const app = createApp({
 });
 registerOptionalChannels({ db, env, logger });
 const notify = startNotifyRuntime({ db, logger, env });
+// Without a token and username the bot never starts; keyless local runs stay unaffected.
+const telegramCfg = telegramConfig(env);
+const telegram = telegramCfg && env.NODE_ENV !== "test" ? startTelegramBot({ db, logger }, telegramCfg) : null;
 if (env.NOTIFY_WORKER !== "off" && env.NODE_ENV !== "test") startJobs(db);
 
 const server = serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
@@ -37,6 +41,7 @@ async function shutdown(signal: string): Promise<void> {
   stopping = true;
   logger.info("shutting down", { meta: { signal } });
   await new Promise<void>((resolve) => server.close(() => resolve()));
+  await telegram?.stop();
   await notify.stop();
   await closeDb();
   process.exit(0);

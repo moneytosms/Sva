@@ -26,6 +26,18 @@ const Raw = z.object({
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.union([z.literal(""), z.string().regex(/^(mailto:|https:)/)]).optional(),
+  // Telegram is optional; the keyless local stack runs without it.
+  TELEGRAM_BOT_TOKEN: z
+    .string()
+    .regex(/^\d{5,20}:[A-Za-z0-9_-]{20,}$/)
+    .optional(),
+  // The deep link must fit the contract's t.me regex, so the username is 5 to 32 characters.
+  TELEGRAM_BOT_USERNAME: z
+    .string()
+    .regex(/^[A-Za-z0-9_]{5,32}$/)
+    .optional(),
+  TELEGRAM_WEBHOOK_SECRET: z.string().min(16).max(256).optional(),
+  TELEGRAM_MODE: z.enum(["webhook", "polling"]).optional(),
 });
 
 // Meta's test number reaches at most 5 verified recipients (ADR 0010).
@@ -86,6 +98,30 @@ let cached: ServerEnv | undefined;
 export function getEnv(): ServerEnv {
   cached ??= loadEnv();
   return cached;
+}
+
+export type TelegramEnv = Pick<
+  ServerEnv,
+  "TELEGRAM_BOT_TOKEN" | "TELEGRAM_BOT_USERNAME" | "TELEGRAM_WEBHOOK_SECRET" | "TELEGRAM_MODE"
+>;
+
+export interface TelegramConfig {
+  token: string;
+  username: string;
+  webhookSecret: string | null;
+  mode: "webhook" | "polling";
+}
+
+// A bot needs a token and a public username, because the deep link is built from the username.
+// With a webhook secret the default is webhook; otherwise polling, which local development uses.
+export function telegramConfig(env: TelegramEnv): TelegramConfig | null {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_BOT_USERNAME) return null;
+  return {
+    token: env.TELEGRAM_BOT_TOKEN,
+    username: env.TELEGRAM_BOT_USERNAME,
+    webhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? null,
+    mode: env.TELEGRAM_MODE ?? (env.TELEGRAM_WEBHOOK_SECRET ? "webhook" : "polling"),
+  };
 }
 
 export type VapidEnv = Pick<ServerEnv, "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY" | "VAPID_SUBJECT">;

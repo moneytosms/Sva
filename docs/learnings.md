@@ -76,6 +76,8 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Copy and wording gates
 
+- **2026-12-11: A new feature catalog is registered in four files, not one.** `messages/index.ts`, `messages/all.ts`, `locales/ml.ts` and `locales/hi.ts` each list every catalog; `tests/i18n.test.ts` fails until all four have the new entry (#154).
+
 - **2026-12-11: The README "no Hugging Face" grep also hits model links.** The `rg -i "hugging ?face"` check matches `huggingface.co` URLs in the acknowledgments, so name those models in code ticks instead of linking the model page (#120).
 
 - **2026-12-10: Copy greps match code comments.** The #103 acceptance grep (`rg -i "open demo|this demo|..." apps/web/app apps/web/components`) also hits `//` comments, so `components/ProfileProvider.tsx` (line 131, "Open demo profiles") fails it even though no user sees it. Reword such comments in the ticket that owns the file, or exclude comments from the grep.
