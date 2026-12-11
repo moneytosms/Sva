@@ -33,6 +33,8 @@ const noVapid = (): ServerEnv =>
   loadEnv({ DATABASE_URL: DB_URL, BETTER_AUTH_SECRET: SECRET });
 
 const msg = (over: Partial<RenderedMessage> = {}): RenderedMessage => ({
+  id: "00000000-0000-0000-0000-000000000000",
+  params: {},
   template: "generic_update",
   title: "Meera",
   body: "Metformin 08:00",

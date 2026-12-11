@@ -1,5 +1,9 @@
 # Learnings
 
+- A notification channel only sees `RenderedMessage` and the recipient context. If a channel needs a row id or a param for a button, add it to that interface and pass it in `worker.ts`; do not read the outbox row again or widen `ChannelSender.send` ad hoc.
+- The notify `TemplateId` union is the only source of template names: `daily_digest`, `missed_dose`, `sos_alert`. Some tickets name dotted ids (`digest.daily`, `sos.cancelled`) that never existed. Check `notify/types.ts` before wiring a renderer.
+- Telegram inline `callback_data` is capped at 64 bytes. `v1:called:<uuid>` is 45, so one uuid and one verb is the whole budget.
+
 Things the team found out the hard way. Each entry: what happened, what to do instead. Newest first within each section. Add an entry when a ticket teaches something a future agent would otherwise rediscover; keep it to 2-4 lines and link the issue or PR.
 
 ## Process and agents

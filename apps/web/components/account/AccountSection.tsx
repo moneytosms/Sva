@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut, ShieldCheck, Trash2, UserRoundCheck } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/shell/AppShell";
@@ -90,8 +91,9 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
   } else {
     const signedInContent = (
       <>
-        <p>
-          {t("account.signedIn.asEmail", { email: user.email })}{" "}
+        <p className={styles.who}>
+          <UserRoundCheck size={20} strokeWidth={1.75} aria-hidden="true" />
+          <span>{t("account.signedIn.asEmail", { email: user.email })}</span>
           {user.role === "admin" ? (
             <span className="chip">{t("account.signedIn.admin")}</span>
           ) : null}
@@ -103,12 +105,14 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
             disabled={busy}
             onClick={doSignOut}
           >
+            <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
             {busy
               ? t("account.signedIn.signingOut")
               : t("account.signedIn.signOut")}
           </button>
           {user.role === "admin" ? (
             <Link href="/admin" className="button button-ghost">
+              <ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />
               {t("account.signedIn.adminConsole")}
             </Link>
           ) : null}
@@ -123,7 +127,7 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
             <button
               ref={startRef}
               type="button"
-              className="button button-danger"
+              className={`button button-ghost ${styles.deleteStart}`}
               disabled={busy}
               aria-expanded={confirming}
               onClick={() => {
@@ -131,6 +135,7 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
                 setConfirming(true);
               }}
             >
+              <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
               {t("account.delete.start")}
             </button>
           </div>

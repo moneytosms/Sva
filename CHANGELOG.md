@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 - Add a cited scam check and a profile-scoped 1930 report card with on-device read-aloud through Community help (#180).
+- Telegram digests, missed-dose nudges and SOS alerts (#155): the `telegram` outbox channel renders summary counts, times and names at send time, escapes HTML, adds "Open in Sva", "Called them", "Mute 1 day" and location buttons, honours `muted_until` for digests and nudges but never for SOS, and a daily digest job enqueues one row per recipient, subject and local day.
 - Telegram bot and account linking (#154): grammY bot with `/start <token>` single-use deep links (SHA-256 stored, 10 minute expiry), `/unlink`, a secret-header webhook, `POST /api/v1/telegram/link-token`, `GET /api/v1/telegram/link` and `DELETE /api/v1/telegram/link`, plus a Settings, Account section that states Telegram is not end-to-end encrypted before linking.
 - Scripted asset pipeline (`assets/masters/ayu.svg`, `assets/pipeline/tokens.json`, `assets/pipeline/icons/generate.mjs`, `assets/pipeline/tools/check_manifest.mjs`, `assets/pipeline/Makefile`, and `manifest.json`) generating deterministic SVGs and PNG app icons (#191).
 - Cited civic guide corpus (`apps/web/content/guides/*.json`, strict Zod validator, `docs/guides-sources.md`, and `scripts/check-guides.sh`) covering 1930 cyber fraud reporting, scam warning signs, PM-JAY, Ayushman Vay Vandana, KASP/Karunya, blood donation basics, and eSanjeevani (#179).
@@ -91,6 +92,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 
 ### Changed
+- Settings Account tab: icons on sign in, sign out and Telegram actions, a Telegram mark on its card, and a quieter delete-account button.
 - Reviewed Malayalam and Hindi `today.urgent.message`, `today.urgent.call112`, and `today.urgent.disclaimer` catalog copy (#137).
 - README rewritten for Sva 1.0: the real Compose stack (Caddy on https://localhost, account server, Drizzle and Postgres), a served architecture overview, honest processing-place and limit notes, and the per-package commands from `AGENTS.md` (#120).
 - Android release APK now runs only from Actions > Android > Run workflow on main with a version input; tag pushes no longer trigger it (#186).
@@ -122,6 +124,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+- Telegram alerts from a localhost dev server no longer fail: the app link button is left out, since Telegram rejects localhost URLs.
+- SOS on Today sits in the page header as a 56 px button instead of its own row; the hold ring shows only while holding.
 - Say all eight blood groups as positive or negative in emergency card and SOS audio in English, Malayalam, and Hindi while displaying compact symbols (#233).
 
 - Keep quiet-hours donors out of the blood request HTTP test fixtures (#229).

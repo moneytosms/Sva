@@ -91,7 +91,10 @@ async function attemptSend(db: Db, row: ClaimedRow): Promise<SendResult> {
     const locale = toLocale(loc);
     const vars = await resolveVars(db, { template: row.template, params: row.params, recipientUserId: row.recipientUserId, subjectId: row.subjectId, locale });
     const { title, body } = renderTemplate(row.template, locale, vars);
-    return await sender.send({ template: row.template, title, body, priority: row.priority }, { recipientUserId: row.recipientUserId, locale });
+    return await sender.send(
+      { id: row.id, template: row.template, params: row.params, title, body, priority: row.priority },
+      { recipientUserId: row.recipientUserId, locale },
+    );
   } catch {
     return { ok: false, retryable: true, reason: "sender_error" };
   }
