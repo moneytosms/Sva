@@ -18,7 +18,6 @@ export function GlassCard({
   children,
   className = "",
   tone = "light",
-  delay = 0,
   hoverLift = true,
   as = "div",
 }: GlassCardProps) {
@@ -39,11 +38,7 @@ export function GlassCard({
     <Component
       ref={ref}
       onPointerMove={handlePointerMove}
-      initial={false}
-      whileInView={{ y: [10, 0] }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={hoverLift ? { y: -4, transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } } : undefined}
+      whileHover={hoverLift ? { y: -3, transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } } : undefined}
       className={`glass-panel glass-panel--${tone} ${className}`.trim()}
     >
       <span className="glass-panel__sheen" aria-hidden="true" />

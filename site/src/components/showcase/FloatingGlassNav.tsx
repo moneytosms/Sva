@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
@@ -11,7 +11,7 @@ export interface NavItem {
 export interface FloatingGlassNavProps {
   activeSection: string;
   tone: "navy" | "porcelain";
-  scrollProgress: number;
+  progressRef: RefObject<HTMLSpanElement | null>;
   appUrl: string;
   guideUrl: string;
 }
@@ -23,7 +23,7 @@ export interface FloatingGlassNavProps {
 export function FloatingGlassNav({
   activeSection,
   tone,
-  scrollProgress,
+  progressRef,
   appUrl,
   guideUrl,
 }: FloatingGlassNavProps) {
@@ -97,8 +97,9 @@ export function FloatingGlassNav({
 
         <span className="glass-dock__progress" aria-hidden="true">
           <span
+            ref={progressRef}
             className="glass-dock__progress-fill"
-            style={{ transform: `scaleX(${Math.max(0, Math.min(1, scrollProgress))})` }}
+            style={{ transform: "scaleX(0)" }}
           />
         </span>
       </div>

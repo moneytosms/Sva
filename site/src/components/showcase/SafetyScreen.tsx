@@ -104,8 +104,9 @@ export function SafetyScreen({ backdropSrc, ayuConcernedSvg }: SafetyScreenProps
                   <h3>Meera Nair · 72</h3>
                 </div>
                 <div className="medical-id-card__right">
-                  <span className="medical-id-card__blood" aria-label="Blood group O positive">
-                    O+
+                  <span className="medical-id-card__blood">
+                    <span aria-hidden="true">O+</span>
+                    <span className="sr-only">Blood group O positive</span>
                   </span>
                   <span className="medical-id-card__qr" aria-hidden="true" title="Offline QR code">
                     <QrCode size={22} strokeWidth={1.8} />
