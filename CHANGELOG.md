@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Add responsive blood-request creation, tracking and donor response screens with Telegram response buttons and contact details gated by acceptance (#177).
 - Add linked Telegram text and voice quick help for shared dose summaries, with an explicit inbox hand-off that expires after 72 hours (#156).
 - Add a cited scam check and a profile-scoped 1930 report card with on-device read-aloud through Community help (#180).
 - Telegram digests, missed-dose nudges and SOS alerts (#155): the `telegram` outbox channel renders summary counts, times and names at send time, escapes HTML, adds "Open in Sva", "Called them", "Mute 1 day" and location buttons, honours `muted_until` for digests and nudges but never for SOS, and a daily digest job enqueues one row per recipient, subject and local day.

@@ -6,6 +6,7 @@ import type { Logger } from "../log";
 import { registerChannel, type ChannelSender } from "../notify/channels";
 import type { RenderedMessage, SendResult } from "../notify/types";
 import type { TelegramRuntime } from "./bot";
+import { sendBloodRequestTelegram } from "./blood";
 import { registerTelegramCallbacks } from "./callbacks";
 import { loadTelegramData, registerTelegramVars, renderTelegram, type TelegramButton } from "./templates";
 
@@ -45,6 +46,7 @@ export interface TelegramChannelDeps {
   logger: Logger;
   appOrigin?: string | null;
   now?: () => Date;
+  bloodCallbackSecret?: string;
   send?: (chatId: string, html: string, buttons: InlineKeyboardButton[][]) => Promise<SendResult>;
 }
 
@@ -69,6 +71,10 @@ export function createTelegramChannel(deps: TelegramChannelDeps): ChannelSender 
         return { ok: true };
       }
 
+      if (msg.template === "blood_request") {
+        return sendBloodRequestTelegram(deps.send, msg.params, ctx.locale, String(link.chatId), deps.bloodCallbackSecret ?? "");
+      }
+
       const subjectId = typeof msg.params.subjectId === "string" ? msg.params.subjectId : null;
       const data = await loadTelegramData(deps.db, { template: msg.template, params: msg.params, subjectId }, now());
       if (!data) return fail(false, "content_missing");
@@ -89,7 +95,7 @@ export function createTelegramChannel(deps: TelegramChannelDeps): ChannelSender 
 // One call wires the outbox channel and the inline-button handlers onto the running bot.
 export function registerTelegram(deps: { db: Db; logger: Logger; appOrigin?: string | null }, runtime: TelegramRuntime): () => void {
   const offVars = registerTelegramVars();
-  const offChannel = registerChannel(createTelegramChannel({ ...deps, send: botSender(runtime.bot) }));
+  const offChannel = registerChannel(createTelegramChannel({ ...deps, bloodCallbackSecret: runtime.bot.token, send: botSender(runtime.bot) }));
   registerTelegramCallbacks(runtime, deps);
   return () => {
     offChannel();
