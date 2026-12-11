@@ -8,7 +8,7 @@ import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { LANGUAGES } from "@/components/settings/LanguageSection";
 import type { MedicationPlan } from "@/lib/db/plans";
 import type { LocaleCode, Profile } from "@/lib/db/profiles";
-import { cardRows, cardText, qrCardText } from "@/lib/emergency/card";
+import { cardRowForSpeech, cardRows, cardText, qrCardText } from "@/lib/emergency/card";
 import { renderCardImage, renderCardPdf } from "@/lib/emergency/image";
 import { emergencyQrMatrix, fitQrText } from "@/lib/emergency/qr";
 import { shareCard } from "@/lib/emergency/share";
@@ -295,7 +295,10 @@ function CardScreenContent({
               subtitle={cardT("visit.emergency.medicalId")}
               notice={printSize ? cardNotice : undefined}
               printSize={printSize}
-              onReadRow={(label, value) => readAloud.play(`${label}. ${value}`, cardLocale)}
+              onReadRow={(row) => {
+                const spoken = cardRowForSpeech(row, cardLocale);
+                readAloud.play(`${spoken.label}. ${spoken.value}`, cardLocale);
+              }}
               readBusy={readAloud.busy}
             />
             {medicineNote}
@@ -392,7 +395,7 @@ function CardScreenContent({
                   type="button"
                   className={`button ${styles.readAloudBtn}`}
                   disabled={!rows.length || readAloud.busy}
-                  onClick={() => readAloud.play(fullText, cardLocale)}
+                  onClick={() => readAloud.play(cardText(rows.map((row) => cardRowForSpeech(row, cardLocale))), cardLocale)}
                 >
                   <Volume2 size={18} strokeWidth={1.75} aria-hidden="true" />
                   {t("visit.emergency.readCardAloud")}

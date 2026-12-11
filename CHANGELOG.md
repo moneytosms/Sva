@@ -120,6 +120,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+- Say all eight blood groups as positive or negative in emergency card and SOS audio in English, Malayalam, and Hindi while displaying compact symbols (#233).
 
 - Keep quiet-hours donors out of the blood request HTTP test fixtures (#229).
 - Run Azure Postgres backups with container-scoped access and schedule them before VM auto-shutdown (#214).
