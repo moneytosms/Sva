@@ -7,12 +7,13 @@ import { editSegment, newSegment } from "../lib/consultation/segments";
 import { ConsultationRepository } from "../lib/db/consultations";
 import { openDb } from "../lib/db/idb";
 import { ApplyRejected, MedicationPlan, PlanRepository, planIdFor } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { buildProposal, candidateRecord, EMPTY_FORM, evidenceFromSelection, MED_FIELDS, type MedForm, type Verification } from "../lib/plan/medication";
 import { DoseRepository } from "../lib/db/doses";
 import { earlierVersionReport, todaysOccurrences } from "../lib/plan/occurrences";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 const ID = "7a9e2c1e-0b7d-4e57-9a43-3c5f1d2b8e10";
 const DOCTOR = "Continue metformin 500 milligram tablets. Take one tablet after breakfast every day.";
@@ -25,7 +26,7 @@ const V3: Verification = { ...V1, verifiedAt: "2026-11-30T06:00:00Z" };
 async function world(retain: boolean) {
   const f = new IDBFactory();
   const db = await openDb(f);
-  await new ProfileRepository(db).seedDemo();
+  await seedTwo(new ProfileRepository(db));
   await new ProfileRepository(db).setActive(MEERA);
   const store: DraftStore = retain ? new ConsultationRepository(db) : new MemoryDraftStore();
   const { draft, revision } = await store.create({ profileId: MEERA, source: "manual", fixtureId: null, locale: "en-IN", segments: [newSegment(DOCTOR)] });

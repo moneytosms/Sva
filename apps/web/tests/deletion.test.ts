@@ -12,7 +12,7 @@ import { WIPE_STORES } from "../lib/db/deletion";
 import { NoteRepository } from "../lib/db/notes";
 import { ObservationRepository } from "../lib/db/observations";
 import { type MedicationPlan, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { InboxRepository } from "../lib/db/inbox";
 import { SymptomRepository } from "../lib/db/symptoms";
 import { buildProposal, candidateRecord, EMPTY_FORM, evidenceFromSelection, type MedField, MED_FIELDS, type MedForm } from "../lib/plan/medication";
@@ -21,8 +21,9 @@ import { draftObservation } from "../lib/plan/observation";
 import { todaysOccurrences } from "../lib/plan/occurrences";
 import { draftSymptom } from "../lib/plan/symptom";
 import { SessionManager, StaleSessionError } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [A, B] = DEMO_PROFILES.map((p) => p.id);
+const [A, B] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 const NOW = new Date("2026-11-30T04:30:00Z"); // 10:00 in Kolkata
 const CLOCK = () => NOW;
@@ -83,7 +84,7 @@ function medicationRecord(t: TranscriptRevision, id: string) {
 async function seed() {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db, CLOCK);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   const consultations = new ConsultationRepository(db, CLOCK);
   const plans = new PlanRepository(db, CLOCK);
   const notes = new NoteRepository(db);
@@ -280,7 +281,7 @@ describe("reset demo", () => {
     const fresh = await openDb(new IDBFactory());
     const fp = new ProfileRepository(fresh, CLOCK);
     await fp.seedDemo();
-    await fp.setActive(DEMO_PROFILES[0].id);
+    await fp.setActive(TWO_PROFILES[0].id);
     // Each database mints its own random device id; everything else is identical.
     expect(withoutDevice(await dump(db))).toBe(withoutDevice(await dump(fresh)));
   });

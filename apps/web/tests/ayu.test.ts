@@ -25,10 +25,11 @@ import { DoseRepository } from "../lib/db/doses";
 import { openDb } from "../lib/db/idb";
 import { NoteRepository } from "../lib/db/notes";
 import { type FollowUp, type MeasurementTask, type MedicationPlan, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { SessionManager } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 const SESSION = "00000002-0000-4000-8000-000000000002";
 const at = (localDate: string, hhmm: string) => {
@@ -464,7 +465,7 @@ describe("zero record mutations", () => {
   async function seeded() {
     const db = await openDb(new IDBFactory());
     const profiles = new ProfileRepository(db);
-    await profiles.seedDemo();
+    await seedTwo(profiles);
     for (const [profileId, at, text] of [
       [MEERA, "2026-11-25T04:00:00Z", "Doctor: Come back in two weeks."],
       [MEERA, "2026-11-28T04:45:00Z", "Doctor: Take metformin after breakfast."],

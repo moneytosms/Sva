@@ -1,8 +1,10 @@
 "use client";
 
 import { LogIn, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { AccountFailure } from "@/lib/account/client";
+import { safeNext } from "@/lib/account/returnUrl";
 import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
 import styles from "./Account.module.css";
@@ -34,6 +36,7 @@ export function failureKey(
 export function SignIn() {
   const t = useT();
   const { requestCode, verifyCode } = useAccount();
+  const router = useRouter();
   const id = useId();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -74,7 +77,13 @@ export function SignIn() {
     setNotice(null);
     verifyCode(email, code.trim()).then((r) => {
       setBusy(false);
-      if (!r.ok) setNotice(failureKey(r, "code"));
+      if (!r.ok) {
+        setNotice(failureKey(r, "code"));
+        return;
+      }
+      // A gated page sent the visitor here; go back to it (invite fragment included).
+      const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+      if (next) router.replace(next);
     });
   };
 

@@ -19,7 +19,7 @@ import { StoredSymptom } from "./symptoms";
 
 const SEED_KEY = "demoSamplesSeeded";
 const SEED_VERSION = "v1";
-const [MEERA_ID, ARJUN_ID] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA_ID] = DEMO_PROFILES.map((p) => p.id);
 const SEED_STORES: StoreName[] = [
   "profiles",
   "meta",
@@ -35,7 +35,6 @@ const SEED_STORES: StoreName[] = [
   "symptoms",
   "refills",
 ];
-const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 type EmergencyCard = z.infer<typeof EmergencyCardRecord>;
 type MedSpec = {
@@ -66,11 +65,6 @@ function safeObsTime(date: string, preferred: string, timeZone: string, now: Dat
   const fallback = localTimeIn(now, timeZone);
   const clamped = instantIn(date, fallback, timeZone) ?? now;
   return { measuredAt: clamped.toISOString(), time: fallback };
-}
-
-function weekdayOf(date: string) {
-  const [y, m, d] = date.split("-").map(Number);
-  return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
 async function seedMedication(
@@ -490,120 +484,6 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
   await request(t.objectStore("profiles").put(Profile.parse({ ...profile, emergencyCard, ...stamp(profile, { now, deviceId }) })));
 }
 
-async function seedArjun(t: IDBTransaction, profile: Profile, now: Date, deviceId: string): Promise<void> {
-  const tz = profile.timezone;
-  const today = localDateIn(now, tz);
-  const consultAt = new Date(now.getTime() - 7 * 86_400_000);
-  const consultDate = localDateIn(consultAt, tz);
-  const transcriptText =
-    "Take Losartan 50 mg, 1 tablet daily before breakfast. " +
-    "Take Vitamin D3 60000 IU, 1 capsule weekly on Monday after breakfast. " +
-    "Check Pulse daily in the morning. " +
-    "Follow up at City Care Clinic in 21 days.";
-  const transcript = await seedConsultation(
-    t,
-    profile,
-    consultAt,
-    deviceId,
-    {
-      consultationId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9201",
-      consentId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9202",
-      segmentId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9203",
-      fixtureId: "sample-arjun",
-    },
-    transcriptText,
-  );
-
-  const losartan = await seedMedication(t, transcript, consultAt, now, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9211",
-    form: { ...EMPTY_FORM, name: "Losartan", strengthValue: "50", strengthUnit: "mg", doseValue: "1", doseUnit: "tablet", frequency: "daily", mealRelation: "before", meal: "breakfast" },
-    quotes: { name: "Losartan", strength: "50 mg", dose: "1 tablet", frequency: "daily", mealTiming: "before breakfast" },
-    refillCount: 18,
-  });
-  const vitD3 = await seedMedication(t, transcript, consultAt, now, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9212",
-    form: { ...EMPTY_FORM, name: "Vitamin D3", strengthValue: "60000", strengthUnit: "IU", doseValue: "1", doseUnit: "capsule", frequency: "weekly", weekday: "mon", mealRelation: "after", meal: "breakfast" },
-    quotes: { name: "Vitamin D3", strength: "60000 IU", dose: "1 capsule", frequency: "weekly", weekday: "Monday", mealTiming: "after breakfast" },
-  });
-
-  for (const offset of [-3, -2, -1]) {
-    const d = addDays(today, offset);
-    await addDoseReport(t, profile.id, losartan, d, slotsFor(losartan)[0].slot, instantIn(d, "08:45", tz) ?? consultAt, deviceId);
-  }
-  for (let offset = -7; offset <= -1; offset++) {
-    const d = addDays(today, offset);
-    if (weekdayOf(d) === "mon") {
-      await addDoseReport(t, profile.id, vitD3, d, slotsFor(vitD3)[0].slot, instantIn(d, "09:45", tz) ?? consultAt, deviceId);
-      break;
-    }
-  }
-
-  await seedFollowUp(t, transcript, consultAt, consultDate, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9213",
-    daysFromConsult: 21,
-    datePhrase: "in 21 days",
-    facility: "City Care Clinic",
-  });
-
-  const pulseTask = await seedMeasurementTask(t, transcript, consultAt, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9214",
-    metric: "Pulse",
-    timing: "Morning",
-    timingPhrase: "in the morning",
-  });
-
-  const pulseSeries = [
-    { offset: -4, valueRaw: "76" },
-    { offset: -3, valueRaw: "74" },
-    { offset: -2, valueRaw: "73" },
-    { offset: -1, valueRaw: "72" },
-    { offset: 0, valueRaw: "70" },
-  ];
-  for (const item of pulseSeries) {
-    await seedObservation(t, profile.id, tz, now, deviceId, {
-      metric: "Pulse",
-      taskId: pulseTask.id,
-      valueRaw: item.valueRaw,
-      unit: "bpm",
-      date: addDays(today, item.offset),
-      preferredTime: "07:45",
-    });
-  }
-
-  const weightSeries = [
-    { offset: -4, valueRaw: "72.4" },
-    { offset: -3, valueRaw: "72.2" },
-    { offset: -2, valueRaw: "72.0" },
-    { offset: -1, valueRaw: "71.8" },
-  ];
-  for (const item of weightSeries) {
-    await seedObservation(t, profile.id, tz, now, deviceId, {
-      metric: "Weight",
-      taskId: null,
-      valueRaw: item.valueRaw,
-      unit: "kg",
-      date: addDays(today, item.offset),
-      preferredTime: "07:30",
-    });
-  }
-
-  const emergencyCard: EmergencyCard = {
-    showName: true,
-    bloodGroup: "O+",
-    birthYear: 1986,
-    allergies: "None known",
-    conditions: "Mild hypertension",
-    preferredHospital: "City Care Clinic",
-    notes: "Prefers English card",
-    contacts: [{ name: "Meera", relation: "Mother", phone: "+91 90000 00002" }],
-    show: { age: true, bloodGroup: true, allergies: true, conditions: true, contacts: true, preferredHospital: true, notes: true, medicines: true },
-    medicationIds: [losartan.id, vitD3.id],
-    reviewedAt: now.toISOString(),
-    cardLocale: "en-IN",
-  };
-  await request(t.objectStore("profiles").put(Profile.parse({ ...profile, emergencyCard, ...stamp(profile, { now, deviceId }) })));
-}
-
 async function hasExistingRecords(t: IDBTransaction, profileId: string): Promise<boolean> {
   const [plans, obs] = await Promise.all([
     request(t.objectStore("medicationPlans").index("profileId").getAllKeys(profileId)),
@@ -612,7 +492,7 @@ async function hasExistingRecords(t: IDBTransaction, profileId: string): Promise
   return plans.length > 0 || obs.length > 0;
 }
 
-// Populates realistic synthetic sample records for Meera and Arjun once per database
+// Populates realistic synthetic sample records for Meera once per database
 // (or after a reset). Never overwrites profiles that already have medications or readings.
 export async function seedDemoSamples(db: IDBDatabase, now: Date = new Date()): Promise<void> {
   await transact(db, SEED_STORES, "readwrite", async (t) => {
@@ -623,11 +503,6 @@ export async function seedDemoSamples(db: IDBDatabase, now: Date = new Date()): 
     const meera = Profile.safeParse(await request(t.objectStore("profiles").get(MEERA_ID)));
     if (meera.success && !(await hasExistingRecords(t, MEERA_ID))) {
       await seedMeera(t, meera.data, now, deviceId);
-    }
-
-    const arjun = Profile.safeParse(await request(t.objectStore("profiles").get(ARJUN_ID)));
-    if (arjun.success && !(await hasExistingRecords(t, ARJUN_ID))) {
-      await seedArjun(t, arjun.data, now, deviceId);
     }
 
     await request(t.objectStore("meta").put({ key: SEED_KEY, value: SEED_VERSION }));

@@ -18,6 +18,7 @@ import { SessionManager } from "../lib/session/session";
 import { type AudioLike } from "../lib/voice/player";
 import { ReadAloud, type ReadAloudView } from "../lib/voice/readaloud";
 import { splitSentences } from "../lib/voice/sentences";
+import { seedTwo } from "./helpers/twoProfiles";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const SEG = "22222222-2222-4222-8222-222222222222";
@@ -314,7 +315,7 @@ describe("reading aloud cannot mutate", () => {
 
   it("leaves every store identical and calls no write across play, stop, finish, block and stale", async () => {
     const db = await openDb(new IDBFactory());
-    await new ProfileRepository(db).seedDemo();
+    await seedTwo(new ProfileRepository(db));
     const before = await dump(db);
     expect(before.profiles.length).toBeGreaterThan(0);
     const spies = [

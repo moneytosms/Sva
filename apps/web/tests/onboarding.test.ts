@@ -54,9 +54,9 @@ describe("profile creation", () => {
     expect(p).toMatchObject({ displayName: "Asha", relation: "Parent", locale: "ml-IN" });
   });
 
-  it("the demo skip seeds Meera and Arjun", async () => {
+  it("the demo skip seeds Meera, the one local profile", async () => {
     const r = new ProfileRepository(await openDb(new IDBFactory()));
-    expect((await r.seedDemo()).map((p) => p.displayName).sort()).toEqual(["Arjun", "Meera"]);
+    expect((await r.seedDemo()).map((p) => p.displayName).sort()).toEqual(["Meera"]);
   });
 });
 

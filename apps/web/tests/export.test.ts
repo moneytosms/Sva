@@ -4,11 +4,12 @@ import { ConsultationRepository } from "../lib/db/consultations";
 import { buildExport, EXPORT_STORES, exportFileName } from "../lib/db/export";
 import { openDb } from "../lib/db/idb";
 import type { FollowUp, MeasurementTask, MedicationPlan } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { MemoryDraftStore } from "../lib/consultation/memoryStore";
 import { segmentsFromText } from "../lib/consultation/segments";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const NOW = new Date("2026-11-30T20:00:00Z");
 
 const segs = (t: string) => {
@@ -87,7 +88,7 @@ const put = (db: IDBDatabase, store: string, row: unknown) =>
 async function seed() {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   const repo = new ConsultationRepository(db);
   const memory = new MemoryDraftStore();
   const out = { meera: "", arjun: "" };

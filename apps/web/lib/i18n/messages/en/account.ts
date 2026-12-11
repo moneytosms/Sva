@@ -39,6 +39,8 @@ export const en = {
   "account.settings.title": "Settings",
   "account.signIn.step1": "Step 1 of 2: your email",
   "account.signIn.step2": "Step 2 of 2: the 6-digit code",
+  "account.gate.heading": "Sign in to open this page",
+  "account.gate.signIn": "Sign in",
 } as const;
 
 export type K = keyof typeof en;

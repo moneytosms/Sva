@@ -11,6 +11,7 @@ import { SharingRepository } from "../lib/db/sharing";
 import { SessionManager } from "../lib/session/session";
 import { loadSummaryInput, publishSummary, type SyncContext } from "../lib/sharing/publish";
 import { buildSharedSummary, summaryHash } from "../lib/sharing/summary";
+import { seedTwo } from "./helpers/twoProfiles";
 
 const NOW = new Date("2026-12-10T06:00:00Z");
 const AT = new Date("2026-12-10T06:01:00Z");
@@ -35,7 +36,7 @@ afterEach(() => {
 const seed = async () => {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  const [meera, arjun] = await profiles.seedDemo();
+  const [meera, arjun] = await seedTwo(profiles);
   await profiles.setActive(meera.id);
   const repos = {
     plans: new PlanRepository(db),

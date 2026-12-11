@@ -78,4 +78,6 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "account.settings.title": { text: "सेटिंग्स", reviewed: false },
   "account.signIn.step1": { text: "चरण 1/2: आपका ईमेल", reviewed: false },
   "account.signIn.step2": { text: "चरण 2/2: 6 अंकों का कोड", reviewed: false },
+  "account.gate.heading": { text: "यह पेज खोलने के लिए साइन इन करें", reviewed: false },
+  "account.gate.signIn": { text: "साइन इन", reviewed: false },
 };

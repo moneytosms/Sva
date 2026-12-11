@@ -5,15 +5,16 @@ import { DocumentRepository } from "../lib/db/documents";
 import { buildExport } from "../lib/db/export";
 import { DeletionRepository } from "../lib/db/deletion";
 import { openDb } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { computeYearlyTotals } from "../lib/documents/billTotals";
 import { proposeBillFields } from "../lib/documents/billExtract";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
 it("confirms only the active profile's bills and totals confirmed paise", async () => {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
-  const [a, b] = DEMO_PROFILES;
+  await seedTwo(profiles);
+  const [a, b] = TWO_PROFILES;
   await profiles.setActive(a.id);
   const docs = new DocumentRepository(db, () => new Date("2026-11-30T04:30:00Z"));
   const doc = await docs.add(a.id, { type: "bill", docDate: null, facility: null, notes: null, blob: new Blob(["x"], { type: "application/pdf" }), mime: "application/pdf", width: null, height: null });

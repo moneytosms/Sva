@@ -1,6 +1,7 @@
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
 import { openDb } from "../lib/db/idb";
+import { seedTwo } from "./helpers/twoProfiles";
 import { DEMO_PROFILES, ProfileNotFound, ProfileRepository } from "../lib/db/profiles";
 
 const fresh = () => new IDBFactory();
@@ -42,7 +43,7 @@ describe("ProfileRepository", () => {
     const f = fresh();
     const db = await openDb(f);
     const repo = new ProfileRepository(db);
-    const [meera, arjun] = await repo.seedDemo();
+    const [meera, arjun] = await seedTwo(repo);
     const question = { id: crypto.randomUUID(), text: "When should I come back?", locale: "en-IN" as const };
     await repo.setActive(meera.id);
     await repo.changePreparedQuestions(meera.id, { kind: "add", question });

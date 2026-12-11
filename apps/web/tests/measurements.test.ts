@@ -7,11 +7,12 @@ import { editSegment, newSegment } from "../lib/consultation/segments";
 import { ConsultationRepository } from "../lib/db/consultations";
 import { openDb } from "../lib/db/idb";
 import { ApplyRejected, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { buildMeasurement, measurementBlockers, MS_FIELDS, type MsField, type MsForm } from "../lib/plan/measurement";
 import { candidateRecord, evidenceFromSelection, type Verification } from "../lib/plan/medication";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const DOCTOR = "Check fasting blood glucose every morning. Return for a follow-up in two weeks.";
 const ALL: Verification = { method: "prescription_checked", verifiedAt: "2026-11-30T10:00:00Z", attestedFields: [...MS_FIELDS] };
 const FORM: MsForm = { metric: "fasting blood glucose", frequency: "daily", timing: "every morning" };
@@ -20,7 +21,7 @@ const QUOTES: Partial<Record<MsField, string>> = { metric: "fasting blood glucos
 async function world(retain: boolean) {
   const f = new IDBFactory();
   const db = await openDb(f);
-  await new ProfileRepository(db).seedDemo();
+  await seedTwo(new ProfileRepository(db));
   await new ProfileRepository(db).setActive(MEERA);
   const store: DraftStore = retain ? new ConsultationRepository(db) : new MemoryDraftStore();
   const { draft, revision } = await store.create({

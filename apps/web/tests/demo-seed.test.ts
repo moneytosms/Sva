@@ -92,7 +92,7 @@ describe("demo seed runtime boundaries (Asia/Kolkata)", () => {
       vi.useFakeTimers({ toFake: ["Date"] });
       const { db } = await seededAt(hms);
       const fus = await all(db, "followUps");
-      expect(fus.length).toBe(2);
+      expect(fus.length).toBe(1);
       for (const f of fus) expect((f.localDate as string) > TODAY, `${f.facility}: ${String(f.localDate)}`).toBe(true);
     });
 

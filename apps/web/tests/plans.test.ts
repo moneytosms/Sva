@@ -7,7 +7,7 @@ import { editSegment, newSegment } from "../lib/consultation/segments";
 import { ConsultationRepository } from "../lib/db/consultations";
 import { openDb } from "../lib/db/idb";
 import { ApplyRejected, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import {
   blockers,
   buildProposal,
@@ -19,8 +19,9 @@ import {
   type MedForm,
   type Verification,
 } from "../lib/plan/medication";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const DOCTOR = "Continue metformin 500 milligram tablets. Take one tablet after breakfast every day.";
 const FORM: MedForm = { ...EMPTY_FORM, name: "metformin", strengthValue: "500", doseValue: "1", frequency: "daily", mealRelation: "after", meal: "breakfast" };
 const QUOTES: Partial<Record<MedField, string>> = {
@@ -34,7 +35,7 @@ const QUOTES: Partial<Record<MedField, string>> = {
 async function world(retain: boolean) {
   const f = new IDBFactory();
   const db = await openDb(f);
-  await new ProfileRepository(db).seedDemo();
+  await seedTwo(new ProfileRepository(db));
   await new ProfileRepository(db).setActive(MEERA);
   const store: DraftStore = retain ? new ConsultationRepository(db) : new MemoryDraftStore();
   const { draft, revision } = await store.create({

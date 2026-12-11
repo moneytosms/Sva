@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { buildExport } from "../lib/db/export";
 import { openDb } from "../lib/db/idb";
 import type { FollowUp, MeasurementTask, MedicationPlan } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { createT } from "../lib/i18n/t";
 import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, summaryFileName, summaryRows, summaryText } from "../lib/plan/summary";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 // 14:30 on 30 Nov 2026 in Kolkata.
 const NOW = new Date("2026-11-30T09:00:00Z");
@@ -144,7 +145,7 @@ const put = (db: IDBDatabase, store: string, row: unknown) =>
 
 async function empty() {
   const db = await openDb(new IDBFactory());
-  await new ProfileRepository(db).seedDemo();
+  await seedTwo(new ProfileRepository(db));
   return db;
 }
 

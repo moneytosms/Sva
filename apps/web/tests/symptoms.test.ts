@@ -1,12 +1,13 @@
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
 import { openDb } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { SymptomRejected, SymptomRepository } from "../lib/db/symptoms";
 import { draftSymptom, type OnsetInput, type SymptomDraft } from "../lib/plan/symptom";
 import { isUrgent } from "../lib/plan/urgent";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
+const [MEERA, ARJUN] = TWO_PROFILES.map((p) => p.id);
 const KOL = "Asia/Kolkata";
 // Frozen clock: 00:30 on 30 Nov 2026 in Kolkata, still 19:00 on 29 Nov in UTC.
 const NOW = new Date("2026-11-29T19:00:00Z");
@@ -23,7 +24,7 @@ const ok = (text: string, onset: OnsetInput, timeZone = KOL): SymptomDraft => {
 async function setup(f = new IDBFactory()) {
   const db = await openDb(f);
   const profiles = new ProfileRepository(db, () => NOW);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   await profiles.setActive(MEERA);
   return { f, db, profiles, repo: new SymptomRepository(db) };
 }

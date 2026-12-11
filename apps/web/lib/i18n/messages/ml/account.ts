@@ -78,4 +78,6 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "account.settings.title": { text: "ക്രമീകരണങ്ങൾ", reviewed: false },
   "account.signIn.step1": { text: "ഘട്ടം 1/2: നിങ്ങളുടെ ഇമെയിൽ", reviewed: false },
   "account.signIn.step2": { text: "ഘട്ടം 2/2: 6 അക്ക കോഡ്", reviewed: false },
+  "account.gate.heading": { text: "ഈ പേജ് തുറക്കാൻ സൈൻ ഇൻ ചെയ്യുക", reviewed: false },
+  "account.gate.signIn": { text: "സൈൻ ഇൻ", reviewed: false },
 };

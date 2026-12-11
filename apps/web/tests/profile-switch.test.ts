@@ -14,7 +14,7 @@ import { DoseRepository, ReportRejected } from "../lib/db/doses";
 import { openDb } from "../lib/db/idb";
 import { ObservationRepository } from "../lib/db/observations";
 import { ApplyRejected, type MedicationPlan, PlanRepository } from "../lib/db/plans";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { SnoozeRejected } from "../lib/db/snoozes";
 import { SymptomRepository } from "../lib/db/symptoms";
 import { buildProposal, candidateRecord, EMPTY_FORM, evidenceFromSelection, type MedField, MED_FIELDS, type MedForm } from "../lib/plan/medication";
@@ -25,8 +25,9 @@ import { type Session, SessionManager, StaleSessionError } from "../lib/session/
 import { type AudioLike, SpeechPlayer } from "../lib/voice/player";
 import { ReadAloud } from "../lib/voice/readaloud";
 import { ConsultationRecorder, type Deps, type RecorderLike } from "../lib/voice/recorder";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [A, B] = DEMO_PROFILES.map((p) => p.id);
+const [A, B] = TWO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
 const at = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
@@ -110,7 +111,7 @@ const PLAN: MedicationPlan = {
 async function world() {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   await profiles.setActive(A);
   await new Promise<void>((r) => {
     const t = db.transaction("medicationPlans", "readwrite");

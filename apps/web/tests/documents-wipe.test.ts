@@ -6,10 +6,11 @@ import { DELETION_STORES, DeletionRepository } from "../lib/db/deletion";
 import { DocumentRepository } from "../lib/db/documents";
 import { buildExport, EXPORT_STORES } from "../lib/db/export";
 import { openDb } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { documents as catalog } from "../lib/i18n/messages/documents";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
-const [A, B] = DEMO_PROFILES.map((p) => p.id);
+const [A, B] = TWO_PROFILES.map((p) => p.id);
 const NOW = new Date("2026-11-30T04:30:00Z");
 const doc = (n: number) => ({
   type: "lab_report" as const,
@@ -31,7 +32,7 @@ const count = (db: IDBDatabase, store: string) =>
 async function seed() {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
+  await seedTwo(profiles);
   const repo = new DocumentRepository(db, () => NOW);
   await profiles.setActive(A);
   await repo.add(A, doc(11));

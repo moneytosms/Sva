@@ -2,10 +2,11 @@ import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, expect, it, vi } from "vitest";
 import { DocumentRepository, OcrResult } from "../lib/db/documents";
 import { openDb, request } from "../lib/db/idb";
-import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { ProfileRepository } from "../lib/db/profiles";
 import { languagesFor } from "../lib/ocr/languages";
 import { linesFromBlocks, OcrLineLimitError, tesseractEngine } from "../lib/ocr/tesseract";
 import { SessionManager } from "../lib/session/session";
+import { seedTwo, TWO_PROFILES } from "./helpers/twoProfiles";
 
 const { createWorker, recognize, terminate, setParameters } = vi.hoisted(() => ({
   createWorker: vi.fn(),
@@ -60,7 +61,7 @@ it("aborts in-flight recognition and terminates the worker", async () => {
 });
 
 it("terminates a starting worker immediately after a profile switch", async () => {
-  const session = new SessionManager(DEMO_PROFILES[0].id);
+  const session = new SessionManager(TWO_PROFILES[0].id);
   let ready = () => {};
   createWorker.mockReturnValue(new Promise((resolve) => {
     ready = () => resolve(worker);
@@ -68,7 +69,7 @@ it("terminates a starting worker immediately after a profile switch", async () =
   const current = session.current();
   const pending = session.guard(current, tesseractEngine.recognize(input, current.signal));
   await vi.waitFor(() => expect(createWorker).toHaveBeenCalled());
-  session.switchTo(DEMO_PROFILES[1].id);
+  session.switchTo(TWO_PROFILES[1].id);
   await expect(pending).rejects.toMatchObject({ name: "AbortError" });
   expect(terminate).toHaveBeenCalledOnce();
   ready();
@@ -84,8 +85,8 @@ it("reports plain errors and terminates after recognition fails", async () => {
 it("only changes the active document row when saving or clearing OCR", async () => {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
-  await profiles.seedDemo();
-  const profile = DEMO_PROFILES[0].id;
+  await seedTwo(profiles);
+  const profile = TWO_PROFILES[0].id;
   await profiles.setActive(profile);
   const documents = new DocumentRepository(db);
   const session = new SessionManager(profile);
