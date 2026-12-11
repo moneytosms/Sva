@@ -208,7 +208,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <header className="mobile-bar glass">
             <Wordmark />
-            <span className="demo-tag">{t("shell.badge.earlyAccessShort")}</span>
             <span className="spacer" />
             <Link href="/help" className="icon-button" aria-label={t("civic.hub.title")}
               aria-current={isActive(path, "/help") ? "page" : undefined}>
