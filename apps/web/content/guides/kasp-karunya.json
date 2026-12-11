@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "kasp-karunya",
+  "topic": "scheme",
+  "title": "KASP and Karunya Benevolent Fund (Kerala)",
+  "summary": "Kerala's state health assurance scheme KASP-PMJAY and the Karunya Benevolent Fund administered by the State Health Agency Kerala.",
+  "lastVerified": "2026-12-11",
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Karunya Arogya Suraksha Padhathi (KASP) official page",
+      "publisher": "State Health Agency Kerala",
+      "url": "https://sha.kerala.gov.in/?page_id=110&lang=en",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "State Health Agency Kerala Frequently Asked Questions",
+      "publisher": "State Health Agency Kerala",
+      "url": "https://sha.kerala.gov.in/?page_id=742&lang=en",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s3",
+      "title": "State Health Agency Kerala Portal Home",
+      "publisher": "State Health Agency Kerala",
+      "url": "https://sha.kerala.gov.in/?lang=en",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    }
+  ],
+  "sections": [
+    {
+      "id": "kasp",
+      "heading": "What KASP covers",
+      "blocks": [
+        {
+          "id": "kasp-karunya.kasp.1",
+          "text": "Karunya Arogya Suraksha Padhathi (KASP) is Kerala's integrated government health protection scheme that converged RSBY, CHIS, SCHIS, and the Karunya Benevolent Fund with Ayushman Bharat PM-JAY under the State Health Agency Kerala.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "kasp-karunya.kasp.2",
+          "text": "KASP-PMJAY provides cashless cover of up to Rs 5 lakh per family per year on a family floater basis for secondary and tertiary hospitalisation at empanelled public and private hospitals across India, with no cap on family size, age, or gender.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "kasp-karunya.kasp.3",
+          "text": "Covered hospital care under KASP-PMJAY includes pre-existing conditions from day one, diagnostics, medicines, room and ICU charges, implants, and up to 3 days of pre-hospitalisation and 15 days of post-hospitalisation expenses.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "eligibility",
+      "heading": "Who may qualify and new cards",
+      "blocks": [
+        {
+          "id": "kasp-karunya.eligibility.1",
+          "text": "KASP covers families identified under SECC 2011 criteria and existing RSBY/CHIS beneficiary records maintained by the State Health Agency, while the SHA FAQ notes that new family registrations outside existing lists depend on government announcements.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": "Enrolment status and open registration windows change; verify with the State Health Agency Kerala on 0471 4063121 or 1056.",
+          "tags": []
+        },
+        {
+          "id": "kasp-karunya.eligibility.2",
+          "text": "For enrolled families adding an extra member or getting an AB PMJAY-KASP card, an already enrolled family member visits an empanelled hospital KASP kiosk with documents such as an Aadhaar card and ration card.",
+          "sourceIds": ["s2"],
+          "caveat": "Check with the empanelled hospital KASP counter or State Health Agency before visiting to confirm required records.",
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "kbf",
+      "heading": "Karunya Benevolent Fund (KBF)",
+      "blocks": [
+        {
+          "id": "kasp-karunya.kbf.1",
+          "text": "The Karunya Benevolent Fund is a Kerala government assurance scheme funded through state lotteries that provides financial aid for acute conditions such as cancer, haemophilia, kidney disease, heart disease, and palliative care.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "kasp-karunya.kbf.2",
+          "text": "KBF targets families with an annual income below Rs 3 lakh who can approach KASP-empanelled hospitals for cashless treatment under listed KBF packages.",
+          "sourceIds": ["s1"],
+          "caveat": "Verify current income proof rules, package limits, and hospital empanelment with the State Health Agency Kerala or the hospital KASP kiosk.",
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "pm-jay",
+  "topic": "scheme",
+  "title": "Ayushman Bharat PM-JAY",
+  "summary": "National health assurance scheme providing cashless hospitalisation cover of up to Rs 5 lakh per eligible family per year at empanelled hospitals.",
+  "lastVerified": "2026-12-11",
+  "sources": [
+    {
+      "id": "s1",
+      "title": "AB PM-JAY Achieves Historic Milestone of 50 Crore Ayushman Cards (Release ID 2346163)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2346163&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "Update on Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (Release ID 2116209)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116209&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s3",
+      "title": "Ayushman Bharat (PM-JAY) hospital notice and document requirements",
+      "publisher": "All India Institute of Medical Sciences, Bhubaneswar",
+      "url": "https://aiimsbhubaneswar.nic.in/schemes/ayushman-bharat-pm-jay/",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s4",
+      "title": "Ministry of Health and Family Welfare Initiatives and Achievements 2024",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jan/doc202513480101.pdf",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s5",
+      "title": "Enrollment for Ayushman Vay Vandana Cards reaches 25 lakhs (Release ID 2082288)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2082288&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "heading": "What PM-JAY covers",
+      "blocks": [
+        {
+          "id": "pm-jay.what.1",
+          "text": "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY) provides cashless health cover of up to Rs 5 lakh per family per year for secondary and tertiary care hospitalisation across more than 1,900 treatment packages at empanelled public and private hospitals.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "pm-jay.what.2",
+          "text": "The scheme covers pre-existing conditions from day one without any cap on family size or age, and covers hospital stays, diagnostics, medicines, implants, complications, and pre- and post-hospitalisation care within scheme package rules.",
+          "sourceIds": ["s3", "s4"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "eligibility",
+      "heading": "Who may qualify",
+      "blocks": [
+        {
+          "id": "pm-jay.eligibility.1",
+          "text": "Eligibility began with rural deprivation and urban occupational categories in the Socio-Economic Caste Census 2011, and several States and Union Territories also include families from National Food Security Act or state databases.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": "Eligibility depends on official beneficiary records and state databases; verify with the National Health Authority portal or your State Health Agency.",
+          "tags": []
+        },
+        {
+          "id": "pm-jay.eligibility.2",
+          "text": "In March 2024 the scheme was expanded to families of ASHAs, Anganwadi Workers, and Anganwadi Helpers, and in October 2024 to senior citizens aged 70 years and above through the Ayushman Vay Vandana initiative.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": "State-level rollout for expanded groups varies; verify with your State Health Agency or empanelled hospital helpdesk.",
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "apply",
+      "heading": "Where to check and apply",
+      "blocks": [
+        {
+          "id": "pm-jay.apply.1",
+          "text": "Check whether your family or name appears on beneficiary.nha.gov.in or the Ayushman Android app, visit the Ayushman Bharat counter at a nearby empanelled hospital, or call the toll-free helpline 14555.",
+          "sourceIds": ["s2", "s4", "s5"],
+          "caveat": "Final confirmation requires matching in the official NHA or State Health Agency beneficiary database; confirm at beneficiary.nha.gov.in or with 14555.",
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "documents",
+      "heading": "Documents commonly needed at a hospital",
+      "blocks": [
+        {
+          "id": "pm-jay.documents.1",
+          "text": "Hospital PM-JAY counters commonly check your Ayushman card, a copy of your ration card, a copy of your Aadhaar card, and the bedside medical file with investigation reports for pre-authorisation and biometric verification.",
+          "sourceIds": ["s3"],
+          "caveat": "Required verification steps can vary by hospital and state, and seriously ill patients may need a biometric waiver form; check with the hospital Ayushman Mitra counter.",
+          "tags": []
+        },
+        {
+          "id": "pm-jay.documents.2",
+          "text": "An empanelled hospital cannot deny treatment to an eligible PM-JAY beneficiary; complaints can be raised through the Centralized Grievance Redressal Management System, the 14555 helpline, or the State Health Agency.",
+          "sourceIds": ["s2"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

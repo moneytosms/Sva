@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "blood-donation-basics",
+  "topic": "blood",
+  "title": "Blood Donation and Request Basics",
+  "summary": "Unpaid voluntary donation rules under national standards, official Kerala Pol-Blood and eRaktKosh routes, and how the Sva self-check cites the standard.",
+  "lastVerified": "2026-12-11",
+  "sources": [
+    {
+      "id": "s1",
+      "title": "National Standards for Blood Centres and Blood Transfusion Services (2nd edition, 2022)",
+      "publisher": "National Blood Transfusion Council, Ministry of Health and Family Welfare",
+      "url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2022-07/1491_1.pdf",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "Pol-Blood Official Citizen Service Page",
+      "publisher": "Kerala Police",
+      "url": "https://keralapolice.gov.in/pol-blood",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s3",
+      "title": "eRaktKosh Frequently Asked Questions",
+      "publisher": "Centre for Development of Advanced Computing and Ministry of Health and Family Welfare",
+      "url": "https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/eraktkoshfaq.cnt",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s4",
+      "title": "Kerala Police warns public against rising blood donation scams",
+      "publisher": "The South First",
+      "url": "https://thesouthfirst.com/keralam/kerala-police-warns-public-against-rising-blood-donation-scams/",
+      "accessed": "2026-12-11",
+      "kind": "secondary"
+    }
+  ],
+  "sections": [
+    {
+      "id": "unpaid",
+      "heading": "Never pay for blood",
+      "blocks": [
+        {
+          "id": "blood-donation-basics.unpaid.1",
+          "text": "The National Standards for Blood Centres define a voluntary non-remunerated blood donor as a person who donates blood voluntarily without accepting any consideration in cash or kind from any source, and donor consent explicitly states no inducement or remuneration has been offered.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "blood-donation-basics.unpaid.2",
+          "text": "Never pay anyone to arrange a blood donor or blood unit; paid blood donation has been banned in India since January 1998, and Kerala Police urges people facing paid-donor demands or blood scams to report them to polblood.pol@kerala.gov.in.",
+          "sourceIds": ["s1", "s4"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "routes",
+      "heading": "Official places to look or register",
+      "blocks": [
+        {
+          "id": "blood-donation-basics.routes.1",
+          "text": "In Kerala, Kerala Police runs Pol-Blood inside the official Pol-App in association with the Kerala State AIDS Control Society so donors can register and families can submit hospital blood requests managed by the Pol-Blood control room.",
+          "sourceIds": ["s2"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "blood-donation-basics.routes.2",
+          "text": "Across India, the eRaktKosh portal and mobile app let users search blood availability by component such as whole blood or platelets, locate nearby blood banks, and check scheduled voluntary blood donation camps.",
+          "sourceIds": ["s3"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "eligibility",
+      "heading": "Donor screening and eligibility self-check",
+      "blocks": [
+        {
+          "id": "blood-donation-basics.eligibility.1",
+          "text": "Sva's donor eligibility self-check uses the donor selection criteria in the MoHFW National Standards for Blood Centres 2022 as an educational guide only; the licensed blood centre's Medical Officer makes the final decision at donation.",
+          "sourceIds": ["s1"],
+          "caveat": "Ask the licensed blood centre Medical Officer for final eligibility assessment.",
+          "tags": []
+        },
+        {
+          "id": "blood-donation-basics.eligibility.2",
+          "text": "Donor consent in the national standard states that blood centre screening tests are not diagnostic and may need confirmatory follow-up, and all Blood Centres operate under licensed Medical Officers regulated under the Drugs and Cosmetics framework.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

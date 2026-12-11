@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "ayushman-vay-vandana",
+  "topic": "scheme",
+  "title": "Ayushman Vay Vandana (70+ Senior Citizens)",
+  "summary": "National expansion of AB PM-JAY for citizens aged 70 years and above, with a noted rollout conflict in Kerala where local implementation is disputed.",
+  "lastVerified": "2026-12-11",
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Ayushman Vay Vandana Marks Two Years of Transforming Healthcare for Elderly Citizens (Release ID 2330009)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330009&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "Enrollment for Ayushman Vay Vandana Cards reaches 25 lakhs (Release ID 2082288)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2082288&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s3",
+      "title": "AB PM-JAY Achieves Historic Milestone of 50 Crore Ayushman Cards (Release ID 2346163)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2346163&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s4",
+      "title": "Kerala halts Vaya Vandana Yojana over premium dispute with Centre",
+      "publisher": "Onmanorama",
+      "url": "https://www.onmanorama.com/news/kerala/2025/06/17/kerala-halts-vay-vandana-yojana.html",
+      "accessed": "2026-12-11",
+      "kind": "secondary"
+    },
+    {
+      "id": "s5",
+      "title": "Karunya Arogya Suraksha Padhathi (KASP) official page",
+      "publisher": "State Health Agency Kerala",
+      "url": "https://sha.kerala.gov.in/?page_id=110&lang=en",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "heading": "National rule and cover amount",
+      "blocks": [
+        {
+          "id": "ayushman-vay-vandana.what.1",
+          "text": "Launched nationally on 29 October 2024, Ayushman Vay Vandana extends AB PM-JAY cashless secondary and tertiary hospitalisation cover of up to Rs 5 lakh per year to all citizens aged 70 years and above regardless of socio-economic status.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "ayushman-vay-vandana.what.2",
+          "text": "Senior citizens aged 70 and above whose families are already covered under AB PM-JAY receive an exclusive additional top-up cover of up to Rs 5 lakh per year for themselves, separate from the rest of the family's cover.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "ayushman-vay-vandana.what.3",
+          "text": "Under the national rules, pre-existing conditions are covered from day one without a waiting period; people covered by CGHS, ECHS, or Ayushman CAPF must choose between their existing scheme and PM-JAY, while private insurance or ESIC holders remain eligible.",
+          "sourceIds": ["s2"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "kerala_status",
+      "heading": "Kerala rollout status is contested",
+      "blocks": [
+        {
+          "id": "ayushman-vay-vandana.kerala_status.1",
+          "text": "Nationally 70 and above qualifies, and a December 2026 central release says AB PM-JAY operates across all 36 States and Union Territories, but a June 2025 report states Kerala halted implementing Vay Vandana over a premium disagreement with the Centre and State Health Agency Kerala pages list KASP rather than Vay Vandana.",
+          "sourceIds": ["s3", "s4", "s5"],
+          "caveat": "Nationally 70 and above qualifies; in Kerala the rollout and the link with KASP are unclear. Verify with the State Health Agency Kerala on 0471 4063121 or 1056 before relying on this scheme in Kerala.",
+          "tags": []
+        },
+        {
+          "id": "ayushman-vay-vandana.kerala_status.2",
+          "text": "Because the Kerala status and how Vay Vandana interacts with Karunya Arogya Suraksha Padhathi (KASP) are disputed between sources, confirm directly with State Health Agency Kerala or a hospital KASP/PM-JAY kiosk before making care or enrolment decisions.",
+          "sourceIds": ["s4", "s5"],
+          "caveat": "Verify with the State Health Agency Kerala or an empanelled hospital kiosk before applying or assuming hospital cover in Kerala.",
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "howto",
+      "heading": "Where to check registration and helplines",
+      "blocks": [
+        {
+          "id": "ayushman-vay-vandana.howto.1",
+          "text": "National information and self-registration channels listed by the Ministry of Health and Family Welfare are beneficiary.nha.gov.in, the Ayushman app, the nearest empanelled hospital, toll-free helpline 14555, and missed-call number 1800110770.",
+          "sourceIds": ["s2"],
+          "caveat": "Age eligibility nationally relies on Aadhaar; check with the State Health Agency Kerala for state-specific empanelled hospital acceptance.",
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

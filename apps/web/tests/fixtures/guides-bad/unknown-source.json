@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "unknown-source",
+  "topic": "scheme",
+  "title": "Synthetic bad guide",
+  "summary": "Cites a source that does not exist and states a verdict.",
+  "lastVerified": "2026-12-10",
+  "sources": [{ "id": "s1", "title": "Example", "publisher": "Example", "url": "https://example.org/", "accessed": "2026-12-10", "kind": "primary" }],
+  "sections": [{ "id": "who", "heading": "Who", "blocks": [
+    { "id": "unknown-source.who.1", "text": "If you are over seventy, you are eligible for this example scheme.", "sourceIds": ["s9"], "caveat": null, "tags": [] }
+  ] }]
+}

@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "esanjeevani",
+  "topic": "telehealth",
+  "title": "eSanjeevani Telemedicine Service",
+  "summary": "Government of India's free national telemedicine service connecting patients and Health and Wellness Centres to doctors online, including Kerala DISHA OPD.",
+  "lastVerified": "2026-12-11",
+  "sources": [
+    {
+      "id": "s1",
+      "title": "eSanjeevani integrated with NHA's Ayushman Bharat Digital Mission (Release ID 1830743)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1830743&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "eSanjeevani records 3 Crore tele-consultations (Release ID 1809569)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1809569&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s3",
+      "title": "Ministry of Health and Family Welfare Initiatives and Achievements 2024",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jan/doc202513480101.pdf",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s4",
+      "title": "eSanjeevani OPD Kerala Page",
+      "publisher": "National Health Mission Kerala",
+      "url": "https://arogyakeralam.gov.in/esanjeevanikerala/",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what",
+      "heading": "What eSanjeevani is",
+      "blocks": [
+        {
+          "id": "esanjeevani.what.1",
+          "text": "eSanjeevani is the Government of India's free national telemedicine service under the Ministry of Health and Family Welfare that lets patients consult doctors remotely without travelling to a hospital.",
+          "sourceIds": ["s1", "s3"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "esanjeevani.what.2",
+          "text": "At the end of an eSanjeevani tele-consultation, an e-prescription is generated that the patient can use to obtain medicines.",
+          "sourceIds": ["s2"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "modes",
+      "heading": "Two consultation models",
+      "blocks": [
+        {
+          "id": "esanjeevani.modes.1",
+          "text": "eSanjeevani AB-HWC is a doctor-to-doctor hub-and-spoke service where a patient visiting a local Health and Wellness Centre is connected through a health worker to a specialist doctor at a district hospital or medical college hub.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "esanjeevani.modes.2",
+          "text": "eSanjeevani OPD connects patients directly from home to doctors and specialists online, and integration with the Ayushman Bharat Digital Mission allows users to link a 14-digit ABHA account and share existing records with consent.",
+          "sourceIds": ["s1"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "kerala",
+      "heading": "eSanjeevani in Kerala",
+      "blocks": [
+        {
+          "id": "esanjeevani.kerala.1",
+          "text": "Kerala launched eSanjeevani telemedicine services on 10 June 2020 under the National Health Mission, with DISHA serving as the state hub managing general OPD and specialty clinics across the state.",
+          "sourceIds": ["s4"],
+          "caveat": "Published specialty OPD hours on the Kerala page carry a November 2021 update note; confirm current clinic hours on eSanjeevani or with DISHA.",
+          "tags": []
+        },
+        {
+          "id": "esanjeevani.kerala.2",
+          "text": "Current doctor availability and registration steps depend on the live eSanjeevani portal at esanjeevani.mohfw.gov.in, which requires an active internet browser session to start a consultation.",
+          "sourceIds": ["s1", "s4"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "report-cyber-fraud-1930",
+  "topic": "report",
+  "title": "Report Cyber Financial Fraud (1930)",
+  "summary": "How to report online financial fraud immediately through the national 1930 helpline, the cybercrime.gov.in portal, and your bank.",
+  "lastVerified": "2026-12-11",
+  "sources": [
+    {
+      "id": "s1",
+      "title": "National Cybercrime Response Mechanism (Rajya Sabha reply, Release ID 2287674)",
+      "publisher": "Ministry of Home Affairs, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287674&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "Cyber Frauds Helpline (Rajya Sabha reply, Release ID 1814120)",
+      "publisher": "Ministry of Home Affairs, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1814120&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s3",
+      "title": "MHA I4C Crackdown on Malicious Android APK Cybercrime Network (Release ID 2347847)",
+      "publisher": "Ministry of Home Affairs, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347847&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s4",
+      "title": "RBI cautions against frauds in the name of KYC updation (PRID 57244)",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s5",
+      "title": "Cybercrime Helpline 1930: What It Does, When to Call and What Happens Next",
+      "publisher": "The420",
+      "url": "https://the420.in/cybercrime-helpline-1930-report-fraud-money-recovery-india/",
+      "accessed": "2026-12-11",
+      "kind": "secondary"
+    }
+  ],
+  "sections": [
+    {
+      "id": "helpline",
+      "heading": "Where to report right away",
+      "blocks": [
+        {
+          "id": "report-cyber-fraud-1930.helpline.1",
+          "text": "Call the national toll-free helpline 1930 or report at cybercrime.gov.in immediately after discovering cyber financial fraud, because the Indian Cyber Crime Coordination Centre routes financial fraud reports to banks and payment systems to stop funds from moving further.",
+          "sourceIds": ["s1", "s2", "s3"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "report-cyber-fraud-1930.helpline.2",
+          "text": "Report immediately as soon as you notice an unauthorised transfer or loss; do not wait to piece together every detail before calling 1930, because speed helps financial intermediaries trace the money while it is still inside the banking trail.",
+          "sourceIds": ["s1", "s5"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "prepare",
+      "heading": "What details to keep ready",
+      "blocks": [
+        {
+          "id": "report-cyber-fraud-1930.prepare.1",
+          "text": "Keep your mobile number, bank or wallet name, account or UPI ID, card details if a card was used, transaction ID or UTR number, transaction date and time, and the exact amount lost ready before calling 1930.",
+          "sourceIds": ["s5"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "report-cyber-fraud-1930.prepare.2",
+          "text": "Save screenshots of bank alerts, transaction confirmations, SMS or email messages, suspicious URLs, QR codes, payment requests, and the caller's phone number or chat history without deleting them.",
+          "sourceIds": ["s5"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "heading": "After you call 1930",
+      "blocks": [
+        {
+          "id": "report-cyber-fraud-1930.followup.1",
+          "text": "Keep the acknowledgement number sent by SMS after a 1930 call safely and follow the instructions in that message to submit complete fraud details on the National Cyber Crime Reporting Portal at cybercrime.gov.in.",
+          "sourceIds": ["s2", "s5"],
+          "caveat": null,
+          "tags": []
+        },
+        {
+          "id": "report-cyber-fraud-1930.followup.2",
+          "text": "A 1930 report starts fund tracing in the Citizen Financial Cyber Fraud Reporting and Management System and puts available proceeds on hold, but it does not automatically reverse a transfer or register an FIR; conversion to an FIR and investigation are handled by State or Union Territory police.",
+          "sourceIds": ["s1", "s5"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "heading": "Also notify your bank",
+      "blocks": [
+        {
+          "id": "report-cyber-fraud-1930.bank.1",
+          "text": "Inform your bank, card issuer, or wallet provider immediately alongside calling 1930 so they can block cards, UPI handles, or internet banking and record a bank complaint number.",
+          "sourceIds": ["s4", "s5"],
+          "caveat": null,
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

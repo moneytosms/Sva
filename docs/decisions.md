@@ -215,3 +215,7 @@ Review of #129 found that routing Ayu's playback element into a suspended `Audio
 ## 2026-12-10: Native reminder behaviour (#185)
 
 Only the active profile's doses are scheduled, one notification per occurrence. Taken and Snooze open a confirm sheet instead of writing directly, which keeps preview then confirm and drops a confirm that arrives after a profile switch. When exact alarms are denied, reminders are scheduled inexact with a visible warning, so there is no settings prompt loop. Notification permission is requested at the first sync that has reminders to schedule. The manifest is unchanged because the plugin's own manifest declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` and the boot receiver; the merged manifest still needs a Gradle check.
+
+## 2026-12-11: Cited civic guide corpus format (#179)
+
+Curated civic guides are English-only in Sva 1.0 because translated scheme or fraud claims would require expert review per language, while retrieval matches Malayalam and Hindi questions against the English blocks. Guide JSON files live under `apps/web/content/guides/` because Turbopack's root is `apps/web` and static exports bundle them through `apps/web/lib/civic/guides.ts` without touching `fs` at runtime (`backend` copies them into its image when building).
