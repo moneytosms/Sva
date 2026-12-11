@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "tools": {
+    "node": "v24.14.1",
+    "@resvg/resvg-js": "2.6.2",
+    "svgo": "4.1.0"
+  },
+  "inputs": {
+    "assets/masters/ayu.svg": "d2f514026450d44762f0c1c389cb52455ebb6d078a9b508562ba31215e0ced60",
+    "assets/pipeline/tokens.json": "1b5ccfa8cd0cbde3cc947477521f45f67b6e95e82aaeed10764fba739b4d6ac7",
+    "assets/pipeline/icons/generate.mjs": "e261303ce9fcad613df1a4ce7cce3b220cc29e9f0cded6f549cff46d487bf4dd",
+    "assets/pipeline/icons/svgo.config.mjs": "6f0fcfe1b3f6c5fb7c31618bf901d610c52f3df165328ced4ed406730652d1f7"
+  },
+  "outputs": {
+    "assets/out/icons/ayu-mark.svg": {
+      "sha256": "064e705fe80cb5ec0378c8d0de7a6740dd8ccbc7ffa542b49ecf871828239a77",
+      "bytes": 3804
+    },
+    "assets/out/icons/favicon.svg": {
+      "sha256": "f10d47d56fe3829773a48c3104487c4723f070116f95dcd806a0c24da9d54be1",
+      "bytes": 1015
+    },
+    "assets/out/icons/icon-192.png": {
+      "sha256": "7255f9585f020ed8b59f4383bfc0fb7c48d0c4bbc76688061275260c8debe962",
+      "bytes": 9242,
+      "width": 192,
+      "height": 192
+    },
+    "assets/out/icons/icon-512.png": {
+      "sha256": "671d1515bbe20dd13c3a3a6a2ed012d18707e600864e648c8ce7c635d615f5cb",
+      "bytes": 26145,
+      "width": 512,
+      "height": 512
+    },
+    "assets/out/icons/icon-maskable-512.png": {
+      "sha256": "bc1bd70677ab0b2c9cf852b1f0991db04f72d4cd238437e00aeadf9096f54792",
+      "bytes": 16177,
+      "width": 512,
+      "height": 512
+    },
+    "assets/out/icons/apple-touch-icon.png": {
+      "sha256": "edcb5ed4ee8adfaad7fce26b51ab8d2331c1e7c48a9e0c6dce2d88bcfe3fb099",
+      "bytes": 6510,
+      "width": 180,
+      "height": 180
+    }
+  }
+}

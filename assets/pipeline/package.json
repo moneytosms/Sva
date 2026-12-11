@@ -1,0 +1,17 @@
+{
+  "name": "@sva/assets-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "icons": "node icons/generate.mjs",
+    "check": "node tools/check_manifest.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "svgo": "4.1.0"
+  }
+}

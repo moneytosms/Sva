@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Scripted asset pipeline (`assets/masters/ayu.svg`, `assets/pipeline/tokens.json`, `assets/pipeline/icons/generate.mjs`, `assets/pipeline/tools/check_manifest.mjs`, `assets/pipeline/Makefile`, and `manifest.json`) generating deterministic SVGs and PNG app icons (#191).
 - Cited civic guide corpus (`apps/web/content/guides/*.json`, strict Zod validator, `docs/guides-sources.md`, and `scripts/check-guides.sh`) covering 1930 cyber fraud reporting, scam warning signs, PM-JAY, Ayushman Vay Vandana, KASP/Karunya, blood donation basics, and eSanjeevani (#179).
 - Web Push (#152): VAPID-optional server sender with endpoint allowlist, subscription routes (5 per account, audited), service worker push and click handlers, and a Notifications section in Settings, Account. Pushes only say "Sva: you have an update."
 - SOS alerts now reach the care circle through the server (#160); the owner's emergency card syncs to the circle with only the fields shown on the card.
