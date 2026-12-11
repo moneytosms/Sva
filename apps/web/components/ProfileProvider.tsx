@@ -16,6 +16,7 @@ import { BillRepository } from "@/lib/db/bills";
 import { DocumentRepository } from "@/lib/db/documents";
 import { InboxRepository } from "@/lib/db/inbox";
 import { SymptomRepository } from "@/lib/db/symptoms";
+import { CivicCardRepository } from "@/lib/db/civicCards";
 import { RefillRepository } from "@/lib/db/refills";
 import { SharingRepository } from "@/lib/db/sharing";
 import { DEMO_PROFILES, type LocaleCode, type NewProfile, type Profile, ProfileRepository } from "@/lib/db/profiles";
@@ -43,6 +44,7 @@ type ProfileState = {
   inbox: InboxRepository | null;
   sharing: SharingRepository | null;
   refills: RefillRepository | null;
+  civicCards: CivicCardRepository | null;
   deletion: DeletionRepository | null;
   // What the last delete or reset removed, shown only in the session it finished in.
   deleted: { sid: string; text: string } | null;
@@ -73,7 +75,7 @@ async function load() {
     await seedDemoSamples(db);
     [profiles, active] = await Promise.all([repo.list(), repo.getActive()]);
   }
-  return { db, repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), documents: new DocumentRepository(db), bills: new BillRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), deletion: new DeletionRepository(db), profiles, active };
+  return { db, repo, consultations: new ConsultationRepository(db), plans: new PlanRepository(db), doses: new DoseRepository(db), notes: new NoteRepository(db), observations: new ObservationRepository(db), exporter: new ExportRepository(db), symptoms: new SymptomRepository(db), documents: new DocumentRepository(db), bills: new BillRepository(db), inbox: new InboxRepository(db), sharing: new SharingRepository(db), refills: new RefillRepository(db), civicCards: new CivicCardRepository(db), deletion: new DeletionRepository(db), profiles, active };
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
@@ -91,6 +93,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [documents, setDocuments] = useState<DocumentRepository | null>(null);
   const [inbox, setInbox] = useState<InboxRepository | null>(null);
   const [sharing, setSharing] = useState<SharingRepository | null>(null);
+  const [civicCards, setCivicCards] = useState<CivicCardRepository | null>(null);
   const [refills, setRefills] = useState<RefillRepository | null>(null);
   const [deletion, setDeletion] = useState<DeletionRepository | null>(null);
   const [deleted, setDeleted] = useState<{ sid: string; text: string } | null>(null);
@@ -118,6 +121,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         setInbox(r.inbox);
         setSharing(r.sharing);
         setRefills(r.refills);
+        setCivicCards(r.civicCards);
         setDeletion(r.deletion);
         setProfiles(r.profiles);
         setActive(r.active);
@@ -160,6 +164,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       inbox,
       sharing,
       refills,
+      civicCards,
       deletion,
       deleted,
       // Cancels the profile's in-flight work, deletes through `commit` (#26), then
@@ -282,6 +287,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     inbox,
     sharing,
     refills,
+    civicCards,
     deletion,
     deleted,
   ]);

@@ -1,6 +1,7 @@
 import type { ZodType } from "zod";
 import { ConsultationDraft, RetentionConsent, StoredRevision } from "@/lib/consultation/model";
 import { localDateIn } from "@/lib/plan/dates";
+import { StoredCivicCard } from "./civicCards";
 import { StoredBill } from "./bills";
 import { StoredDocument } from "./documents";
 import { FollowUp, MeasurementTask, MedicationPlan } from "./plans";
@@ -37,6 +38,7 @@ export const EXPORT_STORES = [
   { store: "inbox", via: "profileId", schema: InboxItem },
   { store: "sharing", via: "profileId", schema: SharingRecord },
   { store: "refills", via: "profileId", schema: RefillRecord },
+  { store: "civicCards", via: "profileId", schema: StoredCivicCard },
 ] as const satisfies readonly { store: StoreName; via: "profileId" | "consultation"; schema: ZodType | null; countOnly?: true }[];
 
 export type ExportStore = (typeof EXPORT_STORES)[number]["store"];

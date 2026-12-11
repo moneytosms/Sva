@@ -1,0 +1,43 @@
+.options,
+.tiles {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.guidance {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 2px solid currentColor;
+  overflow-wrap: anywhere;
+}
+
+.guidance p {
+  margin: 0;
+}
+
+.sources {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-inline-start: 1.15rem;
+  font-size: 0.875rem;
+}
+
+.readout {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.back {
+  width: fit-content;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import "@/lib/zodConfig";
-import { AudioLines, CalendarDays, FolderHeart, House, Info, Mic, Pill, Settings } from "lucide-react";
+import { AudioLines, CalendarDays, CircleHelp, FolderHeart, House, Info, Mic, Pill, Settings } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -190,6 +190,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="side-foot">
               <ProfileButton />
+              <Link href="/help" className="nav-item nav-item-small" aria-current={isActive(path, "/help") ? "page" : undefined}>
+                <CircleHelp size={16} strokeWidth={1.75} aria-hidden="true" />
+                {t("civic.hub.title")}
+              </Link>
               <Link href="/settings" className="nav-item nav-item-small" aria-current={isActive(path, "/settings") ? "page" : undefined}>
                 <Settings size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t("account.settings.title")}
@@ -204,8 +208,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <header className="mobile-bar glass">
             <Wordmark />
-            <span className="demo-tag">{t("shell.badge.earlyAccessShort")}</span>
             <span className="spacer" />
+            <Link href="/help" className="icon-button" aria-label={t("civic.hub.title")}
+              aria-current={isActive(path, "/help") ? "page" : undefined}>
+              <CircleHelp size={20} strokeWidth={1.75} aria-hidden="true" />
+            </Link>
             <AyuButton className={styles.ayuPill} />
             <ProfileButton />
           </header>

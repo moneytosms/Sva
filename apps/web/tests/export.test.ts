@@ -150,6 +150,7 @@ describe("profile export", () => {
       observations: 0,
       symptoms: 0,
       bills: 0,
+      civicCards: 0,
       documents: 0,
       documentBlobs: 0,
       inbox: 0,
