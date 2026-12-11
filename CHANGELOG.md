@@ -4,6 +4,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Changed
+- Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
+
 ### Fixed
 - Fix `site/scripts/verify.mjs` apex base normalization and gitignored doc scanning, compress story backdrop JPGs, eliminate scroll jitter, refine hero and water-caustic framing, update the site favicon, and reach 100 Performance and 100 Accessibility in Lighthouse (#193).
 

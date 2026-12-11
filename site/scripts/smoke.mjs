@@ -1,6 +1,6 @@
 // Run against `npm run build` + `npm run preview`, including the Pages base path.
-// Checks what breaks silently: overflow at 3 widths, both themes, no-JS,
-// reduced motion, console errors, placeholder screenshots, guide + search.
+// Checks what breaks silently: overflow at 3 widths, both themes, interactive controls,
+// no-JS, reduced motion, console errors, and placeholder screenshots.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { existsSync, readdirSync } from "node:fs";
@@ -18,10 +18,9 @@ const browser = await chromium.launch({ executablePath, headless: true });
 
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
 let runs = 0;
-// Extra pages of a multipage landing: any dist/**/index.html outside guide, search, assets.
 const extraRoutes = readdirSync("dist", { recursive: true })
   .map((f) => f.replaceAll("\\", "/"))
-  .filter((f) => f.endsWith("/index.html") && !/^(guide|pagefind|_astro)\//.test(f))
+  .filter((f) => f.endsWith("/index.html") && !/^(_astro)\//.test(f))
   .map((f) => f.slice(0, -"index.html".length));
 
 try {
@@ -35,23 +34,25 @@ try {
       assert.equal((await page.goto(url)).status(), 200);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.getByText("Screenshot pending").count(), 0, `${label}: placeholder screenshot`);
+
       for (const id of await page.locator(".chapter").evaluateAll((els) => els.map((e) => e.id))) {
         await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-        await page.waitForTimeout(80);
+        await page.waitForTimeout(100);
         assert.equal(await overflow(page), false, `${label}/${id}: horizontal overflow`);
       }
+
+      // Exercise key interactive demos on the product page.
+      await page.getByRole("tab", { name: "മലയാളം" }).click();
+      await page.getByText("ഭക്ഷണത്തിന് ശേഷം").waitFor();
+      await page.getByRole("button", { name: "Mark taken" }).click();
+      await page.getByRole("button", { name: "Reported taken" }).waitFor();
+      await page.getByRole("tab", { name: "iPhone" }).click();
+      await page.getByText("Add Sva to your iPhone Home Screen in three taps.").waitFor();
+
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(120);
       await page.screenshot({ path: path.join(output, `${label}.png`), fullPage: true });
 
-      await page.goto(`${origin}${cfg.base}/guide/`);
-      assert.equal(await overflow(page), false, `${label}/guide: horizontal overflow`);
-      if (width >= 960) {
-        const term = (await page.locator(".guide__menu a").first().innerText()).split(/\s+/)[0];
-        await page.locator(".pagefind-ui__search-input").fill(term);
-        await page.locator(".pagefind-ui__result-link").first().waitFor();
-        const href = await page.locator(".pagefind-ui__result-link").first().getAttribute("href");
-        assert.ok(new URL(href, page.url()).pathname.startsWith(`${cfg.base}/guide/`), `search loses base: ${href}`);
-      }
       for (const route of extraRoutes) {
         assert.equal((await page.goto(`${origin}${cfg.base}/${route}`)).status(), 200, `${label}/${route}: status`);
         assert.ok(await page.locator("h1").first().isVisible(), `${label}/${route}: h1 hidden`);
@@ -71,7 +72,7 @@ try {
     await context.close();
     runs++;
   }
-  console.log(`Site smoke passed: ${runs} runs (3 widths x 2 themes, no-js, reduced-motion), guide search checked.`);
+  console.log(`Site smoke passed: ${runs} runs (3 widths x 2 themes, interactive demos, no-js, reduced-motion).`);
 } finally {
   await browser.close();
 }
