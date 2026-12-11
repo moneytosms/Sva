@@ -320,3 +320,12 @@ Curated civic guides are English-only in Sva 1.0 because translated scheme or fr
 - Private-chat replies are limited to the linked account’s authorized shared dose counts and recorded slot statuses. A caregiver needs both summary and adherence scope to see adherence. Voice uses the internal speech API in local command mode. An urgent match shows the existing 112 copy and opens the SOS confirmation screen when an HTTPS app URL is available. Detection is a convenience and does not monitor for emergencies.
 - A text or transcription is held in process memory for up to 60 seconds. Only an explicit button press enqueues it for the linked Telegram account, with 72-hour expiration. The web Inbox commits through the active local profile session, deduplicates by relay ID, and acknowledges only after the local write succeeds.
 - The existing Inbox list subscribes to successful session commits so an imported note appears without reopening the page. The relay routes reuse the existing contract and table. No schema migration is needed.
+
+## 2026-12-11: Local profile and signed-in features (#239) and SOS without an account (#240)
+
+- Settled in a grilling session with the lead before implementation; ADR 0016 records the model. One local profile per device; dependants, circle, caregivers and server features need sign-in and are hidden when signed out.
+- A local profile marks a dependant with the owning account id (or as unclaimed after the upgrade migration); profiles without the marker are the device owner's. No profile is deleted by the migration.
+- `relation` is added to `subjects` and `care_links` as nullable text (max 40) instead of a fixed list, because "Nurse" and family words vary by language and household.
+- SOS "active" ends one hour after creation even while the row is still `pending`: nothing moves `pending` to `sent`, so the read side treats a pending row past the 5 s cancel window as sent.
+- Contact SMS on Android uses a small in-repo Capacitor plugin over `SmsManager` instead of a package: no maintained plugin supports Capacitor 9 and silent send. Web and iPhone open `sms:` and `wa.me` links with the fixed message prefilled.
+- Native phone SOS (iPhone Emergency SOS, Android Emergency SOS) cannot be triggered by apps; Sva offers `tel:112` and contact messages only.
