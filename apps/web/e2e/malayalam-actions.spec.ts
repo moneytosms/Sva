@@ -21,7 +21,6 @@ test("Malayalam consultation and Ayu actions fit and open", async ({ page }) => 
   await page.getByRole("radio", { name: "മലയാളം" }).check();
   const next = page.getByRole("button", { name: "അടുത്തത്", exact: true });
   await next.click();
-  await page.getByRole("radio", { name: "എനിക്ക്", exact: true }).check();
   await page.getByRole("textbox", { name: "പേര്", exact: true }).fill("Malayalam QA");
   await next.click();
   await page.getByRole("button", { name: "ഒഴിവാക്കുക", exact: true }).click();

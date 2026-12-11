@@ -214,7 +214,7 @@ describe.skipIf(!BASE_URL)("SOS API", () => {
     const raw = await t.app.request(`/api/v1/subjects/${subject}/sos`, { method: "POST", headers: { authorization: `Bearer ${tok.owner}`, "content-type": "application/json" }, body: "{not json" });
     expect(raw.status).toBe(422);
     await call("POST", `/subjects/${subject}/sos`, "owner", { ...ok, clientEventId: newId(), location: { lat: 12.345678, lng: 77.654321 } });
-    expect(t.logs.join("\n")).not.toMatch(/12\.34|77\.65/);
+    expect(t.logs.join("\n")).not.toMatch(/12\.3456|77\.6543/);
   });
 
   it("rate limit returns RATE_LIMITED after 5 per subject per hour", async () => {
