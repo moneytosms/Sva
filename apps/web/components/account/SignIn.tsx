@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { AccountFailure } from "@/lib/account/client";
 import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
+import styles from "./Account.module.css";
 
 export type MessageKey = Parameters<ReturnType<typeof useT>>[0];
 
@@ -85,6 +86,7 @@ export function SignIn() {
 
   return (
     <div className="sign-in">
+      <p className={styles.step}>{step === "email" ? t("account.signIn.step1") : t("account.signIn.step2")}</p>
       <p className="hint">{t("account.signIn.processing")}</p>
       {step === "email" ? (
         <form onSubmit={sendCode}>
@@ -95,6 +97,7 @@ export function SignIn() {
             <input
               ref={emailRef}
               id={`${id}-email`}
+              className="input"
               type="email"
               name="email"
               autoComplete="email"
@@ -105,7 +108,7 @@ export function SignIn() {
             />
           </div>
           <div className="actions">
-            <button type="submit" className="button" disabled={busy}>
+            <button type="submit" className="button button-primary" disabled={busy}>
               {t("account.signIn.sendCode")}
             </button>
           </div>
@@ -119,6 +122,7 @@ export function SignIn() {
             <input
               ref={codeRef}
               id={`${id}-code`}
+              className="input"
               type="text"
               name="otp"
               inputMode="numeric"
@@ -132,14 +136,14 @@ export function SignIn() {
             />
           </div>
           <div className="actions">
-            <button type="submit" className="button" disabled={busy}>
+            <button type="submit" className="button button-primary" disabled={busy}>
               {busy
                 ? t("account.signIn.verifying")
                 : t("account.signIn.verify")}
             </button>
             <button
               type="button"
-              className="button"
+              className="button button-ghost"
               disabled={busy}
               onClick={changeEmail}
             >

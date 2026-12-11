@@ -38,7 +38,7 @@ export function StatusPillView({ subjectId, model }: { subjectId: string; model:
 
 type Loaded = { people: Person[]; now: Date };
 
-// Signed-in only (CircleSlot mounts it). Nothing is cached: state lives in this component and is
+// Signed-in only (CircleWidget on Today mounts it). Nothing is cached: state lives in this component and is
 // dropped on unmount, so signing out clears it with the component.
 export function StatusPillList() {
   const t = useT();

@@ -4,13 +4,16 @@ import { Check, Download, ExternalLink, FileText, Pencil, Trash2 } from "lucide-
 import { useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { Sheet } from "@/components/ui/Sheet";
-import { type StoredDocument } from "@/lib/db/documents";
+import type { OcrLine, StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { fmtDate, localDateIn } from "@/lib/plan/dates";
 import { type Session, StaleSessionError } from "@/lib/session/session";
+import { BillFields } from "./BillFields";
 import { clean, DocumentFields, type Fields } from "./DocumentFields";
-import styles from "./documents.module.css";
+import { DocumentProposals } from "./DocumentProposals";
+import styles from "./DocumentsOverhaul.module.css";
+import { OcrPanel } from "./OcrPanel";
 import { fileExt, TYPE_KEY, useObjectUrl } from "./labels";
 
 type Mode = "view" | "edit" | "confirm";
@@ -23,22 +26,26 @@ export function DocumentView({
   onClose,
   onChanged,
   onDeleted,
+  onBillConfirmed,
 }: {
   doc: StoredDocument;
   session: Session;
   onClose: () => void;
   onChanged: () => void;
   onDeleted: (typeLabel: string) => void;
+  onBillConfirmed: () => void;
 }) {
   const t = useT();
-  const { active, documents, session: manager } = useProfiles();
+  const { active, documents, plans, session: manager } = useProfiles();
   const [mode, setMode] = useState<Mode>("view");
-  const [fields, setFields] = useState<Fields>({ type: doc.type, docDate: doc.docDate ?? "", facility: doc.facility ?? "", notes: doc.notes ?? "" });
+  const [fields, setFields] = useState<Fields>({ type: doc.type, docDate: doc.docDate ?? "", validUntil: doc.validUntil ?? "", facility: doc.facility ?? "", notes: doc.notes ?? "" });
+  const [focused, setFocused] = useState<{ box: OcrLine["box"]; quote?: string } | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
   const url = useObjectUrl(doc.profileId, doc.id, active?.id === doc.profileId);
   if (!active || !documents) return null;
   const isPdf = doc.mime === "application/pdf";
+  const isPhoto = doc.width !== null && doc.height !== null;
   const type = t(TYPE_KEY[doc.type]);
   const date = doc.docDate ? fmtDate(doc.docDate) : t("documents.noDate");
 
@@ -58,7 +65,14 @@ export function DocumentView({
 
   const save = () =>
     run(
-      (pid) => documents.update(pid, doc.id, { type: fields.type ?? doc.type, docDate: clean(fields.docDate), facility: clean(fields.facility), notes: clean(fields.notes) }),
+      (pid) =>
+        documents.update(pid, doc.id, {
+          type: fields.type ?? doc.type,
+          docDate: clean(fields.docDate),
+          validUntil: clean(fields.validUntil),
+          facility: clean(fields.facility),
+          notes: clean(fields.notes),
+        }),
       "documents.error.save",
       onChanged,
     );
@@ -112,63 +126,113 @@ export function DocumentView({
           </div>
         </div>
       ) : (
-        <div className="form">
-          {!isPdf && url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className={styles.image} src={url} alt={t("documents.view.imageAlt", { type })} />
-          )}
-          {isPdf && url && (
-            <a className="button button-glass button-large" href={url} target="_blank" rel="noopener">
-              <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
-              {t("documents.view.openPdf")}
-            </a>
-          )}
-          <dl className="receipt-fields">
-            <div className="receipt-field">
-              <dt>{t("documents.field.type")}</dt>
-              <dd>{type}</dd>
-            </div>
-            <div className="receipt-field">
-              <dt>{t("documents.field.date")}</dt>
-              <dd>{date}</dd>
-            </div>
-            {doc.facility && (
-              <div className="receipt-field">
-                <dt>{t("documents.field.facility")}</dt>
-                <dd>{doc.facility}</dd>
+        <div className={`${styles.wideSheet} ${isPhoto && url ? styles.viewerSplit : styles.viewerDetails}`}>
+          {isPhoto && url && (
+            <div className={styles.viewerPane}>
+              <div className={styles.imageStage}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={styles.viewerImage} src={url} alt={t("documents.view.imageAlt", { type })} />
+                {focused?.box && (
+                  <span
+                    aria-hidden="true"
+                    className={styles.highlightBox}
+                    style={{
+                      left: `${focused.box.x * 100}%`,
+                      top: `${focused.box.y * 100}%`,
+                      width: `${focused.box.w * 100}%`,
+                      height: `${focused.box.h * 100}%`,
+                    }}
+                  />
+                )}
               </div>
-            )}
-            {doc.notes && (
-              <div className="receipt-field">
-                <dt>{t("documents.field.notes")}</dt>
-                <dd>{doc.notes}</dd>
-              </div>
-            )}
-            <div className="receipt-field">
-              <dt>{t("documents.view.size")}</dt>
-              <dd>{kb(doc.byteSize)}</dd>
+              {focused && (
+                <div className={styles.highlightMeta}>
+                  <span>
+                    {t("documents.viewer.highlight")}
+                    {focused.quote ? `: ${focused.quote}` : ""}
+                  </span>
+                  <button type="button" className="button button-ghost button-small" onClick={() => setFocused(null)}>
+                    {t("documents.viewer.clearHighlight")}
+                  </button>
+                </div>
+              )}
             </div>
-          </dl>
-          {doc.ocr && (
-            <section aria-label={t("documents.view.ocr")}>
-              <p className="row-meta">{t("documents.view.ocr")}</p>
-              <p className="segment-text">{doc.ocr.lines.map((l) => l.text).join("\n")}</p>
-            </section>
           )}
-          <p className="hint">{t("documents.deviceOnly")}</p>
-          <div className="sheet-actions sheet-actions-row">
-            <button type="button" className="button button-glass" onClick={() => setMode("edit")}>
-              <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-              {t("documents.view.edit")}
-            </button>
-            <button type="button" className="button button-glass" onClick={() => void download()}>
-              <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-              {t("documents.view.download")}
-            </button>
-            <button type="button" className="button button-danger" onClick={() => setMode("confirm")}>
-              <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-              {t("documents.view.delete")}
-            </button>
+          <div className={styles.viewerDetails}>
+            <OcrPanel
+              doc={doc}
+              session={session}
+              url={url}
+              imageAlt={t("documents.view.imageAlt", { type })}
+              hideImage={isPhoto && !!url}
+              activeBox={focused?.box ?? null}
+              onFocusBox={(box, quote) => setFocused(box ? { box, quote } : null)}
+              renderFields={(saved) => {
+                if (saved.type === "bill") return <BillFields doc={saved} session={session} onConfirmed={onBillConfirmed} />;
+                const firstLine = saved.ocr?.lines[0];
+                if (saved.type !== "prescription" || !firstLine || !plans) return null;
+                return (
+                  <DocumentProposals
+                    key={firstLine.id}
+                    doc={saved}
+                    imageUrl={url}
+                    session={session}
+                    manager={manager}
+                    plans={plans}
+                    locale={active.locale}
+                    timezone={active.timezone}
+                    activeBox={focused?.box ?? null}
+                    onFocusBox={(box, quote) => setFocused(box ? { box, quote } : null)}
+                  />
+                );
+              }}
+            />
+            {isPdf && url && (
+              <a className="button button-glass button-large" href={url} target="_blank" rel="noopener">
+                <ExternalLink size={18} strokeWidth={1.75} aria-hidden="true" />
+                {t("documents.view.openPdf")}
+              </a>
+            )}
+            <dl className="receipt-fields">
+              <div className="receipt-field">
+                <dt>{t("documents.field.type")}</dt>
+                <dd>{type}</dd>
+              </div>
+              <div className="receipt-field">
+                <dt>{t("documents.field.date")}</dt>
+                <dd>{date}</dd>
+              </div>
+              {doc.facility && (
+                <div className="receipt-field">
+                  <dt>{t("documents.field.facility")}</dt>
+                  <dd>{doc.facility}</dd>
+                </div>
+              )}
+              {doc.notes && (
+                <div className="receipt-field">
+                  <dt>{t("documents.field.notes")}</dt>
+                  <dd>{doc.notes}</dd>
+                </div>
+              )}
+              <div className="receipt-field">
+                <dt>{t("documents.view.size")}</dt>
+                <dd>{kb(doc.byteSize)}</dd>
+              </div>
+            </dl>
+            <div className="sheet-actions sheet-actions-row" style={{ flexWrap: "wrap" }}>
+              <button type="button" className="button button-glass" onClick={() => setMode("edit")}>
+                <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+                {t("documents.view.edit")}
+              </button>
+              <button type="button" className="button button-glass" onClick={() => void download()}>
+                <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+                {t("documents.view.download")}
+              </button>
+              <button type="button" className="button button-danger" onClick={() => setMode("confirm")}>
+                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                {t("documents.view.delete")}
+              </button>
+            </div>
           </div>
         </div>
       )}

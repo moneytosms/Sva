@@ -1,0 +1,19 @@
+{
+  "schema": "AdminInviteResponse",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid example",
+      "data": {
+        "sent": true
+      }
+    },
+    {
+      "valid": false,
+      "why": "sent must be literal true",
+      "data": {
+        "sent": false
+      }
+    }
+  ]
+}

@@ -1,5 +1,18 @@
 # Validation
 
+## First Azure deployment (#114, 2026-12-10)
+
+| Check | Result |
+| --- | --- |
+| Runtime | All four services healthy on the runtime images published from `fd55bac`. PostgreSQL migration completed using the existing volume. |
+| HTTPS | Valid Let's Encrypt certificate on the temporary Azure hostname. HTTP redirects to HTTPS. `BASE_URL=https://sva.centralindia.cloudapp.azure.com bash scripts/smoke.sh` passed. |
+| Readiness | Speech and account services responded. The account readiness endpoint returned `db: "ready"`. |
+| Idle memory | About 1.24 GiB across the four Compose services, below the 3.2 GiB gate. |
+| Email sign-in | SMTP accepted a sign-in-code request. The operator completed sign-in, and the database showed a verified account and an active session. |
+| First admin | Sva Settings showed Admin after the configured account completed Gmail verification. The existing admin seed command exited successfully with no additional promotions. |
+| Encrypted backup | The production systemd timer triggered the installed backup service without a manual start and uploaded an 81,794-byte encrypted archive using container-scoped VM identity. The recurring timer is enabled at 18:30 UTC (midnight IST) before shutdown. PR #215 tracks the matching repository defaults. |
+| Restore drill | Downloaded the archive produced by the production timer and ran the repository restore check with the off-VM key. The isolated Docker database restored successfully and contained all four required tables. |
+
 ## Cloud speech (#126)
 
 Real provider calls need a key held by the lead. Nothing below was run; unit tests use recorded or mocked transports only. To fill a row: set `ALLOW_EXTERNAL_PROVIDERS=true`, `CLOUD_SPEECH_PROVIDER`, and the provider key (and `AZURE_SPEECH_REGION` for Azure) in the VM `.env`, open Settings, enable both switches, speak a Malayalam sentence, listen to a reply, then record date, locale and result.
@@ -120,7 +133,7 @@ Observed on 30 Nov 2026. Working target `bf700065aee34a0007c694d24d9685c01a9981d
 | T13 Accessibility | Automated labels and checks passed. Hosted Today showed no horizontal overflow at a 360 px viewport. Keyboard, zoom, reduced motion and assistive technology remain unchecked on the candidate. |
 | T14 Privacy | Automated privacy tests passed apart from the skipped post-build client audit. The hosted Today resource sample used only the Space origin. Full candidate storage, network and server log review remains pending. |
 
-The README startup was reproduced in Linux CI. The walkthrough was exercised on the retired public demo at revision `c2806747530745eabc2c468b10291da90979ef66`. Its bridge and the tested FastAPI entry point, extraction and intent sources match `bf70006`. This browser run used Gradio’s static build and does not verify the Compose browser runtime. The 19.0 s synthetic English consultation returned in 1.98 s and the 1.95 s schedule clip in 1.32 s. Both were single hosted samples. The consent, speech and intent API checks used only committed fictional data, and the isolated browser was closed after reset. The repository has no project license file. The README records all rights reserved pending the lead’s decision and credits the dependencies. [Fixture licenses](../fixtures/audio/LICENSES.md) and [Ayu audio credits](../apps/web/public/audio/ayu/LICENSES.md) record the bundled assets separately.
+The README startup was reproduced in Linux CI. The walkthrough was exercised on the retired public demo at revision `c2806747530745eabc2c468b10291da90979ef66`. Its bridge and the tested FastAPI entry point, extraction and intent sources match `bf70006`. This browser run used Gradio’s static build and does not verify the Compose browser runtime. The 19.0 s synthetic English consultation returned in 1.98 s and the 1.95 s schedule clip in 1.32 s. Both were single hosted samples. The consent, speech and intent API checks used only committed fictional data, and the isolated browser was closed after reset. The repository has no project license file. The README records all rights reserved pending the lead’s decision and credits the dependencies. [Fixture licenses](../fixtures/audio/LICENSES.md) record the test audio assets separately. The current pre-rendered Ayu voice uses Piper; its credits are in [Ayu audio credits](../apps/web/public/audio/phrases/LICENSES.md).
 
 ## Installable PWA checklist (#118)
 
@@ -159,3 +172,21 @@ Setting "Let me interrupt Ayu" on, microphone permission already granted, ask a 
 | Laptop, headphones | Desktop browser | | | |
 | Android phone, speaker | Android Chrome | | | |
 | iPhone, speaker | iPhone PWA | | | Note whether opening the mic mid-playback lowers volume or changes the audio route. Safari may not report microphone permission, in which case barge-in stays off. |
+
+## Web Push manual check (#152)
+
+Production build on HTTPS or localhost with VAPID set; sign in, Settings, Account, Turn on notifications; run `npm --prefix apps/server run push:test -- <user id>`; confirm the notification shows "Sva: you have an update." and a click opens Sva. Results are for a human to fill in.
+
+| Date | Device | OS and browser version | Result | Who |
+| --- | --- | --- | --- | --- |
+| | Android phone | Android Chrome | | |
+| | iPhone | Home Screen app (iOS 16.4+) | | |
+| | Laptop | Desktop Chrome | | |
+
+## SOS two-device check (#160)
+
+Device A signed in as the owner (synthetic profile), device B as a caregiver with `receive_sos` and push on. Trigger SOS on A: B gets a notification within about 15 s. Trigger again and cancel within 5 s: B gets nothing.
+
+| Date | Devices | Alert received (yes/no, seconds) | Cancel sent nothing (yes/no) | Who |
+| --- | --- | --- | --- | --- |
+| | | | | |

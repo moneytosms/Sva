@@ -216,6 +216,78 @@ Review of #129 found that routing Ayu's playback element into a suspended `Audio
 
 Only the active profile's doses are scheduled, one notification per occurrence. Taken and Snooze open a confirm sheet instead of writing directly, which keeps preview then confirm and drops a confirm that arrives after a profile switch. When exact alarms are denied, reminders are scheduled inexact with a visible warning, so there is no settings prompt loop. Notification permission is requested at the first sync that has reminders to schedule. The manifest is unchanged because the plugin's own manifest declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` and the boot receiver; the merged manifest still needs a Gradle check.
 
+- 2026-12-11: Cited checklist details remain in English for 1.0; interface controls are localized. Translations of source-derived statements need separate review.
+
+- 2026-12-11: The lead removed every "sample data", "fictional" and "synthetic" label from the UI and the demo seed while keeping the seeded Meera and Arjun records. This is an explicit lead override of the AGENTS.md section 5 rule "Never present fixture or mock output as real" for the demo profiles only; restore a label before any public or clinical use.
+- 2026-12-11: The Today layout (widget order, visibility, column) is one device-level preference in the IndexedDB `meta` store (`todayLayout`), not per profile and not in localStorage (the privacy gate forbids it). A reset deletes it with the rest of `meta`; deletion counts ignore it like coach dismissals.
+- 2026-12-11: The Kerala places JSON and its schema live in `apps/web/content/places/` so the static import resolves within the web app's Turbopack root. (#182)
+
+- 2026-12-11: Switching °C/°F in the reading form converts the in-progress number (one decimal) so the slider stays meaningful; the user reviews it and Sva stores exactly the confirmed value and unit, so the "no conversion of saved readings" rule holds. °F and lb were added to the unit list.
+- 2026-12-11: Documents gain an optional user-entered `validUntil` (expand-only; old rows lack it) so Today can list renewals within 30 days past to 60 days ahead. The Android release runs only from a manual workflow_dispatch on main, per the lead.
+
+## 2026-12-11: i18n catalogs for #134 and #135
+
+- Keys use the ticket namespaces (`ayu.panel`, `ayu.answer`, `ayu.readback`, `ayu.readaloud`, `settings.export`, `settings.delete`, `settings.profile`, `settings.status`, `settings.offline`, `settings.welcome`, `settings.onboarding`, `summary`, `about`) but live in six catalog files (`ayu`, `ayuAnswer`, `ayuPanel`, `summary`, `dataControls`, `settings`) so parallel work never shared a file. Nothing ties file names to key prefixes.
+- The downloaded pre-visit summary follows the interface language (ticket assumption); a clinician-language toggle is left to the lead.
+- The read-aloud fallback note ("<language> voice is not available here. Reading in English.") is shown in the user's language.
+- Sample names Meera and Arjun stay in Latin script in every language.
+- Left in English on purpose: Ayu's `SUPPORTED` example questions (they must match the English rule matcher), capability summary text in `lib/status/capability.ts`, and page metadata titles.
+
+- 2026-12-11: The blood request message carries no hospital address, patient name or diagnosis, only group, component, units, hospital name, district, need-by time and an optional user-chosen contact. It may be forwarded widely, so it holds the minimum a donor needs. The Telegram share link passes the Pol-Blood page as the required `url` and the message as `text` (#178).
+## 2026-12-11: Donor circle API scope (#174)
+
+- Phone and first name are not stored in the donor profile; the lead dropped them from this ticket. Contact comes from the account at reveal time (later ticket). The frozen contract shapes in `contracts/ts/src/server/donors.ts` are used unchanged (channels array, quietStart/quietEnd, sexAtBirth incl. "other", consent with noticeLocale).
+- `other` sex at birth has no NSBC interval, so `nextEligibleDate` uses the longer 120 days (never shows eligibility earlier than defined).
+- `PUT /donor` returns the same body as `GET /donor`; `GET` and the donation log endpoints (`POST /donor/donations`, `DELETE /donor/donations/:id`) are additions to SPEC 5.4 recorded here. Consent missing or false returns `CONSENT_REQUIRED` before schema validation.
+- Deleting a log entry does not lower `lastDonationDate`; the donor edits it with `PUT`.
+- Account erasure needs no donor hook: the `@sva/db` erasure registry already deletes `donor_profiles`, `donation_logs` and `blood_request_matches`.
+
+## 2026-12-11: Blood request matching (#175)
+
+- Contact comes from the account, not the request body: the frozen `CreateBloodRequest` has no `contactName` or `contactPhone`, and `blood_requests` has no contact columns (lead decision from #174). First name is the first word of `user.name`; phone is `user.phone`. Create and accept return `INVALID_INPUT` if the account has no valid `+91` mobile, so a reveal can never be empty.
+- Wire shapes follow the frozen contract: field is `hospital` (2 to 120), respond body is `{ response: "accepted" | "declined" }`, donor contact is `contact: { name, phone }`. New `bloodRequestViews.ts` adds the requester detail view (`counts`, `acceptedDonors`), list response and an optional close body `{ fulfilled?: boolean }` (empty body closes as `closed`).
+- Limits: 3 requests per account per rolling 24 h (`RATE_LIMITED`), 2 open at once (`CONFLICT`), 1 to 6 units, `neededBy` 1 h to 72 h ahead, `expiresAt = min(now + 24 h, neededBy)`.
+- Notification cap: a donor gets at most 3 request notifications per 24 h; batches are 10 every 15 min up to 50 per request.
+- Cooldown for every component is the whole-blood interval from `nextEligibleDate` (conservative).
+- One channel per donor (push, else Telegram) so the dedupe key stays `blood:<requestId>:<donorUserId>`. A donor with no linked channel allowed by their flags is not selected.
+- Notification text carries group, component, units, district and the deep link only. No hospital name, patient name or phone; the hospital is shown after the donor opens the request.
+- Match rows are never listed per donor to anyone; counts are computed live from rows, so a donor withdrawing shrinks them (the 50 cap is also counted on live rows).
+- `runBloodMatchTick(db, now)` takes the db handle like `runMissedDoseScan`; registered on the scheduler as `blood_match` every 60 s.
+- Responding on an expired, closed or fulfilled request returns `REQUEST_EXPIRED`; an accept that fails the donor's availability or cooldown re-check returns `CONFLICT`.
+
+## SOS mode (#158)
+
+- The machine adds an `openConfirm` event (keyboard path) and a `dropQueued` effect; `clientEventId` is a plain UUID made by the reducer's `newId` argument. `callCancel` is not emitted: there is no cancel after the 5 s window.
+- The SOS screen shows the card rows with `CardView` (not the full `CardScreen` toolbar) so two huge call buttons and one Cancel lead; `#emergency` opens the unchanged `CardScreen` in a sheet.
+- Closing the screen while an alert is queued drops it (honest: the queue is in memory only).
+- Each `Sos` mount owns its own state. The screen is a full-screen portal, so the Ayu panel cannot be closed under it.
+## 2026-12-11: Donor screens (#176)
+
+- Screens follow the frozen contract, not the issue text: no phone or first name is asked (contact comes from the account, #174). Sex at birth has Male, Female and Other (contract enum). Channels are push and Telegram checkboxes with at least one required; `available` is sent as true on join. Quiet hours are optional and set as a pair.
+- The thank-you card uses the first word of the account name when the account has one, else no name line. It is an SVG data URL image, converted to PNG on a canvas on download; Malayalam and Hindi in the PNG use system fonts because page fonts are not available inside an SVG image.
+- No edit screen yet: changing details means withdrawing and joining again (PUT needs fresh consent each time).
+- Badges show only earned ones; nothing is shown for 0 donations.
+
+## 2026-12-11: Admin console (#162)
+
+- Lead widened ownership: admin contracts (invite, health, flags list, optional outbox `channels`), `Mailer.sendInvite`, `AppDeps.mailer` and `AppDeps.admin`.
+- An invite is only an email with a sign-in link to `APP_ORIGIN` plus an `admin.invite` audit row (meta: locale). No allowlist, no token, no db row. ml/hi invite copy needs native review.
+- Invalid invite email returns 400 `INVALID_INPUT` (the server has no 422 validation code).
+- `GET /admin/flags` seeds missing default flags first (idempotent); unknown keys return 404. Push and Telegram report "not set up" until the server has env for them.
+- Accounts hide erased users and count only unrevoked push subscriptions. Audit rows that fail the contract have their ids blanked rather than failing the page.
+- Signed-out and non-admin visitors see a plain "Page not found" page title with no admin heading; no admin section mounts, so no admin call is made.
+
+## 2026-12-11: Push, SOS transport and native seams (#152, #160, #190)
+
+- `web-push` 4.0.0 (MPL-2.0, unmodified) is ESM with named exports and no types; `apps/server/src/types/web-push.d.ts` declares the used surface. VAPID is passed per call, never global.
+- VAPID env is all-or-nothing (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`); unset means `push_not_configured`. The push sender is always registered.
+- A re-assigned endpoint resets its `createdAt`, so the 5-subscription cap treats it as new.
+- No push subscription id in web storage (privacy gate): it is kept in memory; turning push off after a reload re-POSTs the subscription to learn its id, then deletes it.
+- Notifications live in Settings, Account tab (Settings is tabbed; the ticket assumed a single page).
+- Emergency card sync: the owner's share choice is the card's own visibility flags; no separate shared-fields list. Last synced hash is in memory per profile.
+- SOS: 404 from `POST /subjects/:id/sos` (subject never registered) maps to "no recipients"; no auto-registration. Signed-out users see "not signed in" (the machine folds it into "none", so SosScreen reads the account status).
+- Capacitor camera 9.0.1, share 9.0.2, filesystem 9.0.0 (latest 9.x, MIT) pinned identically in apps/web and apps/mobile; no manifest permissions added.
+
 ## 2026-12-11: Cited civic guide corpus format (#179)
 
 Curated civic guides are English-only in Sva 1.0 because translated scheme or fraud claims would require expert review per language, while retrieval matches Malayalam and Hindi questions against the English blocks. Guide JSON files live under `apps/web/content/guides/` because Turbopack's root is `apps/web` and static exports bundle them through `apps/web/lib/civic/guides.ts` without touching `fs` at runtime (`backend` copies them into its image when building).

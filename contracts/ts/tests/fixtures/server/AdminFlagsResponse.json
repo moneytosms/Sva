@@ -1,0 +1,41 @@
+{
+  "schema": "AdminFlagsResponse",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid example",
+      "data": {
+        "flags": [
+          {
+            "key": "donor_circle",
+            "enabled": true,
+            "description": null,
+            "updatedAt": "2026-12-10T08:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "why": "flag key must be snake case",
+      "data": {
+        "flags": [
+          {
+            "key": "Bad-Key",
+            "enabled": true,
+            "description": null,
+            "updatedAt": "2026-12-10T08:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "flags": [],
+        "extra": 1
+      }
+    }
+  ]
+}

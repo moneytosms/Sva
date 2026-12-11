@@ -1,0 +1,33 @@
+import type { FeatureCatalog } from "../../types";
+import type { K } from "../en/ayu-help";
+
+export const hi: FeatureCatalog<K>["hi"] = {
+  "ayuHelp.q.today": { text: "आज कौन सी दवा लेनी है?", reviewed: false },
+  "ayuHelp.q.evening": { text: "आज शाम को कौन सी दवा लेनी है?", reviewed: false },
+  "ayuHelp.q.today2": { text: "आज की दवाइयाँ कौन सी हैं?", reviewed: false },
+  "ayuHelp.q.followUp": { text: "मेरा अगला अपॉइंटमेंट कब है?", reviewed: false },
+  "ayuHelp.q.followUp2": { text: "डॉक्टर से कब मिलना है?", reviewed: false },
+  "ayuHelp.q.consult": { text: "डॉक्टर ने क्या कहा?", reviewed: false },
+  "ayuHelp.q.consult2": { text: "डॉक्टर ने क्या बताया था?", reviewed: false },
+  "ayuHelp.cat.today": { text: "आज की दवाइयाँ", reviewed: false },
+  "ayuHelp.cat.followUp": { text: "फॉलो-अप और मुलाक़ातें", reviewed: false },
+  "ayuHelp.cat.consult": { text: "डॉक्टर ने क्या कहा", reviewed: false },
+  "ayuHelp.suggestionsLabel": { text: "सुझाए गए सवाल", reviewed: false },
+  "ayuHelp.openHelp": { text: "Ayu से क्या पूछ सकते हैं?", reviewed: false },
+  "ayuHelp.helpTitle": { text: "आप क्या पूछ सकते हैं", reviewed: false },
+  "ayuHelp.helpIntro": { text: "पूछने के लिए कोई सवाल छुएँ।", reviewed: false },
+  "ayuHelp.cannotTitle": { text: "Ayu क्या नहीं कर सकती", reviewed: false },
+  "ayuHelp.cannotBody": { text: "Ayu खुराक नहीं बदलती, चिकित्सा सलाह नहीं देती और रीडिंग का मतलब नहीं बताती। इसके लिए अपने डॉक्टर से पूछें।", reviewed: false },
+  "ayuHelp.meaning": { text: "Ayu सिर्फ़ वही रिकॉर्ड पढ़ती है जिन्हें आपने जाँचकर सेव किया है। यह खुराक या दवा कभी नहीं बदलती।", reviewed: false },
+  "ayuHelp.coach.speak.title": { text: "अपना सवाल बोलें", reviewed: false },
+  "ayuHelp.coach.speak.body": { text: "बोलें दबाएँ, पूछें, फिर रुकें। Ayu अपने आप सुनना बंद कर देगी।", reviewed: false },
+  "ayuHelp.coach.chip.title": { text: "या कोई सवाल छुएँ", reviewed: false },
+  "ayuHelp.coach.chip.body": { text: "सुझाए गए सवाल आपके अपने रिकॉर्ड से बनते हैं। पूछने के लिए एक छुएँ।", reviewed: false },
+  "ayuHelp.coach.help.title": { text: "सभी सवाल देखें", reviewed: false },
+  "ayuHelp.coach.help.body": { text: "Ayu जिन सवालों के जवाब दे सकती है, वे सब देखने के लिए ? बटन छुएँ।", reviewed: false },
+  "ayuHelp.tip.speak": { text: "अपना सवाल बोलें। पूरा होने पर रुकें, Ayu सुनना बंद कर देगी।", reviewed: false },
+  "ayuHelp.tip.stop": { text: "सुनना बंद करें। कुछ नहीं भेजा जाएगा।", reviewed: false },
+  "ayuHelp.tip.stopSpeaking": { text: "Ayu का जवाब पढ़कर सुनाना रोकें।", reviewed: false },
+  "ayuHelp.tip.play": { text: "जवाब फिर से सुनें।", reviewed: false },
+  "ayuHelp.tip.help": { text: "Ayu जिन सवालों के जवाब दे सकती है, वे सब देखें।", reviewed: false },
+};

@@ -1,8 +1,8 @@
 [Unit]
-Description=Back up Sva nightly at 02:30 UTC
+Description=Back up Sva nightly at 18:30 UTC
 
 [Timer]
-OnCalendar=*-*-* 02:30:00 UTC
+OnCalendar=*-*-* 18:30:00 UTC
 Persistent=true
 Unit=sva-backup.service
 

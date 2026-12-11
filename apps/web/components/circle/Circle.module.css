@@ -1,0 +1,135 @@
+.step {
+  margin: 0 0 12px;
+  color: var(--sva-muted);
+  font-weight: 600;
+}
+
+.result {
+  display: grid;
+  gap: 16px;
+}
+
+.codeRow {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+}
+
+.code {
+  margin: 4px 0;
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.stack > :global(.card),
+.stack > :global(.actions) {
+  margin-top: 0;
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sva-primary-soft);
+  color: var(--sva-primary);
+  font-weight: 600;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.head :global(.button-primary) {
+  min-height: 52px;
+}
+
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+}
+
+.people {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people > li {
+  margin-top: 0;
+}
+
+.removedList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.removedList > li {
+  opacity: 0.7;
+}
+
+/* Danger zone: apart from everyday actions, at the bottom. */
+.danger {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--sva-hairline);
+  border-radius: var(--sva-radius-card);
+}
+
+input.joinCode {
+  font-size: 32px;
+  line-height: 44px;
+  min-height: 64px;
+  letter-spacing: 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+input.joinCode:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 560px) {
+  .codeRow {
+    grid-template-columns: 1fr auto;
+  }
+}

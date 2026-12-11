@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "pmjay-kasp-paperwork",
+  "version": "1.0",
+  "title": "Scheme paperwork",
+  "summary": "Prepare for a conversation about PM-JAY, KASP or Ayushman Vay Vandana.",
+  "lastVerified": "2026-12-11",
+  "caveat": "Confirm PM-JAY / KASP / Ayushman Vay Vandana rules and hospital empanelment with the Kerala State Health Agency or the hospital Arogya Mitra.",
+  "sources": [
+    {
+      "id": "kerala",
+      "title": "Kerala State Health Agency: draft service contract",
+      "url": "https://sha.kerala.gov.in/wp-content/uploads/2021/06/TPA-final-volume-2SU-final.pdf",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "nha",
+      "title": "National Health Authority: senior citizen FAQ",
+      "url": "https://nha.gov.in/img/resources/English_FAQs_related_to_the_benefits_for_senior_citizens.pdf",
+      "accessed": "2026-12-11"
+    },
+    {
+      "id": "insurer",
+      "title": "Star Health: claims",
+      "url": "https://www.starhealth.in/claims/",
+      "accessed": "2026-12-11"
+    }
+  ],
+  "items": [
+    {
+      "id": "card",
+      "label": "Ayushman or KASP card",
+      "detail": "Bring your card if you have one.",
+      "walletDocType": "insurance_card",
+      "sourceIds": [
+        "kerala",
+        "nha"
+      ]
+    },
+    {
+      "id": "id",
+      "label": "Aadhaar or other identification",
+      "detail": "Ask the counter about identification and biometric checks. Do not store full Aadhaar numbers.",
+      "walletDocType": "id_card",
+      "sourceIds": [
+        "kerala",
+        "nha"
+      ]
+    },
+    {
+      "id": "ration",
+      "label": "Ration card or family ID",
+      "detail": "Ask which family identification is accepted.",
+      "walletDocType": "id_card",
+      "sourceIds": [
+        "kerala"
+      ]
+    },
+    {
+      "id": "reports",
+      "label": "Investigation reports",
+      "detail": "Bring relevant reports for the hospital.",
+      "walletDocType": "lab_report",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "discharge",
+      "label": "Discharge summary",
+      "detail": "Keep a copy when the hospital provides it.",
+      "walletDocType": "discharge_summary",
+      "sourceIds": [
+        "insurer"
+      ]
+    },
+    {
+      "id": "preauth",
+      "label": "Pre-authorisation paperwork",
+      "detail": "Ask the hospital counter about the form.",
+      "walletDocType": null,
+      "sourceIds": [
+        "kerala"
+      ]
+    }
+  ]
+}

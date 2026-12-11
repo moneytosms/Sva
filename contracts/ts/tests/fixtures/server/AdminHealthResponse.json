@@ -1,0 +1,66 @@
+{
+  "schema": "AdminHealthResponse",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid example",
+      "data": {
+        "db": "ok",
+        "api": "unavailable",
+        "uptimeSeconds": 120,
+        "memory": {
+          "totalBytes": 8000000000,
+          "freeBytes": 2000000000
+        },
+        "disk": null,
+        "generatedAt": "2026-12-10T08:30:00Z"
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown service state is rejected",
+      "data": {
+        "db": "down",
+        "api": "ok",
+        "uptimeSeconds": 120,
+        "memory": {
+          "totalBytes": 8000000000,
+          "freeBytes": 2000000000
+        },
+        "disk": null,
+        "generatedAt": "2026-12-10T08:30:00Z"
+      }
+    },
+    {
+      "valid": false,
+      "why": "negative bytes are rejected",
+      "data": {
+        "db": "ok",
+        "api": "ok",
+        "uptimeSeconds": 120,
+        "memory": {
+          "totalBytes": -1,
+          "freeBytes": 2000000000
+        },
+        "disk": null,
+        "generatedAt": "2026-12-10T08:30:00Z"
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "db": "ok",
+        "api": "ok",
+        "uptimeSeconds": 120,
+        "memory": {
+          "totalBytes": 8000000000,
+          "freeBytes": 2000000000
+        },
+        "disk": null,
+        "generatedAt": "2026-12-10T08:30:00Z",
+        "extra": 1
+      }
+    }
+  ]
+}

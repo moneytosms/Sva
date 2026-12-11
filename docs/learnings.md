@@ -41,6 +41,8 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 - **2026-12-10: Machine-drafted ml/hi strings ship `reviewed: false`.** They stay drafts until the human review in #137 sets the flag; `check:i18n` only requires the flag to be a boolean, so it will not catch an unreviewed string.
 - **2026-12-10: Pure modules take `t: TFunction = createT("en-IN")`.** English output and existing tests stay unchanged with no caller change. Logic keys (enum values, ids, status codes) never pass through `t()`; only display text does.
 
+- Tesseract.js 7 embeds CDN defaults and does not expose its worker handle until initialization finishes. The OCR asset script builds a same-origin distribution and exposes the handle at spawn time for cancellation. Run the privacy gate after a static build to check the shipped chunks.
+
 ## Hosting
 
 - **2026-12-10: Image metadata git mode can fail on shallow detached commits.** For exact-SHA checkouts in `workflow_run`, use workflow context and derive the SHA tags and OCI revision label from `git rev-parse HEAD` (#204).
@@ -97,3 +99,14 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 ## WhatsApp demo
 - **2026-12-10: The log redactor hides keys, not values.** `createLogger` redacts keys such as `token` or `phone`, but a token or number inside a string value is logged as is. The WhatsApp adapter logs only status, provider code and a reason enum; never pass provider error text or `error.message` to the logger.
 - **2026-12-10: `wa.me` needs digits only.** `+`, spaces and leading zeros break the link; `waLink` strips them and drops numbers outside 10 to 15 digits rather than sending a half-valid link.
+- **2026-12-11: Turbopack does not split a module's exports across chunks.** A catalog exporting `en`, `ml` and `hi` from one file shipped all three in the shell even when only `en` was used eagerly. Separate files per locale are the only reliable split. Also, a top-level `Object.assign(...)` export is never tree-shaken, so keep three-locale aggregates (`lib/i18n/all.ts`) out of client imports.
+- **2026-12-11: The privacy gate forbids localStorage entirely.** UI preferences go in the IndexedDB `meta` store under their own key (see `lib/ux/coach.ts`, `lib/today/layout.ts`) and must be excluded from deletion counts in `lib/db/deletion.ts`.
+
+
+## Blood request tests need their own districts
+
+Donor matching is by district, so integration tests that share one database must use a different district per scenario or donors from earlier tests join later batches. Also `signInTestUser` shares one OTP rate-limit bucket: at most about 5 sign-ins per test file; create other users with `createTestUser`.
+
+## Push and SOS (#152, #160, #190)
+
+`tests/privacy-gate.test.ts` forbids localStorage, sessionStorage and cookies anywhere under lib, components and app: keep small client state in memory or IndexedDB. The SOS machine maps both `not_signed_in` and `no_recipients` to kind `none`, and it never emits a cancel after a server `sosId` exists (it sends only after the 5 s window), so `cancelSos` is exported but unused by the UI. `@capacitor/camera` 9 marks `Camera.getPhoto` deprecated in favour of `takePhoto`/`chooseFromGallery`.

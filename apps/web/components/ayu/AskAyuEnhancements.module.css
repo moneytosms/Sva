@@ -1,0 +1,143 @@
+.avatarWrap,
+.avatarListening {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+
+.avatarListening::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid rgba(176, 58, 62, 0.48);
+  pointer-events: none;
+  animation: listeningPulse 1.8s var(--sva-ease, ease-out) infinite;
+}
+
+@keyframes listeningPulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+.speakingPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--sva-primary-soft, #e6ebf1);
+  color: var(--sva-primary, #2e4a67);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.speakingBar {
+  display: inline-block;
+  width: 3px;
+  height: 10px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: center;
+  animation: speakingWave 0.9s ease-in-out infinite;
+}
+
+.speakingBar:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.speakingBar:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes speakingWave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.speakingText {
+  margin-left: 2px;
+}
+
+.history {
+  border: 1px solid var(--sva-rule, #d9e0e8);
+  border-radius: var(--sva-radius, 12px);
+  background: rgba(23, 43, 64, 0.025);
+  padding: 6px 12px;
+}
+
+.historySummary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sva-muted, #52667c);
+  user-select: none;
+  list-style-position: inside;
+}
+
+.history[open] .historySummary {
+  margin-bottom: 8px;
+}
+
+.historyList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.historyItem {
+  padding-top: 8px;
+  border-top: 1px solid var(--sva-rule, #d9e0e8);
+  display: grid;
+  gap: 2px;
+}
+
+.historyQuestion {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sva-ink, #172b40);
+}
+
+.historyCaption {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sva-muted, #52667c);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatarListening::after {
+    animation: none;
+    border-color: rgba(176, 58, 62, 0.6);
+  }
+
+  .speakingBar {
+    animation: none;
+    transform: none;
+    opacity: 0.85;
+  }
+}

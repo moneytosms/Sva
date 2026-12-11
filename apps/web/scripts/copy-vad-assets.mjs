@@ -9,7 +9,6 @@ const OUT_DIR = join(WEB_ROOT, "public/vad");
 
 const VAD_FILES = ["silero_vad_v5.onnx", "vad.worklet.bundle.min.js"];
 const ORT_REQUIRED = ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
-const ORT_PATTERN = /^ort-wasm-simd-threaded.*\.(wasm|mjs)$/;
 
 function fail(message) {
   console.error(`copy-vad-assets: ${message}`);
@@ -27,12 +26,10 @@ for (const name of VAD_FILES) {
   copies.push([src, name]);
 }
 
-const ortEntries = readdirSync(ORT_DIST).filter((name) => ORT_PATTERN.test(name)).sort();
-for (const req of ORT_REQUIRED) {
-  if (!ortEntries.includes(req)) fail(`missing required onnxruntime-web asset: ${join(ORT_DIST, req)}`);
-}
-for (const name of ortEntries) {
-  copies.push([join(ORT_DIST, name), name]);
+for (const name of ORT_REQUIRED) {
+  const src = join(ORT_DIST, name);
+  if (!existsSync(src)) fail(`missing required onnxruntime-web asset: ${src}`);
+  copies.push([src, name]);
 }
 
 mkdirSync(OUT_DIR, { recursive: true });

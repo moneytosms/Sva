@@ -1,58 +1,138 @@
 import type { FeatureCatalog } from "../types";
-import { documents } from "./documents";
-import { inbox } from "./inbox";
-import { cloudSpeech } from "./cloudSpeech";
-import { account } from "./account";
-import { ayuHelp } from "./ayu-help";
-import { circle } from "./circle";
-import { circleView } from "./circleView";
-import { consultation } from "./consultation";
-import { consultationFlow } from "./consultation-flow";
-import { dosesNudge } from "./dosesNudge";
-import { language } from "./language";
-import { adherence } from "./adherence";
-import { readings } from "./readings";
-import { receipt } from "./receipt";
-import { refills } from "./refills";
-import { reminders } from "./reminders";
-import { sharing } from "./sharing";
-import { shell } from "./shell";
-import { today } from "./today";
-import { ux } from "./ux";
-import { visit } from "./visit";
-import { voice } from "./voice";
+import type { checklists } from "./checklists";
+import { en as checklistsEn } from "./en/checklists";
+import type { places } from "./places";
+import { en as placesEn } from "./en/places";
+import type { blood } from "./blood";
+import type { bloodCompose } from "./bloodCompose";
+import { en as bloodComposeEn } from "./en/bloodCompose";
+import { en as donorEn } from "./en/donor";
+import type { donor } from "./donor";
+import { en as bloodEn } from "./en/blood";
+import type { ocrExternal } from "./ocrExternal";
+import { en as ocrExternalEn } from "./en/ocrExternal";
+import type { bills } from "./bills";
+import { en as billsEn } from "./en/bills";
+import type { docProposals } from "./docProposals";
+import { en as docProposalsEn } from "./en/docProposals";
+import type { ocr } from "./ocr";
+import { en as ocrEn } from "./en/ocr";
+import type { documents } from "./documents";
+import { en as documentsEn } from "./en/documents";
+import type { inbox } from "./inbox";
+import { en as inboxEn } from "./en/inbox";
+import type { cloudSpeech } from "./cloudSpeech";
+import { en as cloudSpeechEn } from "./en/cloudSpeech";
+import type { account } from "./account";
+import { en as accountEn } from "./en/account";
+import type { ayuHelp } from "./ayu-help";
+import { en as ayuHelpEn } from "./en/ayu-help";
+import type { circle } from "./circle";
+import { en as circleEn } from "./en/circle";
+import type { circleView } from "./circleView";
+import { en as circleViewEn } from "./en/circleView";
+import type { consultation } from "./consultation";
+import { en as consultationEn } from "./en/consultation";
+import type { consultationFlow } from "./consultation-flow";
+import { en as consultationFlowEn } from "./en/consultation-flow";
+import type { dosesNudge } from "./dosesNudge";
+import { en as dosesNudgeEn } from "./en/dosesNudge";
+import type { language } from "./language";
+import { en as languageEn } from "./en/language";
+import type { adherence } from "./adherence";
+import { en as adherenceEn } from "./en/adherence";
+import type { readings } from "./readings";
+import { en as readingsEn } from "./en/readings";
+import type { receipt } from "./receipt";
+import { en as receiptEn } from "./en/receipt";
+import type { refills } from "./refills";
+import { en as refillsEn } from "./en/refills";
+import type { reminders } from "./reminders";
+import { en as remindersEn } from "./en/reminders";
+import type { sharing } from "./sharing";
+import { en as sharingEn } from "./en/sharing";
+import type { shell } from "./shell";
+import { en as shellEn } from "./en/shell";
+import type { today } from "./today";
+import { en as todayEn } from "./en/today";
+import type { ux } from "./ux";
+import { en as uxEn } from "./en/ux";
+import type { visit } from "./visit";
+import { en as visitEn } from "./en/visit";
+import type { voice } from "./voice";
+import { en as voiceEn } from "./en/voice";
+import type { ayu } from "./ayu";
+import { en as ayuEn } from "./en/ayu";
+import type { ayuAnswer } from "./ayuAnswer";
+import { en as ayuAnswerEn } from "./en/ayuAnswer";
+import type { ayuPanel } from "./ayuPanel";
+import { en as ayuPanelEn } from "./en/ayuPanel";
+import type { summary } from "./summary";
+import { en as summaryEn } from "./en/summary";
+import type { dataControls } from "./dataControls";
+import { en as dataControlsEn } from "./en/dataControls";
+import type { settings } from "./settings";
+import { en as settingsEn } from "./en/settings";
+import type { sos } from "./sos";
+import { en as sosEn } from "./en/sos";
+import type { notifications } from "./notifications";
+import { en as notificationsEn } from "./en/notifications";
+import type { admin } from "./admin";
+import { en as adminEn } from "./en/admin";
+import type { onboarding } from "./onboarding";
+import { en as onboardingEn } from "./en/onboarding";
+import type { uxPages } from "./ux-pages";
+import { en as uxPagesEn } from "./en/ux-pages";
 
 // Register each feature catalog here; feature keys are prefixed with the feature name so spreads never collide.
-const CATALOGS = [
-  shell,
-  language,
-  account,
-  consultation,
-  receipt,
-  today,
-  visit,
-  readings,
-  adherence,
-  ux,
-  circle,
-  sharing,
-  circleView,
-  consultationFlow,
-  dosesNudge,
-  voice,
-  ayuHelp,
-  refills,
-  cloudSpeech,
-  reminders,
-  inbox,
-  documents,
-] as const;
+type Catalogs = readonly [
+  typeof shell,
+  typeof language,
+  typeof account,
+  typeof consultation,
+  typeof receipt,
+  typeof today,
+  typeof visit,
+  typeof readings,
+  typeof adherence,
+  typeof ux,
+  typeof circle,
+  typeof sharing,
+  typeof circleView,
+  typeof consultationFlow,
+  typeof dosesNudge,
+  typeof voice,
+  typeof ayuHelp,
+  typeof refills,
+  typeof cloudSpeech,
+  typeof reminders,
+  typeof inbox,
+  typeof documents,
+  typeof bills,
+  typeof docProposals,
+  typeof ocr,
+  typeof ocrExternal,
+  typeof checklists,
+  typeof places,
+  typeof blood,
+  typeof bloodCompose,
+  typeof donor,
+  typeof ayu,
+  typeof ayuAnswer,
+  typeof ayuPanel,
+  typeof summary,
+  typeof dataControls,
+  typeof settings,
+  typeof uxPages,
+  typeof sos,
+  typeof notifications,
+  typeof admin,
+  typeof onboarding,
+];
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
-export type MessageKey = Keys<(typeof CATALOGS)[number]>;
+export type MessageKey = Keys<Catalogs[number]>;
 
-export const MESSAGES: FeatureCatalog<MessageKey> = {
-  en: Object.assign({}, ...CATALOGS.map((c) => c.en)),
-  ml: Object.assign({}, ...CATALOGS.map((c) => c.ml)),
-  hi: Object.assign({}, ...CATALOGS.map((c) => c.hi)),
-};
+
+// Only English ships in the shell bundle; ml and hi load on demand (lib/i18n/locales.ts). The full three-locale MESSAGES lives in lib/i18n/all.ts for tests only.
+export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, bloodEn, bloodComposeEn, donorEn, sosEn, notificationsEn, adminEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn);

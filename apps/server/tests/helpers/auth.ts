@@ -4,7 +4,7 @@ import { createApp } from "../../src/app";
 import { createAuth } from "../../src/auth/betterAuth";
 import { loadEnv } from "../../src/env";
 import { createLogger } from "../../src/log";
-import type { Mailer } from "../../src/mail/mailer";
+import type { MailLocale, Mailer } from "../../src/mail/mailer";
 
 export const BASE_URL = process.env.DATABASE_URL;
 export const ORIGIN = "http://localhost:3000";
@@ -15,10 +15,17 @@ export interface Sent {
   code: string;
 }
 
+export interface Invite {
+  email: string;
+  link: string;
+  locale: MailLocale;
+}
+
 export interface TestCtx {
   db: Db;
   app: ReturnType<typeof createApp>;
   sent: Sent[];
+  invites: Invite[];
   logs: string[];
   dbName: string;
   close(): Promise<void>;
@@ -45,19 +52,31 @@ export async function createTestCtx(opts: { adminEmails?: string } = {}): Promis
     SVA_ADMIN_EMAILS: opts.adminEmails ?? "",
   });
   const sent: Sent[] = [];
+  const invites: Invite[] = [];
   const logs: string[] = [];
   const mailer: Mailer = {
     async sendOtp(email, code) {
       sent.push({ email, code });
     },
+    async sendInvite(email, link, locale) {
+      invites.push({ email, link, locale });
+    },
   };
   const logger = createLogger((l) => logs.push(l), "debug");
   const auth = createAuth(handle.db, env, mailer, logger);
-  const app = createApp({ db: handle.db, logger, auth, secret: SECRET });
+  const app = createApp({
+    db: handle.db,
+    logger,
+    auth,
+    secret: SECRET,
+    mailer,
+    admin: { apiInternalUrl: "http://127.0.0.1:9", appOrigin: ORIGIN, whatsappDemoConfigured: false },
+  });
   return {
     db: handle.db,
     app,
     sent,
+    invites,
     logs,
     dbName,
     async close() {

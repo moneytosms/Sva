@@ -1,0 +1,55 @@
+.card {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  width: 100%;
+  padding: 20px;
+  border-radius: var(--sva-radius-card, 20px);
+  background: var(--sva-glass, rgba(255, 255, 255, 0.6));
+  border: 1px solid var(--sva-hairline, rgba(23, 43, 64, 0.1));
+  box-shadow: var(
+    --sva-shadow,
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 0 0 1px rgba(23, 43, 64, 0.05),
+    0 16px 40px -20px rgba(23, 43, 64, 0.28)
+  );
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.lines {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.line {
+  display: block;
+  height: 12px;
+  width: 100%;
+  border-radius: 8px;
+  background: rgba(23, 43, 64, 0.09);
+  animation: sva-skeleton-pulse 1.8s var(--sva-ease, ease-in-out) infinite;
+}
+
+@keyframes sva-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+    opacity: 0.75;
+  }
+}

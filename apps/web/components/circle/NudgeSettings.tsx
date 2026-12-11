@@ -19,9 +19,9 @@ export function NudgeSettings() {
 
   if (status !== "signed_in") {
     return (
-      <section>
-        <h2>{t("dosesNudge.title")}</h2>
-        <p>{t("dosesNudge.signedOut")}</p>
+      <section className="card glass">
+        <h2 className="section-heading">{t("dosesNudge.title")}</h2>
+        <p className="hint">{t("dosesNudge.signedOut")}</p>
       </section>
     );
   }
@@ -95,21 +95,27 @@ function NudgeSettingsLoaded() {
   };
 
   return (
-    <section>
-      <h2>{t("dosesNudge.title")}</h2>
-      <p>{t("dosesNudge.intro")}</p>
-      {shown?.loadFailed && <p role="alert">{t("dosesNudge.loadFailed")}</p>}
-      {saveFailed && <p role="alert">{t("dosesNudge.saveFailed")}</p>}
-      {shown && shown.plans.length === 0 && <p>{t("dosesNudge.empty")}</p>}
-      {shown?.plans.map((p) => (
-        <label key={p.id} className="switch-row">
-          <span>
-            <span className="row-title">{p.nameRaw}</span>
-            <span className="row-meta">{t("dosesNudge.muteMeta")}</span>
-          </span>
-          <input type="checkbox" role="switch" className="switch" checked={shown.muted[p.candidateId] === true} onChange={(e) => toggle(p.candidateId, e.target.checked)} />
-        </label>
-      ))}
+    <section className="card glass">
+      <h2 className="section-heading">{t("dosesNudge.title")}</h2>
+      <p className="hint">{t("dosesNudge.intro")}</p>
+      {shown?.loadFailed && <p className="notice" role="alert">{t("dosesNudge.loadFailed")}</p>}
+      {saveFailed && <p className="notice" role="alert">{t("dosesNudge.saveFailed")}</p>}
+      {shown && shown.plans.length === 0 && <p className="hint">{t("dosesNudge.empty")}</p>}
+      {shown && shown.plans.length > 0 && (
+        <ul className="rows">
+          {shown.plans.map((p) => (
+            <li key={p.id} className="row" style={{ gridTemplateColumns: "minmax(0, 1fr)", paddingBlock: 2 }}>
+              <label className="switch-row">
+                <span>
+                  <span className="row-title">{p.nameRaw}</span>
+                  <span className="row-meta">{t("dosesNudge.muteMeta")}</span>
+                </span>
+                <input type="checkbox" role="switch" className="switch" checked={shown.muted[p.candidateId] === true} onChange={(e) => toggle(p.candidateId, e.target.checked)} />
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

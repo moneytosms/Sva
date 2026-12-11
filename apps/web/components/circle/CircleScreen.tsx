@@ -4,13 +4,14 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
-import { EmptyState, LoadingState } from "@/components/ui/StateView";
+import { LoadingState } from "@/components/ui/StateView";
 import { type CircleResult, eraseSubject, listLinks, registerSubject, revokeLink, updateLinkScopes } from "@/lib/account/circle";
 import { useAccount } from "@/lib/account/useAccount";
 import { circleErrorKey } from "@/lib/circle/invite";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { StaleSessionError } from "@/lib/session/session";
+import styles from "./Circle.module.css";
 import { InviteSheet } from "./InviteSheet";
 import { LinkList } from "./LinkList";
 
@@ -115,7 +116,7 @@ function CircleBody() {
   } else if (active && current && current.ok) {
     body = (
       <>
-        <div className="actions">
+        <div className={styles.head}>
           <button type="button" className="button button-primary" disabled={busy} onClick={() => setInviteFor(active.id)}>
             {t("circle.inviteButton")}
           </button>
@@ -133,47 +134,58 @@ function CircleBody() {
             perform((signal) => revokeLink(linkId, signal), () => setNotice({ key: "circle.links.removedDone", params: { name } }));
           }}
         />
-        {confirmStop ? (
-          <div className="card glass">
-            <p className="hint">{t("circle.stop.body")}</p>
+        <section className={styles.danger} aria-labelledby="circle-stop-heading">
+          <h2 id="circle-stop-heading" className="section-heading">
+            {t("circle.stop.heading")}
+          </h2>
+          {confirmStop ? (
+            <>
+              <p className="hint">{t("circle.stop.body")}</p>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="button button-danger"
+                  disabled={busy}
+                  onClick={() =>
+                    perform(
+                      (signal) => eraseSubject(active.id, signal),
+                      () => {
+                        setConfirmStop(false);
+                        setNotice({ key: "circle.stop.done" });
+                        resetSharing(active.id);
+                      },
+                    )
+                  }
+                >
+                  {t("circle.stop.confirm")}
+                </button>
+                <button type="button" className="button button-ghost" onClick={() => setConfirmStop(false)}>
+                  {t("circle.cancel")}
+                </button>
+              </div>
+            </>
+          ) : (
             <div className="actions">
-              <button
-                type="button"
-                className="button button-danger"
-                disabled={busy}
-                onClick={() =>
-                  perform(
-                    (signal) => eraseSubject(active.id, signal),
-                    () => {
-                      setConfirmStop(false);
-                      setNotice({ key: "circle.stop.done" });
-                      resetSharing(active.id);
-                    },
-                  )
-                }
-              >
-                {t("circle.stop.confirm")}
-              </button>
-              <button type="button" className="button button-ghost" onClick={() => setConfirmStop(false)}>
-                {t("circle.cancel")}
+              <button type="button" className="button button-danger" disabled={busy} onClick={() => setConfirmStop(true)}>
+                {t("circle.stop.button")}
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="actions">
-            <button type="button" className="button button-danger" disabled={busy} onClick={() => setConfirmStop(true)}>
-              {t("circle.stop.button")}
-            </button>
-          </div>
-        )}
+          )}
+        </section>
         {inviteFor === active.id && <InviteSheet subjectId={active.id} timezone={active.timezone} onClose={() => setInviteFor(null)} />}
       </>
     );
   } else if (active && current && !current.ok && current.code === "NOT_FOUND") {
     body = (
       <>
-        <p className="hint">{t("circle.intro")}</p>
-        <EmptyState title={t("circle.empty.title")} body={t("circle.empty.body")} />
+        <div className="card glass">
+          <h2 className="section-heading">{t("circle.steps.heading")}</h2>
+          <ol className={styles.steps}>
+            <li>{t("circle.steps.one")}</li>
+            <li>{t("circle.steps.two")}</li>
+            <li>{t("circle.steps.three")}</li>
+          </ol>
+        </div>
         <div className="card glass">
           <label className="choice">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
@@ -211,13 +223,18 @@ function CircleBody() {
   }
 
   return (
-    <>
+    <div className={styles.stack}>
       {notice && (
         <p className={notice.error ? "notice" : "hint"} role={notice.error ? "alert" : "status"} aria-live="polite">
           {t(notice.key, notice.params)}
         </p>
       )}
       {body}
-    </>
+      <div className="actions">
+        <Link className="button button-ghost" href="/join">
+          {t("circle.joinLink")}
+        </Link>
+      </div>
+    </div>
   );
 }

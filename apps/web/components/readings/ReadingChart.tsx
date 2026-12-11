@@ -24,7 +24,15 @@ export function ReadingChart({ metric, unit, points, timeZone }: { metric: strin
   const last = formatDate(new Date(geo.lastAt), locale, timeZone);
 
   return (
-    <svg className={styles.chart} viewBox={`0 0 ${PLOT.width} ${VIEW_HEIGHT}`} role="img" aria-label={t("readings.chart.label", { metric, unit, count: singles.length })} focusable="false">
+    <svg
+      className={styles.chart}
+      width={PLOT.width}
+      height={VIEW_HEIGHT}
+      viewBox={`0 0 ${PLOT.width} ${VIEW_HEIGHT}`}
+      role="img"
+      aria-label={t("readings.chart.label", { metric, unit, count: singles.length })}
+      focusable="false"
+    >
       <path className={styles.line} d={geo.path} />
       {geo.marks.map((m, i) => (
         <circle key={i} className={styles.dot} cx={m.x} cy={m.y} r={3} />

@@ -136,10 +136,12 @@ function previewOf(scope: DeletionScope, snap: Snapshot): DeletionPreview {
   };
 }
 
-// Coach dismissals (lib/ux/coach.ts) change whenever a tip is dismissed, so they are left out
-// of the counts and the staleness check. A reset still deletes them with the rest of meta.
+// Coach dismissals (lib/ux/coach.ts) and the Today layout (lib/today/layout.ts) are device UI
+// preferences that change at any time, so they are left out of the counts and the staleness
+// check. A reset still deletes them with the rest of meta.
 const COACH_PREFIX = "coachDismissed:";
-const countable = (s: DeletionStore, keys: IDBValidKey[]) => (s === "meta" ? keys.filter((k) => !(typeof k === "string" && k.startsWith(COACH_PREFIX))) : keys);
+const isUiPref = (k: IDBValidKey) => typeof k === "string" && (k.startsWith(COACH_PREFIX) || k === "todayLayout");
+const countable = (s: DeletionStore, keys: IDBValidKey[]) => (s === "meta" ? keys.filter((k) => !isUiPref(k)) : keys);
 const same = (a: Keys, b: Keys) => DELETION_STORES.every((s) => JSON.stringify(countable(s, a[s])) === JSON.stringify(countable(s, b[s])));
 
 export class DeletionRepository {

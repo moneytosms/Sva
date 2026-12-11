@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildScript > full script in en 1`] = `"This is Meera, about 64 years old. Place: Gate 4, Lake Road. Blood group: O+. Conditions: Diabetes. Medicines: Metformin 500 mg; Amlodipine 5 mg. Allergies: Penicillin. Contacts: Arjun, Son, 9000000001; Dr Rao, Doctor, 9000000002. What happened: She fell and cannot stand."`;
+
+exports[`buildScript > full script in hi 1`] = `"यह Meera हैं, about 64 years। जगह: Gate 4, Lake Road। ब्लड ग्रुप: O+। बीमारियाँ: Diabetes। दवाइयाँ: Metformin 500 mg; Amlodipine 5 mg। एलर्जी: Penicillin। संपर्क: Arjun, Son, 9000000001; Dr Rao, Doctor, 9000000002। क्या हुआ: She fell and cannot stand।"`;
+
+exports[`buildScript > full script in ml 1`] = `"ഇത് Meera, about 64 years. സ്ഥലം: Gate 4, Lake Road. രക്തഗ്രൂപ്പ്: O+. അസുഖങ്ങൾ: Diabetes. മരുന്നുകൾ: Metformin 500 mg; Amlodipine 5 mg. അലർജികൾ: Penicillin. ബന്ധപ്പെടേണ്ടവർ: Arjun, Son, 9000000001; Dr Rao, Doctor, 9000000002. എന്താണ് സംഭവിച്ചത്: She fell and cannot stand."`;

@@ -1,5 +1,6 @@
-import { MESSAGES, type MessageKey } from "./messages";
-import type { EnMessageValue, FeatureCatalog, LocaleCode, MessageVars, ShortLocale, TranslatedMessageValue } from "./types";
+import { LIVE, type RuntimeCatalog } from "./locales";
+import type { MessageKey } from "./messages";
+import type { EnMessageValue, LocaleCode, MessageVars, ShortLocale, TranslatedMessageValue } from "./types";
 
 export type TFunction = (key: MessageKey, vars?: MessageVars) => string;
 
@@ -22,16 +23,17 @@ function pick(v: EnMessageValue | TranslatedMessageValue | undefined, locale: Lo
   return form;
 }
 
-export function translate<K extends string>(catalog: FeatureCatalog<K>, key: K, locale: LocaleCode | ShortLocale, vars?: MessageVars): string {
+export function translate<K extends string>(catalog: RuntimeCatalog<K>, key: K, locale: LocaleCode | ShortLocale, vars?: MessageVars): string {
   const short = toShort(locale);
   const count = typeof vars?.count === "number" ? vars.count : undefined;
-  const own = short === "en" ? "" : pick((catalog[short] as Partial<Record<K, TranslatedMessageValue>>)[key], toFull(short), count);
+  const own = short === "en" ? "" : pick(catalog[short][key], toFull(short), count);
   // Missing or empty ml/hi text falls back to English, never to the raw key.
-  const text = own.trim() ? own : pick((catalog.en as Partial<Record<K, EnMessageValue>>)[key], "en-IN", count);
+  const text = own.trim() ? own : pick(catalog.en[key], "en-IN", count);
   return interpolate(text || key, vars);
 }
 
-export function createT(locale: LocaleCode | ShortLocale, catalog: FeatureCatalog<MessageKey> = MESSAGES): TFunction {
+// Without a catalog, reads the live one at call time so a locale that loads later is picked up on the next render.
+export function createT(locale: LocaleCode | ShortLocale, catalog: RuntimeCatalog<MessageKey> = LIVE): TFunction {
   return (key, vars) => translate(catalog, key, locale, vars);
 }
 

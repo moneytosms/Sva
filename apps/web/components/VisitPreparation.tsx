@@ -1,7 +1,9 @@
 "use client";
 
+import { LoadingState } from "@/components/ui/StateView";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/shell/AppShell";
+import { AreaHelp } from "@/components/ux/AreaHelp";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
@@ -10,7 +12,11 @@ import { useProfiles, useSession } from "./ProfileProvider";
 
 export function VisitsHeader() {
   const t = useT();
-  return <PageHeader title={t("visit.title")} />;
+  return (
+    <PageHeader title={t("visit.title")}>
+      <AreaHelp area="appointments" />
+    </PageHeader>
+  );
 }
 
 export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
@@ -41,7 +47,7 @@ export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
   return (
     <section className="card glass" aria-labelledby="before-visit-heading">
       <h2 id="before-visit-heading" className="section-heading">{t("visit.prep.heading")}</h2>
-      <p className="hint">{nextDate ? t("visit.prep.nextReminder", { date: fmtDateLong(nextDate) }) : t("visit.prep.addHint")}</p>
+      {nextDate && <p className="hint">{t("visit.prep.nextReminder", { date: fmtDateLong(nextDate) })}</p>}
       {tasks.length > 0 && <p className="row-meta">{t("visit.prep.summary", { done: tasks.filter((task) => task.completed).length, total: tasks.length })}</p>}
       <ol className="visits-history before-visit-tasks">
         {tasks.map((task) => (
@@ -115,8 +121,7 @@ export function SinceVisit({ visitAt }: { visitAt: string }) {
   return (
     <section className="card glass visit-review-shell" aria-labelledby="since-visit-heading">
       <h2 id="since-visit-heading" className="section-heading">{t("visit.prep.sinceHeading")}</h2>
-      <p className="hint">{t("visit.prep.sinceHint", { date: fmtDateLong(localDateIn(visitAt, timeZone)) })}</p>
-      {failed ? <p role="alert">{t("visit.prep.loadFailed")}</p> : entries === null ? <p role="status">{t("visit.prep.loading")}</p>
+      {failed ? <p className="notice" role="alert">{t("visit.prep.loadFailed")}</p> : entries === null ? <LoadingState lines={2} />
         : entries.length === 0 ? <p>{t("visit.prep.emptySince")}</p> : (
           <ol className="rows">{entries.map((entry) => (
             <li className="row" key={entry.id}>

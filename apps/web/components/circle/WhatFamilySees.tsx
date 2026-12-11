@@ -1,8 +1,11 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
+import { LoadingState } from "@/components/ui/StateView";
 import { useAccount } from "@/lib/account/useAccount";
 import type { SharingRecord } from "@/lib/db/sharing";
 import { useLocale, useT } from "@/lib/i18n/context";
@@ -26,7 +29,17 @@ const DOSE_STATUS: Record<Summary["doses"][number]["status"], MessageKey> = {
 
 export function SharingHeader() {
   const t = useT();
-  return <PageHeader title={t("sharing.title")} />;
+  return (
+    <>
+      <div className="actions back-row">
+        <Link className="button button-ghost" href="/circle">
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          {t("sharing.backToCircle")}
+        </Link>
+      </div>
+      <PageHeader title={t("sharing.title")} />
+    </>
+  );
 }
 
 // Shows the summary that would be sent. It is built here for display only and never sent from this view.
@@ -75,81 +88,102 @@ export function WhatFamilySees() {
     }
   };
 
-  if (!active) return <p className="hint">{t("sharing.noProfile")}</p>;
+  if (!active)
+    return (
+      <div className="card glass">
+        <p className="hint">{t("sharing.noProfile")}</p>
+      </div>
+    );
   if (failedFor === active.id)
     return (
-      <>
+      <div className="card glass">
         <p className="hint">{t("sharing.loadError")}</p>
         <div className="actions">
           <button type="button" className="button button-ghost" onClick={() => setReloadCount((n) => n + 1)}>
             {t("sharing.retry")}
           </button>
         </div>
-      </>
+      </div>
     );
-  if (!shown || shown.profileId !== active.id) return null;
+  if (!shown || shown.profileId !== active.id)
+    return (
+      <div className="card glass">
+        <LoadingState lines={3} />
+      </div>
+    );
 
   const { summary, record } = shown;
   const timeZone = active.timezone;
 
   return (
-    <div>
+    <div className="card glass">
       <p className="hint">{t("sharing.intro")}</p>
       <p className="hint">{t("sharing.selfReported")}</p>
 
-      <section aria-labelledby="sharing-doses">
-        <h2 id="sharing-doses">{t("sharing.doses.heading")}</h2>
+      <section className="section" aria-labelledby="sharing-doses">
+        <h2 id="sharing-doses" className="section-heading">{t("sharing.doses.heading")}</h2>
         {summary.doses.length === 0 ? (
-          <p>{t("sharing.doses.empty")}</p>
+          <p className="hint">{t("sharing.doses.empty")}</p>
         ) : (
-          <ul>
+          <ul className="rows">
             {summary.doses.map((d) => (
-              <li key={d.occurrenceId}>
-                <span>{d.medicineLabel}</span> <span>{d.slotTime}</span> <span>{t(DOSE_STATUS[d.status])}</span>
+              <li key={d.occurrenceId} className="row">
+                <span className="row-title">{d.medicineLabel}</span>
+                <span className={d.status === "taken" ? "state state-ready" : d.status === "due" ? "state state-pending" : d.status === "not_reported" ? "state state-off" : "state"}>
+                  {t(DOSE_STATUS[d.status])}
+                </span>
+                <span className="row-meta">{d.slotTime}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section aria-labelledby="sharing-followup">
-        <h2 id="sharing-followup">{t("sharing.followUp.heading")}</h2>
+      <section className="section" aria-labelledby="sharing-followup">
+        <h2 id="sharing-followup" className="section-heading">{t("sharing.followUp.heading")}</h2>
         {summary.nextFollowUp ? (
           <p>
             <span>{summary.nextFollowUp.date}</span> <span>{summary.nextFollowUp.time}</span> <span>{summary.nextFollowUp.facility}</span>
           </p>
         ) : (
-          <p>{t("sharing.followUp.none")}</p>
+          <p className="hint">{t("sharing.followUp.none")}</p>
         )}
       </section>
 
-      <section aria-labelledby="sharing-readings">
-        <h2 id="sharing-readings">{t("sharing.readings.heading")}</h2>
-        <label>
-          <input type="checkbox" checked={record.shareReadings} onChange={(e) => setReadings(e.target.checked)} /> {t("sharing.readings.toggle")}
+      <section className="section" aria-labelledby="sharing-readings">
+        <h2 id="sharing-readings" className="section-heading">{t("sharing.readings.heading")}</h2>
+        <label className="switch-row">
+          <span>
+            <span className="row-title">{t("sharing.readings.toggle")}</span>
+          </span>
+          <input type="checkbox" role="switch" className="switch" checked={record.shareReadings} onChange={(e) => void setReadings(e.target.checked)} />
         </label>
-        <p className="hint">{t("sharing.readings.help")}</p>
         {!record.shareReadings ? (
-          <p>{t("sharing.readings.off")}</p>
+          <p className="hint">{t("sharing.readings.off")}</p>
         ) : summary.readings && summary.readings.length > 0 ? (
-          <ul>
+          <ul className="rows">
             {summary.readings.map((r, i) => (
-              <li key={i}>
-                <span>{r.metric}</span> <span>{r.value}</span> <span>{r.unit}</span> <span>{formatDateTime(r.recordedAt, locale, timeZone)}</span>
+              <li key={i} className="row">
+                <span className="row-title">{r.metric}</span>
+                <span className="state">
+                  {r.value}
+                  {r.unit ? ` ${r.unit}` : ""}
+                </span>
+                <span className="row-meta">{formatDateTime(r.recordedAt, locale, timeZone)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p>{t("sharing.readings.empty")}</p>
+          <p className="hint">{t("sharing.readings.empty")}</p>
         )}
       </section>
 
-      <section aria-labelledby="sharing-never">
-        <h2 id="sharing-never">{t("sharing.never.heading")}</h2>
-        <p>{t("sharing.never.text")}</p>
+      <section className="section" aria-labelledby="sharing-never">
+        <h2 id="sharing-never" className="section-heading">{t("sharing.never.heading")}</h2>
+        <p className="hint">{t("sharing.never.text")}</p>
       </section>
 
-      <p aria-live="polite">
+      <p className="hint" aria-live="polite">
         {record.lastPublishedAt
           ? t("sharing.lastSent", { time: formatDateTime(record.lastPublishedAt, locale, timeZone) })
           : t("sharing.notShared")}

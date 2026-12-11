@@ -1,15 +1,19 @@
 name: Android
 
-# PRs build an unsigned debug APK with no secrets. A v*.*.* tag builds the release
-# APK, signs it with apksigner (never Gradle) and opens a DRAFT GitHub Release for
-# the lead to publish. Runbook: docs/android-release.md. No pull_request_target and
-# no dispatch inputs: nothing here can sign an arbitrary branch.
+# PRs build an unsigned debug APK with no secrets. Only a manual "Run workflow" on
+# main (input: version) builds the release APK, signs it with apksigner (never
+# Gradle) and opens a DRAFT GitHub Release tagged v<version> on that commit for the
+# lead to publish. Tag pushes and normal pushes trigger nothing. Runbook:
+# docs/android-release.md. No pull_request_target: nothing here signs a PR branch.
 on:
   pull_request:
     paths: ["apps/mobile/**", "apps/web/**", ".github/workflows/android.yml"]
   workflow_dispatch:
-  push:
-    tags: ["v*.*.*"]
+    inputs:
+      version:
+        description: "Release version, e.g. 1.0.0"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -23,7 +27,7 @@ env:
 
 jobs:
   build-debug:
-    if: github.ref_type != 'tag'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -73,12 +77,20 @@ jobs:
           retention-days: 7
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
       contents: write
     steps:
+      - name: Validate version input
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must be MAJOR.MINOR.PATCH (e.g. 1.0.0), got \"$VERSION\"."
+            exit 1
+          fi
       - uses: actions/checkout@v7
         # Keep the write token out of .git/config while dependency install scripts run.
         with:
@@ -114,10 +126,12 @@ jobs:
             exit 1
           fi
           echo "API origin baked into this build: $API_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
-      - name: Version from tag
+      - name: Version from input
         id: ver
         working-directory: apps/mobile
-        run: node scripts/version.mjs "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/version.mjs "v$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build web export
         working-directory: apps/web
         run: |
@@ -175,6 +189,8 @@ jobs:
       - uses: softprops/action-gh-release@v3
         with:
           draft: true
+          tag_name: v${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
           name: Sva ${{ steps.ver.outputs.versionName }}
           body_path: ${{ runner.temp }}/release-notes.md
           files: |

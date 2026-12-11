@@ -6,10 +6,18 @@
   "engines": {
     "node": ">=24"
   },
+  "browserslist": [
+    "Chrome >= 100",
+    "Android >= 100",
+    "Safari >= 15.4",
+    "iOS >= 15.4",
+    "Firefox >= 100"
+  ],
   "scripts": {
     "predev": "node scripts/copy-vad-assets.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
-    "prebuild": "node scripts/copy-vad-assets.mjs",
+    "prebuild": "node scripts/copy-vad-assets.mjs && npm run ocr:assets",
+    "ocr:assets": "node scripts/fetch-ocr-assets.mjs",
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -20,9 +28,12 @@
   },
   "dependencies": {
     "@capacitor/app": "9.0.2",
+    "@capacitor/camera": "9.0.1",
     "@capacitor/core": "9.1.1",
+    "@capacitor/filesystem": "9.0.0",
     "@capacitor/haptics": "9.0.0",
     "@capacitor/local-notifications": "9.0.0",
+    "@capacitor/share": "9.0.2",
     "@ricky0123/vad-web": "0.0.31",
     "@sva/contracts": "file:../../contracts/ts",
     "lucide-react": "1.84.0",
@@ -32,6 +43,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sonner": "2.0.8",
+    "tesseract.js": "7.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

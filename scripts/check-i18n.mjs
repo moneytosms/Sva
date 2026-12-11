@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -9,7 +9,7 @@ const WEB = join(ROOT, "apps/web");
 const ts = createRequire(join(WEB, "package.json"))("typescript");
 
 // Directories whose TSX must render every user-visible string through t(). Feature i18n tickets append here.
-const MIGRATED_DIRS = ["apps/web/components/shell", "apps/web/components/settings", "apps/web/components/account", "apps/web/app/account", "apps/web/components/consultation", "apps/web/app/consultation", "apps/web/components/receipt", "apps/web/components/readings", "apps/web/app/readings", "apps/web/components/ui", "apps/web/components/today", "apps/web/app/medicines", "apps/web/app/appointments", "apps/web/components/circle", "apps/web/app/circle", "apps/web/app/join", "apps/web/app/person", "apps/web/components/emergency", "apps/web/app/emergency", "apps/web/components/inbox", "apps/web/app/inbox", "apps/web/components/documents"];
+const MIGRATED_DIRS = ["apps/web/components/shell", "apps/web/components/settings", "apps/web/components/account", "apps/web/app/account", "apps/web/components/consultation", "apps/web/app/consultation", "apps/web/components/receipt", "apps/web/components/readings", "apps/web/app/readings", "apps/web/components/ui", "apps/web/components/today", "apps/web/app/medicines", "apps/web/app/appointments", "apps/web/components/circle", "apps/web/app/circle", "apps/web/app/join", "apps/web/app/person", "apps/web/components/emergency", "apps/web/app/emergency", "apps/web/components/inbox", "apps/web/app/inbox", "apps/web/components/documents", "apps/web/components/civic", "apps/web/app/help/places", "apps/web/app/about", "apps/web/app/summary", "apps/web/app/history", "apps/web/app/settings", "apps/web/components/ayu", "apps/web/components/ux", "apps/web/components/onboarding", "apps/web/components/sos", "apps/web/components/blood", "apps/web/app/blood", "apps/web/app/admin", "apps/web/components/admin"];
 const ATTRS = new Set(["aria-label", "placeholder", "title", "alt"]);
 // Brand names stay untranslated.
 const ALLOWED = new Set(["sva", "Sva", "Ayu"]);
@@ -23,18 +23,31 @@ const placeholders = (v) => {
   return [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort().join(",");
 };
 
+// Strings live in messages/{en,ml,hi}/<feature>.ts; messages/<feature>.ts composes them into one typed catalog.
+const LOCALE_DIRS = ["en", "ml", "hi"];
+
 async function loadCatalogs() {
   const dir = join(WEB, "lib/i18n/messages");
   const tmp = mkdtempSync(join(tmpdir(), "sva-i18n-"));
+  const emit = (rel, allowed) => {
+    const src = readFileSync(join(dir, rel), "utf-8");
+    const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+    for (const [, spec] of js.matchAll(/^\s*import\s[^;]*?from\s+"([^"]+)"/gm)) {
+      if (!allowed.test(spec)) fail(`${rel}: may only import types${allowed.source === "$^" ? "" : " and its own en/ml/hi strings"}`);
+    }
+    writeFileSync(join(tmp, rel.replace(/\.ts$/, ".mjs")), js.replace(/(from\s+"\.\/(?:en|ml|hi)\/[\w-]+)"/g, '$1.mjs"'));
+  };
   try {
     const out = [];
+    for (const l of LOCALE_DIRS) {
+      mkdirSync(join(tmp, l));
+      for (const f of readdirSync(join(dir, l)).filter((f) => f.endsWith(".ts"))) emit(join(l, f), /$^/);
+    }
     for (const f of readdirSync(dir).filter((f) => f.endsWith(".ts") && f !== "index.ts")) {
-      const src = readFileSync(join(dir, f), "utf-8");
-      const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-      if (/^\s*import\s/m.test(js)) fail(`${f}: catalogs may only import types`);
-      const p = join(tmp, f.replace(/\.ts$/, ".mjs"));
-      writeFileSync(p, js);
-      const mod = await import(pathToFileURL(p).href);
+      const own = new RegExp(`^\\./(en|ml|hi)/${f.replace(/\.ts$/, "").replace(/[-]/g, "\\-")}$`);
+      emit(f, own);
+      for (const l of LOCALE_DIRS) if (!existsSync(join(dir, l, f))) fail(`${f}: missing ${l}/${f}`);
+      const mod = await import(pathToFileURL(join(tmp, f.replace(/\.ts$/, ".mjs"))).href);
       const cats = Object.values(mod).filter((v) => v && typeof v === "object" && "en" in v && "ml" in v && "hi" in v);
       if (cats.length !== 1) fail(`${f}: expected exactly one exported { en, ml, hi } catalog`);
       for (const c of cats) out.push([f, c]);

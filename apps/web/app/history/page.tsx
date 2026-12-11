@@ -1,46 +1,101 @@
-import { ChartLine, ChevronRight, FileText, FolderOpen, Inbox, MessagesSquare } from "lucide-react";
-import type { Metadata } from "next";
+"use client";
+
+import {
+  ChartLine,
+  FileText,
+  FolderOpen,
+  HeartPulse,
+  Inbox,
+  ListChecks,
+  MessagesSquare,
+} from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Onboarding } from "@/components/Onboarding";
+import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
-import { TodayMeasurements } from "@/components/TodayMeasurements";
-import { TodayNotes } from "@/components/TodayNotes";
+import { AreaHelp } from "@/components/ux/AreaHelp";
+import { useT } from "@/lib/i18n/context";
+import type { MessageKey } from "@/lib/i18n/messages";
+import styles from "./records.module.css";
 
-export const metadata: Metadata = { title: "History · Sva" };
+type Counts = { consultations?: number; documents?: number; readings?: number; inboxReview?: number };
 
-const LINKS = [
-  { href: "/consultation", icon: MessagesSquare, title: "Consultations", meta: "Transcripts, reviews and care receipts" },
-  { href: "/inbox", icon: Inbox, title: "Inbox", meta: "Voice notes, audio files and messages to check" },
-  { href: "/summary", icon: FileText, title: "Pre-visit summary", meta: "A printable copy of saved records for your next visit" },
-  { href: "/documents", icon: FolderOpen, title: "Documents", meta: "Your own copies of prescriptions and reports, kept on this device" },
-  { href: "/readings", icon: ChartLine, title: "Readings", meta: "Your own entries, by metric" },
+type Tile = {
+  href: string;
+  icon: typeof MessagesSquare;
+  titleKey: MessageKey;
+  count?: keyof Counts;
+  emergency?: boolean;
+};
+
+const TILES: readonly Tile[] = [
+  { href: "/consultation", icon: MessagesSquare, titleKey: "shell.records.consultationsTitle", count: "consultations" },
+  { href: "/documents", icon: FolderOpen, titleKey: "shell.records.documentsTitle", count: "documents" },
+  { href: "/readings", icon: ChartLine, titleKey: "shell.records.readingsTitle", count: "readings" },
+  { href: "/inbox", icon: Inbox, titleKey: "shell.records.inboxTitle", count: "inboxReview" },
+  { href: "/summary", icon: FileText, titleKey: "shell.records.summaryTitle" },
+  { href: "/checklists", icon: ListChecks, titleKey: "checklists.title" },
+  { href: "/emergency", icon: HeartPulse, titleKey: "shell.records.emergencyTitle", emergency: true },
 ];
 
+function useCounts(): Counts {
+  const { active, consultations, documents, observations, inbox, session } = useProfiles();
+  const [loaded, setLoaded] = useState<{ profileId: string; counts: Counts } | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => session.onCommit(() => setRefreshKey((k) => k + 1)), [session]);
+
+  useEffect(() => {
+    if (!active) return;
+    let live = true;
+    const sess = session.current();
+    // A failed area just shows no count; the tile still links through.
+    const count = <T,>(p: Promise<T[]> | undefined, keep?: (x: T) => boolean) =>
+      p ? session.guard(sess, p).then((r) => (keep ? r.filter(keep) : r).length, () => undefined) : Promise.resolve(undefined);
+    Promise.all([
+      count(consultations?.list(active.id)),
+      count(documents?.list(active.id)),
+      count(observations?.list(active.id)),
+      count(inbox?.list(active.id), (i) => i.status === "ready"),
+    ]).then(([c, d, r, i]) => live && setLoaded({ profileId: active.id, counts: { consultations: c, documents: d, readings: r, inboxReview: i } }));
+    return () => {
+      live = false;
+    };
+  }, [active, consultations, documents, observations, inbox, session, refreshKey]);
+
+  return loaded && loaded.profileId === active?.id ? loaded.counts : {};
+}
+
 export default function HistoryPage() {
+  const t = useT();
+  const counts = useCounts();
   return (
     <>
-      <PageHeader title="History" />
+      <PageHeader title={t("shell.records.title")}>
+        <AreaHelp area="history" />
+      </PageHeader>
       <Onboarding>
-        <ul className="link-cards">
-          {LINKS.map(({ href, icon: Icon, title, meta }) => (
-            <li key={href}>
-              <Link href={href} className="link-card glass">
-                <span className="link-card-icon" aria-hidden="true">
-                  <Icon size={20} strokeWidth={1.75} />
-                </span>
-                <span className="link-card-text">
-                  <span className="row-title">{title}</span>
-                  <span className="row-meta">{meta}</span>
-                </span>
-                <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" className="link-card-chevron" />
-              </Link>
-            </li>
-          ))}
+        <ul className={styles.grid} aria-label={t("shell.records.gridAria")}>
+          {TILES.map(({ href, icon: Icon, titleKey, count, emergency }) => {
+            const n = count ? counts[count] : undefined;
+            return (
+              <li key={href} className={styles.item}>
+                <Link href={href} className={`${styles.tile} glass${emergency ? ` ${styles.emergency}` : ""}`}>
+                  <span className={styles.icon} aria-hidden="true">
+                    <Icon size={22} strokeWidth={1.75} />
+                  </span>
+                  <span className={styles.title}>{t(titleKey)}</span>
+                  {n !== undefined && n > 0 ? (
+                    <span className={styles.count}>
+                      {t(count === "inboxReview" ? "shell.records.countReview" : "shell.records.countSaved", { count: n })}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-        <section className="card glass" aria-label="Measurement tasks and notes">
-          <TodayMeasurements />
-          <TodayNotes />
-        </section>
       </Onboarding>
     </>
   );

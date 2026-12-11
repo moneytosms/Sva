@@ -14,3 +14,5 @@ fixtures
 artifacts
 *.md
 !contracts/**/*.md
+apps/mobile/android
+apps/mobile/www

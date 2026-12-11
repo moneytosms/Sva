@@ -1,0 +1,27 @@
+export const en = {
+  "ocr.title": "Text from this document",
+  "ocr.lines": "Extracted lines",
+  "ocr.deviceDescription": "Read on this device. The photo does not leave your phone.",
+  "ocr.device": "On this device",
+  "ocr.external": "Read by an external provider",
+  "ocr.language": "Language on the photo",
+  "ocr.language.en": "English",
+  "ocr.language.ml": "Malayalam with English",
+  "ocr.language.hi": "Hindi with English",
+  "ocr.read": "Read text from this photo",
+  "ocr.again": "Read again",
+  "ocr.cancel": "Cancel",
+  "ocr.reading": "Reading this photo…",
+  "ocr.saving": "Updating the saved text…",
+  "ocr.remove": "Remove text",
+  "ocr.photoOnly": "Text reading works on photos in this version.",
+  "ocr.warning": "This text may contain mistakes, especially with handwriting. Check it against the photo. Nothing is saved as medicine or dose from this text.",
+  "ocr.empty": "No text was found. Try a clearer photo.",
+  "ocr.limit": "This photo has too many lines. Try a photo of a smaller section.",
+  "ocr.skipped": "Some lines were too long to save ({count}). Check the photo for the full text.",
+  "ocr.loadError": "Could not open the saved text. Close this document and try again.",
+  "ocr.readError": "Could not read this photo. Try again or use a clearer photo.",
+  "ocr.removeError": "Could not remove the text. Try again.",
+} as const;
+
+export type K = keyof typeof en;

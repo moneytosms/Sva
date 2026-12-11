@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Sva",
-  description: "Your health, in your words. A synthetic-data prototype.",
+  description: "Your health, in your words.",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 

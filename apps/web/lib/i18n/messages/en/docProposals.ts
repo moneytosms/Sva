@@ -1,0 +1,26 @@
+export const en = {
+  "docProposals.title": "Suggestions from this prescription",
+  "docProposals.place": "With your permission, all saved text from this document is sent to the Sva server for rules-based extraction.",
+  "docProposals.consent": "I agree to send this document text to the Sva server.",
+  "docProposals.read": "Suggest medicines from text",
+  "docProposals.reading": "Reading text…",
+  "docProposals.empty": "No medicine suggestions found. Check the prescription and enter details in the care receipt.",
+  "docProposals.failed": "Could not read suggestions. Try again.",
+  "docProposals.dropped": "Some suggestions could not be matched to the text and were removed: {count}.",
+  "docProposals.warning": "These are unverified suggestions. Check every detail against the written prescription.",
+  "docProposals.source": "I confirm these lines are from a clinician’s written prescription.",
+  "docProposals.method": "I checked the written prescription.",
+  "docProposals.notStated": "Not specified",
+  "docProposals.add": "Add to care plan",
+  "docProposals.saved": "Added to the care plan.",
+  "docProposals.saveFailed": "Could not add this medicine. Check the details and try again.",
+  "docProposals.ambiguous": "Unclear {field}: {quote}. Use the care receipt to enter details from the prescription.",
+  "docProposals.editDetails": "Edit extracted details",
+  "docProposals.showOnPhoto": "Highlight on photo",
+  "docProposals.showingOnPhoto": "Highlighted on photo",
+  "docProposals.linkLine": "Matched prescription line",
+  "docProposals.noLine": "Select a line from the document",
+  "docProposals.lineOption": "Line {n}: {text}",
+} as const;
+
+export type K = keyof typeof en;

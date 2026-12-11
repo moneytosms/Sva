@@ -53,7 +53,6 @@ export function NewTranscriptForm({ profileId, defaultLocale, onCreate }: Props)
       <h2 id="new-transcript-heading" className="section-heading">
         {t("consultation.enter.toggle")}
       </h2>
-      <p className="hint">{t("consultation.form.hint")}</p>
       <fieldset className="field">
         <legend className="field-label">{t("consultation.form.source")}</legend>
         <label className="choice">
@@ -88,11 +87,7 @@ export function NewTranscriptForm({ profileId, defaultLocale, onCreate }: Props)
               rows={6}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              aria-describedby="transcript-text-hint"
             />
-            <p id="transcript-text-hint" className="hint">
-              {t("consultation.form.transcriptHint")}
-            </p>
           </div>
         </>
       ) : (
@@ -107,7 +102,6 @@ export function NewTranscriptForm({ profileId, defaultLocale, onCreate }: Props)
               </option>
             ))}
           </select>
-          <p className="hint">{t("consultation.form.demoHint")}</p>
         </div>
       )}
       <label className="switch-row">

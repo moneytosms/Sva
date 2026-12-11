@@ -4,6 +4,7 @@ import { FolderOpen, Plus } from "lucide-react";
 import Link from "next/link";
 import { AdherenceStrip } from "@/components/AdherenceStrip";
 import { Onboarding } from "@/components/Onboarding";
+import { AreaHelp } from "@/components/ux/AreaHelp";
 import { PageHeader } from "@/components/shell/AppShell";
 import { RefillNudge } from "@/components/RefillNudge";
 import { TodayMedications } from "@/components/TodayMedications";
@@ -14,7 +15,7 @@ export function MedicinesView() {
   return (
     <>
       <PageHeader title={t("today.medicines.title")}>
-        <Link href="/consultation" className="button button-glass">
+        <Link href="/consultation" className="button button-primary">
           <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("today.medicines.fromConsultation")}
         </Link>
@@ -22,18 +23,22 @@ export function MedicinesView() {
           <FolderOpen size={18} strokeWidth={1.75} aria-hidden="true" />
           {t("documents.title")}
         </Link>
+        <AreaHelp area="medicines" />
       </PageHeader>
       <Onboarding>
-        <section className="card glass" aria-label={t("today.medicines.section")}>
-          <TodayMedications />
-        </section>
-        <section className="card glass" aria-label={t("adherence.heading")}>
-          <AdherenceStrip />
-        </section>
-        <section className="card glass" aria-label={t("refills.heading")}>
-          <RefillNudge />
-        </section>
-        <p className="hint">{t("today.medicines.hint")}</p>
+        <div className="split">
+          <section className="card glass" aria-label={t("today.medicines.section")}>
+            <TodayMedications />
+          </section>
+          <div className="stack">
+            <section className="card glass" aria-label={t("adherence.heading")}>
+              <AdherenceStrip />
+            </section>
+            <section className="card glass" aria-label={t("refills.heading")}>
+              <RefillNudge />
+            </section>
+          </div>
+        </div>
       </Onboarding>
     </>
   );

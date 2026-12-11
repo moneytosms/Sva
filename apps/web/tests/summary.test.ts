@@ -4,7 +4,8 @@ import { buildExport } from "../lib/db/export";
 import { openDb } from "../lib/db/idb";
 import type { FollowUp, MeasurementTask, MedicationPlan } from "../lib/db/plans";
 import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
-import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, SUMMARY_NOTICE, summaryFileName, summaryRows, summaryText } from "../lib/plan/summary";
+import { createT } from "../lib/i18n/t";
+import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, summaryFileName, summaryRows, summaryText } from "../lib/plan/summary";
 
 const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
 const TZ = "Asia/Kolkata";
@@ -306,15 +307,13 @@ describe("pre-visit summary", () => {
     const text = summaryText(s);
     expect(summaryText(await summarize(db, MEERA))).toBe(text);
     const lines = text.split("\n");
-    expect(lines.slice(0, 6)).toEqual([
+    expect(lines.slice(0, 5)).toEqual([
       "Sva pre-visit summary",
-      SUMMARY_NOTICE,
       "",
       "Profile: Meera",
       "Period: 1 Nov 2026 to 30 Nov 2026 (Asia/Kolkata)",
       "Generated 30 Nov 2026 14:30 (Asia/Kolkata)",
     ]);
-    expect(SUMMARY_NOTICE).toBe("Demo prototype. Fictional records only.");
     expect(lines).toContain("VERIFIED INSTRUCTIONS");
     expect(lines).toContain("REPORTED BY THE PATIENT");
     expect(lines).toContain("STILL TO REVIEW");
@@ -335,5 +334,14 @@ describe("pre-visit summary", () => {
     expect(rangeProblem("2026-11-30", "2026-11-29", "2026-11-30")).toMatch(/on or before/);
     expect(rangeProblem("2026-11-01", "2026-12-01", "2026-11-30")).toMatch(/after today/);
     expect(rangeProblem("", "2026-11-30", "2026-11-30")).toMatch(/Choose/);
+  });
+
+  it("translates the headings but keeps medicine names verbatim in hi", async () => {
+    const hi = createT("hi-IN");
+    const rows = summaryRows(await buildExport(await seed(), MEERA, NOW));
+    const s = buildSummary(rows, { from: "2026-11-01", to: "2026-11-30", timeZone: TZ, generatedAt: NOW }, hi);
+    const text = summaryText(s, hi);
+    expect(text).toContain(hi("summary.section.verified"));
+    expect(text).toContain("metformin");
   });
 });

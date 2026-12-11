@@ -33,6 +33,18 @@ describe("SessionManager", () => {
     expect(s2.signal.reason).toBe("profile_cleared");
   });
 
+  it("tells commit listeners after a successful write only", async () => {
+    const m = new SessionManager("a");
+    const heard = vi.fn();
+    const off = m.onCommit(heard);
+    await m.commit(m.current(), async () => 1);
+    await expect(m.commit(m.current(), async () => Promise.reject(new Error("no")))).rejects.toThrow("no");
+    expect(heard).toHaveBeenCalledTimes(1);
+    off();
+    await m.commit(m.current(), async () => 1);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
   it("guard drops a result that resolves after a profile switch", async () => {
     const m = new SessionManager("a");
     const s = m.current();

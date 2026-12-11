@@ -20,7 +20,7 @@ services:
       - -c
       - max_connections=30
       - -c
-      - wal_compress=on
+      - wal_compression=on
     mem_limit: 512m
     logging: *rotated_logs
 

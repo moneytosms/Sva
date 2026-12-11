@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -7,20 +8,26 @@ import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import type { MedicationPlan } from "@/lib/db/plans";
 import type { Profile } from "@/lib/db/profiles";
 import { cardRows } from "@/lib/emergency/card";
-import { useT } from "@/lib/i18n/context";
-import { createT } from "@/lib/i18n/t";
+import { useT, useTFor } from "@/lib/i18n/context";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
 import { CardEditor } from "./emergency/CardEditor";
-import { CardScreen } from "./emergency/CardScreen";
 import { CardView } from "./emergency/CardView";
+import styles from "./emergency/EmergencyOverhaul.module.css";
 import { useProfiles, useSession } from "./ProfileProvider";
 
-export function EmergencyCardShortcut() {
+const DynamicCardScreen = dynamic(
+  () => import("./emergency/CardScreen").then((mod) => mod.CardScreen),
+  { ssr: false },
+);
+
+export type EmergencyShortcutVariant = "header" | "inline";
+
+export function EmergencyCardShortcut({ variant = "inline" }: { variant?: EmergencyShortcutVariant } = {}) {
   const session = useSession();
-  return <EmergencyCardDialogTrigger key={session.id} />;
+  return <EmergencyCardDialogTrigger key={session.id} variant={variant} />;
 }
 
-function EmergencyCardDialogTrigger() {
+function EmergencyCardDialogTrigger({ variant }: { variant: EmergencyShortcutVariant }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -58,7 +65,11 @@ function EmergencyCardDialogTrigger() {
     <>
       <button
         type="button"
-        className="button emergency-shortcut no-print"
+        className={
+          variant === "header"
+            ? `button button-glass no-print ${styles.headerShortcut}`
+            : "button emergency-shortcut no-print"
+        }
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
@@ -80,7 +91,7 @@ function EmergencyCardDialogTrigger() {
               aria-modal="true"
               aria-label={t("visit.emergency.heading")}
             >
-              <CardScreen onClose={close} />
+              <DynamicCardScreen onClose={close} />
             </div>
           </div>,
           document.body,
@@ -133,7 +144,7 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
 
   const saved = profile.emergencyCard;
   const cardLocale = saved?.cardLocale ?? profile.locale;
-  const cardT = useMemo(() => createT(cardLocale), [cardLocale]);
+  const cardT = useTFor(cardLocale);
   const rows = useMemo(
     () => (saved ? cardRows(saved, { profile, medicines, now: new Date(), t: cardT }) : []),
     [saved, profile, medicines, cardT],
@@ -146,9 +157,17 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
   return (
     <>
       {saved && rows.length > 0 ? (
-        <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />
+        <CardView
+          rows={rows}
+          cardLocale={cardLocale}
+          title={cardT("visit.emergency.heading")}
+          subtitle={cardT("visit.emergency.medicalId")}
+        />
       ) : (
-        <p className="hint">{t("visit.emergency.chooseDetails")}</p>
+        <div className={styles.emptyCard}>
+          <p className={styles.emptyTitle}>{t("visit.emergency.chooseDetails")}</p>
+          <p className={styles.emptyBody}>{t("visit.emergency.emptyHint")}</p>
+        </div>
       )}
       {medicinesFailed && !!saved?.medicationIds.length && <p role="status">{t("visit.emergency.medicinesFailed")}</p>}
       {saved && (
@@ -157,7 +176,11 @@ function EmergencyCardContent({ profile }: { profile: Profile }) {
         </p>
       )}
       <div className="actions">
-        <button type="button" className="button" onClick={() => setEditing(true)}>
+        <button
+          type="button"
+          className={rows.length === 0 ? "button button-primary" : "button"}
+          onClick={() => setEditing(true)}
+        >
           {saved ? t("visit.emergency.edit") : t("visit.emergency.setup")}
         </button>
         <Link href="/emergency" className="button">

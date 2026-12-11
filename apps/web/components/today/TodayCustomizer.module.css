@@ -1,0 +1,98 @@
+/* Today board: one column on phones (items ordered by `order`), two columns from 1024px. */
+.board,
+.col {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.col {
+  display: contents;
+}
+
+.widget {
+  min-width: 0;
+}
+
+.widget:empty,
+.widget:has(> :empty) {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .board {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+
+  .col {
+    display: grid;
+    align-content: start;
+  }
+
+  .widget {
+    order: 0 !important;
+  }
+}
+
+.trigger {
+  min-height: 44px;
+  gap: 8px;
+}
+
+.hint {
+  margin: 0 0 12px;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--sva-hairline);
+}
+
+.item .switch-row {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.column {
+  display: none;
+  gap: 4px;
+}
+
+@media (min-width: 1024px) {
+  .column {
+    display: flex;
+  }
+}
+
+.columnOn {
+  font-weight: 600;
+}
+
+.reset {
+  margin-top: 16px;
+  min-height: 44px;
+}

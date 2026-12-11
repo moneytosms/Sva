@@ -39,7 +39,7 @@ Prices from the Azure Retail Prices API, Central India, accessed 2026-12-10.
 ## 3. Guardrails (all five, in this order)
 
 1. **Spending limit** at USD 100 stays on. At exhaustion Azure disables resources; backups in Blob become read-only.
-2. **Nightly auto-shutdown** at 01:00 IST (`--time 1930` UTC) outside showcase days.
+2. **Nightly auto-shutdown** at 01:00 IST (`--time 1930` UTC) outside showcase days. The encrypted backup starts an hour earlier at midnight IST (18:30 UTC) and catches up when the VM starts if a run was missed.
 3. **Budget** USD 60 per month, alerts at 50%, 80%, 100% actual and 100% forecast to all four teammates. If the CLI refuses on the student offer, create it in the portal (Cost Management, Budgets) and note that here.
 4. **Guard cron on the VM** (`deploy/scripts/cost-guard.sh`, hourly): sums month-to-date cost via the VM's managed identity and runs `az vm deallocate` on itself above USD 70. Cost data lags up to 24 h, which is why the guard sits USD 30 below the limit.
 5. **Teardown date**: put `az group delete -n rg-sva -y` on the team calendar for the agreed end date.
@@ -91,8 +91,10 @@ az role assignment create --assignee-object-id $PID --assignee-principal-type Se
 az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal --role "Virtual Machine Contributor" --scope /subscriptions/$SUB/resourceGroups/$RG
 SA=svabackup$RANDOM
 az storage account create -g $RG -n $SA --sku Standard_LRS --access-tier Cool --min-tls-version TLS1_2 --allow-blob-public-access false
-az storage container create --account-name $SA -n pg --auth-mode login
-az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal --role "Storage Blob Data Contributor" --scope $(az storage account show -n $SA --query id -o tsv)
+az storage container-rm create -g $RG --storage-account $SA --name postgres-backups --public-access off
+SA_ID=$(az storage account show -g "$RG" -n "$SA" --query id -o tsv)
+az role assignment create --assignee-object-id "$PID" --assignee-principal-type ServicePrincipal \
+  --role "Storage Blob Data Contributor" --scope "$SA_ID/blobServices/default/containers/postgres-backups"
 az storage account management-policy create --account-name $SA -g $RG --policy @deploy/blob-lifecycle.json   # delete after 30 days
 
 # 7. Optional: free Postgres Flexible Server (only if step 0 allowed it)
@@ -142,3 +144,7 @@ Fill in with real command output when executing (F-OPS-1). Date, who, step, resu
 
 | Date | Who | Step | Result |
 | --- | --- | --- | --- |
+| 2026-12-10 | Deployment owner | Existing VM and application | Reused Ubuntu 24.04 on Standard_B2als_v2 in Central India with a 30 GiB OS disk and 2 GiB swap. The exact published images from `fd55bac` are healthy. |
+| 2026-12-10 | Deployment owner | First public verification (#114) | The temporary Azure hostname redirects HTTP to HTTPS with a valid Let's Encrypt certificate. The live smoke test passed and the account API reported the database ready. Idle container memory was about 1.24 GiB across the four services. |
+| 2026-12-10 | Deployment owner | First admin (#114) | Gmail sign-in verified the configured account, which became the only active admin. Settings showed Admin. The admin seed command exited successfully with no additional promotions. |
+| 2026-12-11 IST | Deployment owner | Backup and restore (#114) | The systemd backup timer automatically uploaded an 81,794-byte encrypted archive using container-scoped VM identity. The archive restored off-VM and all four required tables were present. A VM timer override runs nightly at 18:30 UTC (midnight IST) before shutdown. PR #215 tracks the matching repository defaults. |

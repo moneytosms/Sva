@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AnyUuid, Instant, NonNegInt, Role, cpText } from "./common";
+import { AnyUuid, Instant, NonNegInt, Role, ServerLocale, cpText } from "./common";
 
 // Admins see accounts, delivery counts and audit metadata; never health data or message content.
 export const AdminAccountItem = z.strictObject({
@@ -37,6 +37,9 @@ export const AdminOutboxStatsResponse = z.strictObject({
   }),
   oldestPendingAt: Instant.nullable(),
   generatedAt: Instant,
+  channels: z
+    .strictObject({ push: z.boolean(), telegram: z.boolean(), whatsappDemo: z.boolean() })
+    .optional(),
 });
 
 const FlagKey = z.string().regex(/^[a-z][a-z0-9_]{1,40}$/);
@@ -48,7 +51,27 @@ export const AdminFeatureFlag = z.strictObject({
   updatedAt: Instant,
 });
 
+export const AdminFlagsResponse = z.strictObject({ flags: z.array(AdminFeatureFlag).max(50) });
+
 export const PatchFeatureFlagRequest = z.strictObject({ key: FlagKey, enabled: z.boolean() });
+
+export const AdminInviteRequest = z.strictObject({
+  email: z.email().max(254),
+  locale: ServerLocale,
+});
+
+export const AdminInviteResponse = z.strictObject({ sent: z.literal(true) });
+
+export const ServiceState = z.enum(["ok", "unavailable"]);
+
+export const AdminHealthResponse = z.strictObject({
+  db: ServiceState,
+  api: ServiceState,
+  uptimeSeconds: NonNegInt,
+  memory: z.strictObject({ totalBytes: NonNegInt, freeBytes: NonNegInt }),
+  disk: z.strictObject({ totalBytes: NonNegInt, freeBytes: NonNegInt }).nullable(),
+  generatedAt: Instant,
+});
 
 export const AdminAuditItem = z.strictObject({
   id: AnyUuid,

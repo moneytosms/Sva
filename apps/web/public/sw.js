@@ -6,6 +6,7 @@ const STATIC_FILE = /^\/_next\/static\/[A-Za-z0-9._/-]+\.(?:css|js|woff2?)$|^\/f
 const FONTS = ["/fonts/NotoSansMalayalam-v2.104.woff2", "/fonts/NotoSansDevanagari-v2.007.woff2"];
 const PUBLIC_REQUEST = { credentials: "omit", cache: "reload", redirect: "error" };
 let refreshing;
+let activeShell;
 
 function publicAsset(url) {
   return url.origin === self.location.origin && url.search === "" && STATIC_FILE.test(url.pathname);
@@ -49,6 +50,7 @@ async function storeShell() {
       throw error;
     }
   }
+  activeShell = { name, cache };
   return name;
 }
 
@@ -58,10 +60,14 @@ function refreshShell() {
 }
 
 async function latestShell() {
+  if (activeShell) return activeShell;
   const names = (await caches.keys()).filter((name) => name.startsWith(CACHE_FAMILY)).reverse();
   for (const name of names) {
     const cache = await caches.open(name);
-    if (await cache.match(HOME)) return { name, cache };
+    if (await cache.match(HOME)) {
+      activeShell = { name, cache };
+      return activeShell;
+    }
   }
   return undefined;
 }
@@ -77,6 +83,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
+    activeShell = undefined;
     const current = await latestShell();
     if (current) await prune(CACHE_PREFIX, current.name);
     await self.clients.claim();
@@ -99,7 +106,48 @@ self.addEventListener("fetch", (event) => {
   } else if (publicAsset(url)) {
     event.respondWith((async () => {
       const current = await latestShell();
-      return (await current?.cache.match(url.href)) ?? fetch(request);
+      const hit = await current?.cache.match(url.href);
+      if (hit) return hit;
+      const response = await fetch(request);
+      // Lazy chunks (e.g. ml/hi strings) are not linked from the shell, so keep each one the first time it loads.
+      if (current && response?.ok) event.waitUntil(current.cache.put(url.href, response.clone()));
+      return response;
     })());
   }
+});
+
+// Push notifications carry no health detail: the server sends only generic text and a same-origin path.
+const PUSH_FALLBACK = { title: "Sva", body: "Sva: you have an update." };
+
+function safeNotificationUrl(raw) {
+  // "/\host" is parsed like "//host" by browsers, so a slash or backslash after the first slash is off-origin.
+  return typeof raw === "string" && /^\/(?![/\\])/.test(raw) ? raw : "/";
+}
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = (event.data && event.data.json()) || {};
+  } catch {
+    payload = {};
+  }
+  const title = typeof payload.title === "string" && payload.title ? payload.title : PUSH_FALLBACK.title;
+  const body = typeof payload.body === "string" && payload.body ? payload.body : PUSH_FALLBACK.body;
+  const url = safeNotificationUrl(payload.url);
+  event.waitUntil(self.registration.showNotification(title, { body, tag: "sva-update", data: { url } }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = safeNotificationUrl(event.notification.data && event.notification.data.url);
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const client = windows[0];
+    if (client) {
+      await client.focus();
+      if (typeof client.navigate === "function") await client.navigate(url);
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
 });

@@ -12,6 +12,9 @@ const config: NextConfig = {
   turbopack: { root },
   transpilePackages: ["@sva/contracts"],
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "@sva/contracts"],
+  },
 };
 
 export default config;

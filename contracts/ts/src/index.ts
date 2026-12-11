@@ -38,7 +38,7 @@ const Revision = z.number().int().min(1);
 const NonNegInt = z.number().int().min(0);
 
 export const Locale = z.enum(["en-IN", "ml-IN", "hi-IN"]);
-export const TranscriptSource = z.enum(["local", "cloud", "fixture", "manual"]);
+export const TranscriptSource = z.enum(["local", "cloud", "fixture", "manual", "ocr"]);
 const SpeechSource = z.enum(["local", "cloud", "fixture"]);
 const ProcessingMode = z.enum(["local", "cloud"]);
 export const Speaker = z.enum(["unknown", "doctor", "patient"]);
@@ -531,5 +531,7 @@ export const SCHEMAS = {
 } as const;
 
 export * from "./server/index";
+export * from "./server/donorLog";
+export * from "./server/bloodRequestViews";
 export * from "./blood/compatibility";
 export * from "./ocr";

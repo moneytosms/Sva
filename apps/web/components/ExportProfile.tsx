@@ -3,26 +3,29 @@
 import { useRef, useState } from "react";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { EXPORT_STORES, type ExportStore, exportFileName, type ProfileExport } from "@/lib/db/export";
+import { useT } from "@/lib/i18n/context";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { useProfiles, useSession } from "./ProfileProvider";
 
-export const LABELS: Record<ExportStore, string> = {
-  consultations: "Kept consultation transcripts",
-  transcriptRevisions: "Transcript versions",
-  consents: "Consents to keep a transcript",
-  candidates: "Reviewed care plan items",
-  medicationPlans: "Verified medicines",
-  followUps: "Follow-up reminders",
-  measurementTasks: "Measurement tasks",
-  doseReports: "Dose reports",
-  reminderPrefs: "Reminder times",
-  snoozes: "Snoozed reminders",
-  observations: "Measurements you recorded",
-  symptoms: "Symptoms you recorded",
-  documents: "Documents in your wallet (details and text only)",
-  documentBlobs: "Document files (stay on this device)",
-  inbox: "Voice note and message inbox",
-  sharing: "Family sharing settings",
-  refills: "Tablets on hand",
+export const LABEL_KEYS: Record<ExportStore, MessageKey> = {
+  consultations: "settings.export.label.consultations",
+  transcriptRevisions: "settings.export.label.transcriptRevisions",
+  consents: "settings.export.label.consents",
+  candidates: "settings.export.label.candidates",
+  medicationPlans: "settings.export.label.medicationPlans",
+  followUps: "settings.export.label.followUps",
+  measurementTasks: "settings.export.label.measurementTasks",
+  doseReports: "settings.export.label.doseReports",
+  reminderPrefs: "settings.export.label.reminderPrefs",
+  snoozes: "settings.export.label.snoozes",
+  observations: "settings.export.label.observations",
+  symptoms: "settings.export.label.symptoms",
+  documents: "settings.export.label.documents",
+  documentBlobs: "settings.export.label.documentBlobs",
+  inbox: "settings.export.label.inbox",
+  sharing: "settings.export.label.sharing",
+  refills: "settings.export.label.refills",
+  bills: "bills.exportLabel",
 };
 
 // The preview is tied to the session it was built in. Switching profile starts a
@@ -30,6 +33,7 @@ export const LABELS: Record<ExportStore, string> = {
 export function ExportProfile() {
   const { active, exporter, session } = useProfiles();
   const s = useSession();
+  const t = useT();
   const [preview, setPreview] = useState<{ sid: string; data: ProfileExport } | null>(null);
   const [msg, setMsg] = useState<{ sid: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,7 +54,7 @@ export function ExportProfile() {
       },
       () => {
         setBusy(false);
-        if (session.isCurrent(cur)) setMsg({ sid: cur.id, text: "Couldn't read this profile's records. Nothing was exported." });
+        if (session.isCurrent(cur)) setMsg({ sid: cur.id, text: t("settings.export.error") });
       },
     );
   };
@@ -65,20 +69,19 @@ export function ExportProfile() {
     a.remove();
     URL.revokeObjectURL(url);
     setPreview(null);
-    setMsg({ sid: s.id, text: `Downloaded ${a.download}. The file is now outside this app; you decide where it goes and when to delete it.` });
+    setMsg({ sid: s.id, text: t("settings.export.downloaded", { file: a.download }) });
   };
 
   return (
     <section className="section" aria-labelledby="export-heading">
       <h2 id="export-heading" className="section-heading">
-        Export
+        {t("settings.export.heading")}
       </h2>
       {!open && (
         <>
-          <p className="hint">Download this profile&apos;s saved records as a JSON file. You will see what is included first.</p>
           <div className="actions">
             <button ref={startRef} type="button" className="button" disabled={busy} onClick={start}>
-              Export this profile
+              {t("settings.export.start")}
             </button>
           </div>
         </>
@@ -86,25 +89,24 @@ export function ExportProfile() {
       {open && (
         <>
           <p className="empty">
-            <strong>{open.profile.displayName}</strong> · Only {open.profile.displayName}&apos;s records
+            <strong>{open.profile.displayName}</strong> · {t("settings.export.scope", { name: open.profile.displayName })}
           </p>
           <ul className="rows">
             {EXPORT_STORES.map(({ store }) => (
               <li key={store} className="row">
-                <span>{LABELS[store]}</span>
+                <span>{t(LABEL_KEYS[store])}</span>
                 <span className="row-title">{open.counts[store]}</span>
               </li>
             ))}
           </ul>
-          <p className="hint">Document files are not inside the JSON. Download them one by one from the Documents wallet.</p>
-          <p className="hint">Not included: other profiles, transcripts you did not keep, audio (never stored).</p>
-          <p className="hint">Fictional sample data. Not medical records. The file is not encrypted.</p>
+          <p className="hint">{t("settings.export.notIncluded")}</p>
+          <p className="hint">{t("settings.export.notEncrypted")}</p>
           <div className="actions">
             <button type="button" className="button button-primary" onClick={() => download(open)}>
-              Download JSON
+              {t("settings.export.download")}
             </button>
             <button type="button" className="button" onClick={() => setPreview(null)}>
-              Cancel
+              {t("settings.export.cancel")}
             </button>
           </div>
         </>
