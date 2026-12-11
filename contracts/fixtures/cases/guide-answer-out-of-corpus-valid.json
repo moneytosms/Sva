@@ -1,0 +1,12 @@
+{
+  "schema": "GuideAnswerResponse",
+  "valid": true,
+  "why": "Refusal has a null answer",
+  "data": {
+    "schemaVersion": "1.0",
+    "requestId": "a1b2c3d4-e5f6-4a7b-8c9d-0123456789ab",
+    "status": "out_of_corpus",
+    "answer": null,
+    "processingPlace": "sva_server"
+  }
+}

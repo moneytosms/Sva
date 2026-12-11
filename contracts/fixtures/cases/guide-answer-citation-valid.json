@@ -1,0 +1,12 @@
+{
+  "schema": "GuideCitation",
+  "valid": true,
+  "why": "Exact HTTPS citation and calendar date",
+  "data": {
+    "title": "Example civic scheme reference",
+    "publisher": "Example publisher",
+    "url": "https://example.test/guide",
+    "accessed": "2026-12-11",
+    "kind": "primary"
+  }
+}

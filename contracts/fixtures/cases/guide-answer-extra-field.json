@@ -1,0 +1,30 @@
+{
+  "schema": "GuideAnswerResponse",
+  "valid": false,
+  "why": "No extra response keys",
+  "data": {
+    "schemaVersion": "1.0",
+    "requestId": "a1b2c3d4-e5f6-4a7b-8c9d-0123456789ab",
+    "status": "answered",
+    "answer": {
+      "guideId": "example-scheme",
+      "guideTitle": "Example scheme guide",
+      "sectionHeading": "About the scheme",
+      "blockId": "example-scheme.about.1",
+      "text": "This is a synthetic guide block for the contract test.",
+      "caveat": null,
+      "lastVerified": "2026-12-11",
+      "sources": [
+        {
+          "title": "Example civic scheme reference",
+          "publisher": "Example publisher",
+          "url": "https://example.test/guide",
+          "accessed": "2026-12-11",
+          "kind": "primary"
+        }
+      ]
+    },
+    "processingPlace": "sva_server",
+    "score": 0.99
+  }
+}

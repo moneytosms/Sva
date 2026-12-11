@@ -1,0 +1,12 @@
+{
+  "schema": "GuideCitation",
+  "valid": false,
+  "why": "Last accessed must be a real date",
+  "data": {
+    "title": "Example civic scheme reference",
+    "publisher": "Example publisher",
+    "url": "https://example.test/guide",
+    "accessed": "2026-02-30",
+    "kind": "primary"
+  }
+}
