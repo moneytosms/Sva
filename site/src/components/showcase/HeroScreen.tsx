@@ -137,34 +137,36 @@ export function HeroScreen({
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           whileHover={{ y: -3, transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] } }}
         >
-          <div className="hero-pond-frame">
-            <picture className="hero-pond-frame__poster">
-              <source srcSet={posterAvif} type="image/avif" />
-              <source srcSet={posterWebp} type="image/webp" />
-              <img
-                src={posterWebp}
-                alt="Ayu, a pastel pink axolotl, resting in a pale satin porcelain pond with smooth river stones"
+          <div className="hero-pond-bezel">
+            <div className="hero-pond-frame">
+              <picture className="hero-pond-frame__poster">
+                <source srcSet={posterAvif} type="image/avif" />
+                <source srcSet={posterWebp} type="image/webp" />
+                <img
+                  src={posterWebp}
+                  alt="Ayu, a pastel pink axolotl, resting in a pale satin porcelain pond with smooth river stones"
+                  width={1280}
+                  height={720}
+                  decoding="async"
+                  fetchPriority="high"
+                />
+              </picture>
+              <video
+                ref={videoRef}
+                className="hero-pond-frame__video"
+                muted
+                loop
+                playsInline
+                preload="none"
+                poster={posterWebp}
+                aria-hidden="true"
                 width={1280}
                 height={720}
-                decoding="async"
-                fetchPriority="high"
-              />
-            </picture>
-            <video
-              ref={videoRef}
-              className="hero-pond-frame__video"
-              muted
-              loop
-              playsInline
-              preload="none"
-              poster={posterWebp}
-              aria-hidden="true"
-              width={1280}
-              height={720}
-            >
-              <source data-src={videoWebm} type="video/webm" />
-              <source data-src={videoMp4} type="video/mp4" />
-            </video>
+              >
+                <source data-src={videoWebm} type="video/webm" />
+                <source data-src={videoMp4} type="video/mp4" />
+              </video>
+            </div>
           </div>
 
           <div className="hero-foot-cue">

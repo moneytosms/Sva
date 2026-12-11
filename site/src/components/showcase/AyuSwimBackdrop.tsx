@@ -29,6 +29,11 @@ export function AyuSwimBackdrop() {
       const pose = sampleSwimPose(progress, timeSec, velocity);
       stage.dataset.waterTone = pose.tone;
 
+      // Keep the Hero stage focused on the 3D Blender Ayu; fade the swimming guide in as you scroll.
+      const heroReveal = Math.max(0, Math.min(1, (progress - 0.06) / 0.09));
+      const baseOpacity = pose.tone === "deep" ? 0.54 : 0.42;
+      stage.style.opacity = (heroReveal * baseOpacity).toFixed(3);
+
       const xVw = pose.xPct;
       const yVh = pose.yPct;
       swimmer.style.transform = `translate3d(calc(${xVw}vw - 50%), calc(${yVh}vh - 50%), 0) rotate(${pose.headingDeg.toFixed(2)}deg) scale(${pose.scale.toFixed(3)})`;
@@ -47,20 +52,21 @@ export function AyuSwimBackdrop() {
       const rippleCycle2 = (rippleCycle + 0.5) % 1;
       if (rippleOneRef.current) {
         rippleOneRef.current.style.transform = `scale(${(0.55 + rippleCycle * 1.15).toFixed(3)})`;
-        rippleOneRef.current.style.opacity = `${Math.sin(rippleCycle * Math.PI) * 0.42}`;
+        rippleOneRef.current.style.opacity = `${Math.sin(rippleCycle * Math.PI) * 0.38}`;
       }
       if (rippleTwoRef.current) {
         rippleTwoRef.current.style.transform = `scale(${(0.55 + rippleCycle2 * 1.15).toFixed(3)})`;
-        rippleTwoRef.current.style.opacity = `${Math.sin(rippleCycle2 * Math.PI) * 0.32}`;
+        rippleTwoRef.current.style.opacity = `${Math.sin(rippleCycle2 * Math.PI) * 0.28}`;
       }
     };
 
     if (reduced) {
-      applyPose(0.06, 0, 0);
+      applyPose(0, 0, 0);
       return;
     }
 
     let rafId = 0;
+    let running = false;
     let smoothProgress = 0;
     let prevTarget = 0;
     let velocity = 0;
@@ -73,21 +79,47 @@ export function AyuSwimBackdrop() {
 
     smoothProgress = getScrollProgress();
     prevTarget = smoothProgress;
+    applyPose(smoothProgress, 0, 0);
 
     const tick = (now: number) => {
-      if (!document.hidden) {
-        const target = getScrollProgress();
-        const delta = target - prevTarget;
-        prevTarget = target;
-        velocity = velocity * 0.88 + delta * 120 * 0.12;
-        smoothProgress += (target - smoothProgress) * 0.085;
-        applyPose(smoothProgress, (now - startMs) / 1000, velocity);
+      if (document.hidden) {
+        running = false;
+        return;
+      }
+      const target = getScrollProgress();
+      const delta = target - prevTarget;
+      prevTarget = target;
+      velocity = velocity * 0.86 + delta * 110 * 0.14;
+      smoothProgress += (target - smoothProgress) * 0.11;
+      applyPose(smoothProgress, (now - startMs) / 1000, velocity);
+
+      const settled =
+        Math.abs(target - smoothProgress) < 0.0002 && Math.abs(velocity) < 0.008;
+      if (settled) {
+        smoothProgress = target;
+        velocity = 0;
+        applyPose(smoothProgress, (now - startMs) / 1000, 0);
+        running = false;
+        return;
       }
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const wake = () => {
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", wake, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", wake);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (

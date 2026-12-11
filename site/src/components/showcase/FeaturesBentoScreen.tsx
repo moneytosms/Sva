@@ -101,10 +101,11 @@ export function FeaturesBentoScreen({ backdropSrc }: FeaturesBentoScreenProps) {
               </div>
 
               <div className="adherence-block">
-                <div className="adherence-dots" aria-label="14-day self-reported dose history">
+                <div className="adherence-dots" role="list" aria-label="14-day self-reported dose history">
                   {ADHERENCE_DAYS.map((state, idx) => (
                     <span
                       key={idx}
+                      role="listitem"
                       className={`adh-dot adh-dot--${state}`}
                       title={`Day ${idx + 1}: ${state === "unreported" ? "not reported" : state}`}
                     >

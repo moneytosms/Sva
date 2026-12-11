@@ -4,6 +4,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Fixed
+- Fix `site/scripts/verify.mjs` apex base normalization and gitignored doc scanning, compress story backdrop JPGs, eliminate scroll jitter, refine hero and water-caustic framing, update the site favicon, and reach 100 Performance and 100 Accessibility in Lighthouse (#193).
+
 ### Added
 - Add a build-gated synthetic showcase kit with two device profiles, rehearsal-only caregiver and donor seed tooling, and a three-minute walkthrough (#194).
 - Motion-first Astro 7 + GSAP 3.15 + Lenis 1.3.1 landing showcase (`site/`) with a Deep Navy hero into 7 Porcelain and Navy story chapters, Astro View Transitions to `/guide/`, self-hosted Malayalam and Devanagari fonts, and a matching Hybrid Deep Navy and Porcelain sign-in screen redesign in `apps/web/components/account` (#193).

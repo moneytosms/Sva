@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MotionConfig } from "motion/react";
-import Lenis from "lenis";
 import { FloatingGlassNav } from "./FloatingGlassNav";
 import { AyuSwimBackdrop } from "./AyuSwimBackdrop";
 import { HeroScreen } from "./HeroScreen";
@@ -31,62 +30,61 @@ export interface SvaShowcaseProps {
 export function SvaShowcase(props: SvaShowcaseProps) {
   const [activeSection, setActiveSection] = useState<string>("top");
   const [navTone, setNavTone] = useState<"navy" | "porcelain">("navy");
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const finePointer = window.matchMedia("(pointer: fine) and (min-width: 960px)").matches;
+    const chapters = Array.from(document.querySelectorAll<HTMLElement>(".chapter[id]"));
+    let lastSection = "top";
+    let lastTone: "navy" | "porcelain" = "navy";
+    let ticking = false;
 
-    let lenis: Lenis | null = null;
-    let rafId = 0;
-
-    if (!reduced && finePointer) {
-      lenis = new Lenis({
-        duration: 0.78,
-        easing: (t) => 1 - Math.pow(1 - t, 3),
-        smoothWheel: true,
-        touchMultiplier: 1.15,
-      });
-
-      const loop = (time: number) => {
-        lenis?.raf(time);
-        rafId = requestAnimationFrame(loop);
-      };
-      rafId = requestAnimationFrame(loop);
-    }
-
-    const updateProgress = () => {
+    const syncScroll = () => {
+      ticking = false;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollProgress(Math.max(0, Math.min(1, window.scrollY / maxScroll)));
+      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+
+      // Match the navbar tone and active pill to the chapter currently beneath the top dock.
+      const probeY = 72;
+      let current = chapters[0];
+      for (const chapter of chapters) {
+        const rect = chapter.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          current = chapter;
+          break;
+        }
+      }
+
+      if (current) {
+        const nextSection = current.id;
+        const nextTone = current.dataset.navTone === "porcelain" ? "porcelain" : "navy";
+        if (nextSection !== lastSection) {
+          lastSection = nextSection;
+          setActiveSection(nextSection);
+        }
+        if (nextTone !== lastTone) {
+          lastTone = nextTone;
+          setNavTone(nextTone);
+        }
+      }
     };
 
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncScroll);
+      }
+    };
 
-    const chapters = Array.from(document.querySelectorAll<HTMLElement>(".chapter[id]"));
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const el = entry.target as HTMLElement;
-            setActiveSection(el.id);
-            const tone = el.dataset.navTone === "porcelain" ? "porcelain" : "navy";
-            setNavTone(tone);
-          }
-        }
-      },
-      { rootMargin: "-42% 0px -42% 0px", threshold: 0 },
-    );
-
-    chapters.forEach((chapter) => io.observe(chapter));
+    syncScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-      io.disconnect();
-      if (rafId) cancelAnimationFrame(rafId);
-      lenis?.destroy();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
@@ -95,7 +93,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
       <FloatingGlassNav
         activeSection={activeSection}
         tone={navTone}
-        scrollProgress={scrollProgress}
+        progressRef={progressRef}
         appUrl={props.appUrl}
         guideUrl={props.guideUrl}
       />

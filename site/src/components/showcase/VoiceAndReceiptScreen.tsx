@@ -161,9 +161,12 @@ export function VoiceAndReceiptScreen({
                     <span className="receipt-row__label">{field.label}</span>
                     <span className="receipt-row__val">{field.value}</span>
                     {field.verified ? (
-                      <span className="receipt-row__check" aria-label="Verified against quote">
-                        <Check size={14} strokeWidth={2.6} />
-                      </span>
+                      <>
+                        <span className="receipt-row__check" aria-hidden="true">
+                          <Check size={14} strokeWidth={2.6} />
+                        </span>
+                        <span className="sr-only">Verified against quote</span>
+                      </>
                     ) : (
                       <span className="receipt-row__pending">Review</span>
                     )}
