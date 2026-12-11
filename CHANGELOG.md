@@ -116,6 +116,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Fixed
 
+- Keep quiet-hours donors out of the blood request HTTP test fixtures (#229).
 - Run Azure Postgres backups with container-scoped access and schedule them before VM auto-shutdown (#214).
 - Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
 - Fix the mobile header overflowing 360 px with wide fallback fonts; update the caregiver e2e to the code-and-Share invite sheet (#216).

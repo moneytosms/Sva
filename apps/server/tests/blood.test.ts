@@ -238,9 +238,11 @@ describe.skipIf(!BASE_URL)("blood request matching and contact reveal", () => {
 
     it("a donor skipped for quiet hours is picked up by a later tick while the request is open", async () => {
       const requester = await mkUser();
-      const night = await mkDonor("wayanad", { quiet: ["22:00", "06:00"] });
+      // The HTTP cases use Wayanad in the same database and run at the current time.
+      const district = "thiruvananthapuram";
+      const night = await mkDonor(district, { quiet: ["22:00", "06:00"] });
       const start = new Date("2026-12-11T17:00:00Z"); // 22:30 IST
-      const r = await create(requester, { district: "wayanad", neededBy: new Date(start.getTime() + 20 * HOUR).toISOString() }, start);
+      const r = await create(requester, { district, neededBy: new Date(start.getTime() + 20 * HOUR).toISOString() }, start);
       expect((await tick(start)).notified).toBe(0);
       expect((await tick(new Date(start.getTime() + 8 * HOUR))).notified).toBe(1); // 06:30 IST
       expect((await matches(r.id))[0]!.donorUserId).toBe(night.id);
