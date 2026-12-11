@@ -121,6 +121,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+- SOS on Today sits in the page header as a 56 px button instead of its own row; the hold ring shows only while holding.
 - Say all eight blood groups as positive or negative in emergency card and SOS audio in English, Malayalam, and Hindi while displaying compact symbols (#233).
 
 - Keep quiet-hours donors out of the blood request HTTP test fixtures (#229).
