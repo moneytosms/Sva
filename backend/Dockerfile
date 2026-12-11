@@ -45,6 +45,7 @@ RUN python -c 'from huggingface_hub import snapshot_download; snapshot_download(
 ENV HF_HUB_OFFLINE=1 ORT_DISABLE_TELEMETRY=1
 
 COPY backend/app ./app
+COPY apps/web/content/guides /src/content/guides
 
 RUN useradd --system --uid 10001 --no-create-home sva
 USER sva

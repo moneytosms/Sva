@@ -27,8 +27,10 @@ from sva_contracts import (
 
 from . import config
 from .extract import add_extract_route
+from .guides import add_guides_route
 from .intent import IntentFailure, read_intent_request, respond
 from .ocr import add_ocr_route
+from .providers.answer_ranker import AnswerRanker
 from .providers.cloud import active_provider, build_cloud, user_keys_allowed
 from .providers.espeak import LocalEspeak, SpeakFailure
 from .providers.indic import LocalIndic
@@ -36,7 +38,7 @@ from .providers.piper import LocalSpeech
 from .providers.registry import Provider, resolve, status
 from .providers.sarvam import KEY_HEADER
 from .providers.whisper import LocalWhisper, SpeechFailure, busy, timed_out
-from .question_matches import add_question_matches_route
+from .question_matches import RankerSlot, add_question_matches_route
 from .speak import read_speak_request
 from .transcribe import (
     MAX_COMMAND_SECONDS,
@@ -211,7 +213,10 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
         return JSONResponse(respond(req).model_dump(), headers=NO_STORE)
 
     add_extract_route(app, extraction, error)
-    add_question_matches_route(app, s.answer_model_dir, error)
+    ranker = AnswerRanker(s.answer_model_dir)
+    ranker_slot = RankerSlot()
+    add_question_matches_route(app, ranker, ranker_slot, error)
+    add_guides_route(app, s, ranker, ranker_slot, error)
     add_ocr_route(app, s, error)
     return app
 

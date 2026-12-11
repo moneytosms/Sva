@@ -2,6 +2,7 @@
 
 import { FileAudio, HelpCircle, Keyboard, Mic, RotateCcw, SendHorizontal, Square, Volume2, X } from "lucide-react";
 import Link from "next/link";
+import { cpSlice, type GuideAnswerMatch } from "@sva/contracts";
 import { AyuAvatar } from "./AyuAvatar";
 import { HAPPY_DURATION_MS, mapVoiceToAyuState } from "./AyuState";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -20,7 +21,9 @@ import {
   SUPPORTED,
 } from "@/lib/ayu/answer";
 import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
-import { askAyu, checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
+import { checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
+import { askAyuWithGuides } from "@/lib/ayu/guides";
+import type { LocaleCode } from "@/lib/i18n/types";
 import { isUrgent } from "@/lib/plan/urgent";
 import { isSosCommand } from "@/lib/sos/phrases";
 import { prerenderedFor } from "@/lib/voice/phrases";
@@ -43,12 +46,15 @@ import styles from "./AskAyuEnhancements.module.css";
 
 type Props = { sttReady: boolean; ttsReady: boolean; onClose: () => void; initialQuestion?: string };
 
-type TurnHistory = { id: string; question: string; caption: string };
+type TurnHistory = { id: string; question: string; caption: string; locale: LocaleCode };
+type TurnAnswer = Exclude<Answer, { kind: "urgent" }> | {
+  kind: "guide"; caption: string; spoken: string; guide: GuideAnswerMatch;
+};
 
 type Step =
   | { kind: "ready" }
   | { kind: "thinking"; question: string }
-  | { kind: "answered"; question: string; answer: Exclude<Answer, { kind: "urgent" }>; offline: boolean }
+  | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean }
   | { kind: "urgent" }
   | { kind: "error"; message: string };
 
@@ -273,33 +279,37 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
     return { live, signal: AbortSignal.any([session.signal, mine.signal]) };
   };
 
-  // Reads this profile's records (read-only) and shows the answer built from them.
-  const show = async (question: string, offline: boolean, live: () => boolean, make: (r: Records) => Answer) => {
-    if (!active || !plans || !doses) return;
-    let a: Answer;
-    try {
-      const records = await loadRecords(active.id, plans, doses, consultations);
-      if (!live()) return;
-      a = make(records);
-    } catch {
-      if (live()) setStep({ kind: "error", message: askCopy(locale).readFailed });
-      return;
-    }
-    if (a.kind === "urgent") return interrupt();
+  const present = (question: string, offline: boolean, a: TurnAnswer) => {
+    if (!active) return;
     ctl.current = null;
     setPending(a.kind === "choose" ? { sessionId: session.id, profileId: active.id, options: a.options } : null);
     const previous = lastAnsweredRef.current;
     if (previous) setHistory((prev) => [...prev, previous].slice(-3));
+    const answerLocale = a.kind === "guide" ? "en-IN" : locale;
     lastAnsweredRef.current = {
       id: `turn-${++turnIdRef.current}`,
       question,
       caption: ttsReady ? a.spoken : a.caption,
+      locale: answerLocale,
     };
     setStep({ kind: "answered", question, answer: a, offline });
     setVoice(null);
-    // Started by the user's Ask, Stop or option press. Captions are English, so the voice is too.
-    if (ttsReady) void player.speak(a.spoken, voiceLocale, session.signal);
+    if (ttsReady) void player.speak(a.spoken, a.kind === "guide" ? "en-IN" : voiceLocale, session.signal);
     else pulseHappy();
+  };
+
+  // Reads this profile's records (read-only) and shows the answer built from them.
+  const show = async (question: string, offline: boolean, live: () => boolean, make: (r: Records) => Answer) => {
+    if (!active || !plans || !doses) return;
+    try {
+      const records = await loadRecords(active.id, plans, doses, consultations);
+      if (!live()) return;
+      const a = make(records);
+      if (a.kind === "urgent") return interrupt();
+      present(question, offline, a);
+    } catch {
+      if (live()) setStep({ kind: "error", message: askCopy(locale).readFailed });
+    }
   };
 
   // A tapped option, or a typed or spoken reply that names exactly one, is resolved here without any request.
@@ -326,7 +336,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
     // A typed question while the mic is on replaces the spoken one; the audio is discarded.
     const { live, signal } = begin();
     if (checked.ok) setStep({ kind: "thinking", question: checked.text });
-    const asked = await askAyu(question, locale, session.id, signal, { fetch: (...a) => fetch(...a) });
+    const asked = await askAyuWithGuides(question, locale, session.id, signal, { fetch: (...a) => fetch(...a) }, !waiting);
     if (asked.kind === "urgent") {
       if (manager.isCurrent(session)) interrupt();
       return;
@@ -336,6 +346,15 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
     if (asked.kind === "invalid") return setStep(asked.reason === "empty" ? { kind: "ready" } : { kind: "error", message: askCopy(locale).tooLong(MAX_QUESTION_CHARS) });
     if (asked.kind === "failed") return setStep({ kind: "error", message: askCopy(locale).failed });
     const q = checked.ok ? checked.text : question;
+    if (asked.kind === "guide") {
+      return present(q, false, {
+        kind: "guide", caption: asked.answer.text, spoken: cpSlice(asked.answer.text, 0, 500), guide: asked.answer,
+      });
+    }
+    if (asked.kind === "out_of_corpus" || asked.kind === "guide_unavailable") {
+      const caption = asked.kind === "out_of_corpus" ? t("guidesAsk.refusal") : t("guidesAsk.unavailable");
+      return present(q, false, { kind: "refusal", caption, spoken: caption });
+    }
     // An unclear reply to "which one?" asks again instead of dropping the question.
     const unclear = asked.result.intent === "UNSUPPORTED" && asked.result.slots.reason === "unrecognized";
     if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, locale, true));
@@ -476,7 +495,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
                   {history.map((item) => (
                     <li key={item.id} className={styles.historyItem}>
                       <p className={styles.historyQuestion}>{item.question}</p>
-                      <p className={styles.historyCaption} lang={locale}>
+                      <p className={styles.historyCaption} lang={item.locale}>
                         {item.caption}
                       </p>
                     </li>
@@ -501,19 +520,35 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
                         <button
                           type="button"
                           className="link-button ayu-replay"
-                          onClick={() => void player.speak(step.answer.spoken, voiceLocale, session.signal)}
+                          onClick={() => void player.speak(step.answer.spoken, step.answer.kind === "guide" ? "en-IN" : voiceLocale, session.signal)}
                         >
                           <RotateCcw size={14} aria-hidden="true" /> {t("ayu.panel.playAgain")}
                         </button>
                       )}
                     </div>
-                    <p className="ayu-caption" lang={locale} aria-live="polite">
+                    <p className="ayu-caption" lang={step.answer.kind === "guide" ? "en-IN" : locale} aria-live="polite">
                       {ttsReady ? step.answer.spoken : step.answer.caption}
                     </p>
                     {ttsReady && step.answer.caption !== step.answer.spoken && !step.answer.spoken.startsWith(step.answer.caption) && (
-                      <p className="row-meta" lang={locale}>
+                      <p className="row-meta" lang={step.answer.kind === "guide" ? "en-IN" : locale}>
                         {step.answer.caption}
                       </p>
+                    )}
+                    {step.answer.kind === "guide" && (
+                      <div className="stack">
+                        <p className="hint">{t("guidesAsk.processing")}</p>
+                        <p className="row-meta" lang="en-IN">{step.answer.guide.guideTitle}</p>
+                        {step.answer.guide.caveat && <p className="notice" lang="en-IN">{step.answer.guide.caveat}</p>}
+                        <p className="hint">{t("guidesAsk.verified", { date: step.answer.guide.lastVerified })}</p>
+                        <ul className="rows" aria-label={t("guidesAsk.sources")}>
+                          {step.answer.guide.sources.map((source) => (
+                            <li key={source.url} className="row">
+                              <a href={source.url} lang="en-IN" target="_blank" rel="noopener noreferrer">{source.title}</a>
+                              <span className="row-meta" lang="en-IN">{source.publisher}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                     {step.answer.kind === "follow_up" &&
                       step.answer.quotes.map((q) => (

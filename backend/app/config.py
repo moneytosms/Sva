@@ -2,10 +2,16 @@
 
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 def _flag(name: str) -> bool:
     return os.environ.get(name, "false").strip().lower() == "true"
+
+
+def _guides_directory() -> str:
+    mounted = Path("/src/content/guides")
+    return str(mounted if mounted.is_dir() else Path(__file__).resolve().parents[2] / "apps/web/content/guides")
 
 
 @dataclass(frozen=True)
@@ -27,6 +33,7 @@ class Settings:
     azure_speech_key: str = field(default="", repr=False)
     azure_speech_region: str = field(default="", repr=False)
     allow_user_provider_keys: bool = False
+    guides_dir: str = field(default_factory=_guides_directory)
 
 
 def load() -> Settings:
@@ -41,6 +48,7 @@ def load() -> Settings:
         azure_docintel_key=os.environ.get("AZURE_DOCINTEL_KEY", "").strip(),
         indic_model_dir=os.environ.get("INDIC_MODEL_DIR", "/models"),
         answer_model_dir=os.environ.get("ANSWER_MODEL_DIR", "/models/visit-answers"),
+        guides_dir=os.environ.get("GUIDES_DIR") or _guides_directory(),
         piper_model_dir=os.environ.get("PIPER_MODEL_DIR", "/models/piper"),
         cloud_speech_provider=os.environ.get("CLOUD_SPEECH_PROVIDER", "").strip().lower() or "sarvam",
         azure_speech_key=os.environ.get("AZURE_SPEECH_KEY", "").strip(),
