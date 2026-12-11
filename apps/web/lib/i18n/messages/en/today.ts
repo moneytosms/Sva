@@ -141,7 +141,7 @@ export const en = {
   "today.symptom.q.tooLong":
     "Please shorten the description to {max} characters or fewer.",
   "today.urgent.heading": "Get help now",
-  // Urgent copy stays English until a native speaker reviews it (SPEC rule: fixed 112 message).
+  // Fixed 112 urgent message (ml/hi copy reviewed by @nidheerakesh on 2026-12-11).
   "today.urgent.message":
     "This may be an emergency. Seek emergency medical help now. In India, call 112.",
   "today.urgent.call112": "Call 112",

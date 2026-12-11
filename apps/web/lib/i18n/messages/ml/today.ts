@@ -262,9 +262,15 @@ export const ml: FeatureCatalog<K>["ml"] = {
     reviewed: false,
   },
   "today.urgent.heading": { text: "ഇപ്പോൾ സഹായം തേടുക", reviewed: false },
-  "today.urgent.message": { text: "", reviewed: false },
-  "today.urgent.call112": { text: "", reviewed: false },
-  "today.urgent.disclaimer": { text: "", reviewed: false },
+  "today.urgent.message": {
+    text: "ഇത് അടിയന്തര സാഹചര്യമായിരിക്കാം. ഉടൻ വൈദ്യസഹായം തേടുക. ഇന്ത്യയിൽ 112 എന്ന നമ്പറിൽ വിളിക്കുക.",
+    reviewed: true,
+  },
+  "today.urgent.call112": { text: "112-ൽ വിളിക്കുക", reviewed: true },
+  "today.urgent.disclaimer": {
+    text: "ഇത് രോഗനിർണയമല്ല. Sva നിങ്ങളെ നിരീക്ഷിക്കുന്നില്ല.",
+    reviewed: true,
+  },
   "today.urgent.nothingSaved": {
     text: "ഒന്നും സേവ് ചെയ്തിട്ടില്ല.",
     reviewed: false,

@@ -229,9 +229,15 @@ export const hi: FeatureCatalog<K>["hi"] = {
     reviewed: false,
   },
   "today.urgent.heading": { text: "अभी मदद लें", reviewed: false },
-  "today.urgent.message": { text: "", reviewed: false },
-  "today.urgent.call112": { text: "", reviewed: false },
-  "today.urgent.disclaimer": { text: "", reviewed: false },
+  "today.urgent.message": {
+    text: "यह आपातकालीन स्थिति हो सकती है। तुरंत चिकित्सा सहायता लें। भारत में 112 पर कॉल करें।",
+    reviewed: true,
+  },
+  "today.urgent.call112": { text: "112 पर कॉल करें", reviewed: true },
+  "today.urgent.disclaimer": {
+    text: "यह कोई चिकित्सीय निदान नहीं है और Sva आपकी निगरानी नहीं करता है।",
+    reviewed: true,
+  },
   "today.urgent.nothingSaved": {
     text: "कुछ भी सहेजा नहीं गया।",
     reviewed: false,

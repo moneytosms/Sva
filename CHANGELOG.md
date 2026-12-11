@@ -90,6 +90,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 
 ### Changed
+- Reviewed Malayalam and Hindi `today.urgent.message`, `today.urgent.call112`, and `today.urgent.disclaimer` catalog copy (#137).
 - README rewritten for Sva 1.0: the real Compose stack (Caddy on https://localhost, account server, Drizzle and Postgres), a served architecture overview, honest processing-place and limit notes, and the per-package commands from `AGENTS.md` (#120).
 - Android release APK now runs only from Actions > Android > Run workflow on main with a version input; tag pushes no longer trigger it (#186).
 - `/blood` and `/blood/ask`: two big tiles on the hub, one question per screen in the eligibility check with "None of these" lists, tap-button composer with message-bubble preview and Share first; shorter copy in en, ml and hi.
