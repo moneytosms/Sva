@@ -26,6 +26,7 @@ export const LABEL_KEYS: Record<ExportStore, MessageKey> = {
   sharing: "settings.export.label.sharing",
   refills: "settings.export.label.refills",
   bills: "bills.exportLabel",
+  civicCards: "civic.report.savedList",
 };
 
 // The preview is tied to the session it was built in. Switching profile starts a

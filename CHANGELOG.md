@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Add a cited scam check and a profile-scoped 1930 report card with on-device read-aloud through Community help (#180).
 - Telegram bot and account linking (#154): grammY bot with `/start <token>` single-use deep links (SHA-256 stored, 10 minute expiry), `/unlink`, a secret-header webhook, `POST /api/v1/telegram/link-token`, `GET /api/v1/telegram/link` and `DELETE /api/v1/telegram/link`, plus a Settings, Account section that states Telegram is not end-to-end encrypted before linking.
 - Scripted asset pipeline (`assets/masters/ayu.svg`, `assets/pipeline/tokens.json`, `assets/pipeline/icons/generate.mjs`, `assets/pipeline/tools/check_manifest.mjs`, `assets/pipeline/Makefile`, and `manifest.json`) generating deterministic SVGs and PNG app icons (#191).
 - Cited civic guide corpus (`apps/web/content/guides/*.json`, strict Zod validator, `docs/guides-sources.md`, and `scripts/check-guides.sh`) covering 1930 cyber fraud reporting, scam warning signs, PM-JAY, Ayushman Vay Vandana, KASP/Karunya, blood donation basics, and eSanjeevani (#179).
