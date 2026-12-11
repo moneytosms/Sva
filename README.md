@@ -2,25 +2,21 @@
   <img src="./assets/readme/hero.svg" width="100%" alt="Sva: your health, in your words. Illustration of the Care Receipt: the doctor's line 'Start ramipril 2.5 mg tablets. Take one tablet before breakfast every day' becomes medicine, strength, dose, frequency and timing, each shown beside the words it came from; the unstated start date stays empty; after checking, the medicine appears on Today.">
 </p>
 
-Sva turns what a doctor says during a consultation into a care plan the patient can check and follow. Every proposed instruction sits next to the exact words it came from, and nothing reaches the daily plan until the patient ticks each field. Ayu, the voice companion, reads the plan aloud and answers simple questions about it in English, Malayalam or Hindi.
+Sva turns what a doctor said into a care plan the patient can check and follow. Every proposed instruction sits next to the exact words it came from, and nothing reaches the daily plan until the patient ticks each field. Ayu, the voice companion, reads the plan aloud and answers simple questions about it in English, Malayalam or Hindi. Sva is built for Indian families: an older parent's records on a phone at home, a son or daughter in another city who is allowed to see a small consented summary.
 
 > [!IMPORTANT]
-> **Demo prototype with fictional data only.** Sva is not a medical device and gives no medical advice. Do not enter real patient information.
+> **Early access: do not rely on Sva for medical decisions. Use synthetic data only.** Sva is not a medical device and gives no medical advice. The sample profiles are fictional.
 
 Built for **India Runs on Voice** (healthcare access, Kerala).
 
 <p align="center">
-  <a href="https://youtu.be/QilSAeDPArM"><b>▶ Watch the demo (3 min)</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://sva.centralindia.cloudapp.azure.com/"><b>Open Sva (early access)</b></a>
+  <a href="https://sva.centralindia.cloudapp.azure.com/"><b>Open Sva (early access, temporary Azure hostname)</b></a>
   &nbsp;·&nbsp;
   <a href="https://moneytosms.github.io/Sva/"><b>Project site and guide</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/moneytosms/Sva/blob/main/docs/pitch/sva-pitch-deck.pdf"><b>Pitch deck (PDF)</b></a>
-</p>
-
-<p align="center">
-  <a href="https://youtu.be/QilSAeDPArM"><img src="https://img.youtube.com/vi/QilSAeDPArM/maxresdefault.jpg" width="720" alt="Sva demo video: Meera's story, why it matters, and the live app from consent to Ask Ayu"></a>
+  &nbsp;·&nbsp;
+  <a href="https://youtu.be/QilSAeDPArM"><b>Hackathon build walkthrough (3 min, earlier version)</b></a>
 </p>
 
 ## Quick start
@@ -29,91 +25,133 @@ Built for **India Runs on Voice** (healthcare access, Kerala).
 docker compose up --build
 ```
 
-Then open **http://localhost:3000**. No `.env`, accounts or API keys are needed.
+Then open **https://localhost**. Caddy serves the app with its own internal certificate, so the browser shows a certificate warning once; accept it for local work. `scripts/smoke.sh` already passes `--insecure` for `localhost`.
 
-- **Needs:** Docker Engine with Compose v2, about 2 GB of disk for the two images plus build cache, internet for the first build only
-- **First build downloads:** Base images, Python and npm packages, and the multilingual [faster-whisper `base`](https://huggingface.co/Systran/faster-whisper-base) model, and the two AI4Bharat IndicConformer ONNX int8 models for [Malayalam](https://huggingface.co/OpenVoiceOS/ai4bharat-indicconformer-ml-onnx) and [Hindi](https://huggingface.co/OpenVoiceOS/ai4bharat-indicconformer-hi-onnx), about 138 MB each (revisions and SHA-256 pinned in `backend/Dockerfile`)
-- **Measured:** Images: `api` 1.61 GB, `web` 422 MB. A fresh clone built with `--no-cache` in 268 s on the Linux machine below (30 Nov 2026, base images already pulled); the stack was healthy 9 s after `up`. Your time depends on your connection.
-- **Tested on:** Linux x86_64 (Intel Core i7-1355U, 16 GB RAM) and Windows with Linux amd64 containers (Intel Core Ultra 5 125H). ARM hosts are untested.
-- **Runtime:** Speech recognition, spoken replies and extraction run inside the `api` container on CPU. The host needs no internet after the build.
+No `.env`, account or API key is needed. Postgres starts with the stack, a one-shot `migrate` service applies the schema, and sign-in is optional.
 
-The web port is bound to `127.0.0.1` only. A phone on the same network needs HTTPS for the microphone, because browsers allow recording only on `localhost` or a secure origin.
+- **Needs:** Docker Engine with Compose v2, several GB of free disk for the images and build cache, internet for the first build only
+- **First build downloads:** base images, Python and npm packages, the faster-whisper `base` model and the AI4Bharat IndicConformer ONNX int8 models for Malayalam and Hindi (revisions and SHA-256 pinned in `backend/Dockerfile`)
+- **Services:** `caddy` (TLS, static files, security headers, routing), `server` (accounts and sharing), `api` (speech, extraction, intent), `db` (PostgreSQL 18), plus the one-shot `migrate`
+- **Ports:** Caddy binds `127.0.0.1:80` and `127.0.0.1:443`. Postgres binds `127.0.0.1:5432`; set `SVA_DB_PORT` if that port is taken.
+- **Check it:** `bash scripts/smoke.sh` checks the HTML entry points, both health endpoints, capabilities and the error envelope
+- **Sign in locally (optional):** the keyless server prints sign-in codes to its console instead of sending mail. `SVA_ADMIN_EMAILS` defaults to `admin@example.test`:
 
-## Try the demo
+  ```sh
+  docker compose logs -f server   # shows: [dev mailer] sign-in code for <email>: <code>
+  ```
 
-1. On the welcome screen, choose **Try the demo**. Meera and Arjun are fictional.
-2. On **Today**, choose **Start a consultation**. For a recording, choose **Start recording** and confirm everyone agreed. To rehearse without a microphone, choose **Type or paste what was said**, select **English**, and choose **Open transcript** after entering `Start ramipril 2.5 mg tablets. Take one tablet before breakfast every day.`
-3. On **Visit review**, expand **Transcript**, choose **Edit transcript**, label the paragraph **Doctor**, and save the new revision.
-4. Choose **Review medicine** and check the fields and their source words on one screen. If several medicines are listed, choose one to review. Open **Edit medicine details** to correct a value or retry suggestions. Leave unstated values empty.
-5. Choose **Read aloud** to hear the proposal. Select the verification method, check every field and choose **Add to Meera's care plan**.
-6. On **Today**, check the dose and its reminder time. Use **Report this dose** to select and confirm a self-report, or choose **Talk to Ayu** and ask "What is due today?"
+A phone on the same network needs HTTPS for the microphone, because browsers allow recording only on `localhost` or a secure origin. The stack is bound to loopback, so phones need the deployed hostname instead.
 
-To start over, open **Profile and settings** and choose **Reset demo**. Review the list of records to be removed before confirming.
+## Architecture
 
-## How it works
-
-<p align="center">
-  <img src="./assets/readme/workflow.svg" width="100%" alt="Four steps: consent then record or type; review the transcript and mark the doctor; check the Care Receipt where each value sits beside its source words; follow the plan on Today and ask Ayu by voice or text.">
-</p>
-
-- **Evidence, not guesses.** Extraction is rule-based. A value is proposed only when the transcript states it, and each one links to an exact span of the doctor's words. Ambiguous or missing values stay empty.
-- **The patient verifies.** Every critical field must be ticked before a medicine is added. Reading aloud is offered as a check, never as verification.
-- **Bounded voice.** Ayu answers a fixed set of questions (what is due today, the next follow-up, what the doctor said) and refuses dose changes, clinical advice and instructions hidden in speech. Urgent phrases get a prompt to call for help.
-- **Shared-device safety.** Records are separated by profile. Switching profile cancels any recording, request, playback or open confirmation from the previous profile.
-
-<p align="center">
-  <img src="./assets/readme/architecture.svg" width="100%" alt="The browser runs the Sva web app and stores every record in IndexedDB per profile. It calls same-origin /api routes, never cached. On the Docker host, Next.js on 127.0.0.1:3000 proxies to a FastAPI service with no host port, running faster-whisper base on CPU, eSpeak NG, rule-based extraction and bounded intent rules.">
-</p>
+```mermaid
+flowchart LR
+  subgraph Device[Phone or laptop]
+    UI[Sva UI: static export, PWA or Capacitor APK] --> IDB[(IndexedDB: health records, documents)]
+    UI --> ODM[On-device: VAD, Tesseract.js]
+  end
+  UI -->|HTTPS| C[Caddy: static files, TLS, headers, routing]
+  TG[Telegram] -->|webhook| C
+  C -->|/api/auth, /api/v1| S[apps/server: Hono, Better Auth, Drizzle, outbox worker]
+  C -->|other /api| A[api: FastAPI speech, extraction, intent; stateless]
+  S --> PG[(PostgreSQL 18: accounts, links, consents, summaries, outbox, donors, audit)]
+  S -->|push, Telegram, WhatsApp| N[Notification channels]
+  A -. consent only .-> X[External providers: Sarvam, Azure Speech, Azure Document Intelligence]
+```
 
 | Part | Stack | Why |
 | --- | --- | --- |
-| Web app (`apps/web`) | Next.js App Router, React, IndexedDB, service worker | Installable on a phone; records stay on the device; the app shell opens offline |
-| Speech API (`backend`) | FastAPI, faster-whisper `base` int8 (English, auto-detect), IndicConformer ONNX int8 (Malayalam, Hindi), eSpeak NG, optional Sarvam (off by default) | Local and keyless by default; stateless, so no health data is stored on the server |
-| Contracts (`contracts`) | Zod and Pydantic schemas with shared fixtures | One frozen request and response shape for both sides |
+| Web app (`apps/web`) | Next.js App Router with `output: "export"`, React, IndexedDB, service worker | Installable on a phone; records stay on the device; the app shell opens offline. It has no server code and no proxy (ADR 0002). |
+| Edge (`deploy/Caddyfile`) | Caddy 2 | TLS, security headers, request body caps, `no-store` for `/api`, routing to `server` and `api`, JSON error envelopes |
+| Account server (`apps/server`) | Node 24, Hono, Better Auth, Drizzle, Web Push, outbox worker | Accounts, care links and scopes, invites, shared summaries, emergency cards, SOS, dose nudges, donors, admin, audit. Never stores full health records and never calls an LLM. |
+| Database (`packages/db`) | Drizzle ORM, PostgreSQL 18, committed SQL migrations | One schema and migration history for the account server; erasure registry for every table that holds a subject id |
+| Speech API (`backend`) | FastAPI, faster-whisper `base` int8, IndicConformer ONNX int8, Piper and eSpeak NG, rule-based extraction, bounded intent | Local and keyless by default; stateless, so no health data is stored. Optional external providers, consent gated. |
+| Contracts (`contracts`) | Zod and Pydantic schemas with shared fixtures | One frozen request and response shape for every side |
+| Mobile shell (`apps/mobile`) | Capacitor Android | Bundles the static export and adds native camera, share, files and notifications |
+| Landing site (`site`) | Astro | Project site and guide, published to GitHub Pages |
+
+Requests reach the app only through Caddy, so the edge also owns the security headers, body limits and error envelopes (ADR 0002). Calls from the browser go through `apiUrl()` in `apps/web/lib/platform/api.ts`.
+
+## Try Sva locally
+
+1. On the welcome guide, choose **Start**, pick a language, then choose who the profile is for (**Me** or **My parent**) and a name. Every step has **Skip**. Skipping with no profile yet opens the two sample profiles, Meera and Arjun, who are fictional.
+2. On **Today**, choose **Start a consultation**. To rehearse without a microphone, choose **Type or paste what was said**, pick English and enter `Start ramipril 2.5 mg tablets. Take one tablet before breakfast every day.`
+3. On **Visit review**, expand **Transcript**, label the paragraph **Doctor** and save the new revision.
+4. Choose **Review medicine** and check each field against its source words on one screen. Leave unstated values empty.
+5. Choose **Read aloud** to hear the proposal. Reading aloud is a check, never verification. Select a verification method, tick every field and add it to the care plan.
+6. On **Today**, check the dose and its reminder time. Use **Report this dose** to record a self-report, or **Talk to Ayu** and ask "What is due today?"
+7. Open **Settings** for export, deletion, language, the emergency card, family sharing and, when signed in, the account.
+
+**Today** also shows readings, symptoms, notes and refill nudges. **History** holds past consultations, documents and checklists. **Medicines** lists verified plans with corrections. **Visits** holds follow-up reminders and visit preparation.
+
+Every record stays on this device. To start over, open **Settings** and use the delete and restore controls, which preview the exact records before anything is removed.
+
+## Privacy and processing place
+
+- Care records live only in the browser's IndexedDB, per profile. Export a profile as a file or delete it from Settings; the preview shows the exact records first.
+- Audio is held in page memory, sent once to the speech service and discarded. The speech service keeps no database and never logs audio or transcripts.
+- The server stores only what sharing and delivery need: accounts, care links and scopes, invites, consents, the consented shared summary, the emergency card fields you chose, the minimal dose schedule for nudges, SOS events, donor and blood request details, the notification outbox and the audit log.
+- Every `/api` response is `Cache-Control: no-store`, and the service worker never caches API replies.
+- The processing place is shown wherever it matters: on-device for VAD and OCR, the Sva server for speech and language requests, an external provider only after a separate consent.
+- Optional external providers are off by default. Audio goes to Sarvam or Azure Speech only when `ALLOW_EXTERNAL_PROVIDERS=true`, a key exists and the user turns on the consent toggle for that session. Failures fall back to local recognition, labelled as local.
+- No third-party analytics, fonts or CDNs.
 
 ## Languages and limits
 
-- **Screen text is English.** Ayu's spoken replies, readback and question matching cover English, Malayalam and Hindi. Ayu's Malayalam and Hindi answer wording is an unreviewed draft pending fluent-speaker review. Read-aloud templates were approved by a team member, not by a clinician.
-- **Malayalam and Hindi recognition runs locally but has not been tested by a fluent speaker.** IndicConformer transcribes them on the API CPU. On synthetic MMS test clips the output is in native script; the eSpeak clips are still poor. For a few seconds after startup, these requests return a retryable "still loading" error. See [validation](docs/validation.md) and the [Indic fixture results](docs/indic-journey.md). Typing the transcript always works, and unclear speech never triggers a change.
-- **Extraction reads English, Malayalam and Hindi phrasings**, including spelled strengths. It has no drug dictionary, so a misheard medicine name is kept as written or left empty. Human review is still required.
-- **Prepared questions** can show a possible answer from the transcript as soon as it is available, including when the speaker is unknown. The local multilingual E5 model ranks exact passages when the rules find no match. It uses about 135 MB of pinned model files in the API image. The patient confirms who said the quoted words before marking a question answered. With a custom local API, point `ANSWER_MODEL_DIR` at the E5 files packaged by the [API Dockerfile](backend/Dockerfile).
-- **The voice is robotic.** eSpeak NG is small and local, not natural sounding.
-- **Without the speech service**, saved records, today's doses and typed questions to Ayu keep working. See [offline care](docs/offline-care.md) and the [offline shell](docs/offline-shell.md).
-- Reminders show while the app is open. There is no guaranteed notification when it is closed.
-
-## Privacy
-
-- Care records live only in the browser's IndexedDB. Export a profile as a file or delete it from the profile section.
-- Audio is held in page memory, sent once to the local API and discarded. The API keeps no database and does not log audio or transcripts.
-- Every `/api` response is `Cache-Control: no-store`, and the service worker never caches them.
-- **Optional Sarvam speech is off by default.** Audio goes to Sarvam only when `ALLOW_EXTERNAL_PROVIDERS=true` is set, a key is available (a server key, or your own key typed in Settings and kept in tab memory only), and you turn on the separate consent toggle for that tab. Sarvam authentication, credit or outage failures fall back to local recognition, labeled as local. The Compose setup is keyless and never contacts Sarvam.
+- **Interface:** English, Malayalam and Hindi, chosen at onboarding and changeable in Settings. Malayalam and Hindi strings are machine drafted and marked unreviewed until a fluent speaker checks them.
+- **Voice:** Ayu reads back spoken replies in all three languages, with Piper voices and an eSpeak NG fallback. The fallback voice is intelligible but robotic.
+- **Recognition:** Malayalam and Hindi speech run locally on the API CPU. They have not been tested by a fluent speaker on real recordings yet, and a few seconds after startup these requests return a retryable "still loading" error. The first seconds of a call often miss the start of speech that is already under way. Typing the transcript always works.
+- **Extraction:** reads English, Malayalam and Hindi phrasings, including spelled strengths. It has no drug dictionary, so a misheard medicine name is kept as written or left empty. A human must verify every field.
+- **No diagnosis, no dosing advice.** Sva never changes a dose or frequency, never interprets a reading, and shows "not reported" rather than "missed". Urgent statements show a fixed message to call 112 and never claim that help is on the way.
+- **No closed-app reminders in the browser.** Doses and nudges show while the app is open. The Android APK adds exact-alarm notifications where the phone allows them.
+- **Without the speech service,** saved records, Today and typed questions keep working. See [offline care](docs/offline-care.md) and the [offline shell](docs/offline-shell.md).
 
 ## Development and tests
 
-```sh
-# Contracts
-cd contracts/python && pip install -r requirements.txt && python -m pytest -q
-cd contracts/ts && npm ci && npm run typecheck && npm test
+Run the commands for the package you changed. These are the same strings as `AGENTS.md` section 6, so keep the two in step.
 
-# Speech API
-cd backend && pip install -r requirements.txt && python -m pytest -q
+| Package | Command |
+| --- | --- |
+| `contracts/ts` | `cd contracts/ts && npm ci && npm test` |
+| `contracts/python` | `cd contracts/python && uv venv && uv pip install -r requirements.txt && uvx ruff==0.17.6 check --config ../../ruff.toml . && uvx pyright==1.1.414 --pythonpath .venv/bin/python sva_contracts && .venv/bin/python -m pytest -q` |
+| `packages/db` | `cd packages/db && npm ci && npm run typecheck && npm run check` |
+| `apps/server` | `cd apps/server && npm ci && npm run lint && npm run typecheck && npm test` |
+| `backend` | `cd backend && uv venv && uv pip install -r requirements.txt && uvx ruff==0.17.6 check --config ../ruff.toml . && uvx pyright==1.1.414 --pythonpath .venv/bin/python app && .venv/bin/python -m pytest -q` |
+| `apps/web` | `cd apps/web && npm ci && npm run lint && npm run typecheck && npm test && npm run build` |
+| `apps/mobile` | `cd apps/mobile && npm ci && npx cap sync android` (the APK builds in CI) |
+| `site` | `cd site && npm ci && npm run build` |
+| Whole stack | `docker compose up --build`, then `bash scripts/smoke.sh` |
 
-# Web app
-cd apps/web && npm ci && npm run lint && npm run typecheck && npm test && npm run build
-```
+Integration tests in `apps/server` and `packages/db` need a Postgres; `docker compose up -d db` starts one on `127.0.0.1:5432`. Every command above also runs in CI ([workflow](.github/workflows/ci.yml)), together with a keyless Compose build and a privacy gate that fails on secrets, real-data patterns, third-party origins and browser storage outside IndexedDB.
 
-CI runs the same commands and a keyless `docker compose up --build` check on every push ([workflow](.github/workflows/ci.yml)). Measured results are in [validation](docs/validation.md), the [release gate](docs/release-gate.md) and the [Indic fixture results](docs/indic-journey.md).
+Before you open a pull request, read [AGENTS.md](AGENTS.md). It holds the file ownership rules, the safety invariants and the branch and merge steps.
+
+## Documents
 
 | Document | Contents |
 | --- | --- |
-| [SPEC.md](SPEC.md) | Product scope, invariants, release gates |
+| [SPEC.md](SPEC.md) | Product scope, invariants, architecture, data scope, release gates |
 | [DESIGN.md](DESIGN.md) | Visual system and screen specifications |
-| [AGENTS.md](AGENTS.md) | Contributor and coding-agent rules |
-| [docs/decisions.md](docs/decisions.md) | Architecture decisions |
+| [GLOSSARY.md](GLOSSARY.md) | Canonical words for people, records, safety and processing |
+| [AGENTS.md](AGENTS.md) | Contributor and coding-agent rules, commands, ownership |
+| [ROADMAP.md](ROADMAP.md) | What ships next, milestone by milestone |
+| [docs/decisions.md](docs/decisions.md) | Architecture decision records and open choices |
+| [docs/deploy/azure.md](docs/deploy/azure.md) | Azure runbook, cost plan, guardrails, verification log |
+| [docs/android-release.md](docs/android-release.md) | APK signing and release runbook |
+| [docs/validation.md](docs/validation.md) | What was measured and what was not |
+| [docs/learnings.md](docs/learnings.md) | Traps that cost the team hours |
 | [docs/pitch.md](docs/pitch.md) | Pitch narrative |
+
+## Status
+
+Shipped and tested at M0 and beyond, all on synthetic data: the static UI behind Caddy, accounts with email-code sign-in, care links with scopes, shared summaries and the caregiver status view, emergency cards, SOS with a cancel window, Web Push, dose nudges, the blood donor circle with matching, measurements, symptoms, documents with OCR proposals, checklists, refills, the cited civic guides, export and deletion, the installable PWA and a sideloaded Android APK.
+
+Not shipped yet, tracked in [ROADMAP.md](ROADMAP.md): the Telegram bot, on-device language models, the rebuilt landing page and Blender assets, and the e2e suite. Telegram and the other planned channels are not live, so nothing in the app claims they are.
+
+Measured results are in [validation](docs/validation.md), the [release gate](docs/release-gate.md) and the [Indic fixture results](docs/indic-journey.md).
 
 ## License and acknowledgments
 
 No license has been chosen yet. Until the project lead adds one, all rights are reserved.
 
-Sva builds on [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and the [Systran/faster-whisper-base](https://huggingface.co/Systran/faster-whisper-base) model (MIT), [AI4Bharat IndicConformer](https://huggingface.co/OpenVoiceOS/ai4bharat-indicconformer-ml-onnx) Malayalam and Hindi models in an ONNX export by OpenVoiceOS (MIT per the model card), [onnx-asr](https://pypi.org/project/onnx-asr/) (MIT), [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0, used as a separate program), [Next.js](https://nextjs.org) and [FastAPI](https://fastapi.tiangolo.com). [Sarvam AI](https://www.sarvam.ai) is an optional external API and is not bundled. Test audio sources and licenses are listed in [fixtures/audio/LICENSES.md](fixtures/audio/LICENSES.md). Each dependency keeps its own license.
+Sva builds on [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and its `base` model (MIT), AI4Bharat IndicConformer Malayalam and Hindi models in an ONNX export by OpenVoiceOS (MIT per the model card), [onnx-asr](https://pypi.org/project/onnx-asr/) (MIT), [Piper](https://github.com/rhasspy/piper) (MIT), [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0, used as a separate program), [Next.js](https://nextjs.org), [FastAPI](https://fastapi.tiangolo.com), [Caddy](https://caddyserver.com) (Apache-2.0), [Hono](https://hono.dev) (MIT), [Drizzle ORM](https://orm.drizzle.team) (Apache-2.0), [Better Auth](https://www.better-auth.com) (MIT), [PostgreSQL](https://www.postgresql.org) (PostgreSQL License) and [Astro](https://astro.build) (MIT). [Sarvam AI](https://www.sarvam.ai) and Azure Speech and Document Intelligence are optional external APIs and are not bundled. Voice licences are listed in [docs/voice-licences.md](docs/voice-licences.md); test audio sources are in [fixtures/audio/LICENSES.md](fixtures/audio/LICENSES.md). Each dependency keeps its own license.
