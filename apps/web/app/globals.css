@@ -1424,6 +1424,9 @@ h3.section-heading {
 }
 
 .circle-pill-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--sva-muted);
   font-size: 13px;
   overflow-wrap: anywhere;

@@ -47,7 +47,7 @@ function CircleGroup() {
                 aria-current={m.profileId === active?.id ? "true" : undefined}
                 onClick={() => m.profileId !== null && void switchProfile(m.profileId)}
               >
-                <TileBody name={m.name} relation={m.relation} chip={m.chip} />
+                <TileBody kind={m.kind} name={m.name} relation={m.relation} chip={m.chip} />
               </button>
             )}
           </li>

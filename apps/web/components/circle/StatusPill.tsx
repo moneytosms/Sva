@@ -1,10 +1,14 @@
+import { HeartHandshake, User, Users } from "lucide-react";
 import Link from "next/link";
 import type { PillChip, PillModel } from "@/lib/circle/pill";
-import { initialsOf } from "@/lib/circle/group";
+import { initialsOf, type GroupMember } from "@/lib/circle/group";
+
+const KIND_ICON = { self: User, dependant: HeartHandshake, person: Users } as const;
 
 // Shared tile body: initials avatar, name, relationship, one status chip. The chip text carries the
 // status; the dot only adds colour to it.
-export function TileBody({ name, relation, chip }: { name: string; relation: string | null; chip: PillChip | null }) {
+export function TileBody({ kind, name, relation, chip }: { kind: GroupMember["kind"]; name: string; relation: string | null; chip: PillChip | null }) {
+  const Icon = KIND_ICON[kind];
   return (
     <>
       <span className="avatar circle-pill-avatar" aria-hidden="true">
@@ -12,7 +16,10 @@ export function TileBody({ name, relation, chip }: { name: string; relation: str
       </span>
       <span className="circle-pill-text">
         <span className="circle-pill-title">{name}</span>
-        {relation !== null && <span className="circle-pill-meta">{relation}</span>}
+        <span className="circle-pill-meta">
+          <Icon aria-hidden="true" size={14} />
+          {relation}
+        </span>
       </span>
       {chip !== null && (
         <span className={`circle-pill-chip circle-pill-chip-${chip.tone}`}>
@@ -32,7 +39,7 @@ export function StatusPillView({ subjectId, model }: { subjectId: string; model:
       className="card glass circle-pill"
       aria-label={model.ariaLabel}
     >
-      <TileBody name={model.title} relation={model.relation} chip={model.chip} />
+      <TileBody kind="person" name={model.title} relation={model.relation} chip={model.chip} />
     </Link>
   );
 }

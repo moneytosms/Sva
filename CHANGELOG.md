@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- One private local profile per device, named at onboarding; dependants, the family circle, caregivers, Telegram, Web Push and the donor circle need sign-in and are hidden when signed out, gated links return after sign-in, older multi-profile installs keep every record as dependants claimed on sign-in, `relation` on subjects and care links, a group view of the circle on Today and a dev-only `seed:dev` server script (#239).
+- SOS contacts in Settings with SMS and WhatsApp buttons on the SOS screen, automatic texts on Android through an in-repo `SosSmsPlugin` (`SEND_SMS`), a compact ID-card view of the emergency card and Call 112 first (#240).
 - Add linked Telegram text and voice quick help for shared dose summaries, with an explicit inbox hand-off that expires after 72 hours (#156).
 - Add a cited scam check and a profile-scoped 1930 report card with on-device read-aloud through Community help (#180).
 - Telegram digests, missed-dose nudges and SOS alerts (#155): the `telegram` outbox channel renders summary counts, times and names at send time, escapes HTML, adds "Open in Sva", "Called them", "Mute 1 day" and location buttons, honours `muted_until` for digests and nudges but never for SOS, and a daily digest job enqueues one row per recipient, subject and local day.
@@ -125,6 +127,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+- Caregivers no longer see "SOS active" forever for an uncancelled SOS: it ends one hour after the SOS was raised (#240).
 - Telegram alerts from a localhost dev server no longer fail: the app link button is left out, since Telegram rejects localhost URLs.
 - SOS on Today sits in the page header as a 56 px button instead of its own row; the hold ring shows only while holding.
 - Say all eight blood groups as positive or negative in emergency card and SOS audio in English, Malayalam, and Hindi while displaying compact symbols (#233).
