@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowRight, ClipboardList, HeartPulse, MapPin, ShieldAlert } from "lucide-react";
+import { ArrowRight, ClipboardList, HeartPulse, MapPin, ScrollText, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/shell/AppShell";
 import styles from "@/components/civic/civic.module.css";
 import { CIVIC_HUB_ITEMS } from "@/lib/civic/hub";
 import { useT } from "@/lib/i18n/context";
 
-const icons = { scam: ShieldAlert, report: ClipboardList, blood: HeartPulse, places: MapPin };
+const icons = { scam: ShieldAlert, report: ClipboardList, blood: HeartPulse, places: MapPin, schemes: ScrollText };
 
 export default function HelpPage() {
   const t = useT();

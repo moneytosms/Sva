@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
 import { LoadingState } from "@/components/ui/StateView";
-import { CHECKLISTS } from "@/lib/checklists/checklists";
+import { CHECKLISTS, getChecklist } from "@/lib/checklists/checklists";
 import { matchChecklistToWallet } from "@/lib/checklists/match";
 import type { StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
@@ -22,9 +23,19 @@ export function ChecklistLink() {
 }
 
 export function ChecklistView() {
+  return <Suspense fallback={<LoadingState />}><ChecklistFromQuery /></Suspense>;
+}
+
+function ChecklistFromQuery() {
+  const requested = useSearchParams().get("checklist");
+  const initialId = getChecklist(requested ?? "")?.id ?? CHECKLISTS[0].id;
+  return <ChecklistContent key={initialId} initialId={initialId} />;
+}
+
+function ChecklistContent({ initialId }: { initialId: string }) {
   const t = useT();
   const { active, documents, session } = useProfiles();
-  const [selected, setSelected] = useState(CHECKLISTS[0].id);
+  const [selected, setSelected] = useState(initialId);
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
   const [result, setResult] = useState<{ profileId: string; docs: StoredDocument[] | null } | null>(null);
   const [retry, setRetry] = useState(0);

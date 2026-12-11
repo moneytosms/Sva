@@ -1,0 +1,27 @@
+export const en = {
+  "schemes.title": "Health scheme guides",
+  "schemes.intro": "Read verified guides and check the national age rule offline.",
+  "schemes.choose": "Choose a guide",
+  "schemes.missing": "{name} is not covered in the verified guides yet.",
+  "schemes.verified": "Last verified {date}",
+  "schemes.sources": "Sources",
+  "schemes.accessed": "Accessed {date}",
+  "schemes.checklist": "Open the scheme paperwork checklist",
+  "schemes.precheck": "Offline age check",
+  "schemes.scope": "This checks only the national age-70 rule offline. Check income, SECC and KASP beneficiary status on the official portal or with an Arogya Mitra.",
+  "schemes.age": "Age in completed years",
+  "schemes.state": "State",
+  "schemes.kerala": "Kerala",
+  "schemes.other": "Other state",
+  "schemes.check": "Check age rule",
+  "schemes.incomplete": "Enter your age in completed years and choose a state.",
+  "schemes.age70": "This age meets the national age rule for Ayushman Vay Vandana. Confirm coverage through the official portal.",
+  "schemes.under70": "This age is below the Ayushman Vay Vandana age rule. Check other schemes through the official portal.",
+  "schemes.read": "Read summary aloud",
+  "schemes.processing": "Read aloud sends the English guide summary to the Sva speech service.",
+  "schemes.stop": "Stop reading",
+  "schemes.loading": "Preparing audio",
+  "schemes.audioError": "Audio unavailable. Try again or read the summary on this page.",
+} as const;
+
+export type K = keyof typeof en;
