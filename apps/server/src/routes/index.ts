@@ -10,6 +10,7 @@ import { donorRoutes } from "./donor";
 import { doseRoutes } from "./doses";
 import { emergencyCardRoutes } from "./emergencyCard";
 import { healthRoutes } from "./health";
+import { inboxRelayRoutes } from "./inbox-relay";
 import { inviteRoutes } from "./invites";
 import { linkRoutes } from "./links";
 import { meRoutes } from "./me";
@@ -28,6 +29,7 @@ export function mountRoutes(app: Hono<AppEnv>, deps: AppDeps): void {
   app.route("/api/v1", pushRoutes(deps, secret));
   app.route("/api/v1", subjectRoutes(deps, secret));
   app.route("/api/v1", inviteRoutes(deps, secret));
+  app.route("/api/v1", inboxRelayRoutes(deps));
   app.route("/api/v1", linkRoutes(deps, secret));
   app.route("/api/v1", summaryRoutes(deps, secret));
   app.route("/api/v1", circleRoutes(deps, secret));

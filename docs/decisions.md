@@ -314,3 +314,9 @@ Curated civic guides are English-only in Sva 1.0 because translated scheme or fr
 - The operator registers the webhook with Telegram once per deployment (`setWebhook` to `https://<domain>/api/telegram/webhook` with the secret token header); this ticket does not call `setWebhook`, so no outbound call runs at boot.
 - Telegram lives in Settings, Account tab, under Notifications (Settings is tabbed; the ticket assumed a single page). The section sits in `components/settings/TelegramSection.tsx` and is mounted from `SettingsScreen.tsx`.
 - Bot replies are short English sentences with no health data and no personal names. Localized bot copy and the digest and nudge templates arrive with the message templates ticket.
+
+## 2026-12-11: Telegram Quick Help and Inbox hand-off (#156)
+
+- Private-chat replies are limited to the linked account’s authorized shared dose counts and recorded slot statuses. A caregiver needs both summary and adherence scope to see adherence. Voice uses the internal speech API in local command mode. An urgent match shows the existing 112 copy and opens the SOS confirmation screen when an HTTPS app URL is available. Detection is a convenience and does not monitor for emergencies.
+- A text or transcription is held in process memory for up to 60 seconds. Only an explicit button press enqueues it for the linked Telegram account, with 72-hour expiration. The web Inbox commits through the active local profile session, deduplicates by relay ID, and acknowledges only after the local write succeeds.
+- The existing Inbox list subscribes to successful session commits so an imported note appears without reopening the page. The relay routes reuse the existing contract and table. No schema migration is needed.

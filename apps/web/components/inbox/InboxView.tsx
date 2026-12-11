@@ -92,6 +92,7 @@ function Inner({ profileId, timezone, manager }: InnerProps) {
   }, [inbox, profileId, manager, session, version]);
 
   const reload = useCallback(() => setVersion((n) => n + 1), []);
+  useEffect(() => manager.onCommit(reload), [manager, reload]);
 
   const discard = async (id: string) => {
     if (!inbox) return;
