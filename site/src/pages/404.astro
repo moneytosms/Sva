@@ -6,12 +6,12 @@ import { cfg, withBase } from "../lib/source";
 ---
 
 <Landing title={`Not found, ${cfg.name}`} description="Page not found.">
-  <div class="nf">
+  <main id="main" tabindex="-1" class="nf">
     <p class="nf__label">Page</p>
     <h1>Not stated, left empty.</h1>
     <p>Sva never guesses a value the doctor did not say, and this page does not exist either.</p>
     <p><a href={withBase("")}>Back to {cfg.name}</a> · <a href={withBase("guide/")}>Guide</a></p>
-  </div>
+  </main>
 </Landing>
 
 <style is:global>

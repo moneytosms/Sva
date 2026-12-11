@@ -910,11 +910,6 @@ a {
   height: 100%;
 }
 
-.ayu-glass-orb__svg svg {
-  width: 100%;
-  height: 100%;
-}
-
 .voice-card__intro h3 {
   margin: 0 0 4px;
   font-family: var(--font-display);
@@ -1597,11 +1592,6 @@ a {
 .medical-id-card__ayu {
   width: 38px;
   height: 38px;
-}
-
-.medical-id-card__ayu svg {
-  width: 100%;
-  height: 100%;
 }
 
 .medical-id-card__script p {
