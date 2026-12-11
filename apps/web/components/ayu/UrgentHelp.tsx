@@ -1,5 +1,6 @@
 "use client";
 
+import { Sos } from "@/components/sos/Sos";
 import { useT } from "@/lib/i18n/context";
 // The #25 emergency message, same text and action as RecordSymptom. Shown in
 // place of everything else; nothing is saved and no question is asked.
@@ -16,6 +17,9 @@ export function UrgentHelp({ onBack }: { onBack: () => void }) {
       <p className="hint">
         <span>{t("today.urgent.disclaimer")}</span>{" "}
         <span>{t("today.urgent.nothingSaved")}</span>
+      </p>
+      <p>
+        <Sos variant="open" />
       </p>
       <button type="button" className="link-button" onClick={onBack}>
         {t("today.urgent.back")}

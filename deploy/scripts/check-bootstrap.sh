@@ -66,7 +66,12 @@ for job in ("pull", "backup", "cost-guard"):
     assert service["Service"]["Type"] == "oneshot"
     assert service["Service"]["WorkingDirectory"] == "/opt/sva"
 assert unit("sva-pull.timer")["Timer"]["OnCalendar"] == "*-*-* *:00/5:00 UTC"
-assert unit("sva-backup.timer")["Timer"]["OnCalendar"] == "*-*-* 02:30:00 UTC"
+backup_timer = unit("sva-backup.timer")["Timer"]
+assert backup_timer["OnCalendar"] == "*-*-* 18:30:00 UTC"
+assert backup_timer.getboolean("Persistent")
+backup = (deploy / "scripts/backup.sh").read_text(encoding="utf-8")
+login = next(line for line in backup.splitlines() if line.startswith("az login --identity "))
+assert "--allow-no-subscriptions" in shlex.split(login)
 assert unit("sva-cost-guard.timer")["Timer"]["OnUnitActiveSec"] == "1h"
 assert unit("sva-backup.service")["Service"]["ExecStart"] == "/opt/sva/deploy/scripts/backup.sh"
 assert unit("sva-cost-guard.service")["Service"]["ExecStart"] == "/opt/sva/deploy/scripts/cost-guard.sh"

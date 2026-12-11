@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { Onboarding } from "@/components/Onboarding";
 import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
+import { AreaHelp } from "@/components/ux/AreaHelp";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import styles from "./records.module.css";
@@ -71,7 +72,9 @@ export default function HistoryPage() {
   const counts = useCounts();
   return (
     <>
-      <PageHeader title={t("shell.records.title")} />
+      <PageHeader title={t("shell.records.title")}>
+        <AreaHelp area="history" />
+      </PageHeader>
       <Onboarding>
         <ul className={styles.grid} aria-label={t("shell.records.gridAria")}>
           {TILES.map(({ href, icon: Icon, titleKey, count, emergency }) => {

@@ -75,4 +75,8 @@ export const SERVER_SCHEMAS = {
   PatchFeatureFlagRequest: admin.PatchFeatureFlagRequest,
   AdminFeatureFlag: admin.AdminFeatureFlag,
   AdminAuditResponse: admin.AdminAuditResponse,
+  AdminInviteRequest: admin.AdminInviteRequest,
+  AdminInviteResponse: admin.AdminInviteResponse,
+  AdminHealthResponse: admin.AdminHealthResponse,
+  AdminFlagsResponse: admin.AdminFlagsResponse,
 } as const;

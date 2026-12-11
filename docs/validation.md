@@ -172,3 +172,21 @@ Setting "Let me interrupt Ayu" on, microphone permission already granted, ask a 
 | Laptop, headphones | Desktop browser | | | |
 | Android phone, speaker | Android Chrome | | | |
 | iPhone, speaker | iPhone PWA | | | Note whether opening the mic mid-playback lowers volume or changes the audio route. Safari may not report microphone permission, in which case barge-in stays off. |
+
+## Web Push manual check (#152)
+
+Production build on HTTPS or localhost with VAPID set; sign in, Settings, Account, Turn on notifications; run `npm --prefix apps/server run push:test -- <user id>`; confirm the notification shows "Sva: you have an update." and a click opens Sva. Results are for a human to fill in.
+
+| Date | Device | OS and browser version | Result | Who |
+| --- | --- | --- | --- | --- |
+| | Android phone | Android Chrome | | |
+| | iPhone | Home Screen app (iOS 16.4+) | | |
+| | Laptop | Desktop Chrome | | |
+
+## SOS two-device check (#160)
+
+Device A signed in as the owner (synthetic profile), device B as a caregiver with `receive_sos` and push on. Trigger SOS on A: B gets a notification within about 15 s. Trigger again and cancel within 5 s: B gets nothing.
+
+| Date | Devices | Alert received (yes/no, seconds) | Cancel sent nothing (yes/no) | Who |
+| --- | --- | --- | --- | --- |
+| | | | | |

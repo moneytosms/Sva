@@ -8,7 +8,11 @@ export type TodayWidgetId =
   | "quick_actions"
   | "readings"
   | "upcoming"
-  | "notes";
+  | "notes"
+  | "readings_due"
+  | "refills"
+  | "circle"
+  | "renewals";
 
 export type TodayColumn = "left" | "right";
 
@@ -32,6 +36,10 @@ export const DEFAULT_TODAY_LAYOUT: readonly TodayWidgetConfig[] = [
   { id: "quick_actions", visible: true, column: "right" },
   { id: "readings", visible: true, column: "right" },
   { id: "upcoming", visible: true, column: "right" },
+  { id: "readings_due", visible: true, column: "left" },
+  { id: "refills", visible: true, column: "left" },
+  { id: "circle", visible: true, column: "right" },
+  { id: "renewals", visible: true, column: "right" },
 ];
 
 const WIDGET_IDS: ReadonlySet<string> = new Set<TodayWidgetId>([
@@ -40,6 +48,10 @@ const WIDGET_IDS: ReadonlySet<string> = new Set<TodayWidgetId>([
   "readings",
   "upcoming",
   "notes",
+  "readings_due",
+  "refills",
+  "circle",
+  "renewals",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {

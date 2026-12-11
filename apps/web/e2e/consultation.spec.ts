@@ -4,8 +4,8 @@ import { collectErrors } from "./helpers/errors";
 test("typed prescription stays a proposal until every field is verified", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Meet Meera and Arjun/ }).click();
-  await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeHidden();
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 
   // A second tab of the same browser context reads the same device storage as the app.
   const plan = await page.context().newPage();

@@ -7,6 +7,7 @@ export type MailLocale = "en-IN" | "ml-IN" | "hi-IN";
 
 export interface Mailer {
   sendOtp(email: string, code: string, locale: MailLocale): Promise<void>;
+  sendInvite(email: string, link: string, locale: MailLocale): Promise<void>;
 }
 
 // SMTP when configured; the console dev mailer only for keyless or development runs.

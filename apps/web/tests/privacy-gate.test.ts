@@ -100,7 +100,9 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "github.com": "core-js polyfill license string",
   "json-schema.org": "zod JSON Schema $schema identifiers",
   "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
+  "capacitorjs.com": "documentation link inside @capacitor/camera PWA elements error message",
   "wa.me": "user-opened WhatsApp share link built in lib/platform/share.ts; nothing is fetched (ADR 0010)",
+  "t.me": "user-opened Telegram share link built in lib/blood/compose.ts; nothing is fetched (ADR 0010)",
   a: "core-js URL feature-detection with a dummy base",
   x: "URL parsing with a dummy base",
   n: "Next.js server-side dummy base for new URL()",
@@ -121,6 +123,13 @@ const PLACES_SOURCE_URLS = new Set([
   "https://dhs.kerala.gov.in/wp-content/uploads/2025/10/GH.pdf",
   "https://www.ksacs.kerala.gov.in/wp-content/uploads/2020/11/List-of-Government-Blood-Centers.pdf",
   "https://gmctcr.kerala.gov.in/content?cid=31",
+]);
+
+// Exact reviewed destinations for the blood hub pointer cards (lib/blood/pointers.ts).
+// Only the blood route can use these in anchors, and opening one requires a user action.
+const BLOOD_POINTER_URLS = new Set([
+  "https://keralapolice.gov.in/pol-blood",
+  "https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/stockAvailability.cnt",
 ]);
 
 const disregardCitationAnchors = (html: string, allowed: ReadonlySet<string>) => html.replace(/<a\s[^<>]*>/gi, (tag) => {
@@ -157,7 +166,7 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
     for (const f of built) {
       const text = readFileSync(f, "utf-8");
       for (const [, url, host] of text.matchAll(/(https?:\/\/([A-Za-z0-9.-]+)[^"'\s\\<>`]*?)(?=["'\s\\<>`]|$)/g)) {
-        if (!CITATION_URLS.has(url) && !PLACES_SOURCE_URLS.has(url)) hosts.set(host, relative(WEB, f));
+        if (!CITATION_URLS.has(url) && !PLACES_SOURCE_URLS.has(url) && !BLOOD_POINTER_URLS.has(url)) hosts.set(host, relative(WEB, f));
       }
     }
     expect([...hosts.keys()].filter((h) => !(h in HOST_ALLOWLIST))).toEqual([]);
@@ -165,6 +174,7 @@ describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; 
       const text = readFileSync(f, "utf-8");
       const allowed = f === join(OUT, "checklists", "index.html") ? CITATION_URLS
         : f === join(OUT, "help", "places", "index.html") ? PLACES_SOURCE_URLS
+        : f === join(OUT, "blood", "index.html") || f === join(OUT, "blood", "ask", "index.html") ? BLOOD_POINTER_URLS
         : null;
       const references = allowed ? disregardCitationAnchors(text, allowed) : text;
       expect(references, f).not.toMatch(/(src|href)=["']?(https?:)?\/\/[^"'\s>]/);

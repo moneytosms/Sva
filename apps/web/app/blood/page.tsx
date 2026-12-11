@@ -1,0 +1,49 @@
+"use client";
+
+import { ClipboardCheck, Megaphone } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { EligibilityCheck } from "@/components/blood/EligibilityCheck";
+import { NeverPay } from "@/components/blood/NeverPay";
+import { Pointers } from "@/components/blood/Pointers";
+import styles from "@/components/blood/blood.module.css";
+import { PageHeader } from "@/components/shell/AppShell";
+import { BLOOD_HUB_ITEMS } from "@/lib/blood/hub";
+import { useT } from "@/lib/i18n/context";
+
+// Client page: the heading and copy come from the catalog in the active locale. Static export safe.
+export default function BloodPage() {
+  const t = useT();
+  const [checking, setChecking] = useState(false);
+  return (
+    <>
+      <PageHeader title={t("blood.title")} />
+      <div className="stack">
+        {checking ? (
+          <EligibilityCheck onExit={() => setChecking(false)} />
+        ) : (
+          <>
+            <div className={styles.tiles}>
+              <button type="button" className={styles.tile} onClick={() => setChecking(true)}>
+                <span className={styles.tileIcon}>
+                  <ClipboardCheck size={28} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                {t("blood.check.title")}
+              </button>
+              {BLOOD_HUB_ITEMS.map((i) => (
+                <Link key={i.key} href={i.href} className={styles.tile}>
+                  <span className={styles.tileIcon}>
+                    <Megaphone size={28} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  {t(i.titleKey)}
+                </Link>
+              ))}
+            </div>
+            <NeverPay />
+            <Pointers />
+          </>
+        )}
+      </div>
+    </>
+  );
+}

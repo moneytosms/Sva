@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/shell/AppShell";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
@@ -63,7 +64,7 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
   // branch, so screen readers keep it and announce changes instead of a new region appearing.
   const live = (
     <p
-      className={notice ? "notice" : undefined}
+      className={notice ? "notice" : styles.liveIdle}
       role="status"
       aria-live="polite"
     >
@@ -106,6 +107,11 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
               ? t("account.signedIn.signingOut")
               : t("account.signedIn.signOut")}
           </button>
+          {user.role === "admin" ? (
+            <Link href="/admin" className="button button-ghost">
+              {t("account.signedIn.adminConsole")}
+            </Link>
+          ) : null}
         </div>
       </>
     );

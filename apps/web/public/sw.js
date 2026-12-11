@@ -115,3 +115,39 @@ self.addEventListener("fetch", (event) => {
     })());
   }
 });
+
+// Push notifications carry no health detail: the server sends only generic text and a same-origin path.
+const PUSH_FALLBACK = { title: "Sva", body: "Sva: you have an update." };
+
+function safeNotificationUrl(raw) {
+  // "/\host" is parsed like "//host" by browsers, so a slash or backslash after the first slash is off-origin.
+  return typeof raw === "string" && /^\/(?![/\\])/.test(raw) ? raw : "/";
+}
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = (event.data && event.data.json()) || {};
+  } catch {
+    payload = {};
+  }
+  const title = typeof payload.title === "string" && payload.title ? payload.title : PUSH_FALLBACK.title;
+  const body = typeof payload.body === "string" && payload.body ? payload.body : PUSH_FALLBACK.body;
+  const url = safeNotificationUrl(payload.url);
+  event.waitUntil(self.registration.showNotification(title, { body, tag: "sva-update", data: { url } }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = safeNotificationUrl(event.notification.data && event.notification.data.url);
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const client = windows[0];
+    if (client) {
+      await client.focus();
+      if (typeof client.navigate === "function") await client.navigate(url);
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
+});

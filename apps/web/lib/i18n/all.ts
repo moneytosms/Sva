@@ -27,9 +27,23 @@ import { ocr } from "./messages/ocr";
 import { ocrExternal } from "./messages/ocrExternal";
 import { checklists } from "./messages/checklists";
 import { places } from "./messages/places";
+import { uxPages } from "./messages/ux-pages";
+import { sos } from "./messages/sos";
+import { notifications } from "./messages/notifications";
+import { blood } from "./messages/blood";
+import { bloodCompose } from "./messages/bloodCompose";
+import { donor } from "./messages/donor";
+import { ayu } from "./messages/ayu";
+import { ayuAnswer } from "./messages/ayuAnswer";
+import { ayuPanel } from "./messages/ayuPanel";
+import { summary } from "./messages/summary";
+import { dataControls } from "./messages/dataControls";
+import { settings } from "./messages/settings";
 import type { FeatureCatalog } from "./types";
 
-const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places] as const;
+import { onboarding } from "./messages/onboarding";
+import { admin } from "./messages/admin";
+const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, blood, bloodCompose, donor, sos, notifications, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding] as const;
 
 // Every locale at once, for tests and tooling. Client code must not import this: it would put
 // ml and hi back into the shell bundle (see locales.ts).

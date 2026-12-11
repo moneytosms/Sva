@@ -1,0 +1,181 @@
+"use client";
+
+import { Phone, Volume2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useProfiles, useSession } from "@/components/ProfileProvider";
+import { CardView } from "@/components/emergency/CardView";
+import { EmergencyDictation } from "@/components/emergency/EmergencyDictation";
+import { useReadAloud } from "@/components/emergency/useReadAloud";
+import { useReturnFocus } from "@/lib/a11y/focusReturn";
+import { useAccount } from "@/lib/account/useAccount";
+import type { MessageKey } from "@/lib/i18n/messages";
+import type { MedicationPlan } from "@/lib/db/plans";
+import { cardRows } from "@/lib/emergency/card";
+import { useT, useTFor } from "@/lib/i18n/context";
+import { syncEmergencyCard } from "@/lib/sharing/emergencyCard";
+import { EXTRA_MAX, buildScript } from "@/lib/sos/script";
+import { WINDOW_MS, type SosAlert } from "@/lib/sos/machine";
+import { LocationChoice } from "./LocationChoice";
+import { SosCountdown } from "./SosCountdown";
+import styles from "./Sos.module.css";
+import type { SosController } from "./useSos";
+
+const noop = () => {};
+const TERMINAL: SosAlert["kind"][] = ["sent", "queued", "cancelled", "none", "failed"];
+
+const STATUS: Partial<Record<SosAlert["kind"], MessageKey>> = {
+  sending: "sos.alert.sending",
+  queued: "sos.alert.queued",
+  cancelled: "sos.alert.cancelled",
+  none: "sos.alert.none",
+};
+
+export function SosScreen({ sos }: { sos: SosController }) {
+  const t = useT();
+  const { active, plans, session: manager } = useProfiles();
+  const session = useSession();
+  const { status: account } = useAccount();
+  const readAloud = useReadAloud();
+  const root = useRef<HTMLDivElement>(null);
+  const cardSynced = useRef<string | null>(null);
+  const { state, now, dispatch } = sos;
+  const alert = state.phase === "active" ? state.alert : null;
+  const kind = alert?.kind;
+  const terminal = !!kind && TERMINAL.includes(kind);
+
+  const [medicines, setMedicines] = useState<MedicationPlan[] | null>(null);
+  const [place, setPlace] = useState("");
+  const [happened, setHappened] = useState("");
+
+  useReturnFocus(true);
+
+  useEffect(() => {
+    if (!plans || !active) return;
+    let live = true;
+    void plans.listActive(active.id).then(
+      (rows) => live && !session.signal.aborted && setMedicines(rows.filter((r) => r.profileId === active.id)),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [plans, active, session]);
+
+  // Keep the family's copy of the card current once per profile when SOS opens. Skips itself when offline, signed out or unlinked.
+  useEffect(() => {
+    if (!plans || !active || cardSynced.current === active.id) return;
+    cardSynced.current = active.id;
+    const profile = active;
+    void plans.listActive(profile.id).then(
+      (medicines) => {
+        if (!session.signal.aborted) void syncEmergencyCard({ manager, session, profile, medicines }, session.signal);
+      },
+      () => {},
+    );
+  }, [plans, active, manager, session]);
+
+  // Focus Cancel in the window, otherwise the screen itself, so focus is never lost when Cancel disappears.
+  useEffect(() => {
+    const target = root.current?.querySelector<HTMLElement>("[data-autofocus]") ?? root.current;
+    target?.focus();
+  }, [kind]);
+
+  const saved = active?.emergencyCard;
+  const cardLocale = saved?.cardLocale ?? active?.locale ?? "en-IN";
+  const cardT = useTFor(cardLocale);
+  const rows = useMemo(() => (active && saved ? cardRows(saved, { profile: active, medicines, now: new Date(), t: cardT }) : []), [active, saved, medicines, cardT]);
+  const script = useMemo(() => buildScript(rows, cardLocale, { place, happened }, cardT), [rows, cardLocale, place, happened, cardT]);
+
+  const close = () => dispatch({ type: "close" });
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" && terminal) return close();
+    if (e.key !== "Tab" || !root.current) return;
+    const items = [...root.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex="0"]')].filter((el) => el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === root.current)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  const remaining = alert?.kind === "window" && state.phase === "active" ? Math.max(0, Math.min(WINDOW_MS / 1000, Math.ceil((alert.deadline - now) / 1000))) : 0;
+  // The machine folds "not signed in" into "none"; the account says which one is true.
+  const statusKey = kind === "none" && account === "signed_out" ? "sos.alert.notSignedIn" : kind ? STATUS[kind] : undefined;
+
+  return createPortal(
+    <div ref={root} className={styles.screen} role="dialog" aria-modal="true" aria-label={t("sos.screen.label")} tabIndex={-1} onKeyDown={onKeyDown}>
+      <div className={styles.top}>
+        <h2 className={styles.title}>{t("sos.screen.label")}</h2>
+        {terminal && (
+          <button type="button" className="icon-button" aria-label={t("sos.close")} onClick={close}>
+            <X size={22} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {alert?.kind === "window" && <SosCountdown remaining={remaining} onCancel={() => dispatch({ type: "cancelAlert" })} />}
+      <div role="status" aria-live="polite">
+        {statusKey && <p className={styles.status}>{t(statusKey)}</p>}
+        {alert?.kind === "sent" && <p className={styles.status}>{t("sos.alert.sent", { count: alert.recipients })}</p>}
+        {alert?.kind === "failed" && <p className={styles.status}>{t(alert.reason === "expired" ? "sos.alert.expired" : "sos.alert.failed")}</p>}
+      </div>
+
+      <div className={styles.calls}>
+        <a href="tel:112" className={`${styles.call} ${styles.call112}`}>
+          <Phone size={30} strokeWidth={2} aria-hidden="true" />
+          {t("sos.call112")}
+        </a>
+        <a href="tel:108" className={`${styles.call} ${styles.call108}`}>
+          <Phone size={30} strokeWidth={2} aria-hidden="true" />
+          {t("sos.call108")}
+        </a>
+      </div>
+      <p className={styles.fixed}>{t("sos.fixed")}</p>
+
+      {alert?.kind === "window" && <LocationChoice sos={sos} />}
+
+      {rows.length > 0 && <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />}
+
+      <details className={styles.details}>
+        <summary>{t("sos.details")}</summary>
+        <div className={styles.detailBody}>
+          <label className="field">
+            <span className="field-label">{t("sos.place.label")}</span>
+            <input className="input" value={place} maxLength={EXTRA_MAX} onChange={(e) => setPlace(e.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field-label">{t("sos.happened.label")}</span>
+            <input className="input" value={happened} maxLength={EXTRA_MAX} onChange={(e) => setHappened(e.target.value)} />
+          </label>
+          <EmergencyDictation locale={cardLocale} disabled={false} onActive={noop} onText={(text) => setHappened(text.replace(/\s+/g, " ").slice(0, EXTRA_MAX))} />
+          {script.text && (
+            <>
+              <div className="actions">
+                <button type="button" className="button button-large" disabled={readAloud.busy} onClick={() => readAloud.play(script.text, cardLocale)}>
+                  <Volume2 size={20} strokeWidth={1.75} aria-hidden="true" />
+                  {t("sos.read")}
+                </button>
+                {readAloud.busy && (
+                  <button type="button" className="button button-large" onClick={readAloud.stop}>
+                    {t("sos.stop")}
+                  </button>
+                )}
+              </div>
+              <p className={`emergency-caption ${styles.caption}`} lang={cardLocale}>
+                {readAloud.speakingText ?? script.text}
+              </p>
+            </>
+          )}
+        </div>
+      </details>
+    </div>,
+    document.body,
+  );
+}

@@ -241,3 +241,29 @@ describe("document wallet repository (#165)", () => {
     expect(await all(db, "documentBlobs")).toHaveLength(0);
   });
 });
+
+describe("document valid-until date (renewals)", () => {
+  it("add stores a future validUntil, which is not rejected like docDate", async () => {
+    const { repo } = await setup();
+    const d = await repo.add(A, input({ validUntil: "2027-06-01" }));
+    expect(d.validUntil).toBe("2027-06-01");
+    expect((await repo.get(A, d.id))?.validUntil).toBe("2027-06-01");
+    await expect(repo.add(A, input({ validUntil: "2027-02-30" }))).rejects.toMatchObject({ reason: "invalid" });
+  });
+
+  it("update sets and clears validUntil", async () => {
+    const { repo } = await setup();
+    const d = await repo.add(A, input());
+    expect(d.validUntil).toBeNull();
+    expect((await repo.update(A, d.id, { validUntil: "2027-01-15" })).validUntil).toBe("2027-01-15");
+    expect((await repo.update(A, d.id, { validUntil: null })).validUntil).toBeNull();
+  });
+
+  it("rows saved before validUntil existed still parse", async () => {
+    const { repo } = await setup();
+    const d = await repo.add(A, input());
+    const old: Record<string, unknown> = { ...d };
+    delete old.validUntil;
+    expect(StoredDocument.safeParse(old).success).toBe(true);
+  });
+});

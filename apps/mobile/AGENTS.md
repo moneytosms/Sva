@@ -22,6 +22,9 @@ Both origins must be the same HTTPS origin. `stage` fails for a missing `out/` o
 - `android:allowBackup="false"` and cleartext off stay in `AndroidManifest.xml`: records live in the WebView's IndexedDB and must not reach Google backup.
 - The CSP in `scripts/stage-web.mjs` must stay in sync with `deploy/Caddyfile` (plus the API origin in `connect-src`).
 - Capacitor packages must have the same pinned versions here and in `apps/web`.
+- Native camera, share and notify seams live in `apps/web/lib/platform/*.native.ts`, loaded by dynamic import only inside `isNative()`; the web bundle must never import the plugins statically.
+- Temp share files go to `Directory.Cache` and are deleted in `finally`; the APK needs no extra Android permissions for them.
+- Plugin versions (camera, share, filesystem, haptics) must stay identical in `apps/web` and `apps/mobile`.
 - `capacitor.config.ts` needs `typescript` installed here, or `cap` cannot read it.
 - Service worker is not registered in the app (`isNative()` guard in `OfflineShellStatus`).
 

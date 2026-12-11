@@ -4,6 +4,7 @@ import { buildExport } from "../lib/db/export";
 import { openDb } from "../lib/db/idb";
 import type { FollowUp, MeasurementTask, MedicationPlan } from "../lib/db/plans";
 import { DEMO_PROFILES, ProfileRepository } from "../lib/db/profiles";
+import { createT } from "../lib/i18n/t";
 import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, summaryFileName, summaryRows, summaryText } from "../lib/plan/summary";
 
 const [MEERA, ARJUN] = DEMO_PROFILES.map((p) => p.id);
@@ -333,5 +334,14 @@ describe("pre-visit summary", () => {
     expect(rangeProblem("2026-11-30", "2026-11-29", "2026-11-30")).toMatch(/on or before/);
     expect(rangeProblem("2026-11-01", "2026-12-01", "2026-11-30")).toMatch(/after today/);
     expect(rangeProblem("", "2026-11-30", "2026-11-30")).toMatch(/Choose/);
+  });
+
+  it("translates the headings but keeps medicine names verbatim in hi", async () => {
+    const hi = createT("hi-IN");
+    const rows = summaryRows(await buildExport(await seed(), MEERA, NOW));
+    const s = buildSummary(rows, { from: "2026-11-01", to: "2026-11-30", timeZone: TZ, generatedAt: NOW }, hi);
+    const text = summaryText(s, hi);
+    expect(text).toContain(hi("summary.section.verified"));
+    expect(text).toContain("metformin");
   });
 });

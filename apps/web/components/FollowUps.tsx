@@ -7,6 +7,8 @@ import type { ConsultationDraft, DraftStore } from "@/lib/consultation/model";
 import { answerExcerpts, answerParagraphs } from "@/lib/consultation/questions";
 import type { FollowUp } from "@/lib/db/plans";
 import { dayParts, fmtDateLong, localDateIn } from "@/lib/plan/dates";
+import { MeaningExplainer } from "@/components/ui/HelpSheet";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
 import { useT } from "@/lib/i18n/context";
 import { useProfiles, useSession } from "./ProfileProvider";
 import { LANG, sourceLabel } from "./consultation/labels";
@@ -91,9 +93,7 @@ function UpcomingVisits({ upcoming, loaded }: { upcoming: FollowUp[]; loaded: bo
         {t("today.followUp.next")}
       </h2>
       {!loaded ? (
-        <p className="hint" role="status">
-          {t("today.followUp.loading")}
-        </p>
+        <LoadingState lines={2} />
       ) : next ? (
         <>
           <ul className="rows"><Row f={next} featured /></ul>
@@ -107,14 +107,20 @@ function UpcomingVisits({ upcoming, loaded }: { upcoming: FollowUp[]; loaded: bo
           )}
         </>
       ) : (
-        <div className="visit-empty">
-          <CalendarDays size={19} aria-hidden="true" />
-          <span>{t("today.followUp.noUpcoming")}</span>
-          <Link href="/consultation" className="button button-primary">
-            {t("today.followUp.recordConsultation")}
-          </Link>
-        </div>
+        <EmptyState
+          icon={<CalendarDays size={19} />}
+          title={t("today.followUp.next")}
+          body={t("today.followUp.noUpcoming")}
+          action={
+            <Link href="/consultation" className="button button-primary">
+              {t("today.followUp.recordConsultation")}
+            </Link>
+          }
+        />
       )}
+      <MeaningExplainer>
+        <p className="hint">{t("uxPages.meaning.followUp")}</p>
+      </MeaningExplainer>
     </section>
   );
 }
@@ -223,14 +229,9 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
               {t("today.followUp.pastConsultations")}
             </h2>
             {failed ? (
-              <div role="alert">
-                <p className="hint">{t("today.followUp.loadError")}</p>
-                <button type="button" className="button" onClick={refresh}>{t("ux.records2.retry")}</button>
-              </div>
+              <ErrorState onRetry={refresh} />
             ) : visits === null ? (
-              <p className="hint" role="status">
-                {t("today.followUp.loadingVisits")}
-              </p>
+              <LoadingState />
             ) : visits.length ? (
                 <ol className="visits-history">
                   {visits.map(({ draft, excerpt }) => (
@@ -269,15 +270,16 @@ function ProfileTimeline({ store, profile }: { store: DraftStore; profile: { id:
                   ))}
                 </ol>
               ) : (
-                <div className="visit-empty">
-                  <FileText size={19} aria-hidden="true" />
-                <span>
-                  {t("today.followUp.noVisits")}{" "}
-                  <Link href="/consultation">
-                    {t("today.followUp.recordConsultation")}
-                  </Link>
-                </span>
-                </div>
+                <EmptyState
+                  icon={<FileText size={19} />}
+                  title={t("today.followUp.pastConsultations")}
+                  body={t("today.followUp.noVisits")}
+                  action={
+                    <Link href="/consultation" className="button button-primary">
+                      {t("today.followUp.recordConsultation")}
+                    </Link>
+                  }
+                />
               )}
           </section>
           {past.length > 0 && (

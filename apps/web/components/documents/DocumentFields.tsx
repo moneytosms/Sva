@@ -4,8 +4,8 @@ import { DOCUMENT_TYPES, type DocumentType, MAX_FACILITY_CHARS, MAX_NOTES_CHARS 
 import { useT } from "@/lib/i18n/context";
 import { TYPE_KEY } from "./labels";
 
-export type Fields = { type: DocumentType | null; docDate: string; facility: string; notes: string };
-export const EMPTY_FIELDS: Fields = { type: null, docDate: "", facility: "", notes: "" };
+export type Fields = { type: DocumentType | null; docDate: string; validUntil: string; facility: string; notes: string };
+export const EMPTY_FIELDS: Fields = { type: null, docDate: "", validUntil: "", facility: "", notes: "" };
 
 export const clean = (s: string) => (s.trim() === "" ? null : s.trim());
 
@@ -29,6 +29,10 @@ export function DocumentFields({ value, today, onChange, idPrefix }: { value: Fi
         {t("documents.field.date")}
       </label>
       <input id={`${idPrefix}-date`} type="date" className="input" max={today} value={value.docDate} onChange={(e) => set({ docDate: e.target.value })} />
+      <label className="field-label" htmlFor={`${idPrefix}-valid-until`}>
+        {t("documents.validUntil")}
+      </label>
+      <input id={`${idPrefix}-valid-until`} type="date" className="input" value={value.validUntil} onChange={(e) => set({ validUntil: e.target.value })} />
       <label className="field-label" htmlFor={`${idPrefix}-facility`}>
         {t("documents.field.facility")}
       </label>

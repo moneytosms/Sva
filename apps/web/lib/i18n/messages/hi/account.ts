@@ -23,6 +23,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
     reviewed: false,
   },
   "account.signedIn.admin": { text: "एडमिन", reviewed: false },
+  "account.signedIn.adminConsole": { text: "एडमिन कंसोल खोलें", reviewed: false },
   "account.signedIn.signOut": { text: "साइन आउट करें", reviewed: false },
   "account.signedIn.signingOut": {
     text: "साइन आउट हो रहा है",

@@ -15,8 +15,8 @@ async function signIn(page: Page, email: string) {
 
 async function openSampleProfiles(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: /Meet Meera and Arjun/ }).click();
-  await expect(page.getByRole("heading", { name: "Your health, in your words." })).toBeHidden();
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 }
 
 // Sample profile ids are fixed and the server refuses to register an erased subject again, so a

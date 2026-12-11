@@ -1,3 +1,4 @@
+import { emergencyCardTask } from "./emergencyCard";
 import { syncDosesTask } from "./doses";
 import { publishSummary, type SyncContext } from "./publish";
 
@@ -9,4 +10,4 @@ export type SyncTask = (ctx: SyncContext) => Promise<void>;
 
 const summaryTask: SyncTask = (ctx) => publishSummary(ctx, ctx.profile.id).then(() => undefined);
 
-export const SYNC_TASKS: SyncTask[] = [summaryTask, syncDosesTask];
+export const SYNC_TASKS: SyncTask[] = [summaryTask, syncDosesTask, emergencyCardTask];

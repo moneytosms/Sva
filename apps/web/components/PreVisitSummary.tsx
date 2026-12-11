@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/shell/AppShell";
 import { LoadingState } from "@/components/ui/StateView";
 import { useT } from "@/lib/i18n/context";
 import { addDays, localDateIn } from "@/lib/plan/dates";
-import { buildSummary, defaultRange, NONE, rangeProblem, type Summary, summaryFileName, summaryRows, summaryText } from "@/lib/plan/summary";
+import { buildSummary, defaultRange, rangeProblem, type Summary, summaryFileName, summaryRows, summaryText } from "@/lib/plan/summary";
 import { useProfiles, useSession } from "./ProfileProvider";
 import styles from "./PreVisitSummary.module.css";
 
@@ -40,7 +40,11 @@ export function PreVisitSummary() {
       (data) => {
         if (!live) return;
         const tz = data.profile.timezone;
-        const summary = buildSummary(summaryRows(data), { from: def.from, to: def.to, timeZone: tz, generatedAt: new Date(data.generatedAt) });
+        const summary = buildSummary(
+          summaryRows(data),
+          { from: def.from, to: def.to, timeZone: tz, generatedAt: new Date(data.generatedAt) },
+          t,
+        );
         setShown({ sid: sess.id, profileId: data.profile.id, summary });
       },
       () => {
@@ -59,12 +63,12 @@ export function PreVisitSummary() {
   const preset7 = { from: addDays(today, -6), to: today };
   const preset30 = defaultRange(now, active.timezone);
   const cur = range && range.sid === s.id ? range : { sid: s.id, ...preset30 };
-  const problem = rangeProblem(cur.from, cur.to, today);
+  const problem = rangeProblem(cur.from, cur.to, today, t);
   const open = shown && shown.sid === s.id && shown.profileId === active.id ? shown.summary : null;
   const note = msg && msg.sid === s.id ? msg.text : null;
 
   const generate = (from: string, to: string) => {
-    if (rangeProblem(from, to, today)) return;
+    if (rangeProblem(from, to, today, t)) return;
     const sess = session.current();
     setBusy(true);
     setMsg(null);
@@ -72,7 +76,7 @@ export function PreVisitSummary() {
       (data) => {
         setBusy(false);
         const tz = data.profile.timezone;
-        const summary = buildSummary(summaryRows(data), { from, to, timeZone: tz, generatedAt: new Date(data.generatedAt) });
+        const summary = buildSummary(summaryRows(data), { from, to, timeZone: tz, generatedAt: new Date(data.generatedAt) }, t);
         setShown({ sid: sess.id, profileId: data.profile.id, summary });
       },
       () => {
@@ -100,7 +104,7 @@ export function PreVisitSummary() {
   };
 
   const download = (sum: Summary) => {
-    const url = URL.createObjectURL(new Blob([summaryText(sum)], { type: "text/plain;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([summaryText(sum, t)],{ type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = summaryFileName(sum);
@@ -193,7 +197,7 @@ export function PreVisitSummary() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="hint">{NONE}</p>
+                    <p className="hint">{t("summary.none")}</p>
                   )}
                 </div>
               ))}

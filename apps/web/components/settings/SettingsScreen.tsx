@@ -11,10 +11,13 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { ProfileSection } from "@/components/ProfileControls";
 import { ServiceStatus } from "@/components/ServiceStatus";
 import { PageHeader } from "@/components/shell/AppShell";
+import { AreaHelp } from "@/components/ux/AreaHelp";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { CloudSpeechSection } from "@/app/settings/CloudSpeechSection";
 import { LanguageSection } from "./LanguageSection";
+import { NotificationsSection } from "./NotificationsSection";
+import { ReplayOnboardingButton } from "@/components/onboarding/ReplayOnboardingButton";
 import { RemindersSection } from "./RemindersSection";
 import styles from "./SettingsScreen.module.css";
 import { VoiceSection } from "./VoiceSection";
@@ -64,7 +67,9 @@ export function SettingsScreen() {
 
   return (
     <>
-      <PageHeader title={t("settings.title")} />
+      <PageHeader title={t("settings.title")}>
+        <AreaHelp area="settings" />
+      </PageHeader>
       <div className={styles.layout}>
         <nav className={styles.nav} aria-label={t("settings.nav")}>
           {TABS.map(({ id, icon: Icon, label }) => (
@@ -104,6 +109,7 @@ export function SettingsScreen() {
             <>
               <Card>
                 <ProfileSection />
+                <ReplayOnboardingButton />
               </Card>
               <Card>
                 <ExportProfile />
@@ -120,6 +126,11 @@ export function SettingsScreen() {
           {tab === "account" && (
             <Card>
               <AccountSection embedded />
+            </Card>
+          )}
+          {tab === "account" && (
+            <Card>
+              <NotificationsSection />
             </Card>
           )}
 

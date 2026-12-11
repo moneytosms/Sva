@@ -5,7 +5,20 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Web Push (#152): VAPID-optional server sender with endpoint allowlist, subscription routes (5 per account, audited), service worker push and click handlers, and a Notifications section in Settings, Account. Pushes only say "Sva: you have an update."
+- SOS alerts now reach the care circle through the server (#160); the owner's emergency card syncs to the circle with only the fields shown on the card.
+- Native camera, share and notify seams for the Android app (#190): system camera and photo picker, card sharing through a temporary cache file, and an honest note instead of Web Push in the APK.
+- `/admin` console and `/api/v1/admin/*` (admin only, 404 for others): service health, outbox counts, feature flags with audit, tester invite email, accounts and audit metadata; never health data. Admins reach it from the Account page (#162).
+- SOS mode: hold 2 s (or confirm step) opens a full-screen card with Call 112 and 108, a 5 s cancel window, optional location on press, offline queue and read-aloud script; alert transport is a stub until #160 (#158).
+- `/blood/donor`: step-by-step donor opt-in with consent, self-reported donation log, thank-you badges and downloadable card, one-tap withdraw and erase (#176).
+- Guided first run: Ayu welcome, language, who it is for, microphone explainer and a try-Ayu question; skippable, replayable from Settings (#142).
+- Blood requests: background donor matching in batches of 10 (up to 50) with outbox notification, contact revealed to both sides only after a donor accepts, 24 h expiry and rate limits (#175).
+- `/blood/ask` composer: build a blood request in English, Malayalam or Hindi with a preview, then copy or share it yourself; nothing is stored or sent by Sva (#178).
+- Donor circle API: opt-in with consent, self-reported donation log, one-call withdraw and erase, rate limited and audited (#174).
+- `/blood` hub with an on-device blood donor eligibility self-check cited to NSBC 2022 Annexure 4, never-pay notice and official pointers (#172).
 
+- Experience kit on Today, Medicines, Visits, Records and Settings: area "?" help sheets, Today first-run coach marks, "What does this mean?" explainers, shared loading/empty/error/offline states (#144).
+- Today widgets: Readings to take, Medicine left (refill countdown), Family circle, and Renewals (documents now take an optional "Valid until" date); all customizable.
 - Add a sourced Kerala facility directory with on-device filtering and optional distance sorting (#182).
 - Emergency card QR pairs each line with English when the card is in Malayalam or Hindi.
 - Customize Today: show, hide, reorder and place sections in columns, saved on the device; Emergency card shortcut back in the Today header.
@@ -73,6 +86,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 
 ### Changed
+- Android release APK now runs only from Actions > Android > Run workflow on main with a version input; tag pushes no longer trigger it (#186).
+- `/blood` and `/blood/ask`: two big tiles on the hub, one question per screen in the eligibility check with "None of these" lists, tap-button composer with message-bubble preview and Share first; shorter copy in en, ml and hi.
 - Log reading offers only the units each known reading uses (BP as upper/lower boxes, sugar mg/dL or mmol/L, weight kg or lb, pulse bpm, oxygen %), a thermometer slider with a °C/°F switch for temperature, and no duplicate preset when the plan already has that reading.
 
 - Ship only English UI strings in every page; Malayalam and Hindi load on first use (catalogs split into `messages/{en,ml,hi}/`, ADR 0012 amended). First-load JS per route drops by about 400 KB raw.
@@ -96,8 +111,12 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Today, medicines, doses, measurements and symptoms translated (#133).
 - Visit preparation, appointments and the emergency card translated (#136).
 - Today shows the next dose, a since-yesterday line and clearer empty states (#138).
+- Ayu's panel, answers and read-aloud wording now come from the i18n catalogs; approved Malayalam and Hindi read-aloud text is unchanged (#134).
+- Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+
+- Run Azure Postgres backups with container-scoped access and schedule them before VM auto-shutdown (#214).
 - Use a valid Azure Blob container name for encrypted Postgres backups and restore checks (#209).
 - Fix the mobile header overflowing 360 px with wide fallback fonts; update the caregiver e2e to the code-and-Share invite sheet (#216).
 - Demo seed no longer marks a dose taken before its slot when seeding just after midnight; boundary tests at 00:00, 11:59, 12:00, 12:01 and 23:59 in IST and UTC.

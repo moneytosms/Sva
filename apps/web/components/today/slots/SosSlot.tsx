@@ -1,4 +1,13 @@
-// Placeholder for the SOS control on Today. Renders nothing until the SOS flow ships.
+"use client";
+
+import { Sos } from "@/components/sos/Sos";
+import styles from "@/components/sos/Sos.module.css";
+
+// SOS on Today (#158). Hash entry points `#sos` and `#emergency` are handled here, so app/page.tsx stays untouched.
 export function SosSlot() {
-  return null;
+  return (
+    <div className={styles.slot}>
+      <Sos hash />
+    </div>
+  );
 }

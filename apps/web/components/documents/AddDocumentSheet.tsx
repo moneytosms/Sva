@@ -78,7 +78,7 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
     try {
       if (!(await checkRoom(file.blob.size))) throw new DocumentRejected("quota");
       await manager.commit(session, (pid) =>
-        documents.add(pid, { type, docDate: clean(fields.docDate), facility: clean(fields.facility), notes: clean(fields.notes), ...file }),
+        documents.add(pid, { type, docDate: clean(fields.docDate), validUntil: clean(fields.validUntil), facility: clean(fields.facility), notes: clean(fields.notes), ...file }),
       );
       onSaved();
     } catch (e) {

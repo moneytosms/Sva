@@ -9,5 +9,8 @@ export function devMailer(logger: Logger): Mailer {
     async sendOtp(email, code) {
       process.stdout.write(`[dev mailer] sign-in code for ${email}: ${code}\n`);
     },
+    async sendInvite(email, link) {
+      process.stdout.write(`[dev mailer] invite for ${email}: ${link}\n`);
+    },
   };
 }

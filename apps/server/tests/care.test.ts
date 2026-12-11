@@ -47,7 +47,7 @@ describe.skipIf(!BASE_URL)("care circle API", () => {
     // OTP sends are capped at 5 per client; a second app on the same database has its own limiter.
     const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: BASE_URL!, BETTER_AUTH_SECRET: SECRET, APP_ORIGIN: ORIGIN, SVA_ADMIN_EMAILS: "admin-care@example.test" });
     const logger = createLogger((l) => t.logs.push(l), "debug");
-    const auth2 = createAuth(t.db, env, { sendOtp: async (email, c) => void t.sent.push({ email, code: c }) }, logger);
+    const auth2 = createAuth(t.db, env, { sendOtp: async (email, c) => void t.sent.push({ email, code: c }), sendInvite: async () => undefined }, logger);
     const t2: TestCtx = { ...t, app: createApp({ db: t.db, logger, auth: auth2, secret: SECRET }) };
     for (const [i, w] of ["owner", "carer", "carer2", "stranger", "limited", "guesser"].entries()) {
       const email = `${w}-care@example.test`;
