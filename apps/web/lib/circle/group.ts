@@ -40,6 +40,8 @@ export function buildGroup(input: {
   now: Date;
   locale: LocaleCode;
   youLabel: string;
+  // A care link's relation names the reader ("Son", "Nurse"), not the person on the tile.
+  youAre: (relation: string) => string;
 }): GroupMember[] {
   const members: GroupMember[] = [];
   if (input.owner) {
@@ -68,7 +70,8 @@ export function buildGroup(input: {
     });
   }
   for (const person of input.people) {
-    const m = pillModel(person, input.now, input.locale);
+    const relation = person.relation ? input.youAre(person.relation) : null;
+    const m = pillModel({ ...person, relation }, input.now, input.locale);
     members.push({
       key: `person:${person.subjectId}`,
       kind: "person",

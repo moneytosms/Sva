@@ -81,6 +81,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "circle.steps.three": { text: "അവർ ചേരുന്നു, നിങ്ങൾ തിരഞ്ഞെടുക്കുന്നത് മാത്രം കാണുന്നു.", reviewed: false },
   "circle.stop.heading": { text: "പങ്കിടൽ നിർത്തുക", reviewed: false },
   "circle.group.you": { text: "നിങ്ങൾ", reviewed: false },
+  "circle.group.youAre": { text: "നിങ്ങൾ അവരുടെ {relation}", reviewed: false },
   "circle.group.empty": { text: "ഇവിടെ മറ്റാരുമില്ല.", reviewed: false },
   "circle.group.invite": { text: "കുടുംബത്തെ ക്ഷണിക്കുക", reviewed: false },
   "circle.add.button": { text: "നിങ്ങൾ പരിപാലിക്കുന്ന ഒരാളെ ചേർക്കുക", reviewed: false },

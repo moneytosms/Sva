@@ -78,6 +78,7 @@ export const en = {
   "circle.steps.three": "They join and see only what you choose.",
   "circle.stop.heading": "Stop sharing",
   "circle.group.you": "You",
+  "circle.group.youAre": "You are their {relation}",
   "circle.group.empty": "Nobody else here yet.",
   "circle.group.invite": "Invite family",
   "circle.add.button": "Add someone you look after",

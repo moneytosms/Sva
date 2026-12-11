@@ -81,6 +81,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "circle.steps.three": { text: "वे जुड़ते हैं और केवल वही देखते हैं जो आप चुनते हैं।", reviewed: false },
   "circle.stop.heading": { text: "साझा करना बंद करें", reviewed: false },
   "circle.group.you": { text: "आप", reviewed: false },
+  "circle.group.youAre": { text: "आप उनके {relation} हैं", reviewed: false },
   "circle.group.empty": { text: "यहाँ अभी कोई और नहीं है।", reviewed: false },
   "circle.group.invite": { text: "परिवार को आमंत्रित करें", reviewed: false },
   "circle.add.button": { text: "जिनकी आप देखभाल करते हैं उन्हें जोड़ें", reviewed: false },

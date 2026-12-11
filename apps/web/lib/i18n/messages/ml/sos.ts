@@ -8,6 +8,7 @@ const m: Record<K, Plain> = {
   "sos.button.hint": "2 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക",
   "sos.button.counter": "പിടിക്കുക {n} സെ",
   "sos.button.description": "അടിയന്തര കാർഡ് തുറക്കാനും കുടുംബത്തിന് അലർട്ട് അയക്കാനും 2 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക",
+  "sos.button.descriptionLocal": "അടിയന്തര കാർഡ് തുറക്കാൻ 2 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക",
   "sos.open": "SOS തുറക്കുക",
   "sos.confirm.title": "SOS തുടങ്ങണോ?",
   "sos.confirm.start": "തുടങ്ങുക",

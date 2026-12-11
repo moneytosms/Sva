@@ -4,6 +4,7 @@ export const en = {
   "sos.button.hint": "Hold for 2 seconds",
   "sos.button.counter": "Hold {n} s",
   "sos.button.description": "Hold for 2 seconds to open your emergency card and alert your family",
+  "sos.button.descriptionLocal": "Hold for 2 seconds to open your emergency card",
   "sos.open": "Open SOS",
   "sos.confirm.title": "Start SOS?",
   "sos.confirm.start": "Start",

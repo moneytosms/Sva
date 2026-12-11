@@ -17,7 +17,7 @@ const person = (id: string, relation: string | null) =>
   }) as never;
 
 describe("buildGroup", () => {
-  const base = { now: NOW, locale: "en-IN" as const, youLabel: "You" };
+  const base = { now: NOW, locale: "en-IN" as const, youLabel: "You", youAre: (r: string) => `You are their ${r}` };
 
   it("orders You, dependants, then people you care for", () => {
     const g = buildGroup({ ...base, owner, dependants: [dep("d", "Father")], people: [person("p", "Uncle")] });
@@ -27,7 +27,7 @@ describe("buildGroup", () => {
 
   it("tells two same-named people apart by relation in the label", () => {
     const g = buildGroup({ ...base, owner: null, dependants: [dep("d", "Father")], people: [person("p", "Uncle")] });
-    expect(g.map((m) => m.ariaLabel.split(". ").slice(0, 2).join(". "))).toEqual(["Raghavan. Father", "Raghavan. Uncle"]);
+    expect(g.map((m) => m.ariaLabel.split(". ").slice(0, 2).join(". "))).toEqual(["Raghavan. Father", "Raghavan. You are their Uncle"]);
   });
 
   it("keeps relation null and out of the label when none is given", () => {

@@ -28,6 +28,7 @@ function CircleGroup() {
     now: loaded?.now ?? new Date(0),
     locale,
     youLabel: t("circle.group.you"),
+    youAre: (relation) => t("circle.group.youAre", { relation }),
   });
   const alone = loaded !== null && members.length <= 1;
 
