@@ -83,16 +83,32 @@ const sourcePath = entry.filePath?.replace(/^\.\.\//, "") ?? "";
   </div>
 
   <script is:inline define:vars={{ base }}>
-    // Pagefind's index only exists in a production build (npm run build).
-    const s = document.createElement("script");
-    s.src = `${base}/pagefind/pagefind-ui.js`;
-    s.onload = () => new PagefindUI({ element: "#search", showSubResults: true, showImages: false });
-    s.onerror = () => {
-      document.querySelector("#search").textContent = "Search is unavailable. Browse the documents below.";
-    };
-    document.head.append(s);
-    const menu = document.querySelector(".guide__menu");
-    if (matchMedia("(max-width: 959px)").matches) menu.open = false;
+    function initGuide() {
+      const target = document.querySelector("#search");
+      if (!target || target.dataset.init === "true") return;
+      target.dataset.init = "true";
+      const mount = () => {
+        if (typeof window.PagefindUI === "function") {
+          target.innerHTML = "";
+          new window.PagefindUI({ element: "#search", showSubResults: true, showImages: false });
+        }
+      };
+      if (typeof window.PagefindUI === "function") {
+        mount();
+      } else {
+        const s = document.createElement("script");
+        s.src = `${base}/pagefind/pagefind-ui.js`;
+        s.onload = mount;
+        s.onerror = () => {
+          target.textContent = "Search is unavailable. Browse the documents below.";
+        };
+        document.head.append(s);
+      }
+      const menu = document.querySelector(".guide__menu");
+      if (menu && matchMedia("(max-width: 959px)").matches) menu.open = false;
+    }
+    initGuide();
+    document.addEventListener("astro:page-load", initGuide);
   </script>
 </Base>
 

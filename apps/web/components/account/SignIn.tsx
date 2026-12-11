@@ -31,6 +31,29 @@ export function failureKey(
   return "account.error.generic";
 }
 
+// Inline Ayu mark using the canonical Porcelain & Navy + Ayu Pink tokens (assets/masters/ayu.svg).
+export function AyuMark() {
+  return (
+    <span className={styles.ayuBadge} aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
+        <path d="M16 26c-6-4-10-4-11-1 3 2 6 3 9 5" stroke="#e88aa3" strokeWidth="4" strokeLinecap="round" />
+        <path d="M15 33c-7-1-10 1-10 4 4 0 7 0 10 0" stroke="#f29bb0" strokeWidth="4" strokeLinecap="round" />
+        <path d="M48 26c6-4 10-4 11-1-3 2-6 3-9 5" stroke="#e88aa3" strokeWidth="4" strokeLinecap="round" />
+        <path d="M49 33c7-1 10 1 10 4-4 0-7 0-10 0" stroke="#f29bb0" strokeWidth="4" strokeLinecap="round" />
+        <ellipse cx="32" cy="34" rx="19" ry="16" fill="#f6c9d3" />
+        <ellipse cx="28" cy="26" rx="8" ry="4" fill="#fce3e8" opacity="0.65" />
+        <circle cx="25" cy="33" r="2.6" fill="#172b40" />
+        <circle cx="39" cy="33" r="2.6" fill="#172b40" />
+        <circle cx="24.2" cy="32.1" r="0.8" fill="#ffffff" />
+        <circle cx="38.2" cy="32.1" r="0.8" fill="#ffffff" />
+        <circle cx="20.5" cy="37" r="2.6" fill="#f7b7c8" />
+        <circle cx="43.5" cy="37" r="2.6" fill="#f7b7c8" />
+        <path d="M28.5 38.5c2 1.8 5 1.8 7 0" stroke="#172b40" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
 // Two steps: the address gets a six-digit code, then the code signs the device in. The code is never
 // logged or stored outside the request.
 export function SignIn() {
@@ -96,8 +119,16 @@ export function SignIn() {
 
   return (
     <div className="sign-in">
-      <p className={styles.step}>{step === "email" ? t("account.signIn.step1") : t("account.signIn.step2")}</p>
-      <p className={`hint ${styles.processing}`}>{t("account.signIn.processing")}</p>
+      <div className={styles.stepRow}>
+        <div className={styles.stepTrack} aria-hidden="true">
+          <span className={`${styles.stepBar} ${styles.stepBarActive}`} />
+          <span className={`${styles.stepBar} ${step === "code" ? styles.stepBarActive : ""}`} />
+        </div>
+        <p className={styles.step}>
+          {step === "email" ? t("account.signIn.step1") : t("account.signIn.step2")}
+        </p>
+      </div>
+      <p className={styles.processing}>{t("account.signIn.processing")}</p>
       {step === "email" ? (
         <form onSubmit={sendCode}>
           <div className="field">
@@ -133,7 +164,7 @@ export function SignIn() {
             <input
               ref={codeRef}
               id={`${id}-code`}
-              className="input"
+              className={`input ${styles.otpInput}`}
               type="text"
               name="otp"
               inputMode="numeric"

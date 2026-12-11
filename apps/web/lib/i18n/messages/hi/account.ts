@@ -78,6 +78,14 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "account.settings.title": { text: "सेटिंग्स", reviewed: false },
   "account.signIn.step1": { text: "चरण 1/2: आपका ईमेल", reviewed: false },
   "account.signIn.step2": { text: "चरण 2/2: 6 अंकों का कोड", reviewed: false },
+  "account.signIn.subtitle": {
+    text: "परिवार के केयरगिवर, आश्रितों या ब्लड डोनर सर्कल से जुड़ने के लिए साइन इन करें।",
+    reviewed: false,
+  },
   "account.gate.heading": { text: "यह पेज खोलने के लिए साइन इन करें", reviewed: false },
+  "account.gate.copy": {
+    text: "परिवार साझाकरण, आश्रितों और ब्लड डोनर सर्कल के लिए खाते की आवश्यकता है। आपके स्वास्थ्य रिकॉर्ड इसी डिवाइस पर रहते हैं।",
+    reviewed: false,
+  },
   "account.gate.signIn": { text: "साइन इन", reviewed: false },
 };

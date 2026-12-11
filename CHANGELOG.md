@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Motion-first Astro 7 + GSAP 3.15 + Lenis 1.3.1 landing showcase (`site/`) with a Deep Navy hero into 7 Porcelain and Navy story chapters, Astro View Transitions to `/guide/`, self-hosted Malayalam and Devanagari fonts, and a matching Hybrid Deep Navy and Porcelain sign-in screen redesign in `apps/web/components/account` (#193).
 - Customize on Medicines, Visits, Records and Help; page transitions on tab and back navigation; a light pink Talk to Ayu pill and a Settings gear on phones; switches and sheets on React Aria Components (#239, #245).
 - Settings is a grouped list with a page per topic, Today's header fits on one row (SOS, card, customize, help), and the SOS screen shows one countdown line, a cancelled state and an SMS button that opens the default Messages app on Android (#239, #240).
 - One private local profile per device, named at onboarding; dependants, the family circle, caregivers, Telegram, Web Push and the donor circle need sign-in and are hidden when signed out, gated links return after sign-in, older multi-profile installs keep every record as dependants claimed on sign-in, `relation` on subjects and care links, a group view of the circle on Today and a dev-only `seed:dev` server script (#239).

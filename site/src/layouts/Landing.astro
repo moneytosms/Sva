@@ -1,7 +1,7 @@
 ---
-// Bare shell for the bespoke landing page: head, meta, skip link, <main>. No
-// header, footer, fonts or global CSS: the page brings its own identity.
-// Add <style is:global> and font imports in the page itself.
+// Bare shell for the motion-first landing showcase with Astro View Transitions.
+import { ClientRouter } from "astro:transitions";
+
 interface Props {
   title: string;
   description: string;
@@ -16,6 +16,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172b40" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -24,18 +25,43 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <ClientRouter />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
     <slot name="head" />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <main id="main" tabindex="-1">
+    <slot name="header" />
+    {Astro.slots.has("header") ? (
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+    ) : (
       <slot />
-    </main>
+    )}
   </body>
 </html>
 
-<style>
-  .skip-link { position: absolute; left: -999px; }
-  .skip-link:focus { left: 0.5rem; top: 0.5rem; z-index: 1000; background: #fff; color: #000; padding: 0.5rem 0.75rem; }
-  main:focus { outline: none; }
+<style is:global>
+  .skip-link {
+    position: fixed;
+    left: 12px;
+    top: -120px;
+    z-index: 200;
+    padding: 0.7rem 1.1rem;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #172b40;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 12px 28px -8px rgb(23 43 64 / 35%);
+  }
+  .skip-link:focus {
+    top: 12px;
+  }
+  main:focus {
+    outline: none;
+  }
 </style>

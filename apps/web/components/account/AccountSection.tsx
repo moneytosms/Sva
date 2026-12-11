@@ -8,7 +8,7 @@ import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
 import styles from "./Account.module.css";
-import { failureKey, type MessageKey, SignIn } from "./SignIn";
+import { AyuMark, failureKey, type MessageKey, SignIn } from "./SignIn";
 
 // The account page body. Signing in is optional: signed out, this is only the sign-in form, and the
 // app behaves the same either way. Deleting the server account is a second, explicit step, and it
@@ -87,7 +87,22 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
         <SignIn />
       </>
     );
-    body = embedded ? signedOutContent : <div className="card glass">{signedOutContent}</div>;
+    body = embedded ? (
+      signedOutContent
+    ) : (
+      <div className={styles.shell}>
+        <div className={styles.banner}>
+          <div className={styles.bannerCopy}>
+            <p className={styles.wordmark}>
+              sva<span className={styles.wordmarkDot} aria-hidden="true">.</span>
+            </p>
+            <p className={styles.bannerSubtitle}>{t("account.signIn.subtitle")}</p>
+          </div>
+          <AyuMark />
+        </div>
+        <div className={styles.cardBody}>{signedOutContent}</div>
+      </div>
+    );
   } else {
     const signedInContent = (
       <>
@@ -121,7 +136,13 @@ export function AccountSection({ embedded = false }: { embedded?: boolean } = {}
     );
     body = (
       <>
-        {embedded ? signedInContent : <div className="card glass">{signedInContent}</div>}
+        {embedded ? (
+          signedInContent
+        ) : (
+          <div className={styles.shell}>
+            <div className={styles.cardBody}>{signedInContent}</div>
+          </div>
+        )}
         <div className={`delete-action ${styles.danger}`}>
           <div className="actions">
             <button

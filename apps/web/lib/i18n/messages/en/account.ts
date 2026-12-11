@@ -39,7 +39,11 @@ export const en = {
   "account.settings.title": "Settings",
   "account.signIn.step1": "Step 1 of 2: your email",
   "account.signIn.step2": "Step 2 of 2: the 6-digit code",
+  "account.signIn.subtitle":
+    "Sign in to connect family caregivers, dependants, or the blood donor circle.",
   "account.gate.heading": "Sign in to open this page",
+  "account.gate.copy":
+    "Family sharing, dependants, and the blood donor circle need an account. Your local health records stay on this device.",
   "account.gate.signIn": "Sign in",
 } as const;
 

@@ -78,6 +78,14 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "account.settings.title": { text: "ക്രമീകരണങ്ങൾ", reviewed: false },
   "account.signIn.step1": { text: "ഘട്ടം 1/2: നിങ്ങളുടെ ഇമെയിൽ", reviewed: false },
   "account.signIn.step2": { text: "ഘട്ടം 2/2: 6 അക്ക കോഡ്", reviewed: false },
+  "account.signIn.subtitle": {
+    text: "കുടുംബ കെയർഗിവർമാരെയോ ആശ്രിതരെയോ ബ്ലഡ് ഡോണർ സർക്കിളിനെയോ ബന്ധിപ്പിക്കാൻ സൈൻ ഇൻ ചെയ്യുക.",
+    reviewed: false,
+  },
   "account.gate.heading": { text: "ഈ പേജ് തുറക്കാൻ സൈൻ ഇൻ ചെയ്യുക", reviewed: false },
+  "account.gate.copy": {
+    text: "കുടുംബ പങ്കിടൽ, ആശ്രിതർ, ബ്ലഡ് ഡോണർ സർക്കിൾ എന്നിവയ്ക്ക് അക്കൗണ്ട് ആവശ്യമാണ്. നിങ്ങളുടെ ആരോഗ്യ രേഖകൾ ഈ ഉപകരണത്തിൽ തന്നെ തുടരും.",
+    reviewed: false,
+  },
   "account.gate.signIn": { text: "സൈൻ ഇൻ", reviewed: false },
 };

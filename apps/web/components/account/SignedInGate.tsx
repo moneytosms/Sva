@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LoadingState } from "@/components/ui/StateView";
 import { signInHref } from "@/lib/account/returnUrl";
 import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
-import { LoadingState } from "@/components/ui/StateView";
+import styles from "./Account.module.css";
+import { AyuMark } from "./SignIn";
 
 // Hides signed-in-only UI (nav entries, widgets, buttons) while signed out. Nothing while loading.
 export function SignedInOnly({ children }: { children: ReactNode }) {
@@ -22,12 +24,25 @@ export function SignedInRoute({ children }: { children: ReactNode }) {
   // Only reached after the account check, so this runs in the browser.
   const here = window.location.pathname + window.location.search + window.location.hash;
   return (
-    <div className="card glass">
-      <h2 className="section-heading">{t("account.gate.heading")}</h2>
-      <div className="actions">
-        <Link href={signInHref(here)} className="button button-primary">
-          {t("account.gate.signIn")}
-        </Link>
+    <div className={styles.column}>
+      <div className={styles.shell}>
+        <div className={styles.banner}>
+          <div className={styles.bannerCopy}>
+            <p className={styles.wordmark}>
+              sva<span className={styles.wordmarkDot} aria-hidden="true">.</span>
+            </p>
+            <p className={styles.bannerSubtitle}>{t("account.gate.heading")}</p>
+          </div>
+          <AyuMark />
+        </div>
+        <div className={styles.cardBody}>
+          <p className={styles.gateCopy}>{t("account.gate.copy")}</p>
+          <div className="actions">
+            <Link href={signInHref(here)} className="button button-primary">
+              {t("account.gate.signIn")}
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

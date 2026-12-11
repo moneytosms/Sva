@@ -14,5 +14,9 @@ export function sourceExcerpt(file: string, first: number, last: number): string
 export const REPO = cfg.repoUrl;
 /** GitHub URL for a repo-relative path, e.g. blob("src/app.py") */
 export const blob = (path: string) => `${cfg.repoUrl}/blob/${cfg.branch}/${path}`;
-export const withBase = (path = "") => `${cfg.base}/${path.replace(/^\//, "")}`.replace(/\/$/, "") || "/";
+export const withBase = (path = "") => {
+  const cleanBase = cfg.base.replace(/\/$/, "");
+  const cleanPath = path.replace(/^\//, "");
+  return `${cleanBase}/${cleanPath}`.replace(/\/+/g, "/").replace(/\/$/, "") || "/";
+};
 export { cfg };

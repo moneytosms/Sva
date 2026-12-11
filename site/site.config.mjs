@@ -1,24 +1,24 @@
-// The one file you edit per project. Everything else reads from here.
-// Placeholders are filled by the skill's scripts/init.sh from `git remote`.
+// Site-wide configuration for Sva's public landing page and guide.
 const owner = "moneytosms";
 const repoName = "Sva";
 
 export default {
   name: "Sva",
-  tagline: "Turns what a doctor says into a care plan the patient checks and follows, in English, Malayalam and Hindi.",
-  description: "Sva turns a doctor's spoken instructions into a care plan. Every value sits beside the words it came from, and nothing reaches Today until the patient ticks it. Demo prototype, fictional data only.",
+  tagline: "Your health, in your words.",
+  description:
+    "Sva turns what a doctor says into a care plan you verify and follow by voice in Malayalam, Hindi, and English, with your health records kept on your device.",
   owner,
   repoName,
   branch: "main",
   repoUrl: `https://github.com/${owner}/${repoName}`,
-  // Project Pages live at https://OWNER.github.io/REPO/. For a custom domain
-  // set site to https://docs.example.com and base to "".
-  site: `https://${owner}.github.io`,
-  base: `/${repoName}`,
-  // Shown in the footer. State real constraints (synthetic data, alpha, etc.).
-  footnote: "Demo prototype with fictional data only. Sva is not a medical device and gives no medical advice.",
-  // Markdown rendered in place under /guide (repo-relative globs, "!" excludes).
-  // No copies: a doc fixed in the repo is fixed on the site at the next build.
-  guide: ["README.md"], // public-facing only; internal docs stay in the repo
-  guideRoot: "README.md", // becomes /guide/readme; docs/README.md becomes /guide/
+  // GitHub Pages defaults to https://moneytosms.github.io/Sva/.
+  // Apex builds pass SITE_BASE="" and SITE_URL="https://sva.example".
+  site: process.env.SITE_URL ?? `https://${owner}.github.io`,
+  base: process.env.SITE_BASE ?? `/${repoName}`,
+  appUrl: process.env.PUBLIC_APP_URL ?? `https://github.com/${owner}/${repoName}#quick-start`,
+  apkUrl: process.env.PUBLIC_APK_URL ?? `https://github.com/${owner}/${repoName}/releases/latest`,
+  footnote:
+    "Early access with synthetic data only. Sva is not a medical device, does not give medical advice, and does not replace calling 112.",
+  guide: ["README.md"],
+  guideRoot: "README.md",
 };
