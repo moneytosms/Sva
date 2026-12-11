@@ -50,13 +50,14 @@ try {
   await db.transaction((tx) => registerSubject(tx, { user: meera }, { id: MEERA_SUBJECT, displayName: "Meera", synthetic: true }));
   await ensureLink(meera, MEERA_SUBJECT, arjun, "Son", ["view_summary", "view_adherence", "receive_sos"]);
   await ensureLink(arjun, RAGHAVAN, nurse, "Nurse", ["view_summary", "view_adherence", "receive_missed_dose"]);
-  console.log(`seeded (synthetic):
+  process.stdout.write(`seeded (synthetic):
   arjun@example.test  Arjun        manages Raghavan (Father); Son of Meera
   nurse@example.test  Nurse Latha  Nurse for Raghavan
   meera@example.test  Meera        phone owner; Arjun is her Son
 Sign in: enter the email, then read the 6-digit code from the server log
 (\`[dev mailer] sign-in code for <email>: ...\`, e.g. docker compose logs -f server).
-That needs the dev mailer: SVA_KEYLESS_DEV=true or NODE_ENV=development, no SMTP_URL.`);
+That needs the dev mailer: SVA_KEYLESS_DEV=true or NODE_ENV=development, no SMTP_URL.
+`);
 } finally {
   await close();
 }
