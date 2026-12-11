@@ -6,35 +6,34 @@
  */
 :root {
   color-scheme: light dark;
-  --hue: 250;
 
-  --background: light-dark(oklch(0.985 0.005 95), oklch(0.19 0.02 var(--hue)));
-  --canvas-top: light-dark(oklch(0.985 0.005 95), oklch(0.19 0.02 var(--hue)));
-  --canvas-bottom: light-dark(oklch(0.965 0.008 95), oklch(0.235 0.032 var(--hue)));
-  --foreground: light-dark(oklch(0.25 0.02 var(--hue)), oklch(0.985 0.002 var(--hue)));
-  --card: light-dark(oklch(0.997 0.002 var(--hue)), oklch(0.255 0.026 var(--hue)));
-  --primary: light-dark(oklch(0.36 0.06 var(--hue)), oklch(0.78 0.11 var(--hue)));
-  --primary-hover: light-dark(oklch(0.3 0.06 var(--hue)), oklch(0.835 0.09 var(--hue)));
-  --primary-soft: light-dark(oklch(0.93 0.035 var(--hue)), oklch(0.34 0.055 var(--hue)));
-  --primary-foreground: light-dark(oklch(0.997 0.002 var(--hue)), oklch(0.19 0.02 var(--hue)));
-  --muted: light-dark(oklch(0.955 0.01 var(--hue)), oklch(0.31 0.03 var(--hue)));
-  --muted-foreground: light-dark(oklch(0.45 0.02 var(--hue)), oklch(0.72 0.012 var(--hue)));
-  --border: light-dark(oklch(0.87 0.018 var(--hue)), oklch(0.85 0.03 var(--hue) / 20%));
-  --input: light-dark(oklch(0.83 0.022 var(--hue)), oklch(0.85 0.03 var(--hue) / 28%));
-  --ring: light-dark(oklch(0.53 0.15 var(--hue)), oklch(0.78 0.11 var(--hue)));
+  --background: light-dark(#eef1f5, #172b40);
+  --canvas-top: light-dark(#eef1f5, #172b40);
+  --canvas-bottom: light-dark(#f1f3f6, #112030);
+  --foreground: light-dark(#172b40, #eef1f5);
+  --card: light-dark(#ffffff, #1e354d);
+  --primary: light-dark(#2e4a67, #f6c9d3);
+  --primary-hover: light-dark(#243b53, #fce3e8);
+  --primary-soft: light-dark(#e6ebf1, #243b53);
+  --primary-foreground: light-dark(#ffffff, #172b40);
+  --muted: light-dark(#e6ebf1, #243b53);
+  --muted-foreground: light-dark(#52667c, #b8c7d6);
+  --border: light-dark(#d9e0e8, rgb(238 241 245 / 16%));
+  --input: light-dark(#7d8b99, rgb(238 241 245 / 26%));
+  --ring: light-dark(#2e4a67, #e88aa3);
 
   /* Status colours: always pair with a text label or icon, never colour alone. */
-  --ok: light-dark(oklch(0.42 0.1 152), oklch(0.85 0.1 155));
-  --warn: light-dark(oklch(0.45 0.11 55), oklch(0.88 0.11 90));
-  --danger: light-dark(oklch(0.5 0.2 27), oklch(0.8 0.12 20));
+  --ok: light-dark(#2f6b4f, #9bc5aa);
+  --warn: light-dark(#9a5b16, #f3c485);
+  --danger: light-dark(#b03a3e, #f29bb0);
 
-  --glass-fill: light-dark(oklch(1 0 0 / 84%), oklch(0.3 0.03 var(--hue) / 88%));
-  --glass-border: light-dark(oklch(1 0 0 / 76%), oklch(0.9 0.04 var(--hue) / 13%));
-  --shadow-ink: light-dark(oklch(0.31 0.06 var(--hue) / 11%), oklch(0.06 0.015 var(--hue) / 45%));
+  --glass-fill: light-dark(rgb(255 255 255 / 84%), rgb(23 43 64 / 86%));
+  --glass-border: light-dark(rgb(217 224 232 / 80%), rgb(238 241 245 / 14%));
+  --shadow-ink: light-dark(rgb(23 43 64 / 12%), rgb(5 12 20 / 48%));
   --shadow-card: 0 20px 42px -25px var(--shadow-ink), 0 6px 16px -10px var(--shadow-ink);
 
   --radius: 0.875rem;
-  --font-sans: "IBM Plex Sans", "Noto Sans Malayalam", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans Malayalam", "Noto Sans Devanagari", system-ui, sans-serif;
   --font-display: "Fraunces Variable", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 

@@ -1,6 +1,6 @@
 .column {
   display: grid;
-  gap: 16px;
+  gap: 18px;
   max-width: 560px;
 }
 
@@ -8,15 +8,125 @@
   margin-top: 0;
 }
 
+/* Hybrid Deep Navy header band -> Porcelain/White card matching the landing showcase. */
+.shell {
+  border-radius: var(--sva-radius-card);
+  overflow: hidden;
+  border: 1px solid var(--sva-rule);
+  background: var(--sva-surface);
+  box-shadow: var(--sva-shadow);
+}
+
+.banner {
+  background:
+    radial-gradient(70% 80% at 92% 20%, rgba(246, 201, 211, 0.2), transparent 72%),
+    #172b40;
+  color: #ffffff;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bannerCopy {
+  display: grid;
+  gap: 4px;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.wordmarkDot {
+  color: #f6c9d3;
+}
+
+.bannerSubtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #b8c7d6;
+  line-height: 1.4;
+}
+
+.ayuBadge {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+}
+
+.ayuBadge svg {
+  width: 40px;
+  height: 40px;
+}
+
+.cardBody {
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+}
+
+.stepRow {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.stepTrack {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.stepBar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--sva-rule);
+}
+
+.stepBarActive {
+  background: #172b40;
+}
+
 .step {
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--sva-muted);
+  font-size: 0.88rem;
   font-weight: 600;
+}
+
+.processing {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sva-canvas);
+  border: 1px solid var(--sva-rule);
+  color: var(--sva-muted);
+  font-size: 0.88rem;
+}
+
+.otpInput {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.34em;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 600;
+  padding-left: 0.34em;
 }
 
 /* Deleting the account sits last and apart from sign out. */
 .danger {
-  margin-top: 24px;
+  margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--sva-rule);
 }
@@ -24,8 +134,10 @@
 .who {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   font-weight: 600;
+  margin: 0 0 12px;
 }
 
 .who > svg {
@@ -42,6 +154,18 @@
   margin: 0;
 }
 
-.processing {
-  margin: 0 0 12px;
+.gateCopy {
+  margin: 0;
+  color: var(--sva-muted);
+  font-size: 0.94rem;
+}
+
+@media (max-width: 480px) {
+  .banner {
+    padding: 18px;
+  }
+
+  .cardBody {
+    padding: 18px;
+  }
 }

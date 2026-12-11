@@ -338,6 +338,15 @@ Read aloud sends only the selected English corpus summary to the Sva speech serv
 
 The guide endpoint shares the packaged E5 ranker and its inference slot with consultation matching. For general guide queries, compare the best block in each guide at cosine 0.81 with a 0.025 inter-guide lead. An explicit guide name or fraud-reporting request can select the guide first. Require a civic facet for named scheme questions that ask for more than a definition, and keep the same 0.81 floor on the selected block. This let the pinned model answer the native-script Vay Vandana age and UPI reporting fixtures without lowering the general gate for unrelated questions.
 
+## 2026-12-11: Landing showcase and sign-in redesign (#193)
+
+- **Visual direction (Hybrid):** Deep ink navy opening stage (`#172B40`) featuring the sculpted Blender Ayu hero (`hero-ayu.*`) transitioning into airy Porcelain Stage chapters (`#EEF1F5` and `#FFFFFF`) with Deep Navy tonal bookends for Emergency/SOS and Privacy/Install. Palette strictly uses Porcelain, Navy and Ayu Pink (`assets/pipeline/tokens.json`), plus semantic Amber (`#9A5B16`) for unverified fields and Danger (`#B03A3E`) for 112/SOS only.
+- **Typography:** Self-hosted `Fraunces Variable`, `IBM Plex Sans`, `IBM Plex Mono`, `Noto Sans Malayalam` and `@fontsource/noto-sans-devanagari` pinned at `5.3.0`. Every Malayalam and Hindi element carries `lang="ml"` or `lang="hi"`.
+- **Intro and motion:** 1.1 s inline entrance choreography with no splash curtain so `hero-ayu-poster.avif` paints eagerly as the LCP element, handing off lazily to `hero-ayu.webm`/`mp4` only under `prefers-reduced-motion: no-preference`. Seven scroll chapters: 3 pinned/scrubbed signature scenes (Voice with Ayu, Care Receipt wiring, Offline Emergency Card & SOS) and 4 staggered reveals (Today/Readings/Documents, Family Circle after sign-in, Blood Donor Circle after sign-in, On-Device Privacy & Install).
+- **Smooth scroll and navigation:** `lenis` pinned at `1.3.1` (MIT) synced to `gsap.ticker` for damped desktop wheel scroll, disabled automatically on coarse pointers and under `prefers-reduced-motion: reduce`. Adaptive single-row sticky top bar shifts between Deep Navy and Porcelain glass with a 2 px compositor-only scroll progress line and Astro `<ClientRouter />` view transitions into `/guide/*`.
+- **Copy and honesty:** Headline plus one short sentence (12 to 22 words) per beat; no em dashes, no emojis, no SaaS buzzwords. Health records stay on the device; apps cannot trigger the phone's built-in SOS mode; family circle and donor features are explicitly labelled "After you sign in."
+- **Sign-in redesign:** `apps/web/components/account/**` adopts the matching Hybrid Deep Navy header band + Porcelain form card while keeping `?next=` return, focus management, i18n keys (`en`, `ml`, `hi`), and all existing tests unchanged.
+
 ## 2026-12-11: Showcase build and seed boundary (#194)
 
 - `NEXT_PUBLIC_SVA_SHOWCASE` is a public build switch with one allowed read in `lib/showcase/flag.ts`. The default static bundle hides the Settings entry point.
