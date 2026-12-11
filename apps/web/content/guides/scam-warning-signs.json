@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "id": "scam-warning-signs",
+  "topic": "scam",
+  "title": "Common Cyber and Health Scam Warning Signs",
+  "summary": "Warning signs from RBI, MHA I4C, NBTC, and Kerala Police guidance on OTP traps, fake schemes, paid blood demands, phishing links, and digital arrest threats.",
+  "lastVerified": "2026-12-11",
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Consumer Awareness: Cyber Threats and Frauds (PRID 53185)",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=53185",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "RBI cautions against frauds in the name of KYC updation (PRID 57244)",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s3",
+      "title": "MHA I4C Crackdown on Malicious Android APK Cybercrime Network (Release ID 2347847)",
+      "publisher": "Ministry of Home Affairs, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347847&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s4",
+      "title": "Digital Arrest Scam (Lok Sabha reply, Release ID 2082761)",
+      "publisher": "Ministry of Home Affairs, Press Information Bureau",
+      "url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2082761&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s5",
+      "title": "National Standards for Blood Centres and Blood Transfusion Services (2nd edition, 2022)",
+      "publisher": "National Blood Transfusion Council, Ministry of Health and Family Welfare",
+      "url": "https://clinicalestablishments.mohfw.gov.in/sites/default/files/2022-07/1491_1.pdf",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    },
+    {
+      "id": "s6",
+      "title": "Kerala Police warns public against rising blood donation scams",
+      "publisher": "The South First",
+      "url": "https://thesouthfirst.com/keralam/kerala-police-warns-public-against-rising-blood-donation-scams/",
+      "accessed": "2026-12-11",
+      "kind": "secondary"
+    },
+    {
+      "id": "s7",
+      "title": "Enrollment for Ayushman Vay Vandana Cards reaches 25 lakhs (Release ID 2082288)",
+      "publisher": "Ministry of Health and Family Welfare, Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2082288&reg=1&lang=1",
+      "accessed": "2026-12-11",
+      "kind": "primary"
+    }
+  ],
+  "sections": [
+    {
+      "id": "payment_traps",
+      "heading": "Money, PIN, and fee warning signs",
+      "blocks": [
+        {
+          "id": "scam-warning-signs.payment_traps.1",
+          "text": "These are warning signs if anyone asks for your OTP, UPI PIN, ATM PIN, card CVV, or password, or tells you to scan a QR code or approve a UPI collect request in order to receive money.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": null,
+          "tags": ["otp_or_pin"]
+        },
+        {
+          "id": "scam-warning-signs.payment_traps.2",
+          "text": "These are warning signs if a caller or message demands money to apply for a government health scheme such as PM-JAY or Vay Vandana, promises a prize, lottery, or refund deposit, or sends a link claiming to be an official scheme app.",
+          "sourceIds": ["s1", "s3", "s7"],
+          "caveat": null,
+          "tags": ["scheme_or_refund_fee"]
+        },
+        {
+          "id": "scam-warning-signs.payment_traps.3",
+          "text": "These are warning signs if anyone asks for payment to arrange a blood donor or blood unit, because India requires voluntary unpaid blood donation and Kerala Police warns of fraudsters exploiting blood appeals for money.",
+          "sourceIds": ["s5", "s6"],
+          "caveat": null,
+          "tags": ["blood_payment"]
+        },
+        {
+          "id": "scam-warning-signs.payment_traps.4",
+          "text": "These are warning signs if an unverified seller or helpline number found through search results, social posts, or an unknown link asks you to share an OTP, enter your UPI PIN, pay via a collect request, or install an unknown app for a delivery or refund.",
+          "sourceIds": ["s1", "s3"],
+          "caveat": null,
+          "tags": ["medicine_delivery_payment"]
+        }
+      ]
+    },
+    {
+      "id": "impersonation_links",
+      "heading": "Impersonation, links, and urgent threats",
+      "blocks": [
+        {
+          "id": "scam-warning-signs.impersonation_links.1",
+          "text": "These are warning signs if someone calls pretending to be a bank, RBI, telecom, police, CBI, or NCB official asking for KYC documents, account logins, or remote access to your phone.",
+          "sourceIds": ["s1", "s2", "s4"],
+          "caveat": null,
+          "tags": ["impersonation_kyc"]
+        },
+        {
+          "id": "scam-warning-signs.impersonation_links.2",
+          "text": "These are warning signs if an SMS, email, or chat message urges you to open an unverified web link for KYC updates or asks you to download an Android APK or screen-sharing app outside official app stores.",
+          "sourceIds": ["s1", "s2", "s3"],
+          "caveat": null,
+          "tags": ["link_or_app"]
+        },
+        {
+          "id": "scam-warning-signs.impersonation_links.3",
+          "text": "These are warning signs if a caller creates false urgency by warning that your bank account, card, or SIM will be blocked immediately, or tries to hold you on a video call claiming a digital arrest.",
+          "sourceIds": ["s2", "s4"],
+          "caveat": null,
+          "tags": ["threat_or_urgency"]
+        }
+      ]
+    },
+    {
+      "id": "next_steps",
+      "heading": "What to do right now",
+      "blocks": [
+        {
+          "id": "scam-warning-signs.next_steps.1",
+          "text": "Stop immediately: do not share your OTP, PIN, password, card details, or copies of KYC documents, do not send any money, and do not install any app or APK from a link.",
+          "sourceIds": ["s1", "s2", "s3"],
+          "caveat": null,
+          "tags": ["next_step"]
+        },
+        {
+          "id": "scam-warning-signs.next_steps.2",
+          "text": "Hang up and check independently by calling the official phone number printed on your bank card, passbook, or official institution website rather than any phone number or link given in the message.",
+          "sourceIds": ["s1", "s2"],
+          "caveat": null,
+          "tags": ["next_step"]
+        },
+        {
+          "id": "scam-warning-signs.next_steps.3",
+          "text": "If money was taken or a suspicious app or link was opened, alert your bank at once, call 1930, and report the incident on cybercrime.gov.in; for paid blood-donor demands in Kerala, also report to polblood.pol@kerala.gov.in.",
+          "sourceIds": ["s2", "s3", "s6"],
+          "caveat": null,
+          "tags": ["next_step"]
+        }
+      ]
+    }
+  ]
+}

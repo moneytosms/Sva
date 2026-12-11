@@ -287,3 +287,7 @@ Only the active profile's doses are scheduled, one notification per occurrence. 
 - Emergency card sync: the owner's share choice is the card's own visibility flags; no separate shared-fields list. Last synced hash is in memory per profile.
 - SOS: 404 from `POST /subjects/:id/sos` (subject never registered) maps to "no recipients"; no auto-registration. Signed-out users see "not signed in" (the machine folds it into "none", so SosScreen reads the account status).
 - Capacitor camera 9.0.1, share 9.0.2, filesystem 9.0.0 (latest 9.x, MIT) pinned identically in apps/web and apps/mobile; no manifest permissions added.
+
+## 2026-12-11: Cited civic guide corpus format (#179)
+
+Curated civic guides are English-only in Sva 1.0 because translated scheme or fraud claims would require expert review per language, while retrieval matches Malayalam and Hindi questions against the English blocks. Guide JSON files live under `apps/web/content/guides/` because Turbopack's root is `apps/web` and static exports bundle them through `apps/web/lib/civic/guides.ts` without touching `fs` at runtime (`backend` copies them into its image when building).

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "extra-key",
+  "topic": "report",
+  "title": "Synthetic bad guide",
+  "summary": "Has an unknown key, a future date and an http source.",
+  "lastVerified": "2999-01-01",
+  "sources": [{ "id": "s1", "title": "Example", "publisher": "Example", "url": "http://example.org/", "accessed": "2026-12-10", "kind": "primary" }],
+  "sections": [{ "id": "how", "heading": "How", "blocks": [
+    { "id": "extra-key.how.1", "text": "Too short", "sourceIds": ["s1"], "caveat": null, "tags": [], "note": "unknown" }
+  ] }]
+}

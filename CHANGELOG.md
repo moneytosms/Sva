@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Cited civic guide corpus (`apps/web/content/guides/*.json`, strict Zod validator, `docs/guides-sources.md`, and `scripts/check-guides.sh`) covering 1930 cyber fraud reporting, scam warning signs, PM-JAY, Ayushman Vay Vandana, KASP/Karunya, blood donation basics, and eSanjeevani (#179).
 - Web Push (#152): VAPID-optional server sender with endpoint allowlist, subscription routes (5 per account, audited), service worker push and click handlers, and a Notifications section in Settings, Account. Pushes only say "Sva: you have an update."
 - SOS alerts now reach the care circle through the server (#160); the owner's emergency card syncs to the circle with only the fields shown on the card.
 - Native camera, share and notify seams for the Android app (#190): system camera and photo picker, card sharing through a temporary cache file, and an honest note instead of Web Push in the APK.
@@ -29,6 +30,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Confirm bill details in the wallet and see yearly spending by payer (#169).
 
 - Read and highlight printed English, Malayalam and Hindi text in wallet photos on this device (#166).
+>>>>>>> origin/main
 - WhatsApp share links (`waLink`, `WhatsAppShareButton`) and an optional, off-by-default Cloud API demo channel sending a content-free template to at most 5 allowlisted testers (#161).
 - Native exact dose reminders on Android: 7-day rolling window, generic lock-screen text, and Taken or Snooze actions that open a confirm sheet before anything is recorded (#185).
 - Playwright e2e specs for onboarding, consultation verification and the caregiver link, with a CI `e2e` job against the compose stack (#163).
