@@ -474,8 +474,14 @@ textarea,
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 768px) {
+  .page-head {
+    margin-bottom: 24px;
+  }
 }
 
 .date,
@@ -3634,6 +3640,12 @@ h3.section-heading {
   border-radius: var(--sva-radius-card);
   background: var(--sva-surface);
   color: var(--sva-ink);
+}
+
+.state-view-empty {
+  gap: 4px;
+  padding: 12px 16px;
+  justify-items: start;
 }
 
 .state-view-title {

@@ -7,6 +7,7 @@ interface SosSmsPlugin {
   checkPermission(): Promise<Permission>;
   requestPermission(): Promise<Permission>;
   send(options: { to: string[]; body: string }): Promise<{ sent: number }>;
+  compose(options: { to: string; body: string }): Promise<void>;
 }
 
 const plugin = registerPlugin<SosSmsPlugin>("SosSms");
@@ -37,6 +38,17 @@ export async function sendSms(to: string[], body: string): Promise<boolean> {
   if (!smsBridgeAvailable() || to.length === 0) return false;
   try {
     return (await plugin.send({ to, body })).sent === to.length;
+  } catch {
+    return false;
+  }
+}
+
+// Opens the default SMS app with the text filled in. An sms: link on Android can be claimed by WhatsApp, which drops the body.
+export async function composeSms(to: string, body: string): Promise<boolean> {
+  if (!smsBridgeAvailable() || !to) return false;
+  try {
+    await plugin.compose({ to, body });
+    return true;
   } catch {
     return false;
   }

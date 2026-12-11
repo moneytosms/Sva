@@ -2,8 +2,15 @@
 .board,
 .col {
   display: grid;
-  gap: 20px;
+  gap: 12px;
   align-items: start;
+}
+
+@media (min-width: 768px) {
+  .board,
+  .col {
+    gap: 20px;
+  }
 }
 
 .col {
@@ -12,6 +19,13 @@
 
 .widget {
   min-width: 0;
+}
+
+/* One row of icon actions next to the title; SOS stays the largest target. */
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .widget:empty,
@@ -32,11 +46,6 @@
   .widget {
     order: 0 !important;
   }
-}
-
-.trigger {
-  min-height: 44px;
-  gap: 8px;
 }
 
 .hint {

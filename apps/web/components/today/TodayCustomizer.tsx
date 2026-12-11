@@ -13,9 +13,8 @@ export function TodayCustomizer({ layout }: { layout: TodayLayoutState }) {
   const { items } = layout;
   return (
     <>
-      <button type="button" className={`button button-glass button-small ${styles.trigger}`} onClick={() => setOpen(true)}>
-        <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
-        {t("today.customize.button")}
+      <button type="button" className="icon-button" aria-label={t("today.customize.button")} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <SlidersHorizontal size={20} strokeWidth={1.75} aria-hidden="true" />
       </button>
       {open && (
         <Sheet title={t("today.customize.title")} icon={<SlidersHorizontal size={18} aria-hidden="true" />} onClose={() => setOpen(false)}>

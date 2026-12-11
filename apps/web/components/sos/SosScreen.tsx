@@ -119,7 +119,8 @@ export function SosScreen({ sos }: { sos: SosController }) {
   const signedIn = account === "signed_in";
   const recipients = sosRecipients(saved);
   const autoText = smsBridgeAvailable() && saved?.sosAutoText === true && recipients.length > 0;
-  const statusKey = signedIn && kind ? STATUS[kind] : undefined;
+  // ContactTexts already shows the cancelled line when there are contacts.
+  const statusKey = signedIn && kind && !(kind === "cancelled" && recipients.length > 0) ? STATUS[kind] : undefined;
   const showCountdown = alert?.kind === "window" && (signedIn || autoText);
 
   return createPortal(
@@ -139,7 +140,7 @@ export function SosScreen({ sos }: { sos: SosController }) {
       </a>
 
       {showCountdown && <SosCountdown remaining={remaining} messageKey={signedIn ? "sos.alert.window" : "sos.texts.window"} onCancel={() => dispatch({ type: "cancelAlert" })} />}
-      <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} />
+      <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} cancelled={kind === "cancelled"} />
       {signedIn && (
         <div role="status" aria-live="polite">
           {statusKey && <p className={styles.status}>{t(statusKey)}</p>}

@@ -5,7 +5,7 @@ import { useT } from "@/lib/i18n/context";
 import { WINDOW_MS } from "@/lib/sos/machine";
 import styles from "./Sos.module.css";
 
-// The 5 s window: a big number and one big Cancel. The live region says it once; the ticking number is visual only.
+// The 5 s window: one large line with the number and one big Cancel. The live region says it once; the ticking number is visual only.
 export function SosCountdown({ remaining, onCancel, messageKey = "sos.alert.window" }: { remaining: number; onCancel: () => void; messageKey?: MessageKey }) {
   const t = useT();
   return (
@@ -13,11 +13,8 @@ export function SosCountdown({ remaining, onCancel, messageKey = "sos.alert.wind
       <p role="status" className="visually-hidden">
         {t(messageKey, { n: WINDOW_MS / 1000 })}
       </p>
-      <p className={styles.status} aria-hidden="true">
-        {t(messageKey, { n: remaining })}
-      </p>
       <p className={styles.count} aria-hidden="true">
-        {remaining}
+        {t(messageKey, { n: remaining })}
       </p>
       <button type="button" data-autofocus className={styles.cancel} onClick={onCancel}>
         {t("sos.alert.cancel")}

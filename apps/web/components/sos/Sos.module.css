@@ -123,8 +123,8 @@
   z-index: 100;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto;
   background: var(--sva-canvas);
   color: var(--sva-ink);
@@ -163,7 +163,7 @@
 .countdown {
   display: grid;
   gap: 10px;
-  padding: 14px;
+  padding: 12px;
   border-radius: var(--sva-radius-card);
   background: var(--sva-danger-soft);
   border: 2px solid var(--sva-danger);
@@ -172,8 +172,8 @@
 
 .count {
   margin: 0;
-  font-size: 4.5rem;
-  line-height: 1;
+  font-size: 2.25rem;
+  line-height: 1.1;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--sva-danger);
@@ -283,9 +283,17 @@
 
 .textRow {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
+}
+
+.textRow .textName {
+  grid-column: 1 / -1;
+}
+
+.textRow .textBtn {
+  min-width: 0;
 }
 
 .textName {

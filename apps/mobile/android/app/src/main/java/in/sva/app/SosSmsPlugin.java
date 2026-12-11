@@ -1,6 +1,9 @@
 package in.sva.app;
 
 import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.Telephony;
 import android.telephony.SmsManager;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -71,5 +74,27 @@ public class SosSmsPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("sent", sent);
         call.resolve(result);
+    }
+
+    // Opens the default SMS app with the text filled in. A plain sms: link can be taken by WhatsApp, which drops the body.
+    @PluginMethod
+    public void compose(PluginCall call) {
+        String to = call.getString("to");
+        String body = call.getString("body");
+        if (to == null || to.isEmpty() || body == null) {
+            call.reject("invalid");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(to)));
+            intent.putExtra("sms_body", body);
+            String pkg = Telephony.Sms.getDefaultSmsPackage(getContext());
+            if (pkg != null) intent.setPackage(pkg);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("failed");
+        }
     }
 }
