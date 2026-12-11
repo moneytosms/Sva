@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 export interface HeroScreenProps {
@@ -19,17 +19,7 @@ export function HeroScreen({
   appUrl,
   apkUrl,
 }: HeroScreenProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-
-  const pondScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
-  const pondY = useTransform(scrollYProgress, [0, 1], [0, 32]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -24]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -72,81 +62,87 @@ export function HeroScreen({
 
   return (
     <section
-      ref={sectionRef}
-      className="apple-hero chapter"
+      className="screen screen--hero chapter"
       id="top"
-      data-nav-tone="porcelain"
+      data-nav-tone="navy"
       aria-labelledby="hero-title"
     >
-      <div className="apple-hero__glow" aria-hidden="true" />
+      <div className="hero-ambient" aria-hidden="true" />
 
-      <div className="apple-hero__inner">
-        <motion.div className="apple-hero__copy" style={{ y: textY }}>
-          <p className="apple-eyebrow">Malayalam · Hindi · English</p>
-          <h1 id="hero-title" className="apple-hero__title">
+      <div className="hero-stage">
+        <motion.div
+          className="hero-header"
+          initial={false}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <h1 id="hero-title" className="hero-title">
             Your health, in&nbsp;your&nbsp;words.
           </h1>
-          <p className="apple-hero__sub">
-            A calm home for your family&apos;s medicines, prescriptions, and checkups. Talk to Ayu
-            after a clinic visit, confirm every instruction together, and keep records safely on
-            your phone.
+
+          <p className="hero-sub">
+            Speak naturally with Ayu. Check every medicine before it saves.
           </p>
 
-          <div className="apple-hero__actions">
-            <a className="apple-btn apple-btn--primary" href={appUrl} rel="noopener">
+          <div className="hero-actions">
+            <a className="glass-cta glass-cta--primary" href={appUrl} rel="noopener">
               <span>Try Sva</span>
-              <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
+              <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
             </a>
-            <div className="apple-hero__links">
-              <a className="apple-text-link" href={apkUrl} rel="noopener">
-                Download for Android
+            <div className="hero-links">
+              <a className="glass-link" href={apkUrl} rel="noopener">
+                Android
               </a>
-              <span className="apple-dot-sep" aria-hidden="true">·</span>
-              <a className="apple-text-link" href="#get-sva">
-                Add to iPhone
+              <span className="hero-link-sep" aria-hidden="true">·</span>
+              <a className="glass-link" href="#get-sva">
+                iPhone
               </a>
             </div>
           </div>
-
-          <p className="apple-hero__note">
-            Starts right on your phone. No sign-up needed until you invite family.
-          </p>
         </motion.div>
 
-        <motion.div className="apple-hero__stage" style={{ scale: pondScale, y: pondY }}>
-          <div className="apple-pond">
-            <picture className="apple-pond__poster">
-              <source srcSet={posterAvif} type="image/avif" />
-              <source srcSet={posterWebp} type="image/webp" />
-              <img
-                src={posterWebp}
-                alt="Ayu, a pastel pink axolotl, resting calmly in a pale porcelain pond"
+        <motion.div
+          className="hero-pond-wrap"
+          initial={false}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          whileHover={{ y: -3, transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] } }}
+        >
+          <div className="hero-pond-bezel">
+            <div className="hero-pond-frame">
+              <picture className="hero-pond-frame__poster">
+                <source srcSet={posterAvif} type="image/avif" />
+                <source srcSet={posterWebp} type="image/webp" />
+                <img
+                  src={posterWebp}
+                  alt="Ayu, a pastel pink axolotl, resting in a pale satin porcelain pond"
+                  width={1280}
+                  height={720}
+                  decoding="async"
+                  fetchPriority="high"
+                />
+              </picture>
+              <video
+                ref={videoRef}
+                className="hero-pond-frame__video"
+                muted
+                loop
+                playsInline
+                preload="none"
+                poster={posterWebp}
+                aria-hidden="true"
                 width={1280}
                 height={720}
-                decoding="async"
-                fetchPriority="high"
-              />
-            </picture>
-            <video
-              ref={videoRef}
-              className="apple-pond__video"
-              muted
-              loop
-              playsInline
-              preload="none"
-              poster={posterWebp}
-              aria-hidden="true"
-              width={1280}
-              height={720}
-            >
-              <source data-src={videoWebm} type="video/webm" />
-              <source data-src={videoMp4} type="video/mp4" />
-            </video>
+              >
+                <source data-src={videoWebm} type="video/webm" />
+                <source data-src={videoMp4} type="video/mp4" />
+              </video>
+            </div>
           </div>
 
-          <a href="#how-it-works" className="apple-scroll-cue">
-            <span>See how a visit becomes a care plan</span>
-            <ArrowDown size={15} strokeWidth={2} aria-hidden="true" />
+          <a href="#how-it-works" className="glide-cue">
+            <span>See how it works</span>
+            <ArrowDown size={14} strokeWidth={2} aria-hidden="true" />
           </a>
         </motion.div>
       </div>

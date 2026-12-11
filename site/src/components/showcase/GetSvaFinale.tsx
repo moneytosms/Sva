@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, HardDrive, LockKeyhole, Smartphone } from "lucide-react";
+import { GlassCard } from "./GlassCard";
 
 export interface GetSvaFinaleProps {
   appUrl: string;
@@ -17,7 +18,6 @@ const PLATFORM_GUIDES: Record<
     headline: string;
     steps: readonly string[];
     ctaLabel: string;
-    ctaHref: string;
   }
 > = {
   web: {
@@ -25,22 +25,20 @@ const PLATFORM_GUIDES: Record<
     headline: "Start straight in your browser in under a minute.",
     steps: [
       "Open Sva and pick English, Malayalam, or Hindi.",
-      "Try a voice check or snap your first prescription right away.",
-      "Everything stays saved on your phone even if internet drops later.",
+      "Try a voice check or snap a prescription right away.",
+      "Everything stays saved on your phone even without internet.",
     ],
     ctaLabel: "Open Sva",
-    ctaHref: "",
   },
   android: {
     label: "Android",
     headline: "Install on Android for reliable medicine reminders.",
     steps: [
-      "Download the Android app directly using the link below.",
+      "Download the Android app directly using the button below.",
       "Allow notifications so morning and night reminders ring on time.",
-      "Add an emergency card shortcut straight to your home screen.",
+      "Pin your emergency card shortcut straight to the home screen.",
     ],
     ctaLabel: "Download for Android",
-    ctaHref: "",
   },
   iphone: {
     label: "iPhone",
@@ -51,7 +49,6 @@ const PLATFORM_GUIDES: Record<
       "Choose Add to Home Screen so Sva opens like an everyday app.",
     ],
     ctaLabel: "Open Sva in Safari",
-    ctaHref: "",
   },
 };
 
@@ -62,56 +59,55 @@ export function GetSvaFinale({ appUrl, apkUrl, repoUrl }: GetSvaFinaleProps) {
 
   return (
     <section
-      className="apple-band apple-band--porcelain chapter finale-band"
+      className="screen-compact screen--porcelain-soft finale-screen chapter"
       id="get-sva"
       data-nav-tone="porcelain"
       aria-labelledby="get-sva-heading"
     >
-      <div className="section-container">
-        <header className="apple-section-head apple-section-head--center">
-          <p className="apple-eyebrow">Private by design</p>
+      <div className="porcelain-ambient" aria-hidden="true" />
+
+      <div className="screen__inner">
+        <header className="section-head section-head--center">
+          <p className="eyebrow">Private by design</p>
           <h2 id="get-sva-heading">Your family&apos;s records stay on your phone.</h2>
-          <p className="apple-section-lede">
-            No hidden tracking, no ads, and no surprise sharing. You decide what leaves your device.
-          </p>
         </header>
 
-        <div className="trust-trio">
-          <div className="apple-card apple-card--white trust-tile">
-            <span className="trust-tile__icon" aria-hidden="true">
-              <HardDrive size={18} strokeWidth={1.9} />
+        <div className="trust-glass-trio">
+          <GlassCard tone="light" className="trust-glass-tile">
+            <span className="trust-glass-tile__icon" aria-hidden="true">
+              <HardDrive size={16} strokeWidth={2} />
             </span>
-            <h3>Kept on your phone</h3>
+            <h3>Kept on your device</h3>
             <p>
-              Prescriptions, verified plans, readings, and emergency cards live locally on your
-              device and open even without internet.
+              Prescriptions, verified plans, readings, and emergency cards stay local and open
+              offline.
             </p>
-          </div>
+          </GlassCard>
 
-          <div className="apple-card apple-card--white trust-tile">
-            <span className="trust-tile__icon" aria-hidden="true">
-              <LockKeyhole size={18} strokeWidth={1.9} />
+          <GlassCard tone="light" className="trust-glass-tile">
+            <span className="trust-glass-tile__icon" aria-hidden="true">
+              <LockKeyhole size={16} strokeWidth={2} />
             </span>
             <h3>Shared only by choice</h3>
             <p>
-              Family updates and blood donor alerts stay off until you invite someone, and you can
-              turn them off in one tap.
+              Family updates and blood alerts stay off until you invite someone, and turn off in one
+              tap.
             </p>
-          </div>
+          </GlassCard>
 
-          <div className="apple-card apple-card--white trust-tile">
-            <span className="trust-tile__icon" aria-hidden="true">
-              <Smartphone size={18} strokeWidth={1.9} />
+          <GlassCard tone="light" className="trust-glass-tile">
+            <span className="trust-glass-tile__icon" aria-hidden="true">
+              <Smartphone size={16} strokeWidth={2} />
             </span>
-            <h3>Made for every home phone</h3>
+            <h3>Made for every home</h3>
             <p>
-              Separate profiles for Amma, Appa, and yourself on one phone, or connect across cities
-              with family caregivers.
+              Keep Amma, Appa, and your own care in separate profiles, or stay connected across
+              cities.
             </p>
-          </div>
+          </GlassCard>
         </div>
 
-        <div className="install-box">
+        <GlassCard tone="light" beam={true} hoverLift={false} className="install-glass-box">
           <div className="install-box__tabs" role="tablist" aria-label="Choose your phone">
             {(["web", "android", "iphone"] as const).map((key) => {
               const active = platform === key;
@@ -141,10 +137,10 @@ export function GetSvaFinale({ appUrl, apkUrl, repoUrl }: GetSvaFinaleProps) {
             <motion.div
               key={platform}
               className="install-box__body"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
             >
               <h3>{current.headline}</h3>
               <ol className="install-steps">
@@ -153,43 +149,43 @@ export function GetSvaFinale({ appUrl, apkUrl, repoUrl }: GetSvaFinaleProps) {
                 ))}
               </ol>
               <div className="install-box__cta">
-                <a className="apple-btn apple-btn--primary" href={ctaHref} rel="noopener">
+                <a className="glass-cta glass-cta--primary-navy" href={ctaHref} rel="noopener">
                   <span>{current.ctaLabel}</span>
-                  <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
+                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
                 </a>
                 {platform !== "android" && (
-                  <a className="apple-text-link" href={apkUrl} rel="noopener">
+                  <a className="porcelain-text-link" href={apkUrl} rel="noopener">
                     Download for Android
                   </a>
                 )}
               </div>
             </motion.div>
           </AnimatePresence>
-        </div>
+        </GlassCard>
 
-        <footer className="apple-footer">
-          <div className="apple-footer__row">
-            <div className="apple-footer__left">
-              <span className="apple-footer__mark">
+        <footer className="finale-footer">
+          <div className="finale-footer__row">
+            <div className="finale-footer__left">
+              <span className="finale-footer__mark">
                 sva<span>.</span>
               </span>
-              <p className="apple-footer__note">
+              <p className="finale-footer__note">
                 Early access with sample records shown. Sva does not give medical advice and does
                 not replace calling 112.
               </p>
             </div>
 
-            <div className="apple-footer__right">
-              <a href={appUrl} rel="noopener" className="apple-footer__link">
+            <div className="finale-footer__right">
+              <a href={appUrl} rel="noopener" className="finale-footer__link">
                 Open Sva
               </a>
-              <a href={apkUrl} rel="noopener" className="apple-footer__link">
+              <a href={apkUrl} rel="noopener" className="finale-footer__link">
                 Android
               </a>
               <a
                 href={repoUrl}
                 rel="noopener"
-                className="apple-footer__github"
+                className="finale-footer__github"
                 aria-label="Sva open source on GitHub"
                 title="Open source on GitHub"
               >
