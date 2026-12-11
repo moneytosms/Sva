@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { SkeletonLines } from "@/components/ui/Skeleton";
 import styles from "./Admin.module.css";
+import { Switch } from "@/components/ui/Switch";
 
 // Only flags with a label are known to the console; an unknown key shows its raw name.
 const FLAG_LABELS: Partial<Record<string, MessageKey>> = {
@@ -91,17 +92,14 @@ export function AdminFlags() {
         {flags.map((f) => {
           const labelKey = FLAG_LABELS[f.key];
           return (
-            <label key={f.key} className={styles.switchRow}>
-              <input
-                type="checkbox"
-                role="switch"
-                className={styles.switchInput}
-                checked={f.enabled}
-                disabled={busy === f.key}
-                onChange={(e) => toggle(f.key, e.target.checked)}
-              />
+            <Switch
+              key={f.key}
+              isSelected={f.enabled}
+              isDisabled={busy === f.key}
+              onChange={(on) => toggle(f.key, on)}
+            >
               <span>{labelKey ? t(labelKey) : f.key}</span>
-            </label>
+            </Switch>
           );
         })}
       </div>

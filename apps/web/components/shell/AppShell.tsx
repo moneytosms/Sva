@@ -212,10 +212,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <header className="mobile-bar glass">
             <Wordmark />
             <span className="spacer" />
-            <Link href="/help" className="icon-button" aria-label={t("civic.hub.title")}
-              aria-current={isActive(path, "/help") ? "page" : undefined}>
-              <CircleHelp size={20} strokeWidth={1.75} aria-hidden="true" />
-            </Link>
             <AyuButton className={styles.ayuPill} />
             <Link href="/settings" className="icon-button" aria-label={t("account.settings.title")}
               aria-current={isActive(path, "/settings") ? "page" : undefined}>

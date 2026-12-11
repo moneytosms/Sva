@@ -7,6 +7,7 @@ import { newSegment, segmentsFromText } from "@/lib/consultation/segments";
 import type { LocaleCode } from "@/lib/db/profiles";
 import { useT } from "@/lib/i18n/context";
 import { LANG, LOCALE_NAMES } from "./labels";
+import { Switch } from "@/components/ui/Switch";
 
 type Props = {
   profileId: string;
@@ -104,15 +105,14 @@ export function NewTranscriptForm({ profileId, defaultLocale, onCreate }: Props)
           </select>
         </div>
       )}
-      <label className="switch-row">
+      <Switch isSelected={retain} onChange={setRetain}>
         <span>
           <span className="row-title">{t("consultation.keep.label")}</span>
           <span className="row-meta">
             {retain ? t("consultation.keep.onHint") : t("consultation.keep.offHint")}
           </span>
         </span>
-        <input type="checkbox" role="switch" className="switch" checked={retain} onChange={(e) => setRetain(e.target.checked)} />
-      </label>
+      </Switch>
       {error && (
         <p className="notice" role="alert">
           {error}

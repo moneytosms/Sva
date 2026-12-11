@@ -69,7 +69,7 @@
   border-bottom: 1px solid var(--sva-hairline);
 }
 
-.item .switch-row {
+.item .switchRow {
   flex: 1 1 200px;
   min-height: 44px;
   padding: 0;

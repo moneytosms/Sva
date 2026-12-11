@@ -123,7 +123,7 @@
   z-index: 100;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding: calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto;
   background: var(--sva-canvas);
@@ -162,7 +162,7 @@
 
 .countdown {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   padding: 12px;
   border-radius: var(--sva-radius-card);
   background: var(--sva-danger-soft);
@@ -206,7 +206,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 84px;
+  min-height: 96px;
   border-radius: var(--sva-radius-card);
   color: var(--sva-on-primary);
   font-size: 1.9rem;

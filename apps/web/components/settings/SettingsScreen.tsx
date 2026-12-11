@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, Database, Globe, Info, Mic, PhoneCall, Send, ShieldAlert, UserRound, UserRoundCog, Users } from "lucide-react";
+import { BellRing, Database, Globe, Info, LifeBuoy, Mic, PhoneCall, Send, ShieldAlert, UserRound, UserRoundCog, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -104,6 +104,7 @@ export function SettingsScreen() {
 
       <SettingsGroup title={t("settings.group.more")}>
         <SettingsRow href="/settings/data" icon={Database} label={t("settings.row.data")} />
+        <SettingsRow href="/help" icon={LifeBuoy} label={t("civic.hub.title")} />
         <SettingsRow href="/settings/about" icon={Info} label={t("settings.row.about")} />
       </SettingsGroup>
     </div>

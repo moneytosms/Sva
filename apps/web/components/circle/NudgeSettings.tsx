@@ -7,6 +7,7 @@ import type { MedicationPlan } from "@/lib/db/plans";
 import { useT } from "@/lib/i18n/context";
 import { loadDoseMutes, setDoseMute } from "@/lib/sharing/doses";
 import type { SyncContext } from "@/lib/sharing/publish";
+import { Switch } from "@/components/ui/Switch";
 
 type View = { profileId: string; plans: MedicationPlan[]; muted: Record<string, boolean>; loadFailed: boolean };
 
@@ -105,13 +106,12 @@ function NudgeSettingsLoaded() {
         <ul className="rows">
           {shown.plans.map((p) => (
             <li key={p.id} className="row" style={{ gridTemplateColumns: "minmax(0, 1fr)", paddingBlock: 2 }}>
-              <label className="switch-row">
+              <Switch isSelected={shown.muted[p.candidateId] === true} onChange={(on) => toggle(p.candidateId, on)}>
                 <span>
                   <span className="row-title">{p.nameRaw}</span>
                   <span className="row-meta">{t("dosesNudge.muteMeta")}</span>
                 </span>
-                <input type="checkbox" role="switch" className="switch" checked={shown.muted[p.candidateId] === true} onChange={(e) => toggle(p.candidateId, e.target.checked)} />
-              </label>
+              </Switch>
             </li>
           ))}
         </ul>

@@ -6,6 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useT } from "@/lib/i18n/context";
 import { SCREEN_SECTIONS, type ScreenId, type ScreenLayoutState } from "@/lib/layout/screenLayout";
 import styles from "./ScreenCustomizer.module.css";
+import { Switch } from "@/components/ui/Switch";
 
 export function ScreenCustomizer({ screen, layout }: { screen: ScreenId; layout: ScreenLayoutState }) {
   const t = useT();
@@ -26,18 +27,15 @@ export function ScreenCustomizer({ screen, layout }: { screen: ScreenId; layout:
               const section = t(def.label);
               return (
                 <li key={item.id} className={styles.item}>
-                  <label className="switch-row">
+                  <Switch
+                    className={styles.switchRow}
+                    aria-label={t("customize.toggleAria", { section })}
+                    isSelected={item.visible}
+                    isDisabled={item.visible && onlyVisible}
+                    onChange={() => layout.toggle(item.id)}
+                  >
                     <span>{section}</span>
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      className="switch"
-                      aria-label={t("customize.toggleAria", { section })}
-                      checked={item.visible}
-                      disabled={item.visible && onlyVisible}
-                      onChange={() => layout.toggle(item.id)}
-                    />
-                  </label>
+                  </Switch>
                   <div className={styles.controls}>
                     <button type="button" className="icon-button" aria-label={t("customize.moveUpAria", { section })} disabled={i === 0} onClick={() => layout.move(item.id, "up")}>
                       <ArrowUp size={18} aria-hidden="true" />

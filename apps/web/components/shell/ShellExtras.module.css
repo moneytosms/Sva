@@ -1,4 +1,4 @@
-/* Ayu's pink comes from assets/pipeline/tokens.json (ayuGillTip, ayuGills). Ink text keeps 5.9:1 contrast. */
+/* Ayu's pink comes from assets/pipeline/tokens.json (ayuGillTip, lightened toward white). Ink text keeps >= 10:1 contrast. */
 .ayuPill {
   position: relative;
   display: inline-flex;
@@ -14,7 +14,7 @@
   border-radius: 999px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, #f7b7c8, #e88aa3);
+    linear-gradient(180deg, #fde8ee, #f7c9d5);
   color: var(--sva-ink);
   font: inherit;
   font-size: 13px;
@@ -22,7 +22,7 @@
   line-height: 1.35;
   flex: 0 1 auto;
   cursor: pointer;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 6px 16px -8px rgba(232, 138, 163, 0.95);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 4px 12px -8px rgba(232, 138, 163, 0.6);
   transition: filter 0.16s var(--sva-ease), transform 0.12s var(--sva-ease);
 }
 

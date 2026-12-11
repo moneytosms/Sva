@@ -230,15 +230,13 @@
   }
 }
 
-/* Compact ID-card view for SOS: credit-card proportions, content clipped, full card one tap away. */
+/* Compact ID-card tile for SOS: sized by its content (never taller than a 85.6:54 card), full card one tap away. */
 .compact {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 6px;
   width: 100%;
-  max-width: 340px;
-  aspect-ratio: 85.6 / 54;
+  max-width: 360px;
   padding: 12px 14px;
   overflow: hidden;
   border: 1px solid var(--sva-rule);
@@ -287,4 +285,9 @@
   font-size: 0.85rem;
   font-weight: 650;
   color: var(--sva-primary);
+}
+
+/* Only the three lines after the name are kept short; the tile never grows past ID-card height. */
+.compact {
+  max-height: calc(min(100vw - 32px, 360px) * 54 / 85.6);
 }

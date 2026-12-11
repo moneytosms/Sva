@@ -141,20 +141,19 @@ export function SosScreen({ sos }: { sos: SosController }) {
 
       {showCountdown && <SosCountdown remaining={remaining} messageKey={signedIn ? "sos.alert.window" : "sos.texts.window"} onCancel={() => dispatch({ type: "cancelAlert" })} />}
       <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} cancelled={kind === "cancelled"} />
+      {rows.length > 0 && <CompactCard rows={rows} cardLocale={cardLocale} expanded={cardOpen} onToggle={() => setCardOpen((v) => !v)} controls="sos-full-card" />}
+      {cardOpen && rows.length > 0 && (
+        <div id="sos-full-card">
+          <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />
+        </div>
+      )}
+
+      {alert?.kind === "window" && <LocationChoice sos={sos} />}
       {signedIn && (
         <div role="status" aria-live="polite">
           {statusKey && <p className={styles.status}>{t(statusKey)}</p>}
           {alert?.kind === "sent" && <p className={styles.status}>{t("sos.alert.sent", { count: alert.recipients })}</p>}
           {alert?.kind === "failed" && <p className={styles.status}>{t(alert.reason === "expired" ? "sos.alert.expired" : "sos.alert.failed")}</p>}
-        </div>
-      )}
-
-      {alert?.kind === "window" && <LocationChoice sos={sos} />}
-
-      {rows.length > 0 && <CompactCard rows={rows} cardLocale={cardLocale} expanded={cardOpen} onToggle={() => setCardOpen((v) => !v)} controls="sos-full-card" />}
-      {cardOpen && rows.length > 0 && (
-        <div id="sos-full-card">
-          <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />
         </div>
       )}
 

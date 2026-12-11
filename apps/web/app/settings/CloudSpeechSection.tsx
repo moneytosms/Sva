@@ -14,6 +14,7 @@ import {
   writeCloudSpeech,
   writeSarvamKey,
 } from "@/lib/voice/cloudSpeech";
+import { Switch } from "@/components/ui/Switch";
 
 // Shown only when the server reports a cloud provider. Turning a switch on is the separate
 // external-processing consent for that feature; the recorder and speech read it per request.
@@ -52,38 +53,24 @@ export function CloudSpeechSection() {
     <div className="card glass">
       <h2 className="section-title">{t("cloudSpeech.title", { provider })}</h2>
       <p className="row-meta">{t("cloudSpeech.place", { provider })}</p>
-      <label className="switch-row">
+      <Switch isSelected={on} onChange={(v) => {
+          writeCloudSpeech(v);
+          setOn(v);
+        }}>
         <span>
           <span className="row-title">{t("cloudSpeech.record.title", { provider })}</span>
           <span className="row-meta">{t("cloudSpeech.record.body", { provider })}</span>
         </span>
-        <input
-          type="checkbox"
-          role="switch"
-          className="switch"
-          checked={on}
-          onChange={(e) => {
-            writeCloudSpeech(e.target.checked);
-            setOn(e.target.checked);
-          }}
-        />
-      </label>
-      <label className="switch-row">
+      </Switch>
+      <Switch isSelected={playback} onChange={(v) => {
+          writeCloudPlayback(v);
+          setPlayback(v);
+        }}>
         <span>
           <span className="row-title">{t("cloudSpeech.play.title", { provider })}</span>
           <span className="row-meta">{t("cloudSpeech.play.body", { provider })}</span>
         </span>
-        <input
-          type="checkbox"
-          role="switch"
-          className="switch"
-          checked={playback}
-          onChange={(e) => {
-            writeCloudPlayback(e.target.checked);
-            setPlayback(e.target.checked);
-          }}
-        />
-      </label>
+      </Switch>
       {userKeysAllowed() && (
         <div className="field">
           <label className="field-label" htmlFor="sarvam-key">

@@ -20,6 +20,7 @@ import {
 import { CardView } from "./CardView";
 import { EmergencyDictation } from "./EmergencyDictation";
 import styles from "./EmergencyOverhaul.module.css";
+import { Switch } from "@/components/ui/Switch";
 
 type DictationKey =
   | "bloodGroup"
@@ -44,19 +45,14 @@ function ShowSwitch({
 }) {
   const t = useT();
   return (
-    <label
-      className={compact ? `switch-row ${styles.inlineSwitch}` : "switch-row"}
+    <Switch
+      className={compact ? styles.inlineSwitch : undefined}
+      aria-label={label}
+      isSelected={checked}
+      onChange={onChange}
     >
       <span>{t("visit.emergency.showOnCard")}</span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="switch"
-        aria-label={label}
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-    </label>
+    </Switch>
   );
 }
 
@@ -335,20 +331,15 @@ export function CardEditor({
 
           {/* All sections stay mounted (hidden) so values, ids and dictation survive step changes. */}
           <div className={styles.section} hidden={step !== 0}>
-            <label className={`switch-row ${styles.nameSwitch}`}>
+            <Switch
+              className={styles.nameSwitch}
+              isSelected={draft.showName}
+              onChange={(on) => setDraft({ ...draft, showName: on })}
+            >
               <span>
                 {t("visit.emergency.showName", { name: profile.displayName })}
               </span>
-              <input
-                type="checkbox"
-                role="switch"
-                className="switch"
-                checked={draft.showName}
-                onChange={(event) =>
-                  setDraft({ ...draft, showName: event.target.checked })
-                }
-              />
-            </label>
+            </Switch>
 
             <div className="field">
               <label className="field-label" htmlFor="emergency-card-locale">

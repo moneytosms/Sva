@@ -375,7 +375,7 @@
   min-width: 0;
 }
 
-.nameSwitch {
+.nameSwitch.nameSwitch {
   padding: 6px 12px;
   border: 1px solid var(--sva-rule);
   border-radius: var(--sva-radius);

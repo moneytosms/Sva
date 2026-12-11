@@ -14,6 +14,7 @@ import { formatDateTime } from "@/lib/i18n/t";
 import { loadSummaryInput, publishSummary } from "@/lib/sharing/publish";
 import { buildSharedSummary } from "@/lib/sharing/summary";
 import { StaleSessionError } from "@/lib/session/session";
+import { Switch } from "@/components/ui/Switch";
 
 type Summary = ReturnType<typeof buildSharedSummary>;
 type Shown = { profileId: string; summary: Summary; record: SharingRecord };
@@ -152,12 +153,11 @@ export function WhatFamilySees() {
 
       <section className="section" aria-labelledby="sharing-readings">
         <h2 id="sharing-readings" className="section-heading">{t("sharing.readings.heading")}</h2>
-        <label className="switch-row">
+        <Switch isSelected={record.shareReadings} onChange={(on) => void setReadings(on)}>
           <span>
             <span className="row-title">{t("sharing.readings.toggle")}</span>
           </span>
-          <input type="checkbox" role="switch" className="switch" checked={record.shareReadings} onChange={(e) => void setReadings(e.target.checked)} />
-        </label>
+        </Switch>
         {!record.shareReadings ? (
           <p className="hint">{t("sharing.readings.off")}</p>
         ) : summary.readings && summary.readings.length > 0 ? (

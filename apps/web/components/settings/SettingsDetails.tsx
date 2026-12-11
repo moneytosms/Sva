@@ -61,7 +61,9 @@ export function VoiceDetail() {
   const t = useT();
   return (
     <SettingsDetail title={t("settings.row.voice")}>
-      <VoiceSection />
+      <SettingsCard quiet>
+        <VoiceSection />
+      </SettingsCard>
       <SettingsCard>
         <AyuWelcome />
       </SettingsCard>

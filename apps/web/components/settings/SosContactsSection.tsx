@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n/context";
 import { requestSmsPermission, smsBridgeAvailable } from "@/lib/platform/sms";
 import { EmergencyCardDetails } from "@/lib/plan/visitPreparation";
 import styles from "./SosContactsSection.module.css";
+import { Switch } from "@/components/ui/Switch";
 
 // Opt-in list for the fixed SOS text (#240). Mounted by the SOS settings page. Saves through the profile's emergency-card write.
 export function SosContactsSection() {
@@ -63,26 +64,24 @@ export function SosContactsSection() {
               const noPhone = !c.phone;
               return (
                 <li key={`${c.name}:${c.phone}:${i}`}>
-                  <label className="switch-row">
+                  <Switch isSelected={checked} isDisabled={noPhone || (!checked && on >= SOS_CONTACT_MAX)} onChange={(on) => void toggleContact(i, on)}>
                     <span>
                       <span className="row-title">{t("sos.settings.toggle", { name: contactLabel(c) || String(i + 1) })}</span>
                       {noPhone && <span className="row-meta">{t("sos.settings.noPhone")}</span>}
                     </span>
-                    <input type="checkbox" role="switch" className="switch" checked={checked} disabled={noPhone || (!checked && on >= SOS_CONTACT_MAX)} onChange={(e) => void toggleContact(i, e.target.checked)} />
-                  </label>
+                  </Switch>
                 </li>
               );
             })}
           </ul>
           <p className={`hint ${styles.note}`}>{t("sos.settings.limit")}</p>
           {smsBridgeAvailable() && (
-            <label className="switch-row">
+            <Switch isSelected={card?.sosAutoText === true} onChange={(on) => void toggleAuto(on)}>
               <span>
                 <span className="row-title">{t("sos.settings.auto")}</span>
                 <span className="row-meta">{t("sos.settings.autoNote")}</span>
               </span>
-              <input type="checkbox" role="switch" className="switch" checked={card?.sosAutoText === true} onChange={(e) => void toggleAuto(e.target.checked)} />
-            </label>
+            </Switch>
           )}
         </>
       )}
