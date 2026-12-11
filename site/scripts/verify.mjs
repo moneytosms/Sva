@@ -1,6 +1,7 @@
 // Check the built GitHub Pages site for broken local links, images and anchors.
 // Usage: node scripts/verify.mjs [dist-dir] [base-path]
 // Defaults to site/dist and the base from site.config.mjs.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,8 @@ import cfg from "../site.config.mjs";
 const here = fileURLToPath(new URL("..", import.meta.url));
 const dist = resolve(process.argv[2] ?? join(here, "dist"));
 const repo = resolve(here, "..");
-const base = `/${(process.argv[3] ?? cfg.base).split("/").filter(Boolean).join("/")}/`;
+const rawBase = (process.argv[3] ?? cfg.base).split("/").filter(Boolean).join("/");
+const base = rawBase ? `/${rawBase}/` : "/";
 const failures = [];
 const warnings = [];
 let markdownLinks = 0;
@@ -32,11 +34,12 @@ const htmlFiles = walk(dist).filter((path) => extname(path) === ".html");
 const pages = new Map();
 for (const file of htmlFiles) {
   const rel = relative(dist, file).split(sep).join("/");
-  const route = rel.endsWith("/index.html")
+  const route = rel === "index.html" || rel.endsWith("/index.html")
     ? `${base}${rel.slice(0, -"index.html".length)}`
     : `${base}${rel}`;
-  const key = route.replace(/\/$/, "") || base.slice(0, -1);
-  pages.set(key === base.slice(0, -1) ? base : key, readFileSync(file, "utf8"));
+  const stripped = route.replace(/\/$/, "");
+  const key = stripped === base.slice(0, -1) || !stripped ? base : stripped;
+  pages.set(key, readFileSync(file, "utf8"));
 }
 
 function decode(value) {
@@ -129,9 +132,8 @@ function checkMarkdownLink(sourceFile, destination, sourceText) {
 
 function localFile(urlPath) {
   let pathname = decode(urlPath);
-  if (pathname === base.slice(0, -1)) pathname = base;
+  if (base !== "/" && pathname === base.slice(0, -1)) pathname = base;
   if (pathname.startsWith(base)) pathname = pathname.slice(base.length);
-  else if (pathname.startsWith("/")) return null;
   else return null;
   pathname = pathname.replace(/^\/+/, "");
   const candidates = pathname.endsWith("/")
@@ -189,8 +191,8 @@ for (const [route, html] of pages) {
     }
     if (kind === "src" || kind === "srcset") imageRefs++;
     if (parsed.hash) {
-      const targetRoute = parsed.pathname.replace(/\/$/, "") || base.slice(0, -1);
-      const normalizedTarget = targetRoute === base.slice(0, -1) ? base : targetRoute;
+      const strippedTarget = parsed.pathname.replace(/\/$/, "");
+      const normalizedTarget = strippedTarget === base.slice(0, -1) || !strippedTarget ? base : strippedTarget;
       const targetHtml = readFileSync(target, "utf8");
       const targetIds = referencedPages.get(normalizedTarget) ?? ids(targetHtml);
       const fragment = decode(parsed.hash.slice(1));
@@ -215,10 +217,27 @@ for (const [route, html] of pages) {
   }
 }
 
-const markdownFiles = walk(repo).filter((path) => {
-  const rel = relative(repo, path).split(sep);
-  return extname(path).toLowerCase() === ".md" && !rel.some((part) => [".git", ".claude", "node_modules", ".venv", "dist", ".astro"].includes(part));
-});
+function listMarkdownFiles() {
+  try {
+    const out = execFileSync(
+      "git",
+      ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", "*.md", "*.MD"],
+      { cwd: repo, encoding: "utf8" },
+    );
+    return out
+      .split("\0")
+      .filter(Boolean)
+      .filter((rel) => !rel.split("/").some((part) => [".git", ".claude", "node_modules", ".venv", "dist", ".astro"].includes(part)))
+      .map((rel) => resolve(repo, rel))
+      .filter((file) => existsSync(file));
+  } catch {
+    return walk(repo).filter((path) => {
+      const rel = relative(repo, path).split(sep);
+      return extname(path).toLowerCase() === ".md" && !rel.some((part) => [".git", ".claude", "node_modules", ".venv", "dist", ".astro"].includes(part));
+    });
+  }
+}
+const markdownFiles = listMarkdownFiles();
 for (const file of markdownFiles) {
   const source = readFileSync(file, "utf8");
   const clean = stripMarkdownCode(source);
