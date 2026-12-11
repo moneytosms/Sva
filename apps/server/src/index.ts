@@ -9,6 +9,7 @@ import { registerOptionalChannels } from "./notify/index";
 import { startJobs } from "./jobs";
 import { startNotifyRuntime } from "./notify/scheduler";
 import { startTelegramBot } from "./telegram/bot";
+import { registerTelegram } from "./telegram/notify";
 
 const env = getEnv();
 const logger = createLogger(undefined, env.LOG_LEVEL);
@@ -29,6 +30,7 @@ const notify = startNotifyRuntime({ db, logger, env });
 // Without a token and username the bot never starts; keyless local runs stay unaffected.
 const telegramCfg = telegramConfig(env);
 const telegram = telegramCfg && env.NODE_ENV !== "test" ? startTelegramBot({ db, logger }, telegramCfg) : null;
+if (telegram) registerTelegram({ db, logger, appOrigin: env.APP_ORIGIN }, telegram);
 if (env.NOTIFY_WORKER !== "off" && env.NODE_ENV !== "test") startJobs(db);
 
 const server = serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {

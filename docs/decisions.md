@@ -298,6 +298,14 @@ Curated civic guides are English-only in Sva 1.0 because translated scheme or fr
 - `tokens.json` mirrors `apps/web/app/globals.css` `:root` CSS variables (`--sva-canvas` `#eef1f5`, etc.) and `apps/web/components/ayu/AyuAvatar.tsx` palette hexes, plus `tileCanvas` `#F1F3F6` from `DESIGN.md` section 4.1 for icon backgrounds; `check_manifest.mjs` enforces alignment with both `globals.css` and `AyuAvatar.tsx`.
 - `assets/out/` and `assets/pipeline/node_modules/` remain gitignored; `#118` and `#193` consume icons via `node icons/generate.mjs --out <dir>`.
 
+## 2026-12-11: Telegram delivery and buttons (#155)
+
+- **`RenderedMessage` carries `id` and `params`.** The Telegram channel needs the outbox row id for logs and the ids-only params for `v1:called:<sosId>` and `v1:mute:<subjectId>`. The worker passes both; push and WhatsApp ignore them.
+- **Real template ids, not the ticket's dotted names.** The outbox uses `daily_digest`, `missed_dose` and `sos_alert`; `sos.cancelled` does not exist, so a cancelled SOS after delivery stays `generic_update` with `params.kind = "sos_cancelled"` (from #160) and the Telegram renderer words it as a cancellation.
+- **One digest row per subject, not one per recipient.** A row has one `subjectId`, so the job enqueues `daily_digest` per subject with key `digest:<userId>:<subjectId>:<localDate>:telegram`. A person who is in two circles gets two calm messages rather than one long one.
+- **The channel builds its own text from the database.** `notify/templates` keeps the plain-text render for other channels; `telegram/templates.ts` loads the shared summary, schedule time or SOS row at send time, so outbox params remain ids and enums.
+- **Mute is per Telegram identity.** `telegram_links.muted_until` is the only mute state; it stops digests and nudges for 24 hours and never an SOS. The callback needs an active care link with `receive_missed_dose` or `view_summary` on the subject.
+
 ## 2026-12-11: Telegram linking (#154)
 
 - `grammy` `1.48.0` (MIT) pinned in `apps/server`; `botInfo` is passed at creation so `getMe` is never called and building the app stays offline. The bot does not log tokens, usernames, chat ids or message text, and it ignores every chat type except a private chat.

@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Telegram digests, missed-dose nudges and SOS alerts (#155): the `telegram` outbox channel renders summary counts, times and names at send time, escapes HTML, adds "Open in Sva", "Called them", "Mute 1 day" and location buttons, honours `muted_until` for digests and nudges but never for SOS, and a daily digest job enqueues one row per recipient, subject and local day.
 - Telegram bot and account linking (#154): grammY bot with `/start <token>` single-use deep links (SHA-256 stored, 10 minute expiry), `/unlink`, a secret-header webhook, `POST /api/v1/telegram/link-token`, `GET /api/v1/telegram/link` and `DELETE /api/v1/telegram/link`, plus a Settings, Account section that states Telegram is not end-to-end encrypted before linking.
 - Scripted asset pipeline (`assets/masters/ayu.svg`, `assets/pipeline/tokens.json`, `assets/pipeline/icons/generate.mjs`, `assets/pipeline/tools/check_manifest.mjs`, `assets/pipeline/Makefile`, and `manifest.json`) generating deterministic SVGs and PNG app icons (#191).
 - Cited civic guide corpus (`apps/web/content/guides/*.json`, strict Zod validator, `docs/guides-sources.md`, and `scripts/check-guides.sh`) covering 1930 cyber fraud reporting, scam warning signs, PM-JAY, Ayushman Vay Vandana, KASP/Karunya, blood donation basics, and eSanjeevani (#179).

@@ -15,8 +15,12 @@ export interface OutboxMessage {
   notBefore?: Date;
 }
 
+// The outbox row id and its ids-only params travel with the text so a channel can build
+// per-row interactions (Telegram inline buttons) without reading the row again.
 export interface RenderedMessage {
+  id: string;
   template: TemplateId;
+  params: Params;
   title: string;
   body: string;
   priority: number;
