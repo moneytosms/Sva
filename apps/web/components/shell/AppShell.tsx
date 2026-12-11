@@ -182,11 +182,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
             <div className="side-actions">
-              <Link href="/consultation" className="button button-primary button-block" aria-current={path.startsWith("/consultation") ? "page" : undefined}>
+              <Link href="/consultation" className="button button-primary button-block button-wrap" aria-current={path.startsWith("/consultation") ? "page" : undefined}>
                 <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
-                {t("shell.nav.record")}
+                <span>{t("shell.nav.record")}</span>
               </Link>
-              <AyuButton className="button button-glass button-block" />
+              <AyuButton className="button button-glass button-block button-wrap" />
             </div>
             <div className="side-foot">
               <ProfileButton />

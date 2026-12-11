@@ -379,6 +379,7 @@ textarea,
 
 .side-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -725,6 +726,18 @@ h3.section-heading {
   font-size: 15px;
   line-height: 1.35;
   text-align: center;
+}
+
+.button-wrap {
+  max-width: 100%;
+  padding-block: 8px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.button-wrap > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .button-link {
@@ -3619,6 +3632,8 @@ h3.section-heading {
 
 .state-view-action {
   justify-self: start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .coach-mark {
