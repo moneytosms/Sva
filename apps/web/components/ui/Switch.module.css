@@ -11,9 +11,12 @@
   touch-action: manipulation;
 }
 
-.root > span:first-child:not(.track) {
+.root > span:not(.track) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .track {

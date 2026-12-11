@@ -1,5 +1,88 @@
 # Validation
 
+## Performance and accessibility pass (Sva 1.0)
+
+Measured 11 Dec 2026 IST on main `4f387e8` with the #196 CSS fixes. The host was Windows 11 Home build 26200, Intel Core Ultra 5 125H, with headless Chromium 159.0.8154.6. The browser had fresh synthetic Meera records for each locale. The app and landing page ran on loopback.
+
+### Narrow layouts and interaction (G5)
+
+The script loaded all 39 app page routes and both exported fallback pages in English, Malayalam and Hindi, for 123 document loads. It measured document width at 360×800, 320×640, and at 360×800 with the root font size doubled. At 360 px, it also sampled Chromium's 2× visual zoom on Today, Consultation, Documents, Emergency and Settings in each language. Visual zoom magnifies the viewport. The doubled font size separately checks text reflow.
+
+| Locale | 360 px | 320 px before fixes | 320 px after fixes | 200% text |
+| --- | ---: | ---: | ---: | ---: |
+| English | 0/41 overflow | 0/41 | 0/41 | 0/41 overflow |
+| Malayalam | 0/41 overflow | 5/41 | 0/41 | 0/41 overflow |
+| Hindi | 0/41 overflow | 0/41 | 0/41 | 0/41 overflow |
+
+| Malayalam route | 320 px overflow before | Small fix |
+| --- | ---: | --- |
+| `/appointments/` | 13 px | `apps/web/app/globals.css` lets follow-up details and the reminder chip wrap within the date row. |
+| `/blood/donor/` | 8 px | `apps/web/app/globals.css` gives long page headings a safe wrap point. |
+| `/emergency/` | 24 px | `apps/web/components/emergency/EmergencyOverhaul.module.css` constrains the QR and action grids, wraps share labels and gives the share items a 44 px minimum height. |
+| `/settings/reminders/` | 4 px | `apps/web/components/settings/SettingsScreen.module.css` keeps the back control full-sized and lets the page title wrap. |
+| `/settings/voice/` | 19 px | The Settings detail grid and `apps/web/components/ui/Switch.module.css` give long switch labels room to wrap. The form legend can also wrap within the card. |
+
+- Keyboard: the first Tab focused a visible skip link with a solid outline in all 123 route and locale combinations. Enter moved focus to `main` in the Today check. Opening Ayu with Enter and closing it with Escape returned focus to its launcher.
+- Locale: after changing the sample profile language, the pages reported the expected `en-IN`, `ml-IN`, or `hi-IN` document language. Chromium loaded both bundled Noto font faces. All 369 combinations ran with the browser's reduced motion preference enabled.
+- At 360 px, all three signed-out SOS previews and all three synthetic medication receipt previews had 0 px horizontal overflow. Today, Documents, SOS and the receipt were captured at 360 px for visual inspection. The SOS check did not use the call links or contact real recipients.
+- The accessibility, focus return, offline shell and privacy suites passed 57 tests in four files. The Windows scratch checkout used a file-URL path adaptation for the build and accessibility scanner plus two build workers. Those changes are outside the PR.
+- Browser scope: the route sweep used signed-out sample data. The signed-in states of gated routes, native assistive technology, physical Android browser zoom, and fluent review of translations remain separate checks.
+
+### Build size (G6)
+
+Totals cover the static export after the CSS fixes. Gzip was computed file by file. Route examples count each script or stylesheet referenced by the exported HTML once. Async requests and cache reuse affect what a device actually downloads.
+
+| Output | Files | Raw bytes | Gzip bytes |
+| --- | ---: | ---: | ---: |
+| JavaScript chunks | 95 | 4,401,492 | 1,258,464 |
+| CSS chunks | 3 | 135,278 | 27,160 |
+| Entire static export | 358 | 41,295,970 | 17,786,812 |
+
+| Route | Referenced JS (gzip bytes) | Referenced CSS (gzip bytes) |
+| --- | ---: | ---: |
+| Today | 453,175 | 27,160 |
+| Visits | 404,775 | 26,217 |
+| Consultation | 391,446 | 26,217 |
+| Documents | 392,593 | 26,217 |
+| Emergency | 382,498 | 26,217 |
+| Settings | 358,476 | 26,217 |
+
+Across the 41 HTML entries, referenced JS ranged from 315,808 to 453,175 gzip bytes and CSS from 26,217 to 27,160 gzip bytes.
+
+### Local runtime (G6)
+
+The Compose stack used the current static export and Caddy config, cached local `sva-110-check` images, and PostgreSQL 18.7. Docker Desktop's WSL VM reported 18 logical CPUs and 7.51 GiB RAM. The services were healthy before a 30-second idle period. These measurements describe that local stack. The Azure deployment measurement is recorded separately below.
+
+| Idle service | Docker memory |
+| --- | ---: |
+| Caddy | 27.35 MiB |
+| Account server | 86.18 MiB |
+| Speech API | 943.6 MiB |
+| PostgreSQL | 81.05 MiB |
+| **Total** | **1,138.18 MiB (1.11 GiB)** |
+
+The idle total on this stack was below the 3.2 GiB target. Docker's displayed memory is container usage.
+
+First audio timings include the IPv4 TLS connection to the local edge, from before the request until the first WAV byte. Each locale used one warm-up followed by three requests with a synthetic 20-word sentence. The response header identified Piper, and the response body began with the WAV signature.
+
+| Locale | Warm samples (ms) | Median (ms) | Target |
+| --- | --- | ---: | --- |
+| English | 180.4, 186.6, 205.5 | 186.6 | < 1,500 ms |
+| Malayalam | 453.3, 466.0, 414.6 | 453.3 | < 1,500 ms |
+| Hindi | 284.9, 292.4, 268.9 | 284.9 | < 1,500 ms |
+
+### Earlier landing build (#193)
+
+Lighthouse 13.8.0 ran the mobile preset with simulated throttling against the built Astro landing page on loopback.
+
+| Check | Observed | Target |
+| --- | ---: | ---: |
+| Performance | 100 | ≥ 85 |
+| Accessibility | 97 | ≥ 95 |
+| Largest Contentful Paint | 1.202 s | ≤ 2.5 s |
+
+The earlier build's remaining Lighthouse finding was insufficient size or spacing of some touch targets. The consumer redesign merged in #248 after this measurement. Its mobile Lighthouse run is tracked in [#250](https://github.com/moneytosms/Sva/issues/250).
+
 ## First Azure deployment (#114, 2026-12-10)
 
 | Check | Result |

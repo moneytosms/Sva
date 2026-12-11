@@ -105,6 +105,7 @@
 
 .screenGrid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -150,6 +151,7 @@
 
 .actionDock {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 14px;
   border: 1px solid var(--sva-rule);
@@ -164,11 +166,14 @@
   gap: 8px;
 }
 
-/* Wrap whole buttons onto a new row instead of breaking labels across two lines. */
+/* Prefer a new row for a whole button, and let a long label wrap on its own row. */
 .dockPrimaryRow > :global(.button),
 .shareSummary.shareSummary {
   flex: 1 1 auto;
-  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .shareMenu {
@@ -190,6 +195,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .shareChevron {
@@ -202,6 +208,7 @@
 
 .shareMenuList {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin-top: 8px;
   padding: 6px;
@@ -214,12 +221,14 @@
 .shareMenuItem.shareMenuItem {
   width: 100%;
   justify-content: flex-start;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-color: transparent;
   background: transparent;
   box-shadow: none;
   font-size: 0.9375rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 @media (hover: hover) and (pointer: fine) {
