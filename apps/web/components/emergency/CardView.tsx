@@ -24,7 +24,7 @@ export function CardView({
   subtitle?: string;
   notice?: string;
   printSize?: PrintSize;
-  onReadRow?: (label: string, value: string) => void;
+  onReadRow?: (row: CardRow) => void;
   readBusy?: boolean;
 }) {
   const t = useT();
@@ -42,7 +42,7 @@ export function CardView({
         disabled={readBusy}
         aria-label={t("visit.emergency.readAloudAria", { label: row.label })}
         title={t("visit.emergency.readAloud")}
-        onClick={() => onReadRow(row.label, row.value)}
+        onClick={() => onReadRow(row)}
       >
         <Volume2 size={15} strokeWidth={1.75} aria-hidden="true" />
       </button>

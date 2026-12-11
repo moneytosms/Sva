@@ -1,10 +1,11 @@
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 import type { MedicationPlan } from "../lib/db/plans";
-import { cardRows, cardText, EMERGENCY_FIELDS, qrCardText, type CardRowsInput } from "../lib/emergency/card";
+import { cardRowForSpeech, cardRows, cardText, EMERGENCY_FIELDS, qrCardText, type CardRowsInput } from "../lib/emergency/card";
 import { fitQrText } from "../lib/emergency/qr";
 import { qrMatrix } from "../lib/circle/qr";
 import { createT } from "../lib/i18n/t";
+import { buildScript } from "../lib/sos/script";
 import { EMPTY_EMERGENCY_CARD, EmergencyCardDetails, EmergencyCardRecord, type CardShow, type EmergencyCardDetails as Card } from "../lib/plan/visitPreparation";
 
 const NOW = new Date("2026-12-10T04:00:00Z");
@@ -150,5 +151,34 @@ describe("QR text fitting", () => {
       }
     }));
     expect(jsQR(data, size, size)?.data).toBe(fit.text);
+  });
+});
+
+describe("emergency blood group speech", () => {
+  const groups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+  it.each([
+    ["en-IN","A-positive","A-negative","B positive","B negative","AB positive","AB negative","O positive","O negative"],
+    ["ml-IN","ഏ പോസിറ്റീവ്","ഏ നെഗറ്റീവ്","ബി പോസിറ്റീവ്","ബി നെഗറ്റീവ്","ഏ ബി പോസിറ്റീവ്","ഏ ബി നെഗറ്റീവ്","ഓ പോസിറ്റീവ്","ഓ നെഗറ്റീവ്"],
+    ["hi-IN","ए पॉज़िटिव","ए नेगेटिव","बी पॉज़िटिव","बी नेगेटिव","ए बी पॉज़िटिव","ए बी नेगेटिव","ओ पॉज़िटिव","ओ नेगेटिव"],
+  ] as const)("expands all eight groups for %s and preserves the display and QR", (locale, ...spoken) => {
+    for (const [index, group] of groups.entries()) {
+      const row = { field: "bloodGroup", label: "Blood group", value: group } as const;
+      const speechRow = cardRowForSpeech(row, locale);
+      expect(speechRow.value).toBe(spoken[index]);
+      expect(cardText([row])).toBe(`Blood group: ${group}`);
+      expect(qrCardText([row], null)).toBe(`Blood group: ${group}`);
+      expect(buildScript([row], locale, {}).text).toContain(group);
+      expect(buildScript([speechRow], locale, {}).text).toContain(spoken[index]);
+    }
+  });
+
+  it("handles older symbol formatting without guessing an unknown group", () => {
+    const row = { field: "bloodGroup", label: "Blood group", value: " ab − " } as const;
+    expect(cardRowForSpeech(row, "en-IN").value).toBe("AB negative");
+    const unknown = { ...row, value: "O" };
+    expect(cardRowForSpeech(unknown, "en-IN")).toBe(unknown);
+    const note = { ...row, field: "notes", value: "O+" } as const;
+    expect(cardRowForSpeech(note, "en-IN")).toBe(note);
   });
 });
