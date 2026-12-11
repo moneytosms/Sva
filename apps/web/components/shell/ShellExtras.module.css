@@ -2,9 +2,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   max-width: 148px;
-  padding: 0 10px;
+  padding: 6px 8px;
   border: 1px solid var(--sva-glass-border, rgba(255, 255, 255, 0.55));
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.78);
@@ -12,19 +14,20 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  /* Shrinks (label ellipsizes) so wide fallback fonts never push the avatar off a 360 px bar. */
+  line-height: 1.35;
   flex: 0 1 auto;
-  min-width: 0;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(18, 34, 52, 0.06);
   transition: background-color 0.16s var(--sva-ease), transform 0.12s var(--sva-ease);
 }
 
+.ayuPill > svg {
+  flex: none;
+}
+
 .ayuPill > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sideDivider {
@@ -177,6 +180,13 @@
 
 :global(.mobile-bar) .profileBtn {
   flex: none;
+}
+
+/* The longer Malayalam label needs more space alongside the status and profile controls. */
+@media (max-width: 479px) {
+  .ayuPill:lang(ml) > span {
+    display: none;
+  }
 }
 
 /* Icon-only below 360 px; the button keeps its aria-label. */

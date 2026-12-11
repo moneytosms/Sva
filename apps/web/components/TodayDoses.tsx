@@ -118,9 +118,9 @@ export function TodayDoses() {
         title={t("today.dose.noPlanTitle")}
         body={t("uxPages.empty.noPlan")}
         action={
-          <Link href="/consultation" className="button button-primary">
+          <Link href="/consultation" className="button button-primary button-wrap">
             <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
-            {t("today.dose.startConsultation")}
+            <span>{t("today.dose.startConsultation")}</span>
           </Link>
         }
       />
