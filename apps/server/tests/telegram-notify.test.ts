@@ -64,6 +64,12 @@ describe("telegram templates", () => {
     expect(c!.text).not.toContain("120/80");
   });
 
+  it("leaves out the app button for localhost, which Telegram rejects", () => {
+    const c = renderTelegram("sos_alert", "en", data({ sosId: "33333333-2222-4333-8444-555555555555" }), { appOrigin: "https://localhost" });
+    expect(c!.buttons.flat().some((b) => b.url)).toBe(false);
+    expect(c!.buttons.flat().some((b) => b.callbackData)).toBe(true);
+  });
+
   it("escapes a display name that could break the markup", () => {
     const c = renderTelegram("missed_dose", "en", data({ subjectName: "Amma <3" }), { appOrigin: null });
     expect(c!.text).toContain("Amma &lt;3");

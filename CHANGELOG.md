@@ -91,6 +91,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 
 ### Changed
+- Settings Account tab: icons on sign in, sign out and Telegram actions, a Telegram mark on its card, and a quieter delete-account button.
 - Reviewed Malayalam and Hindi `today.urgent.message`, `today.urgent.call112`, and `today.urgent.disclaimer` catalog copy (#137).
 - README rewritten for Sva 1.0: the real Compose stack (Caddy on https://localhost, account server, Drizzle and Postgres), a served architecture overview, honest processing-place and limit notes, and the per-package commands from `AGENTS.md` (#120).
 - Android release APK now runs only from Actions > Android > Run workflow on main with a version input; tag pushes no longer trigger it (#186).
@@ -122,6 +123,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Settings, About, export, delete, service status, onboarding and the pre-visit summary now follow the interface language; new Malayalam and Hindi text awaits native review (#135).
 
 ### Fixed
+- Telegram alerts from a localhost dev server no longer fail: the app link button is left out, since Telegram rejects localhost URLs.
 - SOS on Today sits in the page header as a 56 px button instead of its own row; the hold ring shows only while holding.
 - Say all eight blood groups as positive or negative in emergency card and SOS audio in English, Malayalam, and Hindi while displaying compact symbols (#233).
 

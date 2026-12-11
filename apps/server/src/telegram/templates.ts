@@ -132,8 +132,9 @@ export function renderTelegram(
   }
 
   const buttons: TelegramButton[] = [];
-  // Telegram rejects http URLs, so the app button is only shown for an https origin.
-  if (opts.appOrigin?.startsWith("https://")) {
+  // Telegram rejects http and localhost URLs ("Wrong HTTP URL") and then drops the whole
+  // message, so the app button is only shown for a public https origin.
+  if (opts.appOrigin?.startsWith("https://") && new URL(opts.appOrigin).hostname !== "localhost") {
     buttons.push({ text: c.open, url: `${opts.appOrigin}/person?id=${d.subjectId}` });
   }
   if (template === "sos_alert") {

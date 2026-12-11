@@ -2,7 +2,9 @@
 
 import { TelegramLinkStatusResponse, TelegramLinkTokenResponse } from "@sva/contracts";
 import { useEffect, useState } from "react";
+import { CircleCheck, RefreshCw, Unlink } from "lucide-react";
 import { z } from "zod";
+import { TelegramIcon } from "@/components/ui/TelegramIcon";
 import { accountFetch } from "@/lib/account/client";
 import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
@@ -28,7 +30,8 @@ export function TelegramViewBody({ view, linkedAt, deepLink, busy, notice, onCon
 
   return (
     <section aria-labelledby="telegram-heading">
-      <h2 id="telegram-heading" className="section-heading">
+      <h2 id="telegram-heading" className="section-heading" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <TelegramIcon size={22} />
         {t("telegram.heading")}
       </h2>
 
@@ -39,11 +42,17 @@ export function TelegramViewBody({ view, linkedAt, deepLink, busy, notice, onCon
 
       {view === "linked" && (
         <>
-          <p className="hint">{t("telegram.linked")}</p>
+          <p style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 4px", fontWeight: 600 }}>
+            <CircleCheck size={20} strokeWidth={1.75} aria-hidden="true" style={{ color: "var(--sva-ok)" }} />
+            {t("telegram.linked")}
+          </p>
           {linkedAt ? <p className="hint">{t("telegram.linkedOn", { date: formatDate(linkedAt, "en-IN") })}</p> : null}
-          <button type="button" className="button" disabled={busy} onClick={onDisconnect}>
-            {busy ? t("telegram.disconnecting") : t("telegram.disconnect")}
-          </button>
+          <div className="actions">
+            <button type="button" className="button" disabled={busy} onClick={onDisconnect}>
+              <Unlink size={18} strokeWidth={1.75} aria-hidden="true" />
+              {busy ? t("telegram.disconnecting") : t("telegram.disconnect")}
+            </button>
+          </div>
         </>
       )}
 
@@ -55,15 +64,18 @@ export function TelegramViewBody({ view, linkedAt, deepLink, busy, notice, onCon
               <p className="hint">{t("telegram.waiting")}</p>
               <div className="actions">
                 <a className="button button-primary" href={deepLink} target="_blank" rel="noopener noreferrer">
+                  <TelegramIcon />
                   {t("telegram.open")}
                 </a>
                 <button type="button" className="button" disabled={busy} onClick={onCheck}>
+                  <RefreshCw size={18} strokeWidth={1.75} aria-hidden="true" />
                   {t("telegram.check")}
                 </button>
               </div>
             </>
           ) : (
             <button type="button" className="button button-primary" disabled={busy} onClick={onConnect}>
+              <TelegramIcon />
               {busy ? t("telegram.preparing") : t("telegram.connect")}
             </button>
           )}
