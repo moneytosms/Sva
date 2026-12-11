@@ -1371,50 +1371,92 @@ h3.section-heading {
   color: var(--sva-muted);
 }
 
-/* Caregiver status pill (#150). Grid keeps each row a block-level line; the dot takes its colour
-   from its wrapper through currentColor so the SOS modifier only has to change one colour. */
+/* Family circle group tiles (#239). Compact tile: avatar, name, relationship, one status chip. The
+   chip text carries the status; its dot only adds colour through currentColor. */
+.circle-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .circle-group {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+.circle-group > li {
+  display: flex;
+  min-width: 0;
+}
+
 .circle-pill {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  gap: 8px 10px;
+  width: 100%;
+  padding: 12px;
+  margin: 0;
   color: var(--sva-ink);
+  text-align: left;
   text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.circle-pill[aria-current="true"] {
+  box-shadow: 0 0 0 2px var(--sva-primary);
+}
+
+.circle-pill-text {
+  display: grid;
+  min-width: 0;
 }
 
 .circle-pill-title {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .circle-pill-meta {
   color: var(--sva-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
-.circle-pill-stale {
-  color: var(--sva-warning);
-}
-
-.circle-pill-dot {
+.circle-pill-chip {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 6px;
+  font-size: 13px;
+  color: var(--sva-muted);
+}
+
+.circle-pill-chip-warn {
   color: var(--sva-warning);
 }
 
-.circle-pill-dot-sos {
+.circle-pill-chip-sos {
   color: var(--sva-danger);
+  font-weight: 600;
 }
 
 .circle-pill-dot-mark {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: currentColor;
 }
 
-.circle-pill-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.circle-group-action {
+  margin-top: 16px;
 }
 
 /* ---------- Profiles ---------- */

@@ -23,6 +23,7 @@ export function InviteSheet({ subjectId, timezone, onClose }: { subjectId: strin
   const locale = useLocale();
   const { session: manager } = useProfiles();
   const [scopes, setScopes] = useState<CareScope[]>(DEFAULT_SCOPES);
+  const [relation, setRelation] = useState("");
   const [invite, setInvite] = useState<Invite | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<MessageKey | null>(null);
@@ -43,7 +44,7 @@ export function InviteSheet({ subjectId, timezone, onClose }: { subjectId: strin
     setBusy(true);
     setNotice(null);
     manager
-      .guard(manager.current(), createInvite(subjectId, scopes, ac.signal))
+      .guard(manager.current(), createInvite(subjectId, scopes, ac.signal, relation.trim() || undefined))
       .then((r) => {
         setBusy(false);
         if (r.ok) {
@@ -65,6 +66,16 @@ export function InviteSheet({ subjectId, timezone, onClose }: { subjectId: strin
         <>
           <p className={styles.step}>{t("circle.invite.step1")}</p>
           <ScopeToggles idPrefix="invite" value={scopes} onChange={setScopes} />
+          <label className="field">
+            <span className="field-label">{t("circle.invite.relation")}</span>
+            <input
+              className="input"
+              value={relation}
+              maxLength={40}
+              placeholder={t("circle.invite.relationExample")}
+              onChange={(e) => setRelation(e.target.value)}
+            />
+          </label>
           {scopes.length === 0 && <p className="hint">{t("circle.invite.scopesNeeded")}</p>}
           {notice && (
             <p className="notice" role="alert">

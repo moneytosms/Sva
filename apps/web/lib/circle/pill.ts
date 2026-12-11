@@ -47,8 +47,14 @@ export function ageLabel(publishedAt: string, now: Date, locale: LocaleCode): st
   return rtf.format(-Math.floor(ms / DAY_MS), "day");
 }
 
+export type PillChip = { text: string; tone: "sos" | "warn" | "muted" };
+
 export type PillModel = {
   title: string;
+  // Owner's label for this person ("Son"); free text, never translated.
+  relation: string | null;
+  // The one status the tile shows: SOS, then stale, then not reported, else the update age.
+  chip: PillChip;
   countText: string | null;
   ageText: string;
   stale: boolean;
@@ -85,9 +91,19 @@ export function pillModel(person: Person, now: Date, locale: LocaleCode): PillMo
     dotText = createT(locale)("circleView.dotNotReported");
   }
 
-  const ariaLabel = [person.displayName, countText, ageText, staleText, dotText]
+  const chip: PillChip =
+    dot === "sos" && dotText !== null
+      ? { text: dotText, tone: "sos" }
+      : staleText !== null
+        ? { text: staleText, tone: "warn" }
+        : dotText !== null
+          ? { text: dotText, tone: "warn" }
+          : { text: ageText, tone: "muted" };
+
+  const relation = person.relation ?? null;
+  const ariaLabel = [person.displayName, relation, countText, ageText, staleText, dotText]
     .filter((part): part is string => part !== null)
     .join(". ");
 
-  return { title: person.displayName, countText, ageText, stale, staleText, dot, dotText, ariaLabel };
+  return { title: person.displayName, relation, chip, countText, ageText, stale, staleText, dot, dotText, ariaLabel };
 }

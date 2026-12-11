@@ -73,6 +73,12 @@ describe("registerSubject", () => {
     expect(JSON.parse(init.body)).toEqual({ displayName: "Meera", synthetic: true });
   });
 
+  it("adds the relation for a dependant", async () => {
+    fetchMock.mockResolvedValue(json({}));
+    await registerSubject({ id: SUBJECT, displayName: "Raghavan", relation: "Father" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ displayName: "Raghavan", synthetic: true, relation: "Father" });
+  });
+
   it("returns BAD_RESPONSE when the body does not match the contract", async () => {
     fetchMock.mockResolvedValue(json({ id: "not-a-uuid" }));
     const r = await registerSubject({ id: SUBJECT, displayName: "Meera" });
@@ -99,6 +105,12 @@ describe("createInvite", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`/api/v1/subjects/${SUBJECT}/invites`);
     expect(JSON.parse(init.body)).toEqual({ scopes: ["view_summary"], inviteeHint: null });
+  });
+
+  it("sends the invitee relation when given", async () => {
+    fetchMock.mockResolvedValue(json({}));
+    await createInvite(SUBJECT, ["view_summary"], undefined, "Son");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ scopes: ["view_summary"], inviteeHint: null, relation: "Son" });
   });
 
   it("rejects a short code in the response", async () => {

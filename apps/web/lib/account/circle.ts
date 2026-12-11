@@ -21,14 +21,15 @@ function toResult<T>(r: AccountResult<T>): CircleResult<T> {
   return r.ok ? { ok: true, value: r.data } : { ok: false, code: r.code, retryable: r.retryable };
 }
 
-// The profile id is the subject id. Only the display name is sent: never relation, locale or health data.
+// The profile id is the subject id. Only the display name and the owner's relation label for a
+// dependant are sent: never locale or health data.
 export function registerSubject(
-  profile: { id: string; displayName: string },
+  profile: { id: string; displayName: string; relation?: string },
   signal?: AbortSignal,
 ): Promise<CircleResult<z.infer<typeof SubjectResponse>>> {
   return accountFetch(`/api/v1/subjects/${encodeURIComponent(profile.id)}`, SubjectResponse, {
     method: "PUT",
-    body: { displayName: profile.displayName, synthetic: true },
+    body: { displayName: profile.displayName, synthetic: true, ...(profile.relation ? { relation: profile.relation } : {}) },
     signal,
   }).then(toResult);
 }
@@ -38,10 +39,11 @@ export function createInvite(
   subjectId: string,
   scopes: CareScope[],
   signal?: AbortSignal,
+  relation?: string,
 ): Promise<CircleResult<z.infer<typeof CreateInviteResponse>>> {
   return accountFetch(`/api/v1/subjects/${encodeURIComponent(subjectId)}/invites`, CreateInviteResponse, {
     method: "POST",
-    body: { scopes, inviteeHint: null },
+    body: { scopes, inviteeHint: null, ...(relation ? { relation } : {}) },
     signal,
   }).then(toResult);
 }
