@@ -13,30 +13,24 @@ export interface FloatingGlassNavProps {
   tone: "navy" | "porcelain";
   progressRef: RefObject<HTMLSpanElement | null>;
   appUrl: string;
-  guideUrl: string;
 }
 
-/**
- * Floating frosted-glass capsule navbar following the strict 3-zone top-bar contract:
- * [Brand wordmark] -- [5 single-line links with morphing glass indicator] -- [1 primary action]
- */
+const NAV_ITEMS: readonly NavItem[] = [
+  { id: "how-it-works", label: "How it works", href: "#how-it-works" },
+  { id: "voice", label: "Try it", href: "#voice" },
+  { id: "tools", label: "Everyday tools", href: "#tools" },
+  { id: "safety", label: "Safety", href: "#safety" },
+  { id: "get-sva", label: "Get Sva", href: "#get-sva" },
+];
+
 export function FloatingGlassNav({
   activeSection,
   tone,
   progressRef,
   appUrl,
-  guideUrl,
 }: FloatingGlassNavProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const items: NavItem[] = [
-    { id: "voice", label: "Voice", href: "#voice" },
-    { id: "features", label: "Features", href: "#features" },
-    { id: "safety", label: "Safety", href: "#safety" },
-    { id: "family", label: "Family", href: "#family" },
-    { id: "guide", label: "Guide", href: guideUrl },
-  ];
 
   const pillTarget = hoveredId ?? activeSection;
 
@@ -44,7 +38,7 @@ export function FloatingGlassNav({
     <header className="glass-nav-shell" data-tone={tone}>
       <div className="glass-dock">
         <a href="#top" className="glass-dock__brand" onClick={() => setMenuOpen(false)}>
-          sva<span className="glass-dock__dot">.</span>
+          sva<span className="glass-dock__dot" aria-hidden="true">.</span>
         </a>
 
         <nav
@@ -52,7 +46,7 @@ export function FloatingGlassNav({
           aria-label="Primary"
           onMouseLeave={() => setHoveredId(null)}
         >
-          {items.map((item) => {
+          {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             const showPill = pillTarget === item.id;
             return (
@@ -114,20 +108,20 @@ export function FloatingGlassNav({
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             <nav className="glass-mobile-sheet__nav" aria-label="Mobile navigation">
-              {items.map((item) => (
+              {NAV_ITEMS.map((item) => (
                 <a
                   key={item.id}
                   href={item.href}
-                  className="glass-mobile-sheet__link"
+                  className={`glass-mobile-sheet__link ${activeSection === item.id ? "is-active" : ""}`}
                   onClick={() => setMenuOpen(false)}
                 >
                   {item.label}
                 </a>
               ))}
               <a
-                className="glass-cta glass-cta--primary glass-mobile-sheet__cta"
                 href={appUrl}
                 rel="noopener"
+                className="glass-cta glass-cta--primary glass-mobile-sheet__cta"
                 onClick={() => setMenuOpen(false)}
               >
                 <span>Open Sva</span>

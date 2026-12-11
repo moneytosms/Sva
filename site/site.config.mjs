@@ -1,4 +1,4 @@
-// Site-wide configuration for Sva's public landing page and guide.
+// Site-wide configuration for Sva's consumer product site.
 const owner = "moneytosms";
 const repoName = "Sva";
 
@@ -6,7 +6,7 @@ export default {
   name: "Sva",
   tagline: "Your health, in your words.",
   description:
-    "Sva turns what a doctor says into a care plan you verify and follow by voice in Malayalam, Hindi, and English, with your health records kept on your device.",
+    "Keep track of your family's medicines, doctor instructions, and checkups by voice in Malayalam, Hindi, and English, with records kept safely on your phone.",
   owner,
   repoName,
   branch: "main",
@@ -18,7 +18,5 @@ export default {
   appUrl: process.env.PUBLIC_APP_URL ?? `https://github.com/${owner}/${repoName}#quick-start`,
   apkUrl: process.env.PUBLIC_APK_URL ?? `https://github.com/${owner}/${repoName}/releases/latest`,
   footnote:
-    "Early access with synthetic data only. Sva is not a medical device, does not give medical advice, and does not replace calling 112.",
-  guide: ["README.md"],
-  guideRoot: "README.md",
+    "Early access with sample records shown. Sva is not a medical device, does not give medical advice, and does not replace calling 112.",
 };
