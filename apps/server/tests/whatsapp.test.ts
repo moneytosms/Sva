@@ -129,7 +129,7 @@ describe.skipIf(!BASE_URL)("whatsapp channel", () => {
     await flag(true);
   });
 
-  const msg = { template: "generic_update", title: "Sva", body: "SECRET HEALTH BODY", priority: 5 } as const;
+  const msg = { id: "00000000-0000-0000-0000-000000000000", params: {}, template: "generic_update", title: "Sva", body: "SECRET HEALTH BODY", priority: 5 } as const;
   const send = (f: typeof fetch, env: WaEnv, uid: string) =>
     createWhatsappChannel({ db: t.db, env, logger: logger(), fetch: f }).send(msg, { recipientUserId: uid, locale: "en" });
   const ok = () => vi.fn(async (...a: [string, RequestInit]) => new Response(String(a.length > 5), { status: 200 })) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
