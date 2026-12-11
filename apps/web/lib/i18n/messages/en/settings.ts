@@ -44,6 +44,14 @@ export const en = {
   "about.limits.reminders": "Reminders show only while the app is open. Reminders for a closed app come with the Android app.",
   "about.source": "Source code: github.com/moneytosms/Sva",
   "about.back": "Back to Sva",
+  "settings.you.heading": "Your profile",
+  "settings.you.name": "Name",
+  "settings.you.save": "Save",
+  "settings.you.saved": "Saved",
+  "settings.moved.text": "{names} now appear after you sign in.",
+  "settings.moved.export": "Export",
+  "settings.moved.ok": "Got it",
+  "settings.account.signInHint": "Sign in to connect family and caregivers",
 } as const;
 
 export type K = keyof typeof en;

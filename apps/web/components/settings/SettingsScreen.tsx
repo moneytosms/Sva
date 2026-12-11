@@ -17,7 +17,11 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { CloudSpeechSection } from "@/app/settings/CloudSpeechSection";
 import { LanguageSection } from "./LanguageSection";
 import { NotificationsSection } from "./NotificationsSection";
-import { ReplayOnboardingButton } from "@/components/onboarding/ReplayOnboardingButton";
+import { MovedNotice } from "./MovedNotice";
+import { SosContactsSection } from "./SosContactsSection";
+import { YourProfile } from "./YourProfile";
+import { SignedInOnly } from "@/components/account/SignedInGate";
+import { useAccount } from "@/lib/account/useAccount";
 import { RemindersSection } from "./RemindersSection";
 import { TelegramSection } from "./TelegramSection";
 import styles from "./SettingsScreen.module.css";
@@ -58,6 +62,7 @@ function QuickLink({ href, icon: Icon, title }: { href: string; icon: LucideIcon
 export function SettingsScreen() {
   const t = useT();
   const [tab, setTab] = useState<Tab>("language");
+  const { status } = useAccount();
 
   useEffect(() => {
     const next = HASH_TAB[window.location.hash];
@@ -84,6 +89,10 @@ export function SettingsScreen() {
         <div className={styles.panel} role="region" aria-labelledby={`settings-tab-${current.id}`}>
           {tab === "language" && (
             <>
+              <MovedNotice onExport={() => setTab("data")} />
+              <Card>
+                <YourProfile />
+              </Card>
               <Card>
                 <LanguageSection />
               </Card>
@@ -103,6 +112,7 @@ export function SettingsScreen() {
               <Card>
                 <InstallPrompt />
               </Card>
+
             </>
           )}
 
@@ -110,7 +120,6 @@ export function SettingsScreen() {
             <>
               <Card>
                 <ProfileSection />
-                <ReplayOnboardingButton />
               </Card>
               <Card>
                 <ExportProfile />
@@ -126,27 +135,33 @@ export function SettingsScreen() {
 
           {tab === "account" && (
             <Card>
+              {status === "signed_out" && <p>{t("settings.account.signInHint")}</p>}
               <AccountSection embedded />
             </Card>
           )}
           {tab === "account" && (
-            <Card>
-              <NotificationsSection />
-            </Card>
-          )}
-          {tab === "account" && (
-            <Card>
-              <TelegramSection />
-            </Card>
+            <SignedInOnly>
+              <Card>
+                <NotificationsSection />
+              </Card>
+              <Card>
+                <TelegramSection />
+              </Card>
+            </SignedInOnly>
           )}
 
           {tab === "about" && (
             <>
               <div className={styles.links}>
                 <QuickLink href="/emergency" icon={ShieldAlert} title={t("settings.link.emergency")} />
-                <QuickLink href="/circle" icon={Users} title={t("settings.link.circle")} />
+                <SignedInOnly>
+                  <QuickLink href="/circle" icon={Users} title={t("settings.link.circle")} />
+                </SignedInOnly>
                 <QuickLink href="/about" icon={Info} title={t("settings.link.about")} />
               </div>
+              <Card>
+                <SosContactsSection />
+              </Card>
               <Card>
                 <ServiceStatus />
               </Card>

@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useReducer, useState } from "react";
 import { DEFAULT_TIMEZONE } from "@/lib/db/profiles";
 import { useI18n } from "@/lib/i18n/context";
 import { useProfiles } from "../ProfileProvider";
-import { initialDraft, reduce, validateWho } from "./flow";
+import { initialDraft, reduce, SELF_RELATION, validateName } from "./flow";
 import { LanguageStep } from "./LanguageStep";
 import { MicExplainerStep } from "./MicExplainerStep";
 import { ProfileStep } from "./ProfileStep";
@@ -14,8 +15,10 @@ import { WelcomeStep } from "./WelcomeStep";
 // Five short steps. Skip on any step ends the guide: with no profile yet it opens the sample profiles, otherwise Today.
 export function GuidedOnboarding({ onDone }: { onDone: () => void }) {
   const { t, locale, setOverrideLocale } = useI18n();
-  const { profiles, createProfile, openDemo } = useProfiles();
-  const [d, dispatch] = useReducer(reduce, initialDraft);
+  const { profiles, owner, createProfile, renameProfile, openDemo } = useProfiles();
+  const router = useRouter();
+  // Setting up again starts from the owner's name and renames it; a second profile is never created.
+  const [d, dispatch] = useReducer(reduce, owner?.displayName ?? "", (name) => ({ ...initialDraft, name }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hasProfile = profiles.length > 0 || d.createdId !== null;
@@ -35,13 +38,17 @@ export function GuidedOnboarding({ onDone }: { onDone: () => void }) {
   const next = () => dispatch({ type: "next" });
 
   const save = async () => {
-    const v = validateWho(d);
+    const v = validateName(d);
     if (d.createdId || !v.ok) return next();
     setSaving(true);
     setError(null);
     try {
-      const p = await createProfile({ displayName: v.displayName, relation: v.relation, locale, timezone: DEFAULT_TIMEZONE });
-      dispatch({ type: "created", id: p.id });
+      if (owner) {
+        if (owner.displayName !== v.displayName) await renameProfile(owner.id, v.displayName);
+      } else {
+        const p = await createProfile({ displayName: v.displayName, relation: SELF_RELATION, locale, timezone: DEFAULT_TIMEZONE });
+        dispatch({ type: "created", id: p.id });
+      }
       next();
     } catch {
       setError(t("settings.profile.saveFailed"));
@@ -62,7 +69,7 @@ export function GuidedOnboarding({ onDone }: { onDone: () => void }) {
           draft={d}
           saving={saving}
           error={error}
-          onWho={(who) => dispatch({ type: "who", who })}
+          locked={d.createdId !== null}
           onName={(name) => dispatch({ type: "name", name })}
           onNext={() => void save()}
         />
@@ -70,6 +77,6 @@ export function GuidedOnboarding({ onDone }: { onDone: () => void }) {
     case 3:
       return <MicExplainerStep {...common} onNext={next} />;
     default:
-      return <TryAyuStep {...common} onNext={finish} />;
+      return <TryAyuStep {...common} onNext={finish} onSignIn={() => { finish(); router.push("/account"); }} />;
   }
 }

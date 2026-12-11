@@ -47,4 +47,12 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "about.limits.reminders": { text: "ऐप खुला होने पर ही रिमाइंडर दिखते हैं। बंद ऐप के रिमाइंडर Android ऐप के साथ आएँगे।", reviewed: false },
   "about.source": { text: "सोर्स कोड: github.com/moneytosms/Sva", reviewed: false },
   "about.back": { text: "Sva पर वापस जाएँ", reviewed: false },
+  "settings.you.heading": { text: "आपकी प्रोफ़ाइल", reviewed: false },
+  "settings.you.name": { text: "नाम", reviewed: false },
+  "settings.you.save": { text: "सहेजें", reviewed: false },
+  "settings.you.saved": { text: "सहेज लिया", reviewed: false },
+  "settings.moved.text": { text: "{names} साइन इन करने पर दिखेंगे।", reviewed: false },
+  "settings.moved.export": { text: "एक्सपोर्ट", reviewed: false },
+  "settings.moved.ok": { text: "समझ गया", reviewed: false },
+  "settings.account.signInHint": { text: "परिवार और देखभालकर्ताओं को जोड़ने के लिए साइन इन करें", reviewed: false },
 };

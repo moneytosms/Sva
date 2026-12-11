@@ -47,4 +47,12 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "about.limits.reminders": { text: "ആപ്പ് തുറന്നിരിക്കുമ്പോൾ മാത്രമേ ഓർമ്മപ്പെടുത്തലുകൾ കാണിക്കൂ. അടച്ച ആപ്പിനുള്ള ഓർമ്മപ്പെടുത്തലുകൾ Android ആപ്പിനൊപ്പം വരും.", reviewed: false },
   "about.source": { text: "സോഴ്സ് കോഡ്: github.com/moneytosms/Sva", reviewed: false },
   "about.back": { text: "Sva-യിലേക്ക് മടങ്ങുക", reviewed: false },
+  "settings.you.heading": { text: "നിങ്ങളുടെ പ്രൊഫൈൽ", reviewed: false },
+  "settings.you.name": { text: "പേര്", reviewed: false },
+  "settings.you.save": { text: "സേവ് ചെയ്യുക", reviewed: false },
+  "settings.you.saved": { text: "സേവ് ചെയ്തു", reviewed: false },
+  "settings.moved.text": { text: "{names} സൈൻ ഇൻ ചെയ്താൽ കാണാം.", reviewed: false },
+  "settings.moved.export": { text: "എക്സ്പോർട്ട്", reviewed: false },
+  "settings.moved.ok": { text: "മനസ്സിലായി", reviewed: false },
+  "settings.account.signInHint": { text: "കുടുംബത്തെയും പരിചാരകരെയും ബന്ധിപ്പിക്കാൻ സൈൻ ഇൻ ചെയ്യുക", reviewed: false },
 };
