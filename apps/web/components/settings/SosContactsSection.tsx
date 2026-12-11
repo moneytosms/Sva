@@ -9,7 +9,7 @@ import { requestSmsPermission, smsBridgeAvailable } from "@/lib/platform/sms";
 import { EmergencyCardDetails } from "@/lib/plan/visitPreparation";
 import styles from "./SosContactsSection.module.css";
 
-// Opt-in list for the fixed SOS text (#240). Mounted by SettingsScreen. Saves through the profile's emergency-card write.
+// Opt-in list for the fixed SOS text (#240). Mounted by the SOS settings page. Saves through the profile's emergency-card write.
 export function SosContactsSection() {
   const t = useT();
   const { active, saveEmergencyCard, session: manager } = useProfiles();
