@@ -23,8 +23,8 @@ import morningBackdropRaw from "../assets/story/kerala-morning.jpg";
 import waterBackdropRaw from "../assets/story/water-caustics.jpg";
 import darkBackdropRaw from "../assets/story/privacy-vault.jpg";
 import coastalBackdropRaw from "../assets/story/family-connection.jpg";
-import ayuListeningSvg from "../assets/ayu/listening.svg?raw";
-import ayuConcernedSvg from "../assets/ayu/concerned.svg?raw";
+import ayuListening from "../assets/ayu/listening.svg";
+import ayuConcerned from "../assets/ayu/concerned.svg";
 
 const [heroOpt, morningOpt, waterOpt, darkOpt, coastalOpt] = await Promise.all([
   getImage({ src: heroBackdropRaw, width: 1920, format: "webp", quality: 78 }),
@@ -51,7 +51,7 @@ const [heroOpt, morningOpt, waterOpt, darkOpt, coastalOpt] = await Promise.all([
     waterBackdrop={waterOpt.src}
     darkBackdrop={darkOpt.src}
     coastalBackdrop={coastalOpt.src}
-    ayuListeningSvg={ayuListeningSvg}
-    ayuConcernedSvg={ayuConcernedSvg}
+    ayuListeningSvg={ayuListening.src}
+    ayuConcernedSvg={ayuConcerned.src}
   />
 </Landing>

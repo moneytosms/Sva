@@ -83,10 +83,7 @@ export function VoiceAndReceiptScreen({
                 transition={{ type: "spring", stiffness: 320, damping: 24 }}
               >
                 <span className="ayu-glass-orb__ring" aria-hidden="true" />
-                <div
-                  className="ayu-glass-orb__svg"
-                  dangerouslySetInnerHTML={{ __html: ayuListeningSvg }}
-                />
+                <img className="ayu-glass-orb__svg" src={ayuListeningSvg} alt="" />
               </motion.div>
 
               <div className="voice-card__intro">

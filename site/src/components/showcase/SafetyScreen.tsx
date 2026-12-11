@@ -145,11 +145,7 @@ export function SafetyScreen({ backdropSrc, ayuConcernedSvg }: SafetyScreenProps
               </div>
 
               <div className="medical-id-card__script">
-                <div
-                  className="medical-id-card__ayu"
-                  aria-hidden="true"
-                  dangerouslySetInnerHTML={{ __html: ayuConcernedSvg }}
-                />
+                <img className="medical-id-card__ayu" src={ayuConcernedSvg} alt="" />
                 <p>
                   <strong>Ayu reads aloud:</strong> &ldquo;Meera Nair, 72, blood group O positive,
                   allergic to Penicillin, takes Metformin and Amlodipine.&rdquo;
