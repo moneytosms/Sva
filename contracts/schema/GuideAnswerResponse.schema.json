@@ -1,0 +1,167 @@
+{
+  "$defs": {
+    "GuideAnswerMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "blockId": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Blockid",
+          "type": "string"
+        },
+        "caveat": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Caveat"
+        },
+        "guideId": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Guideid",
+          "type": "string"
+        },
+        "guideTitle": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Guidetitle",
+          "type": "string"
+        },
+        "lastVerified": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "title": "Lastverified",
+          "type": "string"
+        },
+        "sectionHeading": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Sectionheading",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/GuideCitation"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "guideId",
+        "guideTitle",
+        "sectionHeading",
+        "blockId",
+        "text",
+        "caveat",
+        "lastVerified",
+        "sources"
+      ],
+      "title": "GuideAnswerMatch",
+      "type": "object"
+    },
+    "GuideCitation": {
+      "additionalProperties": false,
+      "properties": {
+        "accessed": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "title": "Accessed",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "publisher": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Publisher",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 500,
+          "pattern": "^https://[A-Za-z0-9.-]+(?:[/?#][^\\s]*)?$",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "publisher",
+        "url",
+        "accessed",
+        "kind"
+      ],
+      "title": "GuideCitation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GuideAnswerMatch"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "processingPlace": {
+      "const": "sva_server",
+      "title": "Processingplace",
+      "type": "string"
+    },
+    "requestId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "title": "Requestid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "answered",
+        "out_of_corpus"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "status",
+    "answer",
+    "processingPlace"
+  ],
+  "title": "GuideAnswerResponse",
+  "type": "object"
+}

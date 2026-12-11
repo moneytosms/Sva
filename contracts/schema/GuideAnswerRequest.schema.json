@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "locale": {
+      "enum": [
+        "en-IN",
+        "ml-IN",
+        "hi-IN"
+      ],
+      "title": "Locale",
+      "type": "string"
+    },
+    "question": {
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "sessionId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "title": "Sessionid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "sessionId",
+    "question",
+    "locale"
+  ],
+  "title": "GuideAnswerRequest",
+  "type": "object"
+}

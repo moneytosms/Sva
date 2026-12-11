@@ -153,6 +153,7 @@ Hackathon build for Scaler x Wispr Flow "India Runs on Voice", extended through 
 
 ### Added
 
+- Cited guide answers in Ask Ayu, using local retrieval on the Sva server with explicit refusals outside the verified guides (#183).
 - Cited health scheme guides with an offline age check and a direct link to scheme paperwork (#181).
 - Consented consultation recording, local transcription (faster-whisper base for English, AI4Bharat IndicConformer for Malayalam and Hindi), editable transcripts with revisions.
 - Rule-based extraction of medication, follow-up and measurement proposals with evidence spans in English, Malayalam and Hindi; field-by-field verification; versioned medication plans and corrections.

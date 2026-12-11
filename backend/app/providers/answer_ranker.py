@@ -4,6 +4,7 @@ from functools import cached_property
 from pathlib import Path
 
 import numpy as np
+from numpy.typing import NDArray
 
 from sva_contracts import QuestionMatchesRequest, QuestionMatchesResponse
 
@@ -47,12 +48,8 @@ class AnswerRanker:
         )
         return tokenizer, session
 
-    def match(self, request: QuestionMatchesRequest) -> QuestionMatchesResponse:
+    def embed(self, texts: list[str]) -> NDArray[np.float64]:
         tokenizer, session = self.model
-        texts = [
-            *("query: " + question.text for question in request.questions),
-            *("passage: " + passage for passage in request.passages),
-        ]
         input_names = {value.name for value in session.get_inputs()}
         vectors = []
         for start in range(0, len(texts), BATCH_SIZE):
@@ -67,7 +64,13 @@ class AnswerRanker:
             pooled = (hidden * mask[:, :, None]).sum(axis=1) / mask.sum(axis=1, keepdims=True)
             vectors.append(pooled / np.maximum(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12))
 
-        vectors = np.concatenate(vectors)
+        return np.concatenate(vectors)
+
+    def match(self, request: QuestionMatchesRequest) -> QuestionMatchesResponse:
+        vectors = self.embed([
+            *("query: " + question.text for question in request.questions),
+            *("passage: " + passage for passage in request.passages),
+        ])
         count = len(request.questions)
         scores = vectors[:count] @ vectors[count:].T
         return QuestionMatchesResponse(matches=[

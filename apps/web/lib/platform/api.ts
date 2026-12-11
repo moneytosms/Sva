@@ -13,6 +13,7 @@ export const API_PATHS = [
   "/api/extract",
   "/api/intent",
   "/api/question-matches",
+  "/api/guides/answer",
   "/api/ocr/status",
   "/api/ocr/extract",
 ] as const;

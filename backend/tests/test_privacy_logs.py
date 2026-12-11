@@ -209,3 +209,35 @@ def test_ocr_logs_nothing_and_is_no_store(tmp_path, monkeypatch, caplog, capfd):
     texts = [r.getMessage() + " " + repr(r.args) + " " + str(r.exc_info) for r in caplog.records] + [out, err]
     needles = [SENTINEL, "Zorbitol", "Quillmere", "SVAIMAGESENTINEL", AUDIO_MARK.decode(), "azure-key-not-real", "sva-test"]
     assert [n for t in texts for n in needles if n in t] == []
+
+
+def test_guides_do_not_log_questions_or_corpus(api, monkeypatch, caplog, capfd):
+    import numpy as np
+
+    from app.providers.answer_ranker import AnswerRanker
+
+    client, _ = api
+    caplog.set_level(logging.DEBUG)
+    question = f"What is the PM-JAY cover? {SENTINEL}"
+    mode = {"failed": False}
+
+    def embed(self, texts):
+        if mode["failed"]:
+            raise ValueError(SENTINEL)
+        return np.ones((len(texts), 1))
+
+    monkeypatch.setattr(AnswerRanker, "embed", embed)
+    data = {"sessionId": SESSION, "question": question, "locale": "en-IN"}
+    success = client.post("/v1/guides/answer", json=data)
+    assert success.status_code == 200
+    assert success.json()["status"] == "answered"
+    mode["failed"] = True
+    failure = client.post("/v1/guides/answer", json=data)
+    assert failure.status_code == 503
+    for result in (success, failure):
+        assert result.headers["cache-control"] == "no-store"
+        assert SENTINEL not in result.text
+    corpus = success.json()["answer"]["text"]
+    captured = capfd.readouterr()
+    for line in [captured.out, captured.err, *(row.getMessage() for row in caplog.records)]:
+        assert SENTINEL not in line and corpus not in line

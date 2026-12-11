@@ -1,0 +1,12 @@
+{
+  "schema": "GuideCitation",
+  "valid": false,
+  "why": "Only HTTPS citation links are safe to render",
+  "data": {
+    "title": "Example civic scheme reference",
+    "publisher": "Example publisher",
+    "url": "javascript:alert(1)",
+    "accessed": "2026-12-11",
+    "kind": "primary"
+  }
+}
