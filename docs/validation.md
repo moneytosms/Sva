@@ -1,5 +1,18 @@
 # Validation
 
+## First Azure deployment (#114, 2026-12-10)
+
+| Check | Result |
+| --- | --- |
+| Runtime | All four services healthy on the runtime images published from `fd55bac`. PostgreSQL migration completed using the existing volume. |
+| HTTPS | Valid Let's Encrypt certificate on the temporary Azure hostname. HTTP redirects to HTTPS. `BASE_URL=https://sva.centralindia.cloudapp.azure.com bash scripts/smoke.sh` passed. |
+| Readiness | Speech and account services responded. The account readiness endpoint returned `db: "ready"`. |
+| Idle memory | About 1.24 GiB across the four Compose services, below the 3.2 GiB gate. |
+| Email sign-in | SMTP accepted a sign-in-code request. The operator completed sign-in, and the database showed a verified account and an active session. |
+| First admin | Sva Settings showed Admin after the configured account completed Gmail verification. The existing admin seed command exited successfully with no additional promotions. |
+| Encrypted backup | The production systemd timer triggered the installed backup service without a manual start and uploaded an 81,794-byte encrypted archive using container-scoped VM identity. The recurring timer is enabled at 18:30 UTC (midnight IST) before shutdown. PR #215 tracks the matching repository defaults. |
+| Restore drill | Downloaded the archive produced by the production timer and ran the repository restore check with the off-VM key. The isolated Docker database restored successfully and contained all four required tables. |
+
 ## Cloud speech (#126)
 
 Real provider calls need a key held by the lead. Nothing below was run; unit tests use recorded or mocked transports only. To fill a row: set `ALLOW_EXTERNAL_PROVIDERS=true`, `CLOUD_SPEECH_PROVIDER`, and the provider key (and `AZURE_SPEECH_REGION` for Azure) in the VM `.env`, open Settings, enable both switches, speak a Malayalam sentence, listen to a reply, then record date, locale and result.
