@@ -13,26 +13,13 @@ import "@fontsource/noto-sans-devanagari/400.css";
 import "@fontsource/noto-sans-devanagari/600.css";
 import "../styles/landing.css";
 
-import { getImage } from "astro:assets";
 import Landing from "../layouts/Landing.astro";
 import { cfg, withBase } from "../lib/source";
 import { SvaShowcase } from "../components/showcase/SvaShowcase";
 
-import heroBackdropRaw from "../assets/story/hero-nocturne.jpg";
-import morningBackdropRaw from "../assets/story/kerala-morning.jpg";
-import waterBackdropRaw from "../assets/story/water-caustics.jpg";
-import darkBackdropRaw from "../assets/story/privacy-vault.jpg";
-import coastalBackdropRaw from "../assets/story/family-connection.jpg";
 import ayuListening from "../assets/ayu/listening.svg";
+import ayuHappy from "../assets/ayu/happy.svg";
 import ayuConcerned from "../assets/ayu/concerned.svg";
-
-const [heroOpt, morningOpt, waterOpt, darkOpt, coastalOpt] = await Promise.all([
-  getImage({ src: heroBackdropRaw, width: 1920, format: "webp", quality: 78 }),
-  getImage({ src: morningBackdropRaw, width: 1920, format: "webp", quality: 78 }),
-  getImage({ src: waterBackdropRaw, width: 1920, format: "webp", quality: 78 }),
-  getImage({ src: darkBackdropRaw, width: 1920, format: "webp", quality: 78 }),
-  getImage({ src: coastalBackdropRaw, width: 1920, format: "webp", quality: 78 }),
-]);
 ---
 
 <Landing title={`${cfg.name} · ${cfg.tagline}`} description={cfg.description}>
@@ -40,18 +27,13 @@ const [heroOpt, morningOpt, waterOpt, darkOpt, coastalOpt] = await Promise.all([
     client:load
     appUrl={cfg.appUrl}
     apkUrl={cfg.apkUrl}
-    guideUrl={withBase("guide/")}
     repoUrl={cfg.repoUrl}
     posterAvif={withBase("media/hero-ayu-poster.avif")}
     posterWebp={withBase("media/hero-ayu-poster.webp")}
     videoWebm={withBase("media/hero-ayu.webm")}
     videoMp4={withBase("media/hero-ayu.mp4")}
-    heroBackdrop={heroOpt.src}
-    morningBackdrop={morningOpt.src}
-    waterBackdrop={waterOpt.src}
-    darkBackdrop={darkOpt.src}
-    coastalBackdrop={coastalOpt.src}
     ayuListeningSvg={ayuListening.src}
+    ayuHappySvg={ayuHappy.src}
     ayuConcernedSvg={ayuConcerned.src}
   />
 </Landing>

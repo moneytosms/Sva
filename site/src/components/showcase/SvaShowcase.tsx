@@ -1,41 +1,55 @@
 import { useEffect, useRef, useState } from "react";
+import Lenis from "lenis";
 import { MotionConfig } from "motion/react";
 import { FloatingGlassNav } from "./FloatingGlassNav";
-import { AyuSwimBackdrop } from "./AyuSwimBackdrop";
 import { HeroScreen } from "./HeroScreen";
+import { StickyPhoneWalkthrough } from "./StickyPhoneWalkthrough";
 import { VoiceAndReceiptScreen } from "./VoiceAndReceiptScreen";
-import { FeaturesBentoScreen } from "./FeaturesBentoScreen";
+import { DailyCareScreen } from "./DailyCareScreen";
+import { HorizontalToolsStrip } from "./HorizontalToolsStrip";
 import { SafetyScreen } from "./SafetyScreen";
-import { FamilyCivicScreen } from "./FamilyCivicScreen";
-import { PrivacyFinaleScreen } from "./PrivacyFinaleScreen";
+import { GetSvaFinale } from "./GetSvaFinale";
 
 export interface SvaShowcaseProps {
   appUrl: string;
   apkUrl: string;
-  guideUrl: string;
   repoUrl: string;
   posterAvif: string;
   posterWebp: string;
   videoWebm: string;
   videoMp4: string;
-  heroBackdrop: string;
-  morningBackdrop: string;
-  waterBackdrop: string;
-  darkBackdrop: string;
-  coastalBackdrop: string;
   ayuListeningSvg: string;
+  ayuHappySvg: string;
   ayuConcernedSvg: string;
 }
 
 export function SvaShowcase(props: SvaShowcaseProps) {
   const [activeSection, setActiveSection] = useState<string>("top");
-  const [navTone, setNavTone] = useState<"navy" | "porcelain">("navy");
+  const [navTone, setNavTone] = useState<"navy" | "porcelain">("porcelain");
   const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lenis: Lenis | null = null;
+    let lenisRaf = 0;
+
+    if (!reduced) {
+      lenis = new Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+
+      const raf = (time: number) => {
+        lenis?.raf(time);
+        lenisRaf = requestAnimationFrame(raf);
+      };
+      lenisRaf = requestAnimationFrame(raf);
+    }
+
     const chapters = Array.from(document.querySelectorAll<HTMLElement>(".chapter[id]"));
     let lastSection = "top";
-    let lastTone: "navy" | "porcelain" = "navy";
+    let lastTone: "navy" | "porcelain" = "porcelain";
     let ticking = false;
 
     const syncScroll = () => {
@@ -46,8 +60,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
         progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
 
-      // Match the navbar tone and active pill to the chapter currently beneath the top dock.
-      const probeY = 72;
+      const probeY = 80;
       let current = chapters[0];
       for (const chapter of chapters) {
         const rect = chapter.getBoundingClientRect();
@@ -59,7 +72,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
 
       if (current) {
         const nextSection = current.id;
-        const nextTone = current.dataset.navTone === "porcelain" ? "porcelain" : "navy";
+        const nextTone = current.dataset.navTone === "navy" ? "navy" : "porcelain";
         if (nextSection !== lastSection) {
           lastSection = nextSection;
           setActiveSection(nextSection);
@@ -85,6 +98,8 @@ export function SvaShowcase(props: SvaShowcaseProps) {
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      if (lenisRaf) cancelAnimationFrame(lenisRaf);
+      lenis?.destroy();
     };
   }, []);
 
@@ -95,42 +110,34 @@ export function SvaShowcase(props: SvaShowcaseProps) {
         tone={navTone}
         progressRef={progressRef}
         appUrl={props.appUrl}
-        guideUrl={props.guideUrl}
       />
-
-      <AyuSwimBackdrop />
 
       <main id="main" tabIndex={-1} className="showcase-flow">
         <HeroScreen
-          backdropSrc={props.heroBackdrop}
           posterAvif={props.posterAvif}
           posterWebp={props.posterWebp}
           videoWebm={props.videoWebm}
           videoMp4={props.videoMp4}
           appUrl={props.appUrl}
           apkUrl={props.apkUrl}
-          guideUrl={props.guideUrl}
         />
 
-        <VoiceAndReceiptScreen
-          backdropSrc={props.morningBackdrop}
+        <StickyPhoneWalkthrough
           ayuListeningSvg={props.ayuListeningSvg}
+          ayuHappySvg={props.ayuHappySvg}
         />
 
-        <FeaturesBentoScreen backdropSrc={props.waterBackdrop} />
+        <VoiceAndReceiptScreen ayuListeningSvg={props.ayuListeningSvg} />
 
-        <SafetyScreen
-          backdropSrc={props.darkBackdrop}
-          ayuConcernedSvg={props.ayuConcernedSvg}
-        />
+        <DailyCareScreen />
 
-        <FamilyCivicScreen backdropSrc={props.coastalBackdrop} />
+        <HorizontalToolsStrip />
 
-        <PrivacyFinaleScreen
-          backdropSrc={props.darkBackdrop}
+        <SafetyScreen ayuConcernedSvg={props.ayuConcernedSvg} />
+
+        <GetSvaFinale
           appUrl={props.appUrl}
           apkUrl={props.apkUrl}
-          guideUrl={props.guideUrl}
           repoUrl={props.repoUrl}
         />
       </main>

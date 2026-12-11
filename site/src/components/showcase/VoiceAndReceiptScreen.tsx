@@ -1,150 +1,222 @@
 import { useState } from "react";
-import { motion } from "motion/react";
-import { Check, FileAudio, Mic, ShieldCheck, Waves } from "lucide-react";
-import { GlassCard } from "./GlassCard";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Mic, ShieldCheck } from "lucide-react";
 
 export interface VoiceAndReceiptScreenProps {
-  backdropSrc: string;
   ayuListeningSvg: string;
 }
 
-interface ReceiptField {
-  id: string;
+type LangKey = "en" | "ml" | "hi";
+
+interface LanguageSample {
+  key: LangKey;
   label: string;
-  value: string;
-  quote: string;
-  verified: boolean;
+  nativeLabel: string;
+  medicine: string;
+  strength: string;
+  schedule: string;
+  beforeMed: string;
+  medSpan: string;
+  betweenMedAndStrength: string;
+  strengthSpan: string;
+  betweenStrengthAndSched: string;
+  schedSpan: string;
+  afterSched: string;
+  scheduleFirst?: boolean;
 }
 
-const RECEIPT_FIELDS: readonly ReceiptField[] = [
-  {
-    id: "medicine",
-    label: "Medicine",
-    value: "Metformin",
-    quote: "Metformin",
-    verified: true,
+const LANGUAGE_SAMPLES: Record<LangKey, LanguageSample> = {
+  en: {
+    key: "en",
+    label: "English",
+    nativeLabel: "English",
+    medicine: "Metformin",
+    strength: "500 mg",
+    schedule: "After breakfast & dinner",
+    beforeMed: "Continue ",
+    medSpan: "Metformin",
+    betweenMedAndStrength: " ",
+    strengthSpan: "500 mg",
+    betweenStrengthAndSched: ", ",
+    schedSpan: "twice daily after breakfast and dinner",
+    afterSched: ".",
   },
-  {
-    id: "strength",
-    label: "Strength",
-    value: "500 mg",
-    quote: "500 mg",
-    verified: true,
+  ml: {
+    key: "ml",
+    label: "Malayalam",
+    nativeLabel: "മലയാളം",
+    medicine: "Metformin",
+    strength: "500 mg",
+    schedule: "After breakfast & dinner",
+    beforeMed: "",
+    schedSpan: "രാവിലെയും രാത്രിയും ഭക്ഷണത്തിന് ശേഷം",
+    betweenStrengthAndSched: " ",
+    medSpan: "Metformin",
+    betweenMedAndStrength: " ",
+    strengthSpan: "500 mg",
+    afterSched: " തുടരുക.",
+    scheduleFirst: true,
   },
-  {
-    id: "schedule",
-    label: "Schedule",
-    value: "After breakfast & dinner",
-    quote: "twice daily after breakfast and dinner",
-    verified: true,
+  hi: {
+    key: "hi",
+    label: "Hindi",
+    nativeLabel: "हिन्दी",
+    medicine: "Metformin",
+    strength: "500 mg",
+    schedule: "After breakfast & dinner",
+    beforeMed: "",
+    schedSpan: "सुबह और रात खाने के बाद",
+    betweenStrengthAndSched: " ",
+    medSpan: "Metformin",
+    betweenMedAndStrength: " ",
+    strengthSpan: "500 mg",
+    afterSched: " जारी रखें।",
+    scheduleFirst: true,
   },
-  {
-    id: "start",
-    label: "Start date",
-    value: "Not spoken · You set this",
-    quote: "",
-    verified: false,
-  },
-];
+};
 
-export function VoiceAndReceiptScreen({
-  backdropSrc,
-  ayuListeningSvg,
-}: VoiceAndReceiptScreenProps) {
+export function VoiceAndReceiptScreen({ ayuListeningSvg }: VoiceAndReceiptScreenProps) {
+  const [lang, setLang] = useState<LangKey>("en");
   const [activeField, setActiveField] = useState<string>("medicine");
+
+  const sample = LANGUAGE_SAMPLES[lang];
+
+  const rows = [
+    { id: "medicine", label: "Medicine", value: sample.medicine, verified: true },
+    { id: "strength", label: "Strength", value: sample.strength, verified: true },
+    { id: "schedule", label: "When to take", value: sample.schedule, verified: true },
+    { id: "start", label: "Start date", value: "Not spoken · You pick this", verified: false },
+  ];
 
   return (
     <section
-      className="screen screen--light chapter"
+      className="apple-band apple-band--porcelain chapter"
       id="voice"
       data-nav-tone="porcelain"
       aria-labelledby="voice-heading"
     >
-      <div className="stage-bg" aria-hidden="true">
-        <img src={backdropSrc} alt="" loading="lazy" />
-        <div className="stage-bg__scrim stage-bg__scrim--morning" />
-      </div>
-
-      <div className="screen__inner">
-        <header className="section-head section-head--center">
-          <p className="eyebrow">Voice companion &amp; verified care plans</p>
-          <h2 id="voice-heading">Talk to Ayu. Verify every word.</h2>
-          <p className="section-lede">
-            Hands-free voice in Malayalam, Hindi, and English. Every instruction waits for your check.
+      <div className="section-container">
+        <header className="apple-section-head apple-section-head--center">
+          <p className="apple-eyebrow">Try it yourself</p>
+          <h2 id="voice-heading">Talk in your language. Check every word.</h2>
+          <p className="apple-section-lede">
+            Switch languages below, then hover or tap any row to see the exact spoken words behind
+            it.
           </p>
         </header>
 
-        <div className="split-glass-grid">
-          <GlassCard tone="light" className="voice-card" delay={0.04}>
-            <div className="voice-card__orb-row">
-              <motion.div
-                className="ayu-glass-orb"
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: "spring", stiffness: 320, damping: 24 }}
+        <div className="lang-switcher" role="tablist" aria-label="Sample spoken language">
+          {(["en", "ml", "hi"] as const).map((key) => {
+            const item = LANGUAGE_SAMPLES[key];
+            const active = lang === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`lang-pill ${active ? "is-active" : ""}`}
+                onClick={() => setLang(key)}
               >
-                <span className="ayu-glass-orb__ring" aria-hidden="true" />
-                <img className="ayu-glass-orb__svg" src={ayuListeningSvg} alt="" />
-              </motion.div>
+                {active && (
+                  <motion.span
+                    layoutId="voice-lang-pill"
+                    className="lang-pill__bg"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="lang-pill__text">{item.nativeLabel}</span>
+              </button>
+            );
+          })}
+        </div>
 
-              <div className="voice-card__intro">
-                <h3>Ayu listens on your turn</h3>
-                <p>
-                  No forms required. Speak naturally, interrupt mid-sentence, or drop a voice note.
-                </p>
+        <div className="voice-demo-grid">
+          <motion.div
+            className="apple-card apple-card--soft voice-demo-card"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="voice-demo-card__top">
+              <div className="ayu-circle">
+                <img src={ayuListeningSvg} alt="" />
+              </div>
+              <div>
+                <span className="voice-demo-card__tag">
+                  <Mic size={13} aria-hidden="true" /> Spoken after clinic visit
+                </span>
+                <h3>Ayu listens at your pace</h3>
               </div>
             </div>
 
-            <ul className="cap-list">
-              <li className="cap-list__item">
-                <span className="cap-list__icon" aria-hidden="true">
-                  <Mic size={16} strokeWidth={2} />
-                </span>
-                <div>
-                  <strong>Hands-free Silero VAD &amp; barge-in</strong>
-                  <span>Mic opens only when visible. Stop or interrupt Ayu any time.</span>
-                </div>
-              </li>
-              <li className="cap-list__item">
-                <span className="cap-list__icon" aria-hidden="true">
-                  <Waves size={16} strokeWidth={2} />
-                </span>
-                <div>
-                  <strong>Local Piper voices + consented cloud</strong>
-                  <span>On-device &amp; Sva server speech first; Sarvam or Azure only with consent.</span>
-                </div>
-              </li>
-              <li className="cap-list__item">
-                <span className="cap-list__icon" aria-hidden="true">
-                  <FileAudio size={16} strokeWidth={2} />
-                </span>
-                <div>
-                  <strong>Voice-note &amp; audio inbox</strong>
-                  <span>Record or upload up to 20 MB, transcribe, and route with confirmation.</span>
-                </div>
-              </li>
-            </ul>
-          </GlassCard>
+            <AnimatePresence mode="wait">
+              <motion.blockquote
+                key={lang}
+                className="demo-quote"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+              >
+                {sample.scheduleFirst ? (
+                  <p>
+                    &ldquo;
+                    <mark data-lit={activeField === "schedule" ? "true" : undefined}>
+                      {sample.schedSpan}
+                    </mark>
+                    {sample.betweenStrengthAndSched}
+                    <mark data-lit={activeField === "medicine" ? "true" : undefined}>
+                      {sample.medSpan}
+                    </mark>
+                    {sample.betweenMedAndStrength}
+                    <mark data-lit={activeField === "strength" ? "true" : undefined}>
+                      {sample.strengthSpan}
+                    </mark>
+                    {sample.afterSched}&rdquo;
+                  </p>
+                ) : (
+                  <p>
+                    &ldquo;{sample.beforeMed}
+                    <mark data-lit={activeField === "medicine" ? "true" : undefined}>
+                      {sample.medSpan}
+                    </mark>
+                    {sample.betweenMedAndStrength}
+                    <mark data-lit={activeField === "strength" ? "true" : undefined}>
+                      {sample.strengthSpan}
+                    </mark>
+                    {sample.betweenStrengthAndSched}
+                    <mark data-lit={activeField === "schedule" ? "true" : undefined}>
+                      {sample.schedSpan}
+                    </mark>
+                    {sample.afterSched}&rdquo;
+                  </p>
+                )}
+              </motion.blockquote>
+            </AnimatePresence>
 
-          <GlassCard tone="light" className="receipt-card" delay={0.1}>
-            <div className="receipt-card__head">
-              <span className="receipt-card__kicker">Interactive care receipt</span>
-              <span className="receipt-card__hint">Hover or tap a row</span>
+            <ul className="plain-points">
+              <li>Speak naturally, pause, or correct Ayu mid-sentence.</li>
+              <li>Works with voice notes sent from family or clinic visits.</li>
+              <li>Choice to keep voice handling on your phone or ask for extra help.</li>
+            </ul>
+          </motion.div>
+
+          <motion.div
+            className="apple-card apple-card--white receipt-demo-card"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="receipt-demo-card__head">
+              <span>Care receipt preview</span>
+              <small>Hover or tap any row</small>
             </div>
 
-            <blockquote className="receipt-quote">
-              <p>
-                &ldquo;Continue{" "}
-                <mark data-lit={activeField === "medicine" ? "true" : undefined}>Metformin</mark>{" "}
-                <mark data-lit={activeField === "strength" ? "true" : undefined}>500 mg</mark>,{" "}
-                <mark data-lit={activeField === "schedule" ? "true" : undefined}>
-                  twice daily after breakfast and dinner
-                </mark>
-                .&rdquo;
-              </p>
-            </blockquote>
-
             <div className="receipt-rows" role="list">
-              {RECEIPT_FIELDS.map((field) => {
+              {rows.map((field) => {
                 const isSelected = activeField === field.id;
                 return (
                   <button
@@ -165,10 +237,10 @@ export function VoiceAndReceiptScreen({
                         <span className="receipt-row__check" aria-hidden="true">
                           <Check size={14} strokeWidth={2.6} />
                         </span>
-                        <span className="sr-only">Verified against quote</span>
+                        <span className="sr-only">Matched to spoken quote</span>
                       </>
                     ) : (
-                      <span className="receipt-row__pending">Review</span>
+                      <span className="receipt-row__pending">You set</span>
                     )}
                   </button>
                 );
@@ -176,10 +248,10 @@ export function VoiceAndReceiptScreen({
             </div>
 
             <p className="receipt-foot">
-              <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
-              <span>Unknown fields stay blank. Model confidence is never verification.</span>
+              <ShieldCheck size={16} strokeWidth={2} aria-hidden="true" />
+              <span>Anything the doctor did not mention stays blank until you choose it.</span>
             </p>
-          </GlassCard>
+          </motion.div>
         </div>
       </div>
     </section>
