@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import { MotionConfig } from "motion/react";
 import { FloatingGlassNav } from "./FloatingGlassNav";
+import { AyuSwimBackdrop } from "./AyuSwimBackdrop";
 import { HeroScreen } from "./HeroScreen";
-import { StickyPhoneWalkthrough } from "./StickyPhoneWalkthrough";
-import { VoiceAndReceiptScreen } from "./VoiceAndReceiptScreen";
-import { DailyCareScreen } from "./DailyCareScreen";
-import { HorizontalToolsStrip } from "./HorizontalToolsStrip";
+import { FeatureTabsSection } from "./FeatureTabsSection";
+import { CareBentoSection } from "./CareBentoSection";
+import { ToolsMarqueeSection } from "./ToolsMarqueeSection";
 import { SafetyScreen } from "./SafetyScreen";
 import { GetSvaFinale } from "./GetSvaFinale";
 
@@ -25,7 +25,7 @@ export interface SvaShowcaseProps {
 
 export function SvaShowcase(props: SvaShowcaseProps) {
   const [activeSection, setActiveSection] = useState<string>("top");
-  const [navTone, setNavTone] = useState<"navy" | "porcelain">("porcelain");
+  const [navTone, setNavTone] = useState<"navy" | "porcelain">("navy");
   const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
 
     if (!reduced) {
       lenis = new Lenis({
-        duration: 1.05,
+        duration: 1.0,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
@@ -49,7 +49,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
 
     const chapters = Array.from(document.querySelectorAll<HTMLElement>(".chapter[id]"));
     let lastSection = "top";
-    let lastTone: "navy" | "porcelain" = "porcelain";
+    let lastTone: "navy" | "porcelain" = "navy";
     let ticking = false;
 
     const syncScroll = () => {
@@ -60,7 +60,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
         progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
 
-      const probeY = 80;
+      const probeY = 76;
       let current = chapters[0];
       for (const chapter of chapters) {
         const rect = chapter.getBoundingClientRect();
@@ -72,7 +72,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
 
       if (current) {
         const nextSection = current.id;
-        const nextTone = current.dataset.navTone === "navy" ? "navy" : "porcelain";
+        const nextTone = current.dataset.navTone === "porcelain" ? "porcelain" : "navy";
         if (nextSection !== lastSection) {
           lastSection = nextSection;
           setActiveSection(nextSection);
@@ -112,6 +112,8 @@ export function SvaShowcase(props: SvaShowcaseProps) {
         appUrl={props.appUrl}
       />
 
+      <AyuSwimBackdrop tone={navTone === "navy" ? "deep" : "shallow"} />
+
       <main id="main" tabIndex={-1} className="showcase-flow">
         <HeroScreen
           posterAvif={props.posterAvif}
@@ -122,16 +124,14 @@ export function SvaShowcase(props: SvaShowcaseProps) {
           apkUrl={props.apkUrl}
         />
 
-        <StickyPhoneWalkthrough
+        <FeatureTabsSection
           ayuListeningSvg={props.ayuListeningSvg}
           ayuHappySvg={props.ayuHappySvg}
         />
 
-        <VoiceAndReceiptScreen ayuListeningSvg={props.ayuListeningSvg} />
+        <CareBentoSection ayuListeningSvg={props.ayuListeningSvg} />
 
-        <DailyCareScreen />
-
-        <HorizontalToolsStrip />
+        <ToolsMarqueeSection />
 
         <SafetyScreen ayuConcernedSvg={props.ayuConcernedSvg} />
 
