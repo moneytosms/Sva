@@ -12,7 +12,7 @@ import styles from "./SosContactsSection.module.css";
 // Opt-in list for the fixed SOS text (#240). Mounted by SettingsScreen. Saves through the profile's emergency-card write.
 export function SosContactsSection() {
   const t = useT();
-  const { active, saveEmergencyCard } = useProfiles();
+  const { active, saveEmergencyCard, session: manager } = useProfiles();
   const session = useSession();
   const [message, setMessage] = useState<"denied" | "failed" | null>(null);
   const card = active?.emergencyCard;
@@ -21,12 +21,14 @@ export function SosContactsSection() {
   const contacts = card?.contacts ?? [];
   const on = contacts.filter((c) => c.sosMessage === true).length;
 
-  async function save(change: (details: EmergencyCardDetails) => EmergencyCardDetails) {
+  // `at` is the session to commit under; after the Android permission prompt the app resumes with a
+  // newer session for the same profile, so toggleAuto passes the current one if the profile is unchanged.
+  async function save(change: (details: EmergencyCardDetails) => EmergencyCardDetails, at = session) {
     if (!card) return;
     const details = Object.fromEntries(Object.entries(card).filter(([key]) => key !== "reviewedAt"));
     setMessage(null);
     try {
-      await saveEmergencyCard(session, change(EmergencyCardDetails.parse(details)));
+      await saveEmergencyCard(at, change(EmergencyCardDetails.parse(details)));
     } catch {
       setMessage("failed");
     }
@@ -37,7 +39,8 @@ export function SosContactsSection() {
 
   async function toggleAuto(checked: boolean) {
     if (checked && !(await requestSmsPermission())) return setMessage("denied");
-    await save((d) => ({ ...d, sosAutoText: checked }));
+    const now = manager.current();
+    await save((d) => ({ ...d, sosAutoText: checked }), now.profileId === session.profileId ? now : session);
   }
 
   return (
