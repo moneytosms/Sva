@@ -20,6 +20,10 @@ describe("planOwnerMigration", () => {
     expect(r.unclaimedIds).toEqual([A]);
     expect(r.moved.map((p) => p.id)).toEqual([A]);
   });
+  it("recognises older demo relations such as Self (fictional)", () => {
+    const r = planOwnerMigration([P(A, "2026-01-01T00:00:00.000Z", "Mother (fictional)"), P(B, "2026-01-01T00:00:00.001Z", "Self (fictional)")]);
+    expect(r.ownerId).toBe(B);
+  });
   it("falls back to the oldest profile", () => {
     const r = planOwnerMigration([P(B, "2026-02-01T00:00:00.000Z", "Son"), P(A, "2026-01-01T00:00:00.000Z", "Mother"), P(C, "2026-03-01T00:00:00.000Z", "Father")]);
     expect(r.ownerId).toBe(A);

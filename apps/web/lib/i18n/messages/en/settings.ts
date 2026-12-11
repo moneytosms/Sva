@@ -48,7 +48,7 @@ export const en = {
   "settings.you.name": "Name",
   "settings.you.save": "Save",
   "settings.you.saved": "Saved",
-  "settings.moved.text": "{names} now appear after you sign in.",
+  "settings.moved.text": "Sign in to see {names} again.",
   "settings.moved.export": "Export",
   "settings.moved.ok": "Got it",
   "settings.account.signInHint": "Sign in to connect family and caregivers",

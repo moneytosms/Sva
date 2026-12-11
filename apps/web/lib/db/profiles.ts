@@ -53,7 +53,8 @@ const MOVED_NOTICE_KEY = "movedNotice";
 export function planOwnerMigration(profiles: readonly Profile[]): { ownerId: string | null; unclaimedIds: string[]; moved: Profile[] } {
   const sorted = [...profiles].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
   if (sorted.length === 0 || sorted.some((p) => p.dependantOf !== undefined)) return { ownerId: null, unclaimedIds: [], moved: [] };
-  const owner = sorted.find((p) => p.relation === "Self") ?? sorted[0];
+  // Older demo rows say "Self (fictional)", so match the word, not the whole string.
+  const owner = sorted.find((p) => /^self\b/i.test(p.relation)) ?? sorted[0];
   const moved = sorted.filter((p) => p.id !== owner.id);
   return { ownerId: owner.id, unclaimedIds: moved.map((p) => p.id), moved };
 }

@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Settings is a grouped list with a page per topic, Today's header fits on one row (SOS, card, customize, help), and the SOS screen shows one countdown line, a cancelled state and an SMS button that opens the default Messages app on Android (#239, #240).
 - One private local profile per device, named at onboarding; dependants, the family circle, caregivers, Telegram, Web Push and the donor circle need sign-in and are hidden when signed out, gated links return after sign-in, older multi-profile installs keep every record as dependants claimed on sign-in, `relation` on subjects and care links, a group view of the circle on Today and a dev-only `seed:dev` server script (#239).
 - SOS contacts in Settings with SMS and WhatsApp buttons on the SOS screen, automatic texts on Android through an in-repo `SosSmsPlugin` (`SEND_SMS`), a compact ID-card view of the emergency card and Call 112 first (#240).
 - Add responsive blood-request creation, tracking and donor response screens with Telegram response buttons and contact details gated by acceptance (#177).
