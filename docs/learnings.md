@@ -76,6 +76,8 @@ Things the team found out the hard way. Each entry: what happened, what to do in
 
 ## Copy and wording gates
 
+- **2026-12-11: The README "no Hugging Face" grep also hits model links.** The `rg -i "hugging ?face"` check matches `huggingface.co` URLs in the acknowledgments, so name those models in code ticks instead of linking the model page (#120).
+
 - **2026-12-10: Copy greps match code comments.** The #103 acceptance grep (`rg -i "open demo|this demo|..." apps/web/app apps/web/components`) also hits `//` comments, so `components/ProfileProvider.tsx` (line 131, "Open demo profiles") fails it even though no user sees it. Reword such comments in the ticket that owns the file, or exclude comments from the grep.
 - **2026-12-10: `EXPORT_NOTICE` is asserted by tests.** `lib/db/export.ts` still says "Fictional demo data" and `tests/export.test.ts` asserts it, so copy tickets for the UI leave that string alone.
 
