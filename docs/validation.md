@@ -71,7 +71,7 @@ First audio timings include the IPv4 TLS connection to the local edge, from befo
 | Malayalam | 453.3, 466.0, 414.6 | 453.3 | < 1,500 ms |
 | Hindi | 284.9, 292.4, 268.9 | 284.9 | < 1,500 ms |
 
-### Landing page
+### Earlier landing build (#193)
 
 Lighthouse 13.8.0 ran the mobile preset with simulated throttling against the built Astro landing page on loopback.
 
@@ -81,7 +81,7 @@ Lighthouse 13.8.0 ran the mobile preset with simulated throttling against the bu
 | Accessibility | 97 | ≥ 95 |
 | Largest Contentful Paint | 1.202 s | ≤ 2.5 s |
 
-The remaining Lighthouse finding was insufficient size or spacing of some landing-page touch targets. Follow-up scope: increase the measured landing touch areas and rerun the mobile audit.
+The earlier build's remaining Lighthouse finding was insufficient size or spacing of some touch targets. The consumer redesign merged in #248 after this measurement. Its mobile Lighthouse run is tracked in [#250](https://github.com/moneytosms/Sva/issues/250).
 
 ## First Azure deployment (#114, 2026-12-10)
 
