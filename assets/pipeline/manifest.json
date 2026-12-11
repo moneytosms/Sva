@@ -3,13 +3,24 @@
   "tools": {
     "node": "v24.14.1",
     "@resvg/resvg-js": "2.6.2",
-    "svgo": "4.1.0"
+    "svgo": "4.1.0",
+    "blender": "5.2.3",
+    "ffmpeg": "n9.1"
   },
   "inputs": {
     "assets/masters/ayu.svg": "d2f514026450d44762f0c1c389cb52455ebb6d078a9b508562ba31215e0ced60",
     "assets/pipeline/tokens.json": "1b5ccfa8cd0cbde3cc947477521f45f67b6e95e82aaeed10764fba739b4d6ac7",
     "assets/pipeline/icons/generate.mjs": "e261303ce9fcad613df1a4ce7cce3b220cc29e9f0cded6f549cff46d487bf4dd",
-    "assets/pipeline/icons/svgo.config.mjs": "6f0fcfe1b3f6c5fb7c31618bf901d610c52f3df165328ced4ed406730652d1f7"
+    "assets/pipeline/icons/svgo.config.mjs": "6f0fcfe1b3f6c5fb7c31618bf901d610c52f3df165328ced4ed406730652d1f7",
+    "assets/pipeline/Makefile": "863918ae246f43125fe60d312969a7f89316213bf200330242c3e4af947aa98c",
+    "assets/pipeline/tools/fetch_blender.sh": "e07147760a7a9e8e9158df1d2932f2837507783f90ebf3049c47ccaa75d57335",
+    "assets/pipeline/blender/common.py": "518a4d5e5038339215fb22176dd44729cc904b7101b5fe1e5f05540cefb9d194",
+    "assets/pipeline/blender/ayu_model.py": "a5fa7a30a10c00ed6a4068ce8e18745c9c65665d8471354d1191a9737289c66a",
+    "assets/pipeline/blender/habitat.py": "19527321674d8b0764ece4fbd8f028c33b82767d2fe31bfcb85630d74c1a8f37",
+    "assets/pipeline/blender/hero_scene.py": "0f2b2f85b811b137567dc91d62437f31fe2a7891962a35d791158c4c01d8d00d",
+    "assets/pipeline/blender/hero_still.py": "f278fd4bccbc302f50badffcb2c6c37535ed8542550ea7431596cc07be18371a",
+    "assets/pipeline/blender/hero_turntable.py": "0f856624bc46985d2988ab01afa8a827be2aaedb1ae63fdf0ec5b759c7c5a390",
+    "assets/pipeline/encode/encode.sh": "d27bf492b46a73bb5dac1d9fbec64a89dea78a43d45db6d0aad8ddcf6e42d019"
   },
   "outputs": {
     "assets/out/icons/ayu-mark.svg": {
@@ -43,6 +54,43 @@
       "bytes": 6510,
       "width": 180,
       "height": 180
+    },
+    "site/public/media/hero-ayu.webm": {
+      "sha256": "4001b3ac1aa52a160c17e57c410fd843ec9ac2ad734b4dd7a4c41d0c250fd9e3",
+      "bytes": 65711,
+      "maxBytes": 700000,
+      "width": 1280,
+      "height": 720,
+      "codec": "vp9",
+      "frames": 72
+    },
+    "site/public/media/hero-ayu.mp4": {
+      "sha256": "c176a11e18cc1fea7f79851e7350d434a2afd456080fd5b0666d915ee12ed2de",
+      "bytes": 87842,
+      "maxBytes": 700000,
+      "width": 1280,
+      "height": 720,
+      "codec": "h264",
+      "frames": 72
+    },
+    "site/public/media/hero-ayu-poster.avif": {
+      "sha256": "4bffdb05cb398436b7011335a1e9e434a2da4c8b9ad58c26081935ba06fc67cf",
+      "bytes": 9287,
+      "maxBytes": 60000,
+      "width": 1280,
+      "height": 720,
+      "codec": "av1",
+      "frames": 1
+    },
+    "site/public/media/hero-ayu-poster.webp": {
+      "sha256": "7cc6bba722d0d0230f51771439a6e09f0e7a1b40fcc031348badf0f2c42cf57c",
+      "bytes": 21420,
+      "maxBytes": 80000,
+      "width": 1280,
+      "height": 720,
+      "codec": "webp",
+      "frames": 1
     }
-  }
+  },
+  "mediaMaxBytes": 3000000
 }

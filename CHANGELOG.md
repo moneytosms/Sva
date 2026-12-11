@@ -158,6 +158,7 @@ Hackathon build for Scaler x Wispr Flow "India Runs on Voice", extended through 
 
 ### Added
 
+- Reproducible Blender hero assets for Ayu, including a porcelain pond scene, silent videos, mobile posters, and a headless render check (#192).
 - Cited guide answers in Ask Ayu, using local retrieval on the Sva server with explicit refusals outside the verified guides (#183).
 - Cited health scheme guides with an offline age check and a direct link to scheme paperwork (#181).
 - Consented consultation recording, local transcription (faster-whisper base for English, AI4Bharat IndicConformer for Malayalam and Hindi), editable transcripts with revisions.

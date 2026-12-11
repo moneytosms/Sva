@@ -1,0 +1,46 @@
+name: Assets
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/assets.yml"
+      - "assets/pipeline/**"
+      - "assets/masters/**"
+      - "site/public/media/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/assets.yml"
+      - "assets/pipeline/**"
+      - "assets/masters/**"
+      - "site/public/media/**"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/cache@v5
+        with:
+          path: assets/pipeline/.cache/blender/*.tar.xz
+          key: blender-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('assets/pipeline/tools/fetch_blender.sh') }}
+      - name: Ensure ffmpeg is available
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Render two CPU frames and validate the manifest
+        run: make -C assets/pipeline assets-tools assets-smoke assets-check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ayu-cpu-smoke
+          path: assets/out/smoke/0001.png
+          if-no-files-found: error
+          retention-days: 7
