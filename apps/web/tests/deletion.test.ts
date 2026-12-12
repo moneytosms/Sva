@@ -180,6 +180,8 @@ describe("deletion scope (#28)", () => {
       inbox: 1,
       sharing: 0,
       refills: 0,
+      visitRecordings: 0,
+      visitAudioChunks: 0,
     });
     expect(p.notes).toBe(1);
     const mine = owned(before, A, [ids[A].consultation, ids[A].other]);
