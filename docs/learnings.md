@@ -146,3 +146,5 @@ The Android app runs at `https://localhost` and the iOS app at `capacitor://loca
 - JavaScript match `index` and lengths are UTF-16 units; evidence spans are code points. Convert with `cpLen(text.slice(0, index))` before calling `span` (#313).
 
 - `tests/sos-safety.test.ts` pins exact JSX and call literals in `AskAyu.tsx` and `UrgentHelp.tsx`; adding a prop on those lines fails it (#282).
+
+- Whole-word matching misses Malayalam inflected forms (അമ്മയ്ക്ക്), so bystander terms need a prefix rule, not just more words (#411).

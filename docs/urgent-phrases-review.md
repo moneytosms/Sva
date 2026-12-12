@@ -158,3 +158,21 @@ Used by `apps/web/lib/emergency/subject.ts` to decide whose card may be shown (#
 | enikku | ml-Latn | to me (self) | pending review |
 
 Reviewer: confirm each term's meaning and whether it names a bystander; add missing family words.
+| papa | hi-Latn | papa / dad | pending review |
+| mummy | hi-Latn | mum | pending review |
+| maa | hi-Latn | mother | pending review |
+| bhai | hi-Latn | brother | pending review |
+| behen | hi-Latn | sister | pending review |
+| dadi | hi-Latn | grandmother | pending review |
+| dada | hi-Latn | grandfather | pending review |
+| amma | ml-Latn | mother (bare) | pending review |
+| achan | ml-Latn | father (bare) | pending review |
+| appa | ml-Latn | father (bare) | pending review |
+| पापा | hi | papa / dad | pending review |
+| मम्मी | hi | mum | pending review |
+| माँ | hi | mother (bare) | pending review |
+| भाई | hi | brother (bare) | pending review |
+| बहन | hi | sister (bare) | pending review |
+| दादी | hi | grandmother | pending review |
+| दादा | hi | grandfather | pending review |
+| അപ്പ | ml | father (bare) | pending review |

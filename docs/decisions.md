@@ -386,3 +386,7 @@ The device-only radio saves on change, matching the voice settings; there is no 
 
 - Every named routed model is listed in `SCHEMAS`; `SCHEMA_VERSION` is unchanged because the change only adds. `ProviderCatalogue` does not reject duplicate `(routeId, version)` pairs yet.
 - Ayu sends the whole question unless scope drops a part; only then does it send the first allowed part.
+
+## 2026-12-13: Snooze type import (#332)
+
+`SnoozeMinutes` is imported from `lib/db/snoozes`, where it is defined, not from `lib/plan/snooze`.
