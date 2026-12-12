@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "RouteProcessor": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "role": {
+          "enum": [
+            "model_provider",
+            "upstream"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "region"
+      ],
+      "title": "RouteProcessor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "availability": {
+      "enum": [
+        "available",
+        "disabled",
+        "budget_exhausted",
+        "policy_blocked"
+      ],
+      "title": "Availability",
+      "type": "string"
+    },
+    "capability": {
+      "enum": [
+        "intent",
+        "extraction",
+        "stt_short",
+        "stt_long",
+        "tts"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "locales": {
+      "items": {
+        "enum": [
+          "en-IN",
+          "ml-IN",
+          "hi-IN"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Locales",
+      "type": "array"
+    },
+    "maxPayloadBytes": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Maxpayloadbytes",
+      "type": "integer"
+    },
+    "processors": {
+      "items": {
+        "$ref": "#/$defs/RouteProcessor"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "title": "Processors",
+      "type": "array"
+    },
+    "retention": {
+      "enum": [
+        "none",
+        "temporary",
+        "provider_default",
+        "unknown"
+      ],
+      "title": "Retention",
+      "type": "string"
+    },
+    "routeId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "title": "Routeid",
+      "type": "string"
+    },
+    "timeoutMs": {
+      "maximum": 60000,
+      "minimum": 1000,
+      "title": "Timeoutms",
+      "type": "integer"
+    },
+    "training": {
+      "enum": [
+        "no",
+        "yes",
+        "unknown"
+      ],
+      "title": "Training",
+      "type": "string"
+    },
+    "version": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "routeId",
+    "version",
+    "capability",
+    "label",
+    "processors",
+    "locales",
+    "maxPayloadBytes",
+    "timeoutMs",
+    "retention",
+    "training",
+    "availability"
+  ],
+  "title": "CatalogueRoute",
+  "type": "object"
+}

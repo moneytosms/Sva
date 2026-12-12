@@ -1,0 +1,28 @@
+{
+  "schema": "CatalogueRoute",
+  "valid": false,
+  "why": "timeout under 1000 ms",
+  "data": {
+    "routeId": "00000100-0000-7000-8000-000000000001",
+    "version": 1,
+    "capability": "intent",
+    "label": "Command intent (cloud)",
+    "processors": [
+      {
+        "name": "sarvam",
+        "role": "model_provider",
+        "region": "IN"
+      }
+    ],
+    "locales": [
+      "en-IN",
+      "ml-IN",
+      "hi-IN"
+    ],
+    "maxPayloadBytes": 4096,
+    "timeoutMs": 500,
+    "retention": "none",
+    "training": "no",
+    "availability": "available"
+  }
+}

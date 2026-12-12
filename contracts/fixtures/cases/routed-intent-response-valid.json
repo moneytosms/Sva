@@ -1,0 +1,28 @@
+{
+  "schema": "RoutedIntentResponse",
+  "valid": true,
+  "why": "intent result with routing metadata",
+  "data": {
+    "response": {
+      "schemaVersion": "1.0",
+      "requestId": "00000001-0000-4000-8000-000000000001",
+      "result": {
+        "intent": "QUERY_TODAY",
+        "clarification": null,
+        "slots": {}
+      }
+    },
+    "meta": {
+      "routeId": "00000100-0000-7000-8000-000000000001",
+      "routeVersion": 1,
+      "processingPlace": "external",
+      "processors": [
+        {
+          "name": "sarvam",
+          "role": "model_provider",
+          "region": "IN"
+        }
+      ]
+    }
+  }
+}

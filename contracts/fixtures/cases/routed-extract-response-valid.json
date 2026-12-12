@@ -1,0 +1,27 @@
+{
+  "schema": "RoutedExtractResponse",
+  "valid": true,
+  "why": "llm extraction with routing metadata",
+  "data": {
+    "response": {
+      "schemaVersion": "1.0",
+      "requestId": "00000001-0000-4000-8000-000000000001",
+      "revision": 1,
+      "mode": "llm",
+      "candidates": [],
+      "warnings": []
+    },
+    "meta": {
+      "routeId": "00000101-0000-7000-8000-000000000002",
+      "routeVersion": 2,
+      "processingPlace": "external",
+      "processors": [
+        {
+          "name": "llm-host",
+          "role": "upstream",
+          "region": null
+        }
+      ]
+    }
+  }
+}

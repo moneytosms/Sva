@@ -1,0 +1,29 @@
+{
+  "schema": "CatalogueRoute",
+  "valid": false,
+  "why": "provider tools field smuggled into catalogue",
+  "data": {
+    "routeId": "00000100-0000-7000-8000-000000000001",
+    "version": 1,
+    "capability": "intent",
+    "label": "Command intent (cloud)",
+    "processors": [
+      {
+        "name": "sarvam",
+        "role": "model_provider",
+        "region": "IN"
+      }
+    ],
+    "locales": [
+      "en-IN",
+      "ml-IN",
+      "hi-IN"
+    ],
+    "maxPayloadBytes": 4096,
+    "timeoutMs": 8000,
+    "retention": "none",
+    "training": "no",
+    "availability": "available",
+    "tools": []
+  }
+}
