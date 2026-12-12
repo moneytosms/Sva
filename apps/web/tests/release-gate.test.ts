@@ -25,6 +25,7 @@ import { ApplyRejected, PlanRepository } from "../lib/db/plans";
 import { ProfileRepository } from "../lib/db/profiles";
 import { SnoozeRejected } from "../lib/db/snoozes";
 import { SymptomRejected, SymptomRepository } from "../lib/db/symptoms";
+import { VisitAudioRepository } from "../lib/db/visitAudio";
 import { buildFollowUp, emptyFuForm, FU_FIELDS } from "../lib/plan/followup";
 import { buildMeasurement, MS_FIELDS } from "../lib/plan/measurement";
 import { buildProposal, candidateRecord, EMPTY_FORM, evidenceFromSelection, MED_FIELDS, type MedForm, type Verification } from "../lib/plan/medication";
@@ -155,6 +156,11 @@ async function world() {
   await doses.report({ activeProfileId: A, occurrenceId: aDose.id, status: "taken", now: NOW });
   await observations.record({ activeProfileId: A, draft: observation(task.id), id: ID(5), now: NOW });
   await symptoms.record({ activeProfileId: A, draft: symptom("Mild headache"), id: ID(6), now: NOW });
+
+  const visits = new VisitAudioRepository(db);
+  const visit = await visits.create(A, "en-IN", NOW.toISOString());
+  const visitPart = await visits.startPart(A, visit.id, "audio/webm", 0);
+  await visits.appendChunk(A, visit.id, visitPart, 0, new Blob(["audio"], { type: "audio/webm" }), 5000);
 
   const m = new SessionManager(A);
   const switchTo = async (pid: string) => {
