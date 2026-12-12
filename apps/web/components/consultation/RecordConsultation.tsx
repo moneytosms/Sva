@@ -15,7 +15,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { summary } from "@/lib/status/capability";
 import { useCapability } from "@/lib/status/useCapability";
 import { subscribe } from "@/lib/consent/grants";
-import { cloudAvailable, cloudGrant, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
+import { cloudAvailable, cloudGrant, cloudSpeechActive, type SttFeature } from "@/lib/voice/cloudSpeech";
 import {
   attachLifecycle,
   browserDeps,
@@ -83,9 +83,9 @@ export function canAdvanceCaptureStep(step: number, attested: boolean): boolean 
   return step !== CONSENT_STEP || attested;
 }
 
-// The destination shown in the consent sheet: the same read the sender makes, on every render.
+// The destination shown before a transfer: the same read the sender makes, on every render.
 // The capability check only forces a render once the server has answered.
-export function useConsultationCloud(session: Session): boolean {
+export function useSttCloud(session: Session, feature: SttFeature): boolean {
   const [, setChecks] = useState(0);
   useEffect(() => {
     const ctl = new AbortController();
@@ -94,13 +94,13 @@ export function useConsultationCloud(session: Session): boolean {
     });
     return () => ctl.abort();
   }, [session]);
-  const read = () => cloudSpeechActive(session.profileId, "consultation_stt");
+  const read = () => cloudSpeechActive(session.profileId, feature);
   return useSyncExternalStore(subscribe, read, read);
 }
 
 export function RecordConsultation({ profileId, profileName, locale, session, isCurrent, onCreate, questionCount, onPrepareQuestions, onCaptureChange }: Props) {
   const [recordingLocale, setRecordingLocale] = useState<LocaleCode>(locale);
-  const cloud = useConsultationCloud(session);
+  const cloud = useSttCloud(session, "consultation_stt");
   const [rec] = useState(() => {
     const deps = browserDeps();
     return deps ? new ConsultationRecorder(session, isCurrent, locale, deps, CONSULTATION, () => cloudGrant(session.profileId, "consultation_stt")) : null;

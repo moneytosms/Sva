@@ -10,7 +10,8 @@ import { askCopy } from "../lib/ayu/answer";
 import { sourceLabel } from "../components/consultation/labels";
 import { createT } from "../lib/i18n/t";
 import { type AudioLike, SpeechPlayer, type Voice } from "../lib/voice/player";
-import { useConsultationCloud } from "../components/consultation/RecordConsultation";
+import { AddToInbox } from "../components/inbox/AddToInbox";
+import { useSttCloud } from "../components/consultation/RecordConsultation";
 import { CloudSpeechSection } from "../app/settings/CloudSpeechSection";
 import { cloudAvailable, cloudGrant } from "../lib/voice/cloudSpeech";
 
@@ -22,7 +23,8 @@ vi.mock("react", async (orig) => ({
   useEffect: () => {},
 }));
 vi.mock("@/lib/i18n", () => ({ useT: () => createT("en-IN") }));
-vi.mock("@/components/ProfileProvider", () => ({ useProfiles: () => ({ active: { id: "a" } }) }));
+vi.mock("@/components/ProfileProvider", () => ({ useProfiles: () => ({ active: { id: "a" } }), useSession: () => ({ profileId: "a" }) }));
+vi.mock("@/lib/i18n/context", () => ({ useT: () => createT("en-IN") }));
 
 const caps = (cloud: { provider: "sarvam" | "azure" | null; userKeysAllowed: boolean }, external = true) => ({
   schemaVersion: "1.0",
@@ -155,7 +157,7 @@ describe("grants end with the active profile", () => {
 
 describe("consultation consent sheet destination", () => {
   const session = new SessionManager("a").current();
-  const shown = () => renderToStaticMarkup(createElement(() => String(useConsultationCloud(session))));
+  const shown = () => renderToStaticMarkup(createElement(() => String(useSttCloud(session, "consultation_stt"))));
 
   // Effects do not run here, so this is the sheet before its own capability check returns.
   it("says cloud whenever the sender would use it, before its own check returns", async () => {
@@ -166,6 +168,24 @@ describe("consultation consent sheet destination", () => {
     expect(shown()).toBe("true");
     revoke("a", "consultation_stt");
     expect(shown()).toBe("false");
+  });
+});
+
+describe("inbox processing place hint", () => {
+  const shown = () => renderToStaticMarkup(createElement(AddToInbox, { onAdded: () => {} }));
+  const cloud = createT("en-IN")("inbox.place.cloud");
+  const local = createT("en-IN")("inbox.place.local");
+
+  it("follows the grant the upload reads, before its own check returns", async () => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    // The box starts on a single-speaker note, so a consultation grant does not count.
+    grant({ profileId: "a", feature: "consultation_stt", route: "sarvam", noticeVersion: 1 });
+    expect(shown()).toContain(local);
+    grant({ profileId: "a", feature: "short_stt", route: "sarvam", noticeVersion: 1 });
+    expect(shown()).toContain(cloud);
+    expect(shown()).not.toContain(local);
+    revoke("a", "short_stt");
+    expect(shown()).toContain(local);
   });
 });
 

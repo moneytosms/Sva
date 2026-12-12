@@ -8,9 +8,10 @@ import type { LocaleCode } from "@/lib/db/profiles";
 import { type IngestFailure, refuseFile, transcribeInboxFile } from "@/lib/inbox/ingest";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { cloudAvailable, cloudGrant, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
+import { cloudGrant, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, CONSULTATION, ConsultationRecorder, type Failure, LIMIT_MS } from "@/lib/voice/recorder";
 import { LANG, LOCALE_NAMES } from "../consultation/labels";
+import { useSttCloud } from "../consultation/RecordConsultation";
 import { useProfiles, useSession } from "../ProfileProvider";
 import styles from "./InboxOverhaul.module.css";
 
@@ -64,14 +65,8 @@ export function AddToInbox({ onAdded, embedded = false }: { onAdded: () => void;
   const ticket = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const [, setTick] = useState(0);
-  const [cloud, setCloud] = useState(false);
+  const cloud = useSttCloud(session, consult ? "consultation_stt" : "short_stt");
   const [dragActive, setDragActive] = useState(false);
-
-  useEffect(() => {
-    const ac = new AbortController();
-    void cloudAvailable(fetch, ac.signal).then(() => !ac.signal.aborted && setCloud(cloudSpeechActive(session.profileId, consult ? "consultation_stt" : "short_stt")));
-    return () => ac.abort();
-  }, [consult, session]);
 
   const add = async (value: Omit<InboxInput, "externalRef">): Promise<boolean> => {
     if (!inbox) return false;
