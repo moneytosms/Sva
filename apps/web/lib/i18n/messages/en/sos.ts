@@ -74,6 +74,8 @@ export const en = {
   "sos.bystander.texts": "Messaging the SOS contacts",
   "sos.bystander.textsSent": "Texts sent to the SOS contacts",
   "sos.bystander.textsFailed": "Texts could not be sent. Show the card to text them yourself.",
+  "sos.urgentAudio.play": "Play the message",
+  "sos.urgentAudio.failed": "Audio could not play. Read the message above.",
 } as const;
 
 export type K = keyof typeof en;

@@ -88,6 +88,13 @@
       "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
     },
     {
+      "id": "urgent_112",
+      "locale": "en-IN",
+      "lang": "en",
+      "text": "This may be an emergency. Seek emergency medical help now. In India, call 112.",
+      "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
       "id": "welcome",
       "locale": "ml-IN",
       "lang": "ml",
@@ -156,6 +163,18 @@
       "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
     },
     {
+      "id": "urgent_112",
+      "locale": "ml-IN",
+      "lang": "ml",
+      "text": "ഇത് അടിയന്തര സാഹചര്യമായിരിക്കാം. ഉടൻ വൈദ്യസഹായം തേടുക. ഇന്ത്യയിൽ 112 എന്ന നമ്പറിൽ വിളിക്കുക.",
+      "review": {
+        "fluentReview": "approved",
+        "reviewer": "@nidheerakesh",
+        "reviewedAt": "2026-12-11",
+        "scope": "fixed 112 urgent message (ml/hi copy reviewed by @nidheerakesh on 2026-12-11); pre-rendered Piper audio not yet listened to by a fluent speaker"
+      }
+    },
+    {
       "id": "welcome",
       "locale": "hi-IN",
       "lang": "hi",
@@ -222,6 +241,18 @@
       "lang": "hi",
       "text": "आप पूछ सकते हैं कि आज क्या करना है, अगला फ़ॉलो-अप कब है, या डॉक्टर ने क्या कहा।",
       "review": { "fluentReview": "pending", "reviewer": null, "reviewedAt": null, "scope": null }
+    },
+    {
+      "id": "urgent_112",
+      "locale": "hi-IN",
+      "lang": "hi",
+      "text": "यह आपातकालीन स्थिति हो सकती है। तुरंत चिकित्सा सहायता लें। भारत में 112 पर कॉल करें।",
+      "review": {
+        "fluentReview": "approved",
+        "reviewer": "@nidheerakesh",
+        "reviewedAt": "2026-12-11",
+        "scope": "fixed 112 urgent message (ml/hi copy reviewed by @nidheerakesh on 2026-12-11); pre-rendered Piper audio not yet listened to by a fluent speaker"
+      }
     }
   ]
 }

@@ -41,7 +41,6 @@ describe("UrgentHelp", () => {
   });
 
   it("stubs stay null", () => {
-    expect(read("components/ayu/UrgentAudio.tsx")).toMatch(/export function UrgentAudio\(\): null \{\s*return null;\s*\}/);
     expect(read("components/emergency/FirstAidAfterCall.tsx")).toMatch(/export function FirstAidAfterCall\(\): null \{\s*return null;\s*\}/);
   });
 });

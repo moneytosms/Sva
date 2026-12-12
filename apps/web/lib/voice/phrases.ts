@@ -14,6 +14,7 @@ export const PHRASE_IDS = [
   "check_before_saving",
   "try_again",
   "ask_examples",
+  "urgent_112",
 ] as const;
 export type PhraseId = (typeof PHRASE_IDS)[number];
 
