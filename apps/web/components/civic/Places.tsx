@@ -44,7 +44,7 @@ function PlacesContent() {
     kozhikode: t("places.kozhikode"), wayanad: t("places.wayanad"),
     kannur: t("places.kannur"), kasaragod: t("places.kasaragod"),
   };
-  const categories: Record<PlaceCategory, string> = {
+  const categories: Partial<Record<PlaceCategory, string>> = {
     district_hospital: t("places.districtHospital"), blood_centre: t("places.bloodCentre"),
     jan_aushadhi: t("places.janAushadhi"), pharmacy_24x7: t("places.pharmacy"),
   };
@@ -89,7 +89,7 @@ function PlacesContent() {
     {results.length === 0 ? <p className="card glass" role="status">{t("places.empty")}</p> : results.map((place) => <article className="card glass stack" key={place.id}>
       <div>
         <h2 lang="en">{place.name}</h2>
-        <p className="hint">{categories[place.category]} · {districts[place.district]}</p>
+        <p className="hint">{categories[place.category] ?? ""} · {districts[place.district]}</p>
       </div>
       <div>
         <p lang="en">{place.address}</p>
