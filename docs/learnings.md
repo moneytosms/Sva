@@ -175,3 +175,7 @@ Python `\b`/`\w` are Unicode-aware, JS `\b` is ASCII: use lookarounds on `[\p{L}
 ## MediaRecorder flush is late
 
 The last chunk arrives after `stop()` returns: stamp it with the clock value captured at stop.
+
+## a11y gate lists files
+
+`tests/a11y-gate.test.ts` lists every file using `<Sheet>` or `<audio>`; add new ones there.

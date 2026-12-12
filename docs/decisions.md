@@ -441,3 +441,7 @@ Consent withdrawn after capture started cancels the clip instead of transcribing
 ## 2026-12-13: Deferred visit items (#319)
 
 Kinds use contract names `follow_up` and `measurement_task`. The closed error union has no schema or state code: those map to `bad_evidence`; another profile's record maps to `not_active`.
+
+## 2026-12-13: Closing the visit sheet (#306)
+
+Closing the sheet never ends an active recording; only Stop or Discard do.

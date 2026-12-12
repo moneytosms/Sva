@@ -79,3 +79,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 - `lib/consultation/rules/medication.ts` ports `backend/app/providers/rules.py`. `tests/rules-parity.test.ts` is the contract: fix behaviour on the server, then re-port; never edit fixtures to match.
+
+- Long visit recording: `RecordVisit` starts `VisitCapture` only on the consent press and releases it on unmount; audio stays in IndexedDB; playback revokes object URLs on close.
