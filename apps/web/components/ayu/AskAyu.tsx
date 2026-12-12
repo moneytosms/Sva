@@ -14,12 +14,16 @@ import {
   type Consult,
   consultationAnswer,
   consultationsOf,
+  dayAnswer,
+  isKal,
   loadRecords,
   type PendingChoice,
   type Records,
   resolveChoice,
   SUPPORTED,
 } from "@/lib/ayu/answer";
+import { addDays, type AyuContext, dayFollowUp, liveContext, remember, startContext } from "@/lib/ayu/context";
+import { localDateIn } from "@/lib/plan/dates";
 import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { askAyuWithGuides } from "@/lib/ayu/guides";
@@ -57,6 +61,9 @@ type Props = {
 type TurnHistory = { id: string; question: string; caption: string; locale: LocaleCode };
 type TurnAnswer = Exclude<Answer, { kind: "urgent" }> | {
   kind: "guide"; caption: string; spoken: string; guide: GuideAnswerMatch;
+} | {
+  // "kal" after a day: yesterday or tomorrow of `date`, chosen by a button press.
+  kind: "dayChoice"; caption: string; spoken: string; date: string;
 };
 
 type Step =
@@ -103,6 +110,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
   const [text, setText] = useState(initialQuestion ?? "");
   // Ayu's "which consultation?" waits here, tied to this session and profile.
   const [pending, setPending] = useState<PendingChoice | null>(null);
+  // The last day Ayu answered, so "what about tomorrow?" can follow it. Dropped with the session.
+  const [ctx, setCtx] = useState<AyuContext | null>(null);
   const [playing, setPlaying] = useState<{ state: PlayerState; message: string }>({ state: "idle", message: "" });
   const [voice, setVoice] = useState<Voice | null>(null);
   const cap = useCapability();
@@ -195,6 +204,12 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     },
     [player],
   );
+  // A profile switch or session end drops the day context with the rest of this session's work.
+  useEffect(() => {
+    const drop = () => setCtx(null);
+    session.signal.addEventListener("abort", drop);
+    return () => session.signal.removeEventListener("abort", drop);
+  }, [session]);
 
   const listening = snap?.phase === "listening";
   const micOk = !!rec && sttReady;
@@ -268,9 +283,20 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     ctl.current?.abort();
     ctl.current = null;
     setPending(null);
+    setCtx(null);
     lastAnsweredRef.current = null;
     setHistory([]);
     setStep({ kind: "urgent", subject: question ? urgentSubject(question) : "unknown" });
+  };
+
+  // Start over: stops speech and any request, then forgets the day, the pending choice and the chat so far.
+  const startOver = () => {
+    begin();
+    setCtx(null);
+    setPending(null);
+    lastAnsweredRef.current = null;
+    setHistory([]);
+    setStep({ kind: "ready" });
   };
 
   // Stops capture, speech and any earlier request, and returns a check that this turn is still the current one.
@@ -332,6 +358,14 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     });
   };
 
+  // The doses of one day, read from this profile's records. No request is made.
+  const dayAt = (question: string, date: string) => {
+    if (!active) return;
+    const { live } = begin();
+    setStep({ kind: "thinking", question });
+    void show(question, false, live, (r) => dayAnswer(r, active.displayName, date, new Date(), active.timezone, locale));
+  };
+
   const run = async (question: string) => {
     if (!active || !manager.isCurrent(session)) return;
     // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert. It names no one, so the
@@ -351,6 +385,22 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     if (checked.ok && waiting && !isUrgent(checked.text)) {
       const picked = resolveChoice(waiting, { id: session.id, profileId: active.id }, checked.text);
       if (picked) return select(picked, checked.text);
+    }
+    // "What about tomorrow?" follows the day Ayu last answered, with no request. Urgent text is never a follow-up.
+    if (checked.ok && !isUrgent(checked.text)) {
+      const day = dayFollowUp(checked.text);
+      if (day || isKal(checked.text)) {
+        const current = liveContext(ctx, { sessionId: session.id, profileId: active.id }, Date.now());
+        if (!current || current.topic !== "today" || !current.date) {
+          setCtx(null);
+          begin();
+          return present(checked.text, false, { kind: "clarify", caption: askCopy(locale).whichDay, spoken: askCopy(locale).whichDay });
+        }
+        if (day) return dayAt(checked.text, addDays(current.date, day.offsetDays));
+        begin();
+        const { yesterdayOrTomorrow } = askCopy(locale);
+        return present(checked.text, false, { kind: "dayChoice", caption: yesterdayOrTomorrow, spoken: yesterdayOrTomorrow, date: current.date });
+      }
     }
     // A typed question while the mic is on replaces the spoken one; the audio is discarded.
     const { live, signal } = begin();
@@ -377,7 +427,15 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     // An unclear reply to "which one?" asks again instead of dropping the question.
     const unclear = asked.result.intent === "UNSUPPORTED" && asked.result.slots.reason === "unrecognized";
     if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, locale, true));
-    await show(q, asked.offline, live, (r) => answer(asked.result, r, active.displayName, new Date(), active.timezone, locale, q));
+    const at = Date.now();
+    await show(q, asked.offline, live, (r) => {
+      const a = answer(asked.result, r, active.displayName, new Date(), active.timezone, locale, q);
+      // Only an answer for today remembers the day; a failed read never reaches this line.
+      if (asked.result.intent === "QUERY_TODAY") {
+        setCtx(remember(startContext(session.id, active.id, at), { topic: "today", date: localDateIn(new Date(at), active.timezone) }, at));
+      }
+      return a;
+    });
   };
 
   // A finished command transcript is asked once, then the recorder goes back to idle.
@@ -435,6 +493,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
   });
 
   const showInput = typing || !micReady;
+  // The day the yesterday/tomorrow buttons step from; null unless the current answer is that choice.
+  const dayDate = step.kind === "answered" && step.answer.kind === "dayChoice" ? step.answer.date : null;
 
   return (
     <section id="ask-ayu" className="section ayu-panel" aria-labelledby="ask-ayu-heading">
@@ -507,6 +567,12 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
               </div>
             )}
 
+            {(ctx !== null || pending !== null || history.length > 0) && (
+              <button type="button" className="link-button" onClick={startOver}>
+                {t("ayu.panel.startOver")}
+              </button>
+            )}
+
             {history.length > 0 && (
               <details className={styles.history}>
                 <summary className={styles.historySummary}>{t("ayu.panel.history", { count: history.length })}</summary>
@@ -575,6 +641,16 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                           {q}
                         </blockquote>
                       ))}
+                    {dayDate !== null && (
+                      <div className="inline">
+                        <button type="button" className="button" onClick={() => dayAt(step.question, addDays(dayDate, -1))}>
+                          {t("ayu.panel.yesterday")}
+                        </button>
+                        <button type="button" className="button" onClick={() => dayAt(step.question, addDays(dayDate, 1))}>
+                          {t("ayu.panel.tomorrow")}
+                        </button>
+                      </div>
+                    )}
                     {step.answer.kind === "choose" && (
                       <ul className="rows">
                         {step.answer.options.map((o, i) => (
