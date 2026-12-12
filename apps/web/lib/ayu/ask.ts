@@ -8,7 +8,7 @@ import type { LocaleCode } from "@/lib/db/profiles";
 import { apiUrl } from "@/lib/platform/api";
 import { isUrgent } from "@/lib/plan/urgent";
 import { classify, unsupported } from "./rules";
-import { allowedParts } from "./scope";
+import { allowedParts, splitRequest } from "./scope";
 
 export const MAX_QUESTION_CHARS = 500;
 
@@ -46,9 +46,11 @@ export async function askAyu(raw: string, locale: LocaleCode, sessionId: string,
   const checked = checkQuestion(raw);
   if (!checked.ok) return { kind: "invalid", reason: checked.reason };
   if (isUrgent(checked.text)) return { kind: "urgent" };
-  // Urgent is checked on the whole text above; only health parts go any further.
-  const [utterance] = allowedParts(checked.text);
-  if (utterance === undefined) return { kind: "result", result: unsupported("out_of_scope"), offline: true };
+  // Urgent is checked on the whole text above; only health text goes any further.
+  const allowed = allowedParts(checked.text);
+  if (allowed.length === 0) return { kind: "result", result: unsupported("out_of_scope"), offline: true };
+  // A split is only used to drop something: "medicines and tablets" stays one question.
+  const utterance = allowed.length === splitRequest(checked.text).length ? checked.text : allowed[0];
   const req = IntentRequest.safeParse({ sessionId, utterance, locale, pending: null, allowed: [] });
   if (!req.success) return { kind: "invalid", reason: "too_long" };
   const offline = (): Asked => ({ kind: "result", result: classify(utterance), offline: true });
