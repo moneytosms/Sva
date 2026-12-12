@@ -1,9 +1,14 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/sos";
 
+<<<<<<< HEAD
 type Plain = string | { one: string; other: string } | TranslatedMessageValue;
+=======
+type Plain = string | { one: string; other: string };
+type ReviewedKey = Exclude<K, "sos.alert.deviceOnly">;
+>>>>>>> origin/issue/276-device-only-journey
 // Reviewed by a fluent reader (docs/i18n-review.md).
-const m: Record<K, Plain> = {
+const m: Record<ReviewedKey, Plain> = {
   "sos.button": "SOS",
   "sos.button.hint": "2 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക",
   "sos.button.counter": "പിടിക്കുക {n} സെ",
@@ -80,4 +85,14 @@ const m: Record<K, Plain> = {
   "sos.bystander.textsFailed": { text: "സന്ദേശങ്ങൾ അയക്കാനായില്ല. സ്വയം അയക്കാൻ കാർഡ് കാണിക്കുക.", reviewed: false },
 };
 
+<<<<<<< HEAD
 export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+=======
+export const ml: FeatureCatalog<K>["ml"] = {
+  ...(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<ReviewedKey, TranslatedMessageValue>),
+  "sos.alert.deviceOnly": {
+    text: "നിങ്ങളുടെ പരിചരണ വലയത്തിലേക്ക് SOS അലർട്ടുകൾ അയക്കാൻ Sva സെർവർ ആവശ്യമാണ്. 112 വിളിക്കുക അല്ലെങ്കിൽ നിങ്ങളുടെ കോൺടാക്റ്റുകൾക്ക് സന്ദേശം അയക്കുക.",
+    reviewed: false,
+  },
+};
+>>>>>>> origin/issue/276-device-only-journey
