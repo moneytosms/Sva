@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Record the multi-device run (care circle, emergency card, blood composer; push-dependent rows blocked on VAPID) in `docs/validation.md` (#224).
 - Link lab reports to visit tasks with an Ayu readback and explicit confirmation (#264).
 - Add a 90-second demo video section under the landing-site hero (`site/public/media/sva-demo.mp4`, loads only on play).
 - Add the Capacitor iOS app in `apps/mobile/ios` with the Sva icon and launch screen, installed from the lead's Mac with a free Personal Team (ADR 0017, #263).
