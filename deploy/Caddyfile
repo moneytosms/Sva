@@ -29,6 +29,17 @@
 	}
 }
 
+(cors) {
+	# The native apps (capacitor://localhost, https://localhost) call the API cross-origin.
+	# Only exact origins listed in SVA_EXTRA_ORIGINS get CORS; auth is a bearer header, never cookies.
+	@corsOrigin expression `{orig_path}.startsWith("/api/") && {header.Origin} != "" && {header.Origin} in "{$SVA_EXTRA_ORIGINS:}".split(" ")`
+	header @corsOrigin {
+		Access-Control-Allow-Origin "{header.Origin}"
+		Access-Control-Expose-Headers "set-auth-token, x-sva-voice"
+		Vary Origin
+	}
+}
+
 # No access log: headers can carry bearer tokens and cloud keys.
 {$SVA_DOMAIN:localhost} {
 	root * /srv
@@ -39,6 +50,19 @@
 	@api path /api/*
 	handle @api {
 		header >Cache-Control no-store
+		import cors
+
+		@preflight {
+			method OPTIONS
+			header Access-Control-Request-Method *
+			expression `{header.Origin} != "" && {header.Origin} in "{$SVA_EXTRA_ORIGINS:}".split(" ")`
+		}
+		handle @preflight {
+			header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE"
+			header Access-Control-Allow-Headers "accept, authorization, content-type, x-sarvam-key, x-sva-external-consent, x-sva-voice"
+			header Access-Control-Max-Age 600
+			respond 204
+		}
 
 		@badOrigin {
 			method POST PUT PATCH DELETE
@@ -125,6 +149,7 @@
 
 	handle_errors {
 		import security
+		import cors
 		@audioTooLarge expression {err.status_code} == 413 && {orig_path} == "/api/transcribe"
 		handle @audioTooLarge {
 			header Content-Type application/json
