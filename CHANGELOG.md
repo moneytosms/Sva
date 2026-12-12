@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Port Malayalam and Hindi rule patterns, normalization and code-point spans to TypeScript (#313).
 - Settings > Processing lets people choose "On this device only"; status shows device-only and no server health check is made (#275).
 - Health-scope check for Ayu requests: unrelated topics are refused and mixed requests keep only their health part (#278).
 - Classify whose emergency card an urgent statement may show (self, other, unknown) for bystander mode (#281).
