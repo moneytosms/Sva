@@ -1,0 +1,110 @@
+{
+  "schema": "CreateProviderRouteRequest",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid create request",
+      "data": {
+        "name": "primary-intent-route",
+        "kind": "groq",
+        "capability": "intent",
+        "baseUrl": "https://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": "synthetic-upstream",
+        "limits": {
+          "timeoutMs": 10000,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": "in-south-1",
+          "audienceCleared": true,
+          "reviewedOn": "2026-12-10"
+        },
+        "monthlyBudgetPaise": 500000
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "name": "primary-intent-route",
+        "kind": "groq",
+        "capability": "intent",
+        "baseUrl": "https://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": null,
+        "limits": {
+          "timeoutMs": 10000,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": null,
+          "audienceCleared": true,
+          "reviewedOn": null
+        },
+        "monthlyBudgetPaise": 500000,
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "baseUrl with http:// is rejected",
+      "data": {
+        "name": "primary-intent-route",
+        "kind": "groq",
+        "capability": "intent",
+        "baseUrl": "http://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": null,
+        "limits": {
+          "timeoutMs": 10000,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": null,
+          "audienceCleared": true,
+          "reviewedOn": null
+        },
+        "monthlyBudgetPaise": 500000
+      }
+    },
+    {
+      "valid": false,
+      "why": "limits.timeoutMs 0 is rejected",
+      "data": {
+        "name": "primary-intent-route",
+        "kind": "groq",
+        "capability": "intent",
+        "baseUrl": "https://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": null,
+        "limits": {
+          "timeoutMs": 0,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": null,
+          "audienceCleared": true,
+          "reviewedOn": null
+        },
+        "monthlyBudgetPaise": 500000
+      }
+    }
+  ]
+}
