@@ -70,6 +70,9 @@ export const en = {
   "sos.settings.saveFailed": "Could not save. Try again.",
   "sos.bystander.note": "This is about someone else. Their details are not shown.",
   "sos.bystander.show": "Show {name}'s emergency card",
+  "sos.bystander.texts": "Messaging the SOS contacts",
+  "sos.bystander.textsSent": "Texts sent to the SOS contacts",
+  "sos.bystander.textsFailed": "Texts could not be sent. Show the card to text them yourself.",
 } as const;
 
 export type K = keyof typeof en;

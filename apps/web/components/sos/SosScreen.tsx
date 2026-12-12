@@ -144,11 +144,17 @@ export function SosScreen({ sos, bystander = false }: { sos: SosController; byst
       </a>
 
       {showCountdown && <SosCountdown remaining={remaining} messageKey={signedIn ? "sos.alert.window" : "sos.texts.window"} onCancel={() => dispatch({ type: "cancelAlert" })} />}
-      <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} cancelled={kind === "cancelled"} />
+      {/* Contact names and numbers are card data: until the press, only a name-free line, so auto-texts are never silent. */}
+      {showCard && <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} cancelled={kind === "cancelled"} />}
+      {!showCard && recipients.length > 0 && (
+        <p role="status" className={styles.status}>
+          {t(kind === "cancelled" ? "sos.alert.cancelled" : sos.texts === "sent" ? "sos.bystander.textsSent" : sos.texts === "failed" ? "sos.bystander.textsFailed" : "sos.bystander.texts")}
+        </p>
+      )}
       {!showCard && (
         <div className={styles.details}>
           <p className={styles.fixed}>{t("sos.bystander.note")}</p>
-          {rows.length > 0 && (
+          {(rows.length > 0 || recipients.length > 0) && (
             <button type="button" className="button button-large" onClick={() => setRevealed(true)}>
               {t("sos.bystander.show", { name: active?.displayName ?? "" })}
             </button>

@@ -62,6 +62,20 @@ describe("SosScreen", () => {
     }
   });
 
+  it("shows no contact names or numbers until the press, but keeps a name-free texts line", () => {
+    // ContactTexts lists names, numbers and SMS/WhatsApp links: only once the card is shown.
+    const at = src.indexOf("<ContactTexts");
+    expect(src.slice(src.lastIndexOf("{", at), at)).toMatch(/^\{showCard && $/);
+    expect(src.match(/<ContactTexts/g)).toHaveLength(1);
+    const hidden = src.slice(src.indexOf("{!showCard && recipients.length > 0"), src.indexOf("{!showCard && (", src.indexOf("{!showCard && recipients.length > 0")));
+    expect(hidden).toMatch(/role="status"/);
+    expect(hidden).not.toMatch(/\.name|\.phone|names/);
+    for (const k of ["sos.bystander.texts", "sos.bystander.textsSent", "sos.bystander.textsFailed"] as const) {
+      expect(hidden).toContain(k);
+      for (const l of ["en", "ml", "hi"] as const) expect(JSON.stringify(sos[l][k]), `${l} ${k}`).not.toMatch(/\{name/);
+    }
+  });
+
   it("reveals only on an explicit press", () => {
     expect(src.match(/setRevealed\(/g)).toHaveLength(1);
     expect(src).toMatch(/onClick=\{\(\) => setRevealed\(true\)\}/);
@@ -119,9 +133,13 @@ describe("catalog", () => {
   it("has the bystander copy in every locale without promising help", () => {
     expect(sos.en["sos.bystander.note"]).toBe("This is about someone else. Their details are not shown.");
     expect(sos.en["sos.bystander.show"]).toBe("Show {name}'s emergency card");
+    const keys = ["sos.bystander.note", "sos.bystander.show", "sos.bystander.texts", "sos.bystander.textsSent", "sos.bystander.textsFailed"] as const;
     for (const l of ["ml", "hi"] as const) {
-      expect(JSON.stringify(sos[l]["sos.bystander.show"])).toContain("{name}");
-      expect(JSON.stringify(sos[l]["sos.bystander.note"])).not.toBe("");
+      for (const k of keys) {
+        const v = sos[l][k];
+        expect(v && "text" in v ? v.text.trim() : "", `${l} ${k}`).not.toBe("");
+      }
+      expect(sos[l]["sos.bystander.show"]).toMatchObject({ text: expect.stringContaining("{name}") });
     }
   });
 });
