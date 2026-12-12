@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Add an on-device speech interface with readiness types, a 30 s utterance guard and a test fake (#290).
 - Record the multi-device run (care circle, emergency card, blood composer; push-dependent rows blocked on VAPID) in `docs/validation.md` (#224).
 - Link lab reports to visit tasks with an Ayu readback and explicit confirmation (#264).
 - Add a 90-second demo video section under the landing-site hero (`site/public/media/sva-demo.mp4`, loads only on play).

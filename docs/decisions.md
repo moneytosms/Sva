@@ -353,3 +353,7 @@ The guide endpoint shares the packaged E5 ranker and its inference slot with con
 - The loader requires a deliberate Settings confirmation while signed in to the dedicated synthetic account. A fresh device can make Ammachi its owner. If a local owner exists, the loader preserves that profile and adds Ammachi and Priya as the rehearsal account's managed profiles. The loader refreshes the app after committing the active profile.
 - Existing repositories validate the fixture's evidence and field-by-field verification. The prescription source PNG is also generated as a JPEG for the wallet's existing image contract.
 - Server rehearsal accounts, the care link and the donor opt-in are seeded explicitly against a local database with a dedicated rehearsal name. No fixture health data is uploaded by the seed. Care summary sharing, nudge permissions and notification subscriptions use the existing consent flows.
+
+## 2026-12-13: On-device speech test fake (#290)
+
+The fake validates utterance length. An exhausted transcript script stays pending until its signal aborts, allowing cancellation tests without extending the shared speech interface.
