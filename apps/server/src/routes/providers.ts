@@ -4,6 +4,7 @@ import {
   AnyUuid,
   CreateProviderRouteRequest,
   PatchProviderRouteRequest,
+  ProviderProbeResponse,
   ProviderRouteActionRequest,
   RotateProviderCredentialRequest,
 } from "@sva/contracts";
@@ -17,6 +18,7 @@ import { Hono, type Context, type Next } from "hono";
 import type { AppEnv } from "../app";
 import { audit } from "../audit";
 import { can } from "../authz/can";
+import { PROBE_OVERHEAD_MS, probeRoute } from "../clients/processing";
 import type { DbTx } from "../dbtx";
 import type { AppDeps } from "../deps";
 import { getEnv, type ServerEnv } from "../env";
@@ -30,7 +32,8 @@ import { actorOf } from "./subjects";
 // The list contract caps the response at this many routes.
 const MAX_ROUTES = 50;
 
-type ProviderEnv = Pick<ServerEnv, "SVA_PROVIDER_HOSTS" | "SVA_PROVIDER_KEK">;
+type ProviderEnv = Pick<ServerEnv, "SVA_PROVIDER_HOSTS" | "SVA_PROVIDER_KEK"> &
+  Partial<Pick<ServerEnv, "SVA_INTERNAL_TOKEN" | "API_INTERNAL_URL">>;
 type Row = typeof routeTable.$inferSelect;
 type Config = ReturnType<typeof CreateProviderRouteRequest.parse>;
 
@@ -64,7 +67,7 @@ function routeId(c: Context<AppEnv>): string {
 }
 
 // The config that is versioned: everything an admin types, never the credential.
-const configOf = (row: Row): Config =>
+export const configOf = (row: Row): Config =>
   CreateProviderRouteRequest.parse({
     name: row.name,
     kind: row.kind,
@@ -164,11 +167,11 @@ export function providerRoutes(
   };
   r.use("/admin/providers/*", adminOnly, mayManage);
 
+  const destinationOf = (url: string) =>
+    checkDestination(url, parseApprovedHosts(env().SVA_PROVIDER_HOSTS));
+
   const checkUrl = (url: string) => {
-    const res = checkDestination(
-      url,
-      parseApprovedHosts(env().SVA_PROVIDER_HOSTS),
-    );
+    const res = destinationOf(url);
     // The reason enum only: the submitted URL is never echoed.
     if (!res.ok) throw new AppError("INVALID_INPUT", res.reason);
   };
@@ -313,6 +316,63 @@ export function providerRoutes(
       return c.body(null, 204);
     },
   );
+
+  r.post("/admin/providers/:id/probe", async (c) => {
+    const id = routeId(c);
+    const probed = await deps.db.transaction(async (tx) => {
+      const row = await lockRoute(tx, id);
+      return { row, rotatedAt: await rotatedAt(tx, row) };
+    });
+    const { credentialId, version } = probed.row;
+    if (!credentialId)
+      throw new AppError("CONFLICT", "Add a credential first.");
+    const { SVA_INTERNAL_TOKEN, API_INTERNAL_URL } = env();
+    const token = SVA_INTERNAL_TOKEN?.trim();
+    if (!token || !API_INTERNAL_URL)
+      throw new AppError(
+        "PROVIDER_UNAVAILABLE",
+        "Route testing is not configured.",
+      );
+    // No lock is held here: the processing service reads the catalogue back from us.
+    // The approved list may have shrunk since the route was saved: then nothing is sent.
+    const result = destinationOf(probed.row.baseUrl).ok
+      ? await probeRoute(
+          API_INTERNAL_URL,
+          token,
+          { routeId: id, version },
+          configOf(probed.row).limits.timeoutMs + PROBE_OVERHEAD_MS,
+        )
+      : { ok: false, latencyMs: null, code: "destination_rejected" as const };
+    const stored = await deps.db.transaction(async (tx) => {
+      const row = await lockRoute(tx, id);
+      // A late result must not describe a changed config or a replaced key.
+      const same =
+        row.version === version &&
+        row.credentialId === credentialId &&
+        (await rotatedAt(tx, row))?.getTime() === probed.rotatedAt?.getTime();
+      if (same) {
+        await saveRoute(tx, id, {
+          lastProbeAt: new Date(),
+          lastProbeOk: result.ok,
+          lastProbeLatencyMs: result.latencyMs,
+          lastProbeCode: result.code,
+        });
+      }
+      await record(tx, c, "probe", row, {
+        version,
+        ok: result.ok,
+        code: result.code,
+        stored: same,
+      });
+      return same;
+    });
+    if (!stored)
+      throw new AppError(
+        "CONFLICT",
+        "The route changed during the test. Run it again.",
+      );
+    return c.json(ProviderProbeResponse.parse(result));
+  });
 
   r.post("/admin/providers/:id/action", async (c) => {
     const id = routeId(c);
