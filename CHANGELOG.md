@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Deferred medication, follow-up and measurement suggestions stay on the device as needs-review candidates, never active (#319).
 - Field-by-field comparison of visit and prescription suggestions with resolution validity checks (#322).
 - Bystander SOS read-aloud script built only from caller-confirmed facts (#284).
 - Overlapping recognition window planning, word reconciliation and bounded transcript segmentation (#309).

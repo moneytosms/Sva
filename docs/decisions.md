@@ -437,3 +437,7 @@ PATCH, rollback and credential replace clear the last probe and disable the rout
 ## 2026-12-13: Cloud speech consent (#346)
 
 Consent withdrawn after capture started cancels the clip instead of transcribing it locally. A grant only counts while the server reports the same provider. Every profile change revokes the previous profile's grants.
+
+## 2026-12-13: Deferred visit items (#319)
+
+Kinds use contract names `follow_up` and `measurement_task`. The closed error union has no schema or state code: those map to `bad_evidence`; another profile's record maps to `not_active`.

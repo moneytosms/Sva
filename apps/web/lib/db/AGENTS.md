@@ -30,3 +30,5 @@ Local IndexedDB persistence. Local records are canonical (SPEC ADR-005); there i
 - Tests use `fake-indexeddb` with a fresh `IDBFactory` per test; reopening a database on the same factory simulates a reload.
 
 - `visitAudio.ts` (v9): `visitRecordings` and `visitAudioChunks`, local_only. Each write is one transaction that re-checks the active profile. Chunks are counted in export, never serialised.
+
+- `pendingReview.ts` (#319): deferred suggestions are `needs_review` `candidates` rows with no verification. `defer` checks the active profile, latest transcript revision and evidence quotes; `applyMedication` overwrites the row when verified.
