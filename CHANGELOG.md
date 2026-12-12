@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Routed processing contracts: provider catalogue, consent binding, routed intent and extraction results, transcription job status (#351).
+- Active-plan and visit-prep question detectors with dated plan facts (#329).
 - Urgent help in Ask Ayu hides the active profile's emergency card, script and SOS contact names when the statement is about someone else or unclear, until an explicit press (#282).
 - Ayu short-lived conversation context and day follow-ups (#326).
 - Port Malayalam and Hindi rule patterns, normalization and code-point spans to TypeScript (#313).
@@ -23,6 +25,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Ask Ayu refuses off-topic requests on the device, before any request; a mixed request sends only its health part (#279).
 - M6 Ayu roadmap table; offline speech and urgent 112 audio decisions recorded in ADR 0008, 0009, 0014 and the voice AGENTS.md (#271).
 - Mark every Malayalam and Hindi catalog entry reviewed after the fluent-reader review, unify repeated labels, and fix the `{count}` placeholder in two `one` plural forms; record the review in `docs/i18n-review.md` (#137).
 - Record the mobile Lighthouse results for the redesigned landing page (#250).

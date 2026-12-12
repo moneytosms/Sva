@@ -381,3 +381,8 @@ The device-only radio saves on change, matching the voice settings; there is no 
 ## 2026-12-13: Urgent help with no statement text (#282)
 
 `UrgentHelp` callers that pass no subject count as unknown, so the card stays hidden until a press. In bystander mode the SOS text status stays visible without names.
+
+## 2026-12-13: Routed contracts and scope splitting (#351, #279)
+
+- Every named routed model is listed in `SCHEMAS`; `SCHEMA_VERSION` is unchanged because the change only adds. `ProviderCatalogue` does not reject duplicate `(routeId, version)` pairs yet.
+- Ayu sends the whole question unless scope drops a part; only then does it send the first allowed part.
