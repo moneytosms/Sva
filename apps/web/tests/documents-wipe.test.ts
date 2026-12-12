@@ -109,8 +109,8 @@ describe("wallet stays on the device (#165)", () => {
     for (const f of files) expect(readFileSync(f, "utf-8"), f).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|apiUrl|getUserMedia/);
   });
 
-  it("the catalog says the files stay on this device and every ml and hi entry is unreviewed", () => {
+  it("the catalog says the files stay on this device and every ml and hi entry is reviewed", () => {
     expect(catalog.en["documents.deviceOnly"]).toBe("Stored on this device only");
-    for (const l of ["ml", "hi"] as const) for (const v of Object.values(catalog[l])) expect(v.reviewed).toBe(false);
+    for (const l of ["ml", "hi"] as const) for (const v of Object.values(catalog[l])) expect(v.reviewed).toBe(true);
   });
 });

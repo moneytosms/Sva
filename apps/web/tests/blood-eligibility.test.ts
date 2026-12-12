@@ -338,15 +338,15 @@ describe("wording", () => {
     expect(blood.en["blood.outcome.may"]).toBe("You may be eligible");
     expect(blood.en["blood.outcome.ask"]).toBe("Ask the blood centre");
   });
-  it("the closing line is present in en, ml and hi, flagged for review", () => {
+  it("the closing line is present in en, ml and hi, marked reviewed", () => {
     expect(blood.en["blood.centreDecides"]).toBe("The blood centre decides.");
     for (const l of ["ml", "hi"] as const) {
       expect(plain(blood[l]["blood.centreDecides"]).trim().length).toBeGreaterThan(0);
-      expect(blood[l]["blood.centreDecides"].reviewed).toBe(false);
+      expect(blood[l]["blood.centreDecides"].reviewed).toBe(true);
     }
   });
-  it("ml and hi entries ship unreviewed", () => {
-    for (const l of ["ml", "hi"] as const) for (const v of Object.values(blood[l])) expect(v.reviewed).toBe(false);
+  it("ml and hi entries are reviewed", () => {
+    for (const l of ["ml", "hi"] as const) for (const v of Object.values(blood[l])) expect(v.reviewed).toBe(true);
   });
   it("is registered in the merged catalog", () => {
     expect(MESSAGES.en["blood.centreDecides"]).toBe("The blood centre decides.");

@@ -1,7 +1,7 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/bloodCompose";
 
-// Machine drafts; reviewed stays false until native review.
+// Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, string> = {
   "bloodCompose.title": "രക്തം ആവശ്യപ്പെടുക",
   "bloodCompose.msg.need": "രക്തം ആവശ്യമുണ്ട്: {group} {component}, {units} യൂണിറ്റ്.",
@@ -58,4 +58,4 @@ const m: Record<K, string> = {
   "bloodCompose.unitsMore": "യൂണിറ്റ് കൂട്ടുക",
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: false }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

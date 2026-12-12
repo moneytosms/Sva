@@ -2,12 +2,12 @@ import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/admin";
 
 type Plain = string | { one: string; other: string };
-// Machine drafts; reviewed stays false until native review.
+// Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, Plain> = {
   "admin.title": "एडमिन",
   "admin.loading": "लोड हो रहा है",
   "admin.refresh": "ताज़ा करें",
-  "admin.retry": "फिर से कोशिश करें",
+  "admin.retry": "फिर कोशिश करें",
   "admin.more": "और दिखाएँ",
   "admin.error.load": "यह लोड नहीं हो सका। फिर से कोशिश करें।",
   "admin.notFound.title": "पेज नहीं मिला",
@@ -86,7 +86,7 @@ export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(
   Object.entries(m).map(([k, v]) => [
     k,
     typeof v === "string"
-      ? { text: v, reviewed: false }
-      : { ...v, reviewed: false },
+      ? { text: v, reviewed: true }
+      : { ...v, reviewed: true },
   ]),
 ) as Record<K, TranslatedMessageValue>;

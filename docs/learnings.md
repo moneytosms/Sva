@@ -124,3 +124,6 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 
 ## SEND_SMS on Google Play needs a declaration (#240)
 `SEND_SMS` is a restricted permission: a Play release needs a Play Console permissions declaration (emergency alert use), reviewed case by case. The CI debug and GitHub Release APKs are unaffected. The SOS text goes only to contacts the person opted in, after the 5 s cancel window; iPhone and web use `sms:` and `wa.me` links the person taps.
+
+## check-i18n compares placeholders per entry, not per plural form (#137)
+`scripts/check-i18n.mjs` unions `{placeholders}` across `one` and `other`, so a `one` form that hard-codes `1` instead of `{count}` passes. Hindi selects `one` for 0, so that shows "1" for zero. Check plural forms one by one when reviewing. Seven catalogs (`admin`, `blood`, `bloodCompose`, `donor`, `notifications`, `sos`, `telegram`) set `reviewed` once in a `map` line instead of per entry.
