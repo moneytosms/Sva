@@ -4,7 +4,7 @@ import "@/lib/zodConfig";
 import { AudioLines, CalendarDays, CircleHelp, FolderHeart, House, Info, Mic, Pill, Settings } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { LocaleProvider, useLocaleState, useT } from "@/lib/i18n/context";
@@ -14,6 +14,10 @@ import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
 
 const AskAyu = dynamic(() => import("../ayu/AskAyu").then((m) => m.AskAyu), { ssr: false });
+const VisitWalkthroughSheet = dynamic(
+  () => import("../ayu/VisitWalkthrough").then((m) => m.VisitWalkthroughSheet),
+  { ssr: false },
+);
 const ProfileSwitcherSheet = dynamic(
   () => import("./ProfileSwitcherSheet").then((m) => m.ProfileSwitcherSheet),
   { ssr: false },
@@ -126,13 +130,16 @@ function ProfileButton() {
 
 // Isolates capability polling and modal sheets from {children} so /api/health ticks never re-render page content.
 function ShellOverlays() {
+  const router = useRouter();
   const { active, voiceLocale } = useProfiles();
   const session = useSession();
   const cap = useCapability();
   const t = useT();
   const { ayuOpen, setAyuOpen, profileOpen, setProfileOpen } = useShellOverlays();
   const canSwitch = useCanSwitchProfiles();
-  useReturnFocus(ayuOpen && !!active);
+  const [walkthroughSession, setWalkthroughSession] = useState<string | null>(null);
+  const walkthroughOpen = !!active && walkthroughSession === session.id;
+  useReturnFocus((ayuOpen && !!active) || walkthroughOpen);
 
   useEffect(() => {
     if (!ayuOpen) return;
@@ -147,10 +154,21 @@ function ShellOverlays() {
         <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setAyuOpen(false)}>
           <div id="ayu-sheet" className="sheet glass-strong" role="dialog" aria-modal="true" aria-label={t("shell.ayu.sheetAria")}>
             {/* Keyed by session and language: a profile switch remounts the panel, which stops capture, requests and speech. */}
-            <AskAyu key={`${session.id}:${active.locale}:${voiceLocale}`} sttReady={cap.stt} ttsReady={cap.tts} onClose={() => setAyuOpen(false)} />
+            <AskAyu
+              key={`${session.id}:${active.locale}:${voiceLocale}`}
+              sttReady={cap.stt}
+              ttsReady={cap.tts}
+              onClose={() => setAyuOpen(false)}
+              onNavigate={(navigation) => {
+                setAyuOpen(false);
+                if (navigation.kind === "visitTasks") setWalkthroughSession(session.id);
+                else router.push(navigation.href === "/" ? "/" : `${navigation.href}/`);
+              }}
+            />
           </div>
         </div>
       )}
+      {walkthroughOpen && <VisitWalkthroughSheet readOnOpen onClose={() => setWalkthroughSession(null)} />}
       {profileOpen && canSwitch && <ProfileSwitcherSheet onClose={() => setProfileOpen(false)} />}
     </>
   );

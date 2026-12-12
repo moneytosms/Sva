@@ -23,6 +23,7 @@ import {
 import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { askAyuWithGuides } from "@/lib/ayu/guides";
+import { ayuNavigation, type AyuNavigation } from "@/lib/ayu/navigation";
 import type { LocaleCode } from "@/lib/i18n/types";
 import { isUrgent } from "@/lib/plan/urgent";
 import { isSosCommand } from "@/lib/sos/phrases";
@@ -44,7 +45,13 @@ import { Sos } from "@/components/sos/Sos";
 import { UrgentHelp } from "./UrgentHelp";
 import styles from "./AskAyuEnhancements.module.css";
 
-type Props = { sttReady: boolean; ttsReady: boolean; onClose: () => void; initialQuestion?: string };
+type Props = {
+  sttReady: boolean;
+  ttsReady: boolean;
+  onClose: () => void;
+  initialQuestion?: string;
+  onNavigate?: (navigation: AyuNavigation) => void;
+};
 
 type TurnHistory = { id: string; question: string; caption: string; locale: LocaleCode };
 type TurnAnswer = Exclude<Answer, { kind: "urgent" }> | {
@@ -83,7 +90,7 @@ const noopSubscribe = () => () => {};
 // nothing here writes a record. The parent keys this by session, so a profile
 // switch unmounts it, which stops capture and audio; the session signal aborts
 // any request.
-export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) {
+export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigate }: Props) {
   const { active, plans, doses, consultations, session: manager, voiceLocale } = useProfiles();
   const session = useSession();
   const t = useT();
@@ -324,10 +331,19 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
   };
 
   const run = async (question: string) => {
-    if (!active || !plans || !doses) return;
+    if (!active || !manager.isCurrent(session)) return;
     // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert.
     if (isSosCommand(question)) return interrupt();
     const checked = checkQuestion(question);
+    if (checked.ok && (locale === "en-IN" || voiceLocale === "en-IN") && onNavigate && !isUrgent(checked.text)) {
+      const navigation = ayuNavigation(checked.text);
+      if (navigation) {
+        begin();
+        onNavigate(navigation);
+        return;
+      }
+    }
+    if (!plans || !doses) return;
     const waiting = pending;
     if (checked.ok && waiting && !isUrgent(checked.text)) {
       const picked = resolveChoice(waiting, { id: session.id, profileId: active.id }, checked.text);
@@ -631,6 +647,9 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion }: Props) 
               </div>
             )}
           </div>
+          {onNavigate && locale === "en-IN" && (
+            <p className="hint">{t("walkthrough.navigationHint")}</p>
+          )}
 
           <div className="ayu-dock">
             {showInput && (

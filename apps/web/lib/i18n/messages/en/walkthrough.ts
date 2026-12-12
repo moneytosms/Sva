@@ -57,6 +57,20 @@ export const en = {
   "walkthrough.noMatch": "There’s no clear match. Choose one of your open tasks.",
   "walkthrough.searchUnavailable": "Matching is unavailable. Choose a task from the list.",
   "walkthrough.confirmFirst": "Choose a task and request completion before confirming.",
+  "walkthrough.navigationHint": "Try saying “Open medicines” or “What should I do before my next visit?”",
+  "walkthrough.reviewOpen": "Hear suggested tasks with Ayu",
+  "walkthrough.reviewTitle": "Review suggested tasks with Ayu",
+  "walkthrough.reviewIntro": "Say “Hear the quote”, “Add this task”, or “Skip”.",
+  "walkthrough.reviewPosition": "Suggested task {current} of {total}.",
+  "walkthrough.reviewQuote": "Transcript quote. {speaker}. {task}",
+  "walkthrough.reviewRead": "{position} {task} {speaker}. Say “Hear the quote”, “Add this task”, or “Skip”.",
+  "walkthrough.reviewAdded": "Added to your visit tasks. {task}",
+  "walkthrough.reviewDone": "You’ve reached the end of the suggested tasks.",
+  "walkthrough.reviewUnknown": "Try saying “Hear the quote”, “Add this task”, or “Skip”.",
+  "walkthrough.reviewSkip": "Skip this task",
+  "walkthrough.reviewAdd": "Add this task",
+  "walkthrough.reviewClose": "Finish voice review",
+  "walkthrough.reviewSaving": "Adding the task…",
 } as const;
 
 export type K = keyof typeof en;

@@ -88,7 +88,7 @@ All checks below were executed on 2026-12-12 against this revision.
 - **XSS / dynamic eval / raw SQL scan:**
   `rg -n "dangerouslySetInnerHTML|innerHTML|eval\(|new Function|sql\.raw" apps/web apps/server site --glob '!node_modules' --glob '!dist' --glob '!out' --glob '!.next'`
   - Zero occurrences of `dangerouslySetInnerHTML` or `innerHTML` in application source (`apps/web/AGENTS.md` and `scripts/privacy-gate.sh` only appear in docs/guard strings).
-  - `new Function` appears only in vendored [worker.min.js](../apps/web/public/ocr/worker.min.js) (Tesseract.js worker bundle) and comments in [zodConfig.ts](../apps/web/lib/zodConfig.ts) / `tests/privacy-gate.test.ts`.
+  - `new Function` appears only in the generated Tesseract.js worker bundle (`worker.min.js`, installed by [the OCR asset script](../apps/web/scripts/fetch-ocr-assets.mjs)) and comments in [zodConfig.ts](../apps/web/lib/zodConfig.ts) / `tests/privacy-gate.test.ts`.
   - `sql.raw` appears once in [worker.ts](../apps/server/src/notify/worker.ts) (line 49) interpolating the compile-time constant `STALE = "5 minutes"`.
 - **Secrets and sensitive identifier scan:**
   - `scripts/privacy-gate.sh` and `rg` across `apps/`, `packages/`, `backend/`, `contracts/`, `deploy/`, `site/`, `docs/`, `scripts/` found zero `.env` files, zero private keys, zero live API keys, and zero non-fixture phone/Aadhaar/ABHA numbers (all phones use reserved `+9190000...` / `+9100000...` synthetic fixtures).
