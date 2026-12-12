@@ -1,0 +1,44 @@
+{
+  "schema": "PatchProviderRouteRequest",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid partial update",
+      "data": {
+        "name": "updated-intent-route",
+        "monthlyBudgetPaise": 750000
+      }
+    },
+    {
+      "valid": false,
+      "why": "empty patch object with no fields is rejected",
+      "data": {}
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "name": "updated-intent-route",
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "baseUrl with http:// is rejected",
+      "data": {
+        "baseUrl": "http://provider.example.test/v1"
+      }
+    },
+    {
+      "valid": false,
+      "why": "limits.timeoutMs 0 is rejected",
+      "data": {
+        "limits": {
+          "timeoutMs": 0,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        }
+      }
+    }
+  ]
+}

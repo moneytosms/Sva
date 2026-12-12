@@ -1,0 +1,186 @@
+{
+  "schema": "AdminProviderRoute",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid route with probe and rotated credential metadata",
+      "data": {
+        "id": "0193b8a2-7c4e-7d21-9f3a-5b6c7d8e9f01",
+        "name": "primary-intent-route",
+        "kind": "openai_compatible",
+        "capability": "intent",
+        "baseUrl": "https://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": "synthetic-upstream",
+        "status": "enabled",
+        "version": 1,
+        "hasCredential": true,
+        "credentialRotatedAt": "2026-12-10T08:30:00Z",
+        "limits": {
+          "timeoutMs": 10000,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": "in-south-1",
+          "audienceCleared": true,
+          "reviewedOn": "2026-12-10"
+        },
+        "monthlyBudgetPaise": 500000,
+        "spentPaise": 1200,
+        "lastProbe": {
+          "at": "2026-12-10T09:00:00Z",
+          "ok": true,
+          "latencyMs": 140,
+          "code": "ok"
+        },
+        "createdAt": "2026-12-10T08:00:00Z",
+        "updatedAt": "2026-12-10T09:00:00Z"
+      }
+    },
+    {
+      "valid": true,
+      "why": "valid route with nullables",
+      "data": {
+        "id": "0193b8a2-7c4e-7d21-9f3a-5b6c7d8e9f02",
+        "name": "fallback-tts-route",
+        "kind": "sarvam",
+        "capability": "tts",
+        "baseUrl": "https://tts.example.test/api",
+        "model": "synthetic-tts-v1",
+        "upstream": null,
+        "status": "disabled",
+        "version": 1,
+        "hasCredential": false,
+        "credentialRotatedAt": null,
+        "limits": {
+          "timeoutMs": 5000,
+          "maxPayloadBytes": 524288,
+          "maxConcurrent": 2
+        },
+        "policy": {
+          "retention": "unknown",
+          "retentionDays": null,
+          "training": "unknown",
+          "region": null,
+          "audienceCleared": false,
+          "reviewedOn": null
+        },
+        "monthlyBudgetPaise": 0,
+        "spentPaise": 0,
+        "lastProbe": null,
+        "createdAt": "2026-12-10T08:00:00Z",
+        "updatedAt": "2026-12-10T08:00:00Z"
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "id": "0193b8a2-7c4e-7d21-9f3a-5b6c7d8e9f01",
+        "name": "primary-intent-route",
+        "kind": "openai_compatible",
+        "capability": "intent",
+        "baseUrl": "https://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": null,
+        "status": "enabled",
+        "version": 1,
+        "hasCredential": true,
+        "credentialRotatedAt": null,
+        "limits": {
+          "timeoutMs": 10000,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": null,
+          "audienceCleared": true,
+          "reviewedOn": null
+        },
+        "monthlyBudgetPaise": 500000,
+        "spentPaise": 0,
+        "lastProbe": null,
+        "createdAt": "2026-12-10T08:00:00Z",
+        "updatedAt": "2026-12-10T08:00:00Z",
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "baseUrl with http:// is rejected",
+      "data": {
+        "id": "0193b8a2-7c4e-7d21-9f3a-5b6c7d8e9f01",
+        "name": "primary-intent-route",
+        "kind": "openai_compatible",
+        "capability": "intent",
+        "baseUrl": "http://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": null,
+        "status": "enabled",
+        "version": 1,
+        "hasCredential": true,
+        "credentialRotatedAt": null,
+        "limits": {
+          "timeoutMs": 10000,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": null,
+          "audienceCleared": true,
+          "reviewedOn": null
+        },
+        "monthlyBudgetPaise": 500000,
+        "spentPaise": 0,
+        "lastProbe": null,
+        "createdAt": "2026-12-10T08:00:00Z",
+        "updatedAt": "2026-12-10T08:00:00Z"
+      }
+    },
+    {
+      "valid": false,
+      "why": "limits.timeoutMs 0 is rejected",
+      "data": {
+        "id": "0193b8a2-7c4e-7d21-9f3a-5b6c7d8e9f01",
+        "name": "primary-intent-route",
+        "kind": "openai_compatible",
+        "capability": "intent",
+        "baseUrl": "https://provider.example.test/v1",
+        "model": "synthetic-model-v1",
+        "upstream": null,
+        "status": "enabled",
+        "version": 1,
+        "hasCredential": true,
+        "credentialRotatedAt": null,
+        "limits": {
+          "timeoutMs": 0,
+          "maxPayloadBytes": 1048576,
+          "maxConcurrent": 4
+        },
+        "policy": {
+          "retention": "none",
+          "retentionDays": 0,
+          "training": "no",
+          "region": null,
+          "audienceCleared": true,
+          "reviewedOn": null
+        },
+        "monthlyBudgetPaise": 500000,
+        "spentPaise": 0,
+        "lastProbe": null,
+        "createdAt": "2026-12-10T08:00:00Z",
+        "updatedAt": "2026-12-10T08:00:00Z"
+      }
+    }
+  ]
+}

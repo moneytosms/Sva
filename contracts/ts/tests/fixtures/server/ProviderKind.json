@@ -1,0 +1,20 @@
+{
+  "schema": "ProviderKind",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid openai_compatible kind",
+      "data": "openai_compatible"
+    },
+    {
+      "valid": true,
+      "why": "valid sarvam kind",
+      "data": "sarvam"
+    },
+    {
+      "valid": false,
+      "why": "unknown provider kind is rejected",
+      "data": "other_provider"
+    }
+  ]
+}
