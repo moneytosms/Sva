@@ -2,13 +2,14 @@
 
 import type { TranscriptRevision } from "@sva/contracts";
 import { CalendarDays, ClipboardList, FileText, FlaskConical, Pill } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isVisitTaskGroup, summarizeVisit, type VisitSummaryGroup } from "@/lib/consultation/visitSummary";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { useT } from "@/lib/i18n/context";
+import { useI18n } from "@/lib/i18n/context";
 import { useCapability } from "@/lib/status/useCapability";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { LANG, speakerLabel } from "./labels";
+import { SpokenVisitReview } from "./SpokenVisitReview";
 
 type Props = { transcript: TranscriptRevision; consultationAt: string; onShowTranscript: () => void };
 const groupIcons = {
@@ -23,11 +24,12 @@ const groupKeys = {
 export function VisitSummary({ transcript, consultationAt, onShowTranscript }: Props) {
   const { active, changeVisitTask } = useProfiles();
   const session = useSession();
-  const t = useT();
+  const { locale, t } = useI18n();
   const canExtract = useCapability().extraction;
   const timezone = active?.timezone ?? "Asia/Kolkata";
   const [result, setResult] = useState<{ transcript: TranscriptRevision; session: typeof session; groups: VisitSummaryGroup[] | null } | null>(null);
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [notice, setNotice] = useState<"" | "added" | "failed">("");
   const current = result?.transcript === transcript && result.session === session ? result : null;
 
@@ -50,9 +52,10 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
   const groups = current?.groups?.filter(({ label }) => !isVisitTaskGroup(label)) ?? [];
   const taskGroups = current?.groups?.filter(({ label }) => isVisitTaskGroup(label)) ?? [];
   const saved = (text: string) => active?.visitTasks?.some((task) =>
-    task.source?.consultationId === transcript.consultationId && task.text === text);
+    task.source?.consultationId === transcript.consultationId && task.text === text) ?? false;
   const confirmTask = async (text: string, segmentId: string) => {
-    if (session.signal.aborted || active?.id !== transcript.profileId || saving) return;
+    if (session.signal.aborted || active?.id !== transcript.profileId || savingRef.current) return false;
+    savingRef.current = true;
     setSaving(true);
     setNotice("");
     try {
@@ -61,9 +64,12 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
         source: { consultationId: transcript.consultationId, revision: transcript.revision, segmentId },
       } });
       if (!session.signal.aborted) setNotice("added");
+      return !session.signal.aborted;
     } catch {
       if (!session.signal.aborted) setNotice("failed");
+      return false;
     } finally {
+      savingRef.current = false;
       if (!session.signal.aborted) setSaving(false);
     }
   };
@@ -106,6 +112,15 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
         <section className="visit-task-suggestions" aria-labelledby="suggested-visit-tasks">
           <h3 id="suggested-visit-tasks" className="section-heading">{t("consultation.summary.tasksTitle")}</h3>
           <p className="hint">{t("consultation.summary.tasksHint")}</p>
+          {locale === "en-IN" && transcript.locale === "en-IN" && active?.id === transcript.profileId && (
+            <SpokenVisitReview
+              key={`${session.id}:${transcript.consultationId}:${transcript.revision}`}
+              suggestions={taskGroups.flatMap(({ quotes }) => quotes)}
+              saved={saved}
+              onAdd={confirmTask}
+              saving={saving}
+            />
+          )}
           <ul className="rows">
             {taskGroups.flatMap(({ label, quotes }) => quotes.map(({ text, speaker, attributionSource, segmentId }) => (
               <li className={saved(text) ? "row visit-verified" : "row"} key={label + segmentId + text}>

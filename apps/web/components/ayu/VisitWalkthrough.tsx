@@ -1,7 +1,7 @@
 "use client";
 
 import { Headphones } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { Sheet } from "@/components/ui/Sheet";
 import { UrgentHelp } from "./UrgentHelp";
@@ -33,15 +33,23 @@ export function VisitWalkthroughLauncher() {
         <Headphones size={19} aria-hidden="true" /> {t("walkthrough.open")}
       </button>
       {openFor === session.id && (
-        <Sheet title={t("walkthrough.title")} icon={<Headphones size={20} aria-hidden="true" />} onClose={() => setOpenFor(null)}>
-          <Walkthrough key={session.id} />
-        </Sheet>
+        <VisitWalkthroughSheet onClose={() => setOpenFor(null)} />
       )}
     </>
   );
 }
 
-function Walkthrough() {
+export function VisitWalkthroughSheet({ onClose, readOnOpen = false }: { onClose: () => void; readOnOpen?: boolean }) {
+  const session = useSession();
+  const { t } = useI18n();
+  return (
+    <Sheet title={t("walkthrough.title")} icon={<Headphones size={20} aria-hidden="true" />} onClose={onClose}>
+      <Walkthrough key={session.id} readOnOpen={readOnOpen} />
+    </Sheet>
+  );
+}
+
+function Walkthrough({ readOnOpen }: { readOnOpen: boolean }) {
   const { active, session: manager, voiceLocale, consultations, changeVisitTask } = useProfiles();
   const session = useSession();
   const { locale, t } = useI18n();
@@ -58,7 +66,7 @@ function Walkthrough() {
   const [command, setCommand] = useState("");
   const [search, setSearch] = useState("");
   const [allowSemantic, setAllowSemantic] = useState(false);
-  const [autoRead, setAutoRead] = useState(false);
+  const [autoRead, setAutoRead] = useState(readOnOpen);
   const [saving, setSaving] = useState(false);
   const [urgent, setUrgent] = useState(false);
   const savingRef = useRef(false);
@@ -99,6 +107,15 @@ function Walkthrough() {
     : t("walkthrough.noDue");
   const readTask = (task: VisitTask, at: number) =>
     voice.speak(`${t("walkthrough.position", { current: at + 1, total: tasks.length })}. ${task.text}. ${due(task)}`, locale);
+  const readOpeningTask = useEffectEvent(() => {
+    if (current) readTask(current, index);
+    else voice.speak(t("walkthrough.empty"), locale);
+  });
+  useEffect(() => {
+    if (!readOnOpen) return;
+    const frame = requestAnimationFrame(() => readOpeningTask());
+    return () => cancelAnimationFrame(frame);
+  }, [readOnOpen]);
   const clearLookup = () => {
     lookup.current?.abort();
     lookup.current = null;
