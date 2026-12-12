@@ -101,6 +101,16 @@ import { en as walkthroughEn } from "./en/walkthrough";
 
 import type { processing } from "./processing";
 import { en as processingEn } from "./en/processing";
+import type { ayuPlan } from "./ayuPlan";
+import { en as ayuPlanEn } from "./en/ayuPlan";
+import type { ayuVisitPrep } from "./ayuVisitPrep";
+import { en as ayuVisitPrepEn } from "./en/ayuVisitPrep";
+import type { ayuSnooze } from "./ayuSnooze";
+import { en as ayuSnoozeEn } from "./en/ayuSnooze";
+import type { ayuSelfReport } from "./ayuSelfReport";
+import { en as ayuSelfReportEn } from "./en/ayuSelfReport";
+import type { ayuCircle } from "./ayuCircle";
+import { en as ayuCircleEn } from "./en/ayuCircle";
 
 // Register each feature catalog here; feature keys are prefixed with the feature name so spreads never collide.
 type Catalogs = readonly [
@@ -154,6 +164,11 @@ type Catalogs = readonly [
   typeof showcase,
   typeof walkthrough,
   typeof processing,
+  typeof ayuPlan,
+  typeof ayuVisitPrep,
+  typeof ayuSnooze,
+  typeof ayuSelfReport,
+  typeof ayuCircle,
 ];
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
@@ -161,4 +176,4 @@ export type MessageKey = Keys<Catalogs[number]>;
 
 
 // Only English ships in the shell bundle; ml and hi load on demand (lib/i18n/locales.ts). The full three-locale MESSAGES lives in lib/i18n/all.ts for tests only.
-export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, civicEn, schemesEn, guidesAskEn, bloodEn, bloodComposeEn, bloodRequestEn, donorEn, sosEn, notificationsEn, telegramEn, adminEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn, showcaseEn, walkthroughEn, processingEn);
+export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, civicEn, schemesEn, guidesAskEn, bloodEn, bloodComposeEn, bloodRequestEn, donorEn, sosEn, notificationsEn, telegramEn, adminEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn, showcaseEn, walkthroughEn, processingEn, ayuPlanEn, ayuVisitPrepEn, ayuSnoozeEn, ayuSelfReportEn, ayuCircleEn);
