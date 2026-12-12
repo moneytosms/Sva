@@ -9,6 +9,7 @@
   "scripts": {
     "stage": "node scripts/stage-web.mjs",
     "sync": "npm run stage && cap sync android",
+    "sync:ios": "npm run stage && cap sync ios",
     "version": "node scripts/version.mjs",
     "test": "node --test tests/*.test.mjs"
   },
@@ -19,6 +20,7 @@
     "@capacitor/core": "9.1.1",
     "@capacitor/filesystem": "9.0.0",
     "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.1.1",
     "@capacitor/local-notifications": "9.0.0",
     "@capacitor/share": "9.0.2"
   },

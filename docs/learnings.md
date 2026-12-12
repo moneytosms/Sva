@@ -136,3 +136,6 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 
 ## iOS Simulator on Xcode 27 (#187)
 Xcode 27 has no `Simulator.app`; the simulator window is `Xcode.app/Contents/Applications/DeviceHub.app`. `xcrun simctl` boots devices, opens URLs, installs and takes screenshots headless, but taps only land when Device Hub is the front window, and synthetic typing arrives garbled. The Simulator got no audio from the Mac microphone, so test Ayu's voice on a real iPhone.
+
+## Native apps call the API cross-origin (#263)
+The Android app runs at `https://localhost` and the iOS app at `capacitor://localhost`, so every `apiUrl()` call is cross-origin and needs CORS at the edge (JSON POSTs send a preflight `OPTIONS`). `SVA_EXTRA_ORIGINS` only relaxes the Caddy Origin check; it adds no CORS headers. Do not turn on `CapacitorHttp` to dodge this: it returns `audio/wav` bodies as text and ignores `AbortSignal`.

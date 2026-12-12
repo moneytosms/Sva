@@ -5,6 +5,8 @@ const config: CapacitorConfig = {
   appId: "in.sva.app",
   appName: "Sva",
   webDir: "www",
+  // Shown while the web view loads, so a cold start is Sva's background rather than white.
+  backgroundColor: "#EEF1F5",
   server: { androidScheme: "https" },
   plugins: {
     LocalNotifications: { smallIcon: "ic_stat_sva", iconColor: "#2E4A67" },

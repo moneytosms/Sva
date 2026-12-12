@@ -248,6 +248,18 @@ Observed on 30 Nov 2026. Working target `bf700065aee34a0007c694d24d9685c01a9981d
 
 The README startup was reproduced in Linux CI. The walkthrough was exercised on the retired public demo at revision `c2806747530745eabc2c468b10291da90979ef66`. Its bridge and the tested FastAPI entry point, extraction and intent sources match `bf70006`. This browser run used Gradio’s static build and does not verify the Compose browser runtime. The 19.0 s synthetic English consultation returned in 1.98 s and the 1.95 s schedule clip in 1.32 s. Both were single hosted samples. The consent, speech and intent API checks used only committed fictional data, and the isolated browser was closed after reset. The repository has no project license file. The README records all rights reserved pending the lead’s decision and credits the dependencies. [Fixture licenses](../fixtures/audio/LICENSES.md) record the test audio assets separately. The current pre-rendered Ayu voice uses Piper; its credits are in [Ayu audio credits](../apps/web/public/audio/phrases/LICENSES.md).
 
+## Sva iOS app in the Simulator (#263, 2026-12-12)
+
+Lead's Mac, Xcode 27.2, iOS 27.2 Simulator (iPhone 17e), web build against `https://sva.centralindia.cloudapp.azure.com`.
+
+| Check | Result |
+| --- | --- |
+| Build | `npm run sync:ios` then `xcodebuild -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build`: BUILD SUCCEEDED. Warnings only inside Capacitor plugin sources. |
+| Icon and launch | Home Screen shows the navy "sva." icon. Warm launch: about 1 s black, then Sva's background colour, onboarding at about 3 s. |
+| Onboarding | Loads from bundled files at `capacitor://localhost`; storage is separate from Safari and the Home Screen web app. |
+| API calls | Not working yet: the edge sends no CORS headers for `capacitor://localhost` (preflight `OPTIONS` returns 405). Needs the edge change in ADR 0017. |
+| Real iPhone install with a Personal Team | Not run. |
+
 ## iPhone and install checks from the Mac (#187, #226, 2026-12-12)
 
 Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` with Playwright 1.65.2 (WebKit 27.2 and Chromium), curl, and the Xcode 27.2 iOS 27.2 Simulator (iPhone 17e, opened in Device Hub). Simulator results are not a real iPhone: the real-iPhone rows stay open until someone runs `docs/ios.md` "Checklist before a demo" on a device.

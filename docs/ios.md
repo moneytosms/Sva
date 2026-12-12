@@ -1,6 +1,6 @@
 # Sva on iPhone
 
-Sva has no paid Apple Developer account. iPhone testers use the Home Screen web app from Safari. A free Xcode build from the lead's Mac is the fallback, used only if the microphone does not work well in the Home Screen app. Decision: `docs/adr/0003-ios-distribution.md`. Background and sources: `docs/research/ios-distribution.md`.
+Sva has no paid Apple Developer account. There are two ways onto an iPhone: the Home Screen web app from Safari (anywhere, no expiry), and the Sva iOS app in `apps/mobile/ios`, installed from the lead's Mac with a free Xcode Personal Team (expires after 7 days). Decisions: `docs/adr/0003-ios-distribution.md`, `docs/adr/0017-committed-ios-app.md`. Background and sources: `docs/research/ios-distribution.md`.
 
 ## 1. Main path: add Sva to the Home Screen
 
@@ -16,13 +16,13 @@ Things to know:
 
 - **Separate storage.** The Home Screen app keeps its own data, apart from Safari. Anything entered in Safari before installing does not appear in the app. Install first, then add records.
 - **Keeping data.** Safari can clear website data after 7 days without use. The Home Screen app is exempt. Sva also asks iOS to keep its storage (`navigator.storage.persist()`); `/install` shows whether iOS agreed. iOS can still clear data when the phone is very low on space.
-- **Microphone.** iOS asks for microphone permission the first time you tap the mic. In Home Screen apps iOS sometimes asks again after the app is reopened, and some iOS 26 versions have reported the mic failing after a relaunch. Tap Allow each time. If the mic keeps failing, use the fallback in section 2.
+- **Microphone.** iOS asks for microphone permission the first time you tap the mic. In Home Screen apps iOS sometimes asks again after the app is reopened, and some iOS 26 versions have reported the mic failing after a relaunch. Tap Allow each time. If the mic keeps failing, install the iOS app (section 2), which keeps the permission.
 - **Notifications.** Work only in the Home Screen app, not in Safari, on iOS 16.4 or later. Turn them on from Sva Settings with a tap; iOS will not show the prompt any other way. Manage them later in iPhone Settings, Notifications, Sva. A reported iOS 26 bug can stop saving after notifications are turned on: after enabling them, add a test record and check it is still there after reopening.
 - **No closed-app alarms.** A web app cannot run timers in the background. Reminders while Sva is closed arrive only as notifications from the server.
 
-## 2. Fallback: free Xcode build (Personal Team)
+## 2. The Sva iOS app (free Personal Team)
 
-Use only if the microphone fails or keeps re-prompting in the Home Screen app. Needs the lead's Mac with Xcode, a cable, and the lead's free Apple ID. The tester never gives their Apple ID.
+The project is committed in `apps/mobile/ios` (bundle ID `in.sva.app`, Sva icon and launch screen). Install it when the tester can bring the iPhone to the lead's Mac. Needs Xcode, a cable for the first install, and the lead's free Apple ID signed into Xcode on the Mac (Xcode, Settings, Accounts). Nothing is signed in on the tester's phone, and the tester never gives their Apple ID.
 
 Limits of a free Personal Team:
 
@@ -35,14 +35,16 @@ Limits of a free Personal Team:
 Steps (on the Mac, from the repo):
 
 1. Build the static app against the production API: `cd apps/web && npm ci && NEXT_PUBLIC_SVA_API_ORIGIN=https://sva.centralindia.cloudapp.azure.com npm run build`.
-2. Stage it for Capacitor: `cd ../mobile && npm ci && SVA_API_ORIGIN=https://sva.centralindia.cloudapp.azure.com npm run stage`.
-3. Add iOS without changing the committed files: `npm i --no-save @capacitor/ios@9.1.1 && npx cap add ios && npx cap sync ios`. The `ios/` folder is git-ignored; never commit it.
-4. In `ios/App/App/Info.plist` add `NSMicrophoneUsageDescription` (for example "Sva uses the microphone when you talk to Ayu.") and `NSCameraUsageDescription` for document photos.
-5. `npx cap open ios`. In Xcode, Signing & Capabilities: Team = the lead's Personal Team, bundle ID unique to that team (for example `in.sva.app.<lead>`). Remove any Push Notifications or Associated Domains capability.
-6. Connect the iPhone by cable and tap Trust on the phone. On the phone turn on Settings, Privacy & Security, Developer Mode, restart, and confirm. The option appears only after the phone has been connected to Xcode once.
-7. Choose the iPhone as the run destination and press Run.
-8. On the phone: Settings, General, VPN & Device Management, trust the lead's developer profile. Open Sva.
-9. Repeat step 7 within 7 days to keep it working.
+2. Copy it into the iOS project: `cd ../mobile && npm ci && SVA_API_ORIGIN=https://sva.centralindia.cloudapp.azure.com npm run sync:ios`.
+3. `npx cap open ios`. In Xcode, select the App target, Signing & Capabilities, Team = the lead's Personal Team. If Xcode says `in.sva.app` is taken, change the bundle ID to something unique (for example `in.sva.app.<lead>`). Do not commit the team or bundle ID change.
+4. Connect the iPhone by cable and tap Trust on the phone. On the phone turn on Settings, Privacy & Security, Developer Mode, restart, and confirm. The option appears only after the phone has been connected to Xcode once.
+5. Choose the iPhone as the run destination and press Run.
+6. On the phone: Settings, General, VPN & Device Management, trust the lead's developer profile. Open Sva.
+7. Repeat step 5 within 7 days to keep it working.
+
+To check a build without a phone, run it in the iOS Simulator: choose an iPhone simulator in step 5 (no signing needed), or `xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build`.
+
+Server features (Ask Ayu's server answers and voice, transcription, document reading) need the edge to allow the app's origin `capacitor://localhost` (ADR 0017). Until that is deployed, records, reminders, SOS and the emergency card work, and server calls fail.
 
 Do not set `server.url` or `allowNavigation` in the Capacitor config; the app runs from the bundled files, as on Android.
 
