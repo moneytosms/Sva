@@ -117,3 +117,44 @@ These forms were chosen by a non-native, non-clinician pass. Hindi and Malayalam
 
 - Every added phrase was checked against all string literals and JSON values in tracked `.ts`, `.tsx`, `.py`, `.json` and `.md` files (23,591 strings: `intent_cases.json`, extraction and medication fixtures, `fixtures/audio`, `contracts/fixtures`, all tests). No string that was non-urgent before becomes urgent.
 - Shared cases added to `backend/tests/intent_cases.json` (13 urgent positives, 6 near-miss negatives), run by `backend/tests/test_intent.py`, `apps/web/tests/ayu.test.ts` and `apps/web/tests/release-gate.test.ts`.
+
+## Pending: bystander subject terms
+
+Used by `apps/web/lib/emergency/subject.ts` to decide whose card may be shown (#281). Not yet reviewed by a native speaker. Unknown or unmatched text hides the active card, so a missed term only costs a confirmation step.
+
+| Term | Language | Meaning | Status |
+| --- | --- | --- | --- |
+| meri behen | hi-Latn | my sister | pending review |
+| mera bhai | hi-Latn | my brother | pending review |
+| meri maa | hi-Latn | my mother | pending review |
+| mere papa | hi-Latn | my father | pending review |
+| ente amma | ml-Latn | my mother | pending review |
+| ente achan | ml-Latn | my father | pending review |
+| ente chechi | ml-Latn | my elder sister | pending review |
+| ente chettan | ml-Latn | my elder brother | pending review |
+| मेरी बहन | hi | my sister | pending review |
+| मेरा भाई | hi | my brother | pending review |
+| मेरी मां / मेरी माँ | hi | my mother | pending review |
+| मेरे पिता | hi | my father | pending review |
+| मेरे पति | hi | my husband | pending review |
+| मेरी पत्नी | hi | my wife | pending review |
+| वह | hi | he / she / that person | pending review |
+| कोई | hi | someone | pending review |
+| मुझे | hi | to me (self) | pending review |
+| मेरा सीना | hi | my chest (self) | pending review |
+| mujhe | hi-Latn | to me (self) | pending review |
+| അമ്മ | ml | mother | pending review |
+| അച്ഛൻ | ml | father | pending review |
+| ചേച്ചി | ml | elder sister | pending review |
+| ചേട്ടൻ | ml | elder brother | pending review |
+| അനിയത്തി | ml | younger sister | pending review |
+| അനിയൻ | ml | younger brother | pending review |
+| ഭർത്താവ് | ml | husband | pending review |
+| ഭാര്യ | ml | wife | pending review |
+| അവൾ | ml | she | pending review |
+| അവൻ | ml | he | pending review |
+| ആരോ | ml | someone | pending review |
+| എനിക്ക് | ml | to me (self) | pending review |
+| enikku | ml-Latn | to me (self) | pending review |
+
+Reviewer: confirm each term's meaning and whether it names a bystander; add missing family words.

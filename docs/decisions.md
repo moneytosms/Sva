@@ -353,3 +353,15 @@ The guide endpoint shares the packaged E5 ranker and its inference slot with con
 - The loader requires a deliberate Settings confirmation while signed in to the dedicated synthetic account. A fresh device can make Ammachi its owner. If a local owner exists, the loader preserves that profile and adds Ammachi and Priya as the rehearsal account's managed profiles. The loader refreshes the app after committing the active profile.
 - Existing repositories validate the fixture's evidence and field-by-field verification. The prescription source PNG is also generated as a JPEG for the wallet's existing image contract.
 - Server rehearsal accounts, the care link and the donor opt-in are seeded explicitly against a local database with a dedicated rehearsal name. No fixture health data is uploaded by the seed. Care summary sharing, nudge permissions and notification subscriptions use the existing consent flows.
+
+## 2026-12-13: On-device speech test fake (#290)
+
+The fake validates utterance length. An exhausted transcript script stays pending until its signal aborts, allowing cancellation tests without extending the shared speech interface.
+
+## 2026-12-13: Extraction parity request dates (#312)
+
+Parity fixtures record `sessionLocalDate` and `timezone` from the exact posted request. The existing strict extraction contract uses `sessionLocalDate`; the ticket's `consultationAt` reference was corrected without changing that contract.
+
+## 2026-12-13: Bystander subject classifier (#281)
+
+The subject of an urgent statement is a pure classifier. Anything not clearly about the speaker, including unknown, hides the active profile's card until the person confirms.
