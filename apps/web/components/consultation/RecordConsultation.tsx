@@ -14,6 +14,7 @@ import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { summary } from "@/lib/status/capability";
 import { useCapability } from "@/lib/status/useCapability";
+import { subscribe } from "@/lib/consent/grants";
 import { cloudAvailable, cloudGrant, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
 import {
   attachLifecycle,
@@ -82,22 +83,28 @@ export function canAdvanceCaptureStep(step: number, attested: boolean): boolean 
   return step !== CONSENT_STEP || attested;
 }
 
+// The destination shown in the consent sheet: the same read the sender makes, on every render.
+// The capability check only forces a render once the server has answered.
+export function useConsultationCloud(session: Session): boolean {
+  const [, setChecks] = useState(0);
+  useEffect(() => {
+    const ctl = new AbortController();
+    void cloudAvailable(fetch, ctl.signal).then(() => {
+      if (!ctl.signal.aborted) setChecks((n) => n + 1);
+    });
+    return () => ctl.abort();
+  }, [session]);
+  const read = () => cloudSpeechActive(session.profileId, "consultation_stt");
+  return useSyncExternalStore(subscribe, read, read);
+}
+
 export function RecordConsultation({ profileId, profileName, locale, session, isCurrent, onCreate, questionCount, onPrepareQuestions, onCaptureChange }: Props) {
   const [recordingLocale, setRecordingLocale] = useState<LocaleCode>(locale);
-  // Cloud is used only with a grant for this profile and a server provider; until that check resolves, it stays local.
-  const [cloud, setCloud] = useState(false);
+  const cloud = useConsultationCloud(session);
   const [rec] = useState(() => {
     const deps = browserDeps();
     return deps ? new ConsultationRecorder(session, isCurrent, locale, deps, CONSULTATION, () => cloudGrant(session.profileId, "consultation_stt")) : null;
   });
-  useEffect(() => {
-    const ctl = new AbortController();
-    void cloudAvailable(fetch, ctl.signal).then(() => {
-      if (ctl.signal.aborted) return;
-      setCloud(cloudSpeechActive(session.profileId, "consultation_stt"));
-    });
-    return () => ctl.abort();
-  }, [session]);
   const cap = useCapability();
   const checkAgain = cap.recheck;
   const [retain, setRetain] = useState(false);

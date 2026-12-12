@@ -1,5 +1,5 @@
 import { buildProposal, EMPTY_FORM } from "../lib/plan/medication";
-import { grant, revoke, revokeAll } from "../lib/consent/grants";
+import { activeGrant, grant, revoke, revokeAll } from "../lib/consent/grants";
 import { transcribeInboxFile } from "../lib/inbox/ingest";
 import { SessionManager } from "../lib/session/session";
 import { ReadAloud } from "../lib/voice/readaloud";
@@ -10,6 +10,7 @@ import { askCopy } from "../lib/ayu/answer";
 import { sourceLabel } from "../components/consultation/labels";
 import { createT } from "../lib/i18n/t";
 import { type AudioLike, SpeechPlayer, type Voice } from "../lib/voice/player";
+import { useConsultationCloud } from "../components/consultation/RecordConsultation";
 import { CloudSpeechSection } from "../app/settings/CloudSpeechSection";
 import { cloudAvailable, cloudGrant } from "../lib/voice/cloudSpeech";
 
@@ -116,6 +117,55 @@ describe("late cloud results", () => {
       }) as unknown as typeof fetch,
     });
     expect(r).toEqual({ ok: false, failure: "stale" });
+  });
+});
+
+const { revokeDeletedGrants, revokeGrantsOnProfileChange } = await vi.importActual<typeof import("../components/ProfileProvider")>("../components/ProfileProvider");
+
+describe("grants end with the active profile", () => {
+  const consent = (profileId: string) => grant({ profileId, feature: "playback", route: "sarvam", noticeVersion: 1 });
+
+  it("revokes on every session profile change: another profile, sign-out fallback, none", () => {
+    const m = new SessionManager(null);
+    revokeGrantsOnProfileChange(m);
+    m.switchTo("a");
+    consent("a");
+    m.invalidate();
+    expect(activeGrant("a", "playback")).not.toBeNull();
+    // Add dependant, create profile and the owner fallback all switch the session like this.
+    m.switchTo("dependant");
+    expect(activeGrant("a", "playback")).toBeNull();
+    consent("dependant");
+    m.switchTo(null);
+    expect(activeGrant("dependant", "playback")).toBeNull();
+  });
+
+  it("revokes on delete and reset even when the same profile id comes back", () => {
+    consent("demo");
+    consent("other");
+    revokeDeletedGrants({ kind: "consultation", profileId: "demo", consultationId: "c" });
+    expect(activeGrant("demo", "playback")).not.toBeNull();
+    revokeDeletedGrants({ kind: "profile", profileId: "demo" });
+    expect(activeGrant("demo", "playback")).toBeNull();
+    expect(activeGrant("other", "playback")).not.toBeNull();
+    revokeDeletedGrants({ kind: "reset" });
+    expect(activeGrant("other", "playback")).toBeNull();
+  });
+});
+
+describe("consultation consent sheet destination", () => {
+  const session = new SessionManager("a").current();
+  const shown = () => renderToStaticMarkup(createElement(() => String(useConsultationCloud(session))));
+
+  // Effects do not run here, so this is the sheet before its own capability check returns.
+  it("says cloud whenever the sender would use it, before its own check returns", async () => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    expect(shown()).toBe("false");
+    grant({ profileId: "a", feature: "consultation_stt", route: "sarvam", noticeVersion: 1 });
+    expect(cloudGrant("a", "consultation_stt")).not.toBeNull();
+    expect(shown()).toBe("true");
+    revoke("a", "consultation_stt");
+    expect(shown()).toBe("false");
   });
 });
 

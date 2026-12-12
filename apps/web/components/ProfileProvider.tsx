@@ -3,7 +3,7 @@
 import "@/lib/zodConfig";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "@/lib/account/useAccount";
-import { revokeProfile } from "@/lib/consent/grants";
+import { revokeAll, revokeProfile } from "@/lib/consent/grants";
 import type { PreparedQuestionChange } from "@/lib/consultation/questions";
 import { ConsultationRepository } from "@/lib/db/consultations";
 import { seedDemoSamples } from "@/lib/db/demoSeed";
@@ -13,7 +13,7 @@ import { DoseRepository } from "@/lib/db/doses";
 import { NoteRepository } from "@/lib/db/notes";
 import { ObservationRepository } from "@/lib/db/observations";
 import { ExportRepository } from "@/lib/db/export";
-import { confirmDeletion, type DeletionPreview, DeletionRepository } from "@/lib/db/deletion";
+import { confirmDeletion, type DeletionPreview, DeletionRepository, type DeletionScope } from "@/lib/db/deletion";
 import { BillRepository } from "@/lib/db/bills";
 import { DocumentRepository } from "@/lib/db/documents";
 import { InboxRepository } from "@/lib/db/inbox";
@@ -80,6 +80,21 @@ const Ctx = createContext<ProfileState | null>(null);
 // Records saved before voice language existed have no voiceLocale and use the screen language.
 export const voiceLocaleFor = (p: Pick<Profile, "locale" | "voiceLocale"> | null): LocaleCode => p?.voiceLocale ?? p?.locale ?? "en-IN";
 
+// A grant lasts only while its profile stays active, whichever path changes the profile.
+export function revokeGrantsOnProfileChange(session: SessionManager): () => void {
+  let previous = session.current().profileId;
+  return session.subscribe((next) => {
+    if (previous !== null && previous !== next.profileId) revokeProfile(previous);
+    previous = next.profileId;
+  });
+}
+
+// Deleting can leave the active id unchanged: the reseeded demo profile reuses a fixed id.
+export function revokeDeletedGrants(scope: DeletionScope): void {
+  if (scope.kind === "reset") revokeAll();
+  if (scope.kind === "profile") revokeProfile(scope.profileId);
+}
+
 async function load() {
   const db = await openDb();
   const repo = new ProfileRepository(db);
@@ -94,7 +109,11 @@ async function load() {
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
-  const [session] = useState(() => new SessionManager(null));
+  const [session] = useState(() => {
+    const manager = new SessionManager(null);
+    revokeGrantsOnProfileChange(manager);
+    return manager;
+  });
   const [db, setDb] = useState<IDBDatabase | null>(null);
   const [repo, setRepo] = useState<ProfileRepository | null>(null);
   const [consultations, setConsultations] = useState<ConsultationRepository | null>(null);
@@ -242,6 +261,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       // the first demo profile is, as after "Open sample profiles" on a fresh install.
       confirmDelete: async (s, preview, done) => {
         if (!repo || !deletion) return;
+        revokeDeletedGrants(preview.scope);
         try {
           await confirmDeletion(session, s, (pid) => deletion.remove(preview, pid));
           if (preview.scope.kind === "reset" && db) await seedDemoSamples(db);
@@ -322,7 +342,6 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
           if (!visible.some((v) => v.id === id)) return;
           const p = await r.setActive(id);
           session.switchTo(p?.id ?? null);
-          if (active && active.id !== p?.id) revokeProfile(active.id);
           setActive(p);
         }),
       setLocale: (locale) =>
