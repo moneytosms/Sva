@@ -421,3 +421,7 @@ The v8 note said no later milestone bumps it; that covered 1.0 pre-created store
 ## 2026-12-13: One module per place category (#384)
 
 Categories live in `lib/civic/categories/`, one module and JSON file each. Evidence keys are optional on Place; absent means unknown. A yes/no claim requires `sourceUrl` and `checked`.
+
+## 2026-12-13: Provider secret format (#353)
+
+`loadKek` round-trips the base64 to reject bad characters, GCM tags are pinned to 16 bytes, and every `open` failure is `secret_unreadable`.
