@@ -377,3 +377,7 @@ The device-only radio saves on change, matching the voice settings; there is no 
 - A model returns one validated intent or proposal, never tool calls, URLs, shell or SQL; order is urgent, scope, routing (ADR 0014).
 - The fixed 112 message may be pre-rendered; nothing else medical is. The Hindi Piper voice is CC BY-NC-SA 4.0, non-commercial only.
 - M6-AYU keys are new; M6-01 to M6-09 stay Launch keys.
+
+## 2026-12-13: Urgent help with no statement text (#282)
+
+`UrgentHelp` callers that pass no subject count as unknown, so the card stays hidden until a press. In bystander mode the SOS text status stays visible without names.

@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Urgent help in Ask Ayu hides the active profile's emergency card, script and SOS contact names when the statement is about someone else or unclear, until an explicit press (#282).
+- Ayu short-lived conversation context and day follow-ups (#326).
 - Port Malayalam and Hindi rule patterns, normalization and code-point spans to TypeScript (#313).
 - Settings > Processing lets people choose "On this device only"; status shows device-only and no server health check is made (#275).
 - Health-scope check for Ayu requests: unrelated topics are refused and mixed requests keep only their health part (#278).
