@@ -14,6 +14,7 @@ import { useCanSwitchProfiles, useProfiles, useSession } from "../ProfileProvide
 import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
 import { ProcessingModeLoader } from "@/components/processing/ProcessingModeLoader";
+import { QuickActionHandler } from "./QuickActionHandler";
 
 const AskAyu = dynamic(() => import("../ayu/AskAyu").then((m) => m.AskAyu), { ssr: false });
 const VisitWalkthroughSheet = dynamic(
@@ -155,6 +156,7 @@ function ShellOverlays() {
 
   return (
     <>
+      <QuickActionHandler onTalk={() => setAyuOpen(true)} />
       {ayuOpen && active && (
         <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setAyuOpen(false)}>
           <div id="ayu-sheet" className="sheet glass-strong" role="dialog" aria-modal="true" aria-label={t("shell.ayu.sheetAria")}>
