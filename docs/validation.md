@@ -230,7 +230,7 @@ Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` wi
 | 360 px overflow, Chromium mobile | Pass on the same ten routes. |
 | WebKit APIs | `navigator.storage.persist`, service worker and `getUserMedia` present. |
 | Real iPhone: Add to Home Screen, `storage.persist()`, voice across relaunch, IndexedDB after force-quit, Web Push | Not run (needs a device). |
-| Xcode Personal Team fallback | Not run (Xcode not installed). |
+| Xcode fallback, iOS Simulator | Builds and runs. Xcode 27.2, iOS 27.2 Simulator (iPhone 17e), `@capacitor/ios` 9.1.1 installed with `--no-save`, `ios/` git-ignored. `xcodebuild -sdk iphonesimulator` succeeds unsigned; the app loads the bundled build at `capacitor://localhost` and shows onboarding (first cold launch took several seconds of white screen). No entitlements file, so no Push capability. Signing onto a real iPhone with a Personal Team not run. |
 | Malayalam and Hindi at 360 px, WebKit | Pass. A synthetic profile onboarded in each language; the ten routes plus `/consultation` have no horizontal scroll and no clipped button or heading text. `/documents` filter chips run past the edge by design (sideways-scrolling row). |
 | Keyboard only, Chromium 1280 px | Pass on `/settings`, `/circle`, `/emergency`, `/install`: every control is reached, each shows a focus ring, focus cycles back to the start, Enter on Settings, Language opens `/settings/language`. WebKit on macOS skips links on Tab by default, so it was not used here. |
 | Ayu motion, Chromium 360 px | `prefers-reduced-motion: no-preference`: one running animation (the Talk to Ayu sheen), 60 fps at 4x CPU throttle. `reduce`: no running animations, 60 fps. Individual Ayu states (listening, speaking and so on) were not driven. |
