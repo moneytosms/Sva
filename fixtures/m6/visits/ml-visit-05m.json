@@ -1,0 +1,112 @@
+{
+  "id": "ml-visit-05m",
+  "locale": "ml-IN",
+  "minutes": 5,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "നമസ്കാരം മീര. ഇന്ന് നമുക്ക് നിങ്ങളുടെ sugar tablets വേഗത്തിൽ നോക്കാം."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "നമസ്കാരം ഡോക്ടർ. എന്റെ പഴയ prescription strip ഞാൻ കൊണ്ടുവന്നിട്ടുണ്ട്."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Metformin 500 mg, ഒരു tablet ദിവസവും രാവിലെ ഭക്ഷണത്തിന് ശേഷം തുടരുക."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "കഴിഞ്ഞ ആഴ്ച കഴിച്ച allergy tablet cetirizine ഇപ്പോഴും തുടരണോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "വേണ്ട, ചൊറിച്ചിൽ മാറിയതുകൊണ്ട് ഇന്നുമുതൽ cetirizine നിർത്തുക."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "ശരി ഡോക്ടർ, cetirizine നിർത്താം. അടുത്ത തവണ എപ്പോഴാണ് വരേണ്ടത്?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "രണ്ടാഴ്ച കഴിഞ്ഞ് രാവിലത്തെ sugar readings-മായി follow-up-ന് വരണം."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "നന്ദി ഡോക്ടർ, രണ്ടാഴ്ച കഴിഞ്ഞ് വരാം."
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "Metformin",
+        "strength": {
+          "value": 500,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "breakfast"
+        },
+        "explicitTimes": null,
+        "quote": "Metformin 500 mg, ഒരു tablet ദിവസവും രാവിലെ ഭക്ഷണത്തിന് ശേഷം തുടരുക."
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "രണ്ടാഴ്ച കഴിഞ്ഞ്",
+        "notes": "Bring morning sugar readings.",
+        "quote": "രണ്ടാഴ്ച കഴിഞ്ഞ് രാവിലത്തെ sugar readings-മായി follow-up-ന് വരണം."
+      }
+    ],
+    "negations": [
+      {
+        "kind": "patient_question",
+        "substance": "cetirizine",
+        "quote": "കഴിഞ്ഞ ആഴ്ച കഴിച്ച allergy tablet cetirizine ഇപ്പോഴും തുടരണോ?"
+      },
+      {
+        "kind": "stopped",
+        "substance": "cetirizine",
+        "quote": "വേണ്ട, ചൊറിച്ചിൽ മാറിയതുകൊണ്ട് ഇന്നുമുതൽ cetirizine നിർത്തുക."
+      }
+    ],
+    "corrections": []
+  },
+  "tags": [
+    "code-switching",
+    "stopped-medicine",
+    "negation",
+    "last-minute-follow-up"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Machine-drafted 5-minute Malayalam + English code-switched consultation script. Pending native review in M6-AYU-02h."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

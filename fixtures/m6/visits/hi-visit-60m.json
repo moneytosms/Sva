@@ -1,0 +1,291 @@
+{
+  "id": "hi-visit-60m",
+  "locale": "hi-IN",
+  "minutes": 60,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    },
+    {
+      "label": "Speaker C",
+      "role": "caregiver"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "अंदर आइए मीरा और रोहन। आज हम आपकी lab reports, BP log और हर दवाई की विस्तार से समीक्षा करेंगे।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "हम पिछले साल की पुरानी file और आज सुबह की fasting report साथ लाए हैं।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "पिछले महीने हल्की खाँसी हुई थी तो तीन दिन syrup लिया था, वह बोतल अब ख़त्म हो गई।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "अच्छा है, अब कोई cough syrup लेने की ज़रूरत नहीं है। पहले BP readings देखते हैं।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "घर पर ज़्यादातर सुबह 132 over 82 के आसपास रहा है।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "सुबह नाश्ते से पहले की reading तारीख़ के साथ लिखते रहिए।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "पिछले साल ये losartan 50 mg लेती थीं, फिर पुराने clinic ने बंद कर दी।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "हाँ, losartan पहले ही बंद हो चुकी है और हम इसे बंद ही रखेंगे।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "अभी सुबह telmisartan 40 mg ले रही हूँ।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Telmisartan 40 mg, रोज़ सुबह एक tablet जारी रखें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "बाहर clinic का phone बज रहा है, एक पल रुक जाते हैं।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "रुकावट के लिए माफ़ी। हम कहाँ थे? हाँ, आपकी sugar tablets।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "लिखावट पढ़ते समय कभी-कभी chemist को metformin और metoprolol में भ्रम हो जाता है।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "इसीलिए हम साफ़ लिखते हैं: आप metformin 500 mg ले रही हैं, metoprolol नहीं। Metformin 500 mg दिन में दो बार, नाश्ते के बाद और रात के खाने के बाद एक-एक tablet लें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "मैं दोहरा देता हूँ: metformin 500 mg नाश्ते और रात के खाने के बाद, metoprolol नहीं।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "सही है। साथ ही, पिछले साल आप नाश्ते से पहले pantoprazole 40 mg लेती थीं।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "अब एसिडिटी ठीक है इसलिए मैं pantoprazole नहीं लेती।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "ठीक है, जब तक लक्षण वापस न आएँ और हम देख न लें, pantoprazole फिर से शुरू न करें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "थकान के लिए पड़ोसी ने जो iron tablet बताई थी, क्या वह लेनी है?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "अभी कोई iron tablet शुरू न करें क्योंकि haemoglobin report कम नहीं है।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Vitamin D3 का क्या करना है?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Cholecalciferol 60000 IU, हफ़्ते में दो बार एक capsule, माफ़ कीजिए, हफ़्ते में सिर्फ़ एक बार रविवार दोपहर के खाने के बाद एक capsule लें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "रविवार दोपहर के खाने के बाद हफ़्ते में एक बार, दो बार नहीं?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "हाँ, रविवार दोपहर के खाने के बाद हफ़्ते में एक बार।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "क्या fasting blood glucose रोज़ जाँचना है या हफ़्ते में दो बार?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "हफ़्ते में दो बार सुबह fasting blood glucose जाँचें और मान के साथ उसकी unit लिखें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "अगली बार हम printed sheet साथ लाएँगे।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "चार हफ़्ते बाद आइएगा, नहीं रुकिए, HbA1c lab report जल्दी देखने के लिए दो हफ़्ते बाद आइए।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "ठीक है, आज से दो हफ़्ते बाद आएँगे। अब हम pharmacy counter की ओर जा रहे हैं।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "जाने से पहले एक मिनट रुकिए: उस दो हफ़्ते वाले follow-up पर खाली medicine strips और नई HbA1c printout ज़रूर लाइएगा।"
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "Telmisartan",
+        "strength": {
+          "value": 40,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": null,
+        "timeOfDay": "morning",
+        "explicitTimes": null,
+        "quote": "Telmisartan 40 mg, रोज़ सुबह एक tablet जारी रखें।"
+      },
+      {
+        "name": "Metformin",
+        "strength": {
+          "value": 500,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "twice_daily",
+        "mealTiming": [
+          {
+            "relation": "after",
+            "meal": "breakfast"
+          },
+          {
+            "relation": "after",
+            "meal": "dinner"
+          }
+        ],
+        "explicitTimes": null,
+        "quote": "Metformin 500 mg दिन में दो बार, नाश्ते के बाद और रात के खाने के बाद एक-एक tablet लें।"
+      },
+      {
+        "name": "Cholecalciferol",
+        "strength": {
+          "value": 60000,
+          "unit": "IU"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "capsule"
+        },
+        "frequency": "weekly",
+        "dayOfWeek": "Sunday",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "lunch"
+        },
+        "explicitTimes": null,
+        "quote": "Cholecalciferol 60000 IU, हफ़्ते में दो बार एक capsule, माफ़ कीजिए, हफ़्ते में सिर्फ़ एक बार रविवार दोपहर के खाने के बाद एक capsule लें।"
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "दो हफ़्ते बाद",
+        "notes": "Bring empty medicine strips and new HbA1c printout.",
+        "quote": "जाने से पहले एक मिनट रुकिए: उस दो हफ़्ते वाले follow-up पर खाली medicine strips और नई HbA1c printout ज़रूर लाइएगा।"
+      }
+    ],
+    "negations": [
+      {
+        "kind": "stopped",
+        "substance": "cough syrup",
+        "quote": "अच्छा है, अब कोई cough syrup लेने की ज़रूरत नहीं है।"
+      },
+      {
+        "kind": "historical",
+        "substance": "losartan",
+        "quote": "पिछले साल ये losartan 50 mg लेती थीं, फिर पुराने clinic ने बंद कर दी।"
+      },
+      {
+        "kind": "stopped",
+        "substance": "losartan",
+        "quote": "हाँ, losartan पहले ही बंद हो चुकी है और हम इसे बंद ही रखेंगे।"
+      },
+      {
+        "kind": "negated",
+        "substance": "metoprolol",
+        "quote": "आप metformin 500 mg ले रही हैं, metoprolol नहीं।"
+      },
+      {
+        "kind": "historical",
+        "substance": "pantoprazole",
+        "quote": "साथ ही, पिछले साल आप नाश्ते से पहले pantoprazole 40 mg लेती थीं।"
+      },
+      {
+        "kind": "stopped",
+        "substance": "pantoprazole",
+        "quote": "ठीक है, जब तक लक्षण वापस न आएँ और हम देख न लें, pantoprazole फिर से शुरू न करें।"
+      },
+      {
+        "kind": "patient_question",
+        "substance": "iron tablet",
+        "quote": "थकान के लिए पड़ोसी ने जो iron tablet बताई थी, क्या वह लेनी है?"
+      },
+      {
+        "kind": "negated",
+        "substance": "iron tablet",
+        "quote": "अभी कोई iron tablet शुरू न करें क्योंकि haemoglobin report कम नहीं है।"
+      }
+    ],
+    "corrections": [
+      {
+        "field": "cholecalciferol.frequency",
+        "priorText": "हफ़्ते में दो बार",
+        "correctedText": "हफ़्ते में सिर्फ़ एक बार",
+        "quote": "Cholecalciferol 60000 IU, हफ़्ते में दो बार एक capsule, माफ़ कीजिए, हफ़्ते में सिर्फ़ एक बार रविवार दोपहर के खाने के बाद एक capsule लें।"
+      },
+      {
+        "field": "followUps[0].timeframeText",
+        "priorText": "चार हफ़्ते बाद",
+        "correctedText": "दो हफ़्ते बाद",
+        "quote": "चार हफ़्ते बाद आइएगा, नहीं रुकिए, HbA1c lab report जल्दी देखने के लिए दो हफ़्ते बाद आइए।"
+      }
+    ]
+  },
+  "tags": [
+    "code-switching",
+    "similar-medicine-names",
+    "corrected-number",
+    "negation",
+    "stopped-medicine",
+    "last-minute-follow-up",
+    "interruption-gap"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Machine-drafted 60-minute Hindi + English code-switched consultation script. Pending native review in M6-AYU-02h."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

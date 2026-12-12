@@ -1,0 +1,290 @@
+{
+  "id": "en-visit-60m",
+  "locale": "en-IN",
+  "minutes": 60,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    },
+    {
+      "label": "Speaker C",
+      "role": "caregiver"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "Come in Meera and Rohan. Today we will review your lab reports, blood pressure logs, and every medicine on your shelf."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "We brought the old file from last year and the latest fasting report from this morning."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "She had a mild cough last month and used a syrup for three days, though we finished that bottle."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Good, no need to continue any cough syrup. Let us look at the blood pressure readings first."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Most mornings at home it was around 132 over 82."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Keep writing the morning reading before breakfast with the date."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Last year she was taking losartan 50 mg, then the previous clinic stopped it."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Yes, she stopped losartan earlier and we will leave losartan stopped."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "And I am currently on telmisartan 40 mg in the morning."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Continue telmisartan 40 mg, one tablet every morning."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "The clinic phone is ringing, let us pause for a moment while someone answers outside."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Sorry for the interruption. Where were we? Yes, your diabetes tablets."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Sometimes the chemist confuses metformin and metoprolol when reading handwriting."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "That is why we print clearly: you are taking metformin 500 mg, not metoprolol. Take metformin 500 mg, one tablet twice daily, after breakfast and after dinner."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Let me repeat that: metformin 500 mg after breakfast and after dinner, and no metoprolol."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Right. Also, you used to take pantoprazole 40 mg before breakfast last year."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "I no longer take pantoprazole because the acidity settled."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Good, do not restart pantoprazole unless symptoms return and we review it."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "What about the iron tablet her neighbour mentioned for tiredness?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Do not start any iron tablet right now because her haemoglobin report is not low."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "What about vitamin D3?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Take cholecalciferol 60000 IU, one capsule twice a week, wait, excuse me, one capsule once a week after lunch on Sunday."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Once a week on Sunday after lunch, not twice a week."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Yes, once a week on Sunday after lunch."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Should I check my fasting blood glucose every day or twice a week?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Check fasting blood glucose twice a week in the morning and note the value with its unit."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "We will keep a printed sheet for the next visit."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Let us see you back in four weeks, actually make that two weeks so we can review the HbA1c lab report early."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Okay, two weeks from today. We are heading to the pharmacy counter now."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Wait one second before you leave: bring your empty medicine strips and the new HbA1c printout at that two-week follow-up."
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "telmisartan",
+        "strength": {
+          "value": 40,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": null,
+        "timeOfDay": "morning",
+        "explicitTimes": null,
+        "quote": "Continue telmisartan 40 mg, one tablet every morning."
+      },
+      {
+        "name": "metformin",
+        "strength": {
+          "value": 500,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "twice_daily",
+        "mealTiming": [
+          {
+            "relation": "after",
+            "meal": "breakfast"
+          },
+          {
+            "relation": "after",
+            "meal": "dinner"
+          }
+        ],
+        "explicitTimes": null,
+        "quote": "Take metformin 500 mg, one tablet twice daily, after breakfast and after dinner."
+      },
+      {
+        "name": "cholecalciferol",
+        "strength": {
+          "value": 60000,
+          "unit": "IU"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "capsule"
+        },
+        "frequency": "weekly",
+        "dayOfWeek": "Sunday",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "lunch"
+        },
+        "explicitTimes": null,
+        "quote": "Take cholecalciferol 60000 IU, one capsule twice a week, wait, excuse me, one capsule once a week after lunch on Sunday."
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "in two weeks",
+        "notes": "Bring empty medicine strips and new HbA1c printout.",
+        "quote": "Wait one second before you leave: bring your empty medicine strips and the new HbA1c printout at that two-week follow-up."
+      }
+    ],
+    "negations": [
+      {
+        "kind": "stopped",
+        "substance": "cough syrup",
+        "quote": "Good, no need to continue any cough syrup."
+      },
+      {
+        "kind": "historical",
+        "substance": "losartan",
+        "quote": "Last year she was taking losartan 50 mg, then the previous clinic stopped it."
+      },
+      {
+        "kind": "stopped",
+        "substance": "losartan",
+        "quote": "Yes, she stopped losartan earlier and we will leave losartan stopped."
+      },
+      {
+        "kind": "negated",
+        "substance": "metoprolol",
+        "quote": "you are taking metformin 500 mg, not metoprolol."
+      },
+      {
+        "kind": "historical",
+        "substance": "pantoprazole",
+        "quote": "Also, you used to take pantoprazole 40 mg before breakfast last year."
+      },
+      {
+        "kind": "stopped",
+        "substance": "pantoprazole",
+        "quote": "Good, do not restart pantoprazole unless symptoms return and we review it."
+      },
+      {
+        "kind": "patient_question",
+        "substance": "iron tablet",
+        "quote": "What about the iron tablet her neighbour mentioned for tiredness?"
+      },
+      {
+        "kind": "negated",
+        "substance": "iron tablet",
+        "quote": "Do not start any iron tablet right now because her haemoglobin report is not low."
+      }
+    ],
+    "corrections": [
+      {
+        "field": "cholecalciferol.frequency",
+        "priorText": "twice a week",
+        "correctedText": "once a week",
+        "quote": "Take cholecalciferol 60000 IU, one capsule twice a week, wait, excuse me, one capsule once a week after lunch on Sunday."
+      },
+      {
+        "field": "followUps[0].timeframeText",
+        "priorText": "four weeks",
+        "correctedText": "two weeks",
+        "quote": "Let us see you back in four weeks, actually make that two weeks so we can review the HbA1c lab report early."
+      }
+    ]
+  },
+  "tags": [
+    "similar-medicine-names",
+    "corrected-number",
+    "negation",
+    "stopped-medicine",
+    "last-minute-follow-up",
+    "interruption-gap"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Fictional 60-minute English consultation script simulating long visit, interruption, historical meds, corrections, and late follow-up."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

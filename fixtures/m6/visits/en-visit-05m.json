@@ -1,0 +1,111 @@
+{
+  "id": "en-visit-05m",
+  "locale": "en-IN",
+  "minutes": 5,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "Good morning Meera. Let us review your diabetes tablets quickly today."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Good morning Doctor. I brought my old prescription strip with me."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Continue metformin 500 mg, one tablet after breakfast every day."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Should I also keep taking the allergy tablet cetirizine I used last week?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "No, stop cetirizine from today since the itching has settled."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Okay, I will stop cetirizine. When should I check in again?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Come back for a follow-up in two weeks with your morning sugar readings."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Thank you Doctor, I will see you in two weeks."
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "metformin",
+        "strength": {
+          "value": 500,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "breakfast"
+        },
+        "explicitTimes": null,
+        "quote": "Continue metformin 500 mg, one tablet after breakfast every day."
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "in two weeks",
+        "notes": "Bring morning sugar readings.",
+        "quote": "Come back for a follow-up in two weeks with your morning sugar readings."
+      }
+    ],
+    "negations": [
+      {
+        "kind": "patient_question",
+        "substance": "cetirizine",
+        "quote": "Should I also keep taking the allergy tablet cetirizine I used last week?"
+      },
+      {
+        "kind": "stopped",
+        "substance": "cetirizine",
+        "quote": "No, stop cetirizine from today since the itching has settled."
+      }
+    ],
+    "corrections": []
+  },
+  "tags": [
+    "stopped-medicine",
+    "negation",
+    "last-minute-follow-up"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Fictional 5-minute English consultation script. Names and regimen are synthetic placeholders."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

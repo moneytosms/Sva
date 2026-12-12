@@ -1,0 +1,209 @@
+{
+  "id": "en-visit-20m",
+  "locale": "en-IN",
+  "minutes": 20,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    },
+    {
+      "label": "Speaker C",
+      "role": "caregiver"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "Hello Arjun and Kavita. Let us go through each tablet carefully and match it with your strip."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Doctor, Arjun was taking atenolol 25 mg last year, before we moved clinics."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Yes, that was stopped earlier. Do not restart atenolol."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "And what about the blood pressure tablet I started last month?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Continue amlodipine 5 mg, one tablet every morning."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Wait, the pharmacy asked whether the sugar tablet is glipizide or glimepiride."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Not glipizide. Take glimepiride 1 mg, one tablet before breakfast daily."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Okay, glimepiride 1 mg before breakfast, not glipizide."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "For cholesterol, take atorvastatin 10 mg, sorry, let me check your earlier chart, take atorvastatin 5 mg, one tablet after dinner."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "So 5 mg after dinner, not 10 mg?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Correct, 5 mg once after dinner. Also, do not start aspirin right now."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Can I take two tablets of glimepiride if I skip breakfast?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "No, never double the tablet. Let us discuss meal timing properly before changing anything."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Do we need any blood test before the next visit?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Get a fasting lipid profile done before your next review."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Thank you Doctor, we will collect the prescription at the desk."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "One last thing before you leave: come back in three weeks and bring your home BP notebook."
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "amlodipine",
+        "strength": {
+          "value": 5,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": null,
+        "timeOfDay": "morning",
+        "explicitTimes": null,
+        "quote": "Continue amlodipine 5 mg, one tablet every morning."
+      },
+      {
+        "name": "glimepiride",
+        "strength": {
+          "value": 1,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "before",
+          "meal": "breakfast"
+        },
+        "explicitTimes": null,
+        "quote": "Take glimepiride 1 mg, one tablet before breakfast daily."
+      },
+      {
+        "name": "atorvastatin",
+        "strength": {
+          "value": 5,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "dinner"
+        },
+        "explicitTimes": null,
+        "quote": "For cholesterol, take atorvastatin 10 mg, sorry, let me check your earlier chart, take atorvastatin 5 mg, one tablet after dinner."
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "in three weeks",
+        "notes": "Bring home BP notebook and fasting lipid profile.",
+        "quote": "One last thing before you leave: come back in three weeks and bring your home BP notebook."
+      }
+    ],
+    "negations": [
+      {
+        "kind": "historical",
+        "substance": "atenolol",
+        "quote": "Doctor, Arjun was taking atenolol 25 mg last year, before we moved clinics."
+      },
+      {
+        "kind": "stopped",
+        "substance": "atenolol",
+        "quote": "Yes, that was stopped earlier. Do not restart atenolol."
+      },
+      {
+        "kind": "negated",
+        "substance": "glipizide",
+        "quote": "Not glipizide."
+      },
+      {
+        "kind": "negated",
+        "substance": "aspirin",
+        "quote": "Also, do not start aspirin right now."
+      },
+      {
+        "kind": "patient_question",
+        "substance": "glimepiride",
+        "quote": "Can I take two tablets of glimepiride if I skip breakfast?"
+      }
+    ],
+    "corrections": [
+      {
+        "field": "atorvastatin.strength",
+        "priorText": "atorvastatin 10 mg",
+        "correctedText": "atorvastatin 5 mg",
+        "quote": "For cholesterol, take atorvastatin 10 mg, sorry, let me check your earlier chart, take atorvastatin 5 mg, one tablet after dinner."
+      }
+    ]
+  },
+  "tags": [
+    "similar-medicine-names",
+    "corrected-number",
+    "negation",
+    "stopped-medicine",
+    "last-minute-follow-up"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Fictional 20-minute English consultation script with caregiver speaker and prescription clarifications."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

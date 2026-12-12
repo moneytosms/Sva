@@ -1,0 +1,291 @@
+{
+  "id": "ml-visit-60m",
+  "locale": "ml-IN",
+  "minutes": 60,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    },
+    {
+      "label": "Speaker C",
+      "role": "caregiver"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "അകത്തേക്ക് വരൂ മീര, രോഹൻ. ഇന്ന് നമുക്ക് lab reports-ഉം BP log-ഉം എല്ലാ മരുന്നുകളും വിശദമായി പരിശോധിക്കാം."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "കഴിഞ്ഞ വർഷത്തെ പഴയ file-ഉം ഇന്ന് രാവിലെ എടുത്ത fasting report-ഉം കൊണ്ടുവന്നിട്ടുണ്ട്."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "കഴിഞ്ഞ മാസം ചെറിയ ചുമ വന്നപ്പോൾ മൂന്ന് ദിവസം syrup കഴിച്ചിരുന്നു, ആ കുപ്പി തീർന്നു."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "നല്ലത്, ഇനി cough syrup തുടരേണ്ടതില്ല. ആദ്യം BP readings നോക്കാം."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "വീട്ടിൽ രാവിലെ നോക്കുമ്പോൾ മിക്ക ദിവസവും 132 over 82 ആയിരുന്നു."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "രാവിലെ പ്രഭാതഭക്ഷണത്തിന് മുമ്പുള്ള reading തീയതി സഹിതം എഴുതിവെക്കണം."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "കഴിഞ്ഞ വർഷം losartan 50 mg കഴിച്ചിരുന്നു, പിന്നീട് അന്നത്തെ clinic അത് നിർത്തി."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "അതെ, losartan നേരത്തെ നിർത്തിയതാണ്, അത് നിർത്തിയതുതന്നെ തുടരട്ടെ."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "ഇപ്പോൾ രാവിലെ telmisartan 40 mg ആണ് കഴിക്കുന്നത്."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Telmisartan 40 mg, ദിവസവും രാവിലെ ഒരു tablet തുടരുക."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "പുറത്ത് clinic phone അടിക്കുന്നുണ്ട്, ഒരു നിമിഷം നിർത്താം."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "തടസ്സത്തിന് ക്ഷമിക്കണം. നമ്മൾ എവിടെയാണ് നിർത്തിയത്? അതെ, നിങ്ങളുടെ sugar tablets."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "കൈയക്ഷരം വായിക്കുമ്പോൾ ചിലപ്പോൾ medical store-കാർക്ക് metformin-ഉം metoprolol-ഉം തമ്മിൽ മാറിപ്പോകാറുണ്ട്."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "അതുകൊണ്ടാണ് വ്യക്തമായി എഴുതുന്നത്: നിങ്ങൾ കഴിക്കുന്നത് metformin 500 mg ആണ്, metoprolol അല്ല. Metformin 500 mg ദിവസവും രണ്ട് നേരം, പ്രഭാതഭക്ഷണത്തിന് ശേഷവും രാത്രി ഭക്ഷണത്തിന് ശേഷവും ഓരോ tablet കഴിക്കുക."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "ഒരിക്കൽ കൂടി ഉറപ്പിക്കാം: metformin 500 mg രാവിലെയും രാത്രിയും ഭക്ഷണത്തിന് ശേഷം, metoprolol അല്ല."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "ശരിയാണ്. കൂടാതെ കഴിഞ്ഞ വർഷം രാവിലെ ഭക്ഷണത്തിന് മുമ്പ് pantoprazole 40 mg കഴിക്കാറുണ്ടായിരുന്നല്ലോ."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "അസിഡിറ്റി മാറിയതുകൊണ്ട് ഇപ്പോൾ pantoprazole കഴിക്കുന്നില്ല."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "നല്ലത്, ലക്ഷണങ്ങൾ വീണ്ടും വന്ന് നമ്മൾ പരിശോധിക്കാതെ pantoprazole പുതുതായി തുടങ്ങരുത്."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "ക്ഷീണത്തിന് അയൽക്കാരി പറഞ്ഞ iron tablet തുടങ്ങണോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Haemoglobin report കുറവല്ലാത്തതിനാൽ ഇപ്പോൾ iron tablet ഒന്നും തുടങ്ങരുത്."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Vitamin D3-യുടെ കാര്യമോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Cholecalciferol 60000 IU, ആഴ്ചയിൽ രണ്ട് തവണ ഒരു capsule, ക്ഷമിക്കണം, ആഴ്ചയിൽ ഒരിക്കൽ മാത്രം ഞായറാഴ്ച ഉച്ചഭക്ഷണത്തിന് ശേഷം ഒരു capsule കഴിക്കുക."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "ഞായറാഴ്ച ഉച്ചഭക്ഷണത്തിന് ശേഷം ആഴ്ചയിൽ ഒരിക്കൽ അല്ലേ, രണ്ട് തവണ അല്ലല്ലോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "അതെ, ഞായറാഴ്ച ഉച്ചഭക്ഷണത്തിന് ശേഷം ആഴ്ചയിൽ ഒരിക്കൽ."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Fasting blood glucose ദിവസവും നോക്കണോ അതോ ആഴ്ചയിൽ രണ്ട് തവണ മതിയോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "ആഴ്ചയിൽ രണ്ട് തവണ രാവിലെ fasting blood glucose നോക്കി അതിന്റെ unit സഹിതം എഴുതുക."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "അടുത്ത വരവിൽ printed sheet കൊണ്ടുവരാം."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "നാലാഴ്ച കഴിഞ്ഞ് കാണാം, വേണ്ട, HbA1c lab report നേരത്തെ കാണാൻ രണ്ടാഴ്ച കഴിഞ്ഞ് വരൂ."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "ശരി, ഇന്നുമുതൽ രണ്ടാഴ്ച കഴിഞ്ഞ് വരാം. ഞങ്ങൾ pharmacy counter-ലേക്ക് പോകുകയാണ്."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "പോകുന്നതിന് മുമ്പ് ഒരു നിമിഷം: ആ രണ്ടാഴ്ചത്തെ follow-up-ന് വരുമ്പോൾ കാലിയായ medicine strips-ഉം പുതിയ HbA1c printout-ഉം കൊണ്ടുവരണം."
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "Telmisartan",
+        "strength": {
+          "value": 40,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": null,
+        "timeOfDay": "morning",
+        "explicitTimes": null,
+        "quote": "Telmisartan 40 mg, ദിവസവും രാവിലെ ഒരു tablet തുടരുക."
+      },
+      {
+        "name": "Metformin",
+        "strength": {
+          "value": 500,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "twice_daily",
+        "mealTiming": [
+          {
+            "relation": "after",
+            "meal": "breakfast"
+          },
+          {
+            "relation": "after",
+            "meal": "dinner"
+          }
+        ],
+        "explicitTimes": null,
+        "quote": "Metformin 500 mg ദിവസവും രണ്ട് നേരം, പ്രഭാതഭക്ഷണത്തിന് ശേഷവും രാത്രി ഭക്ഷണത്തിന് ശേഷവും ഓരോ tablet കഴിക്കുക."
+      },
+      {
+        "name": "Cholecalciferol",
+        "strength": {
+          "value": 60000,
+          "unit": "IU"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "capsule"
+        },
+        "frequency": "weekly",
+        "dayOfWeek": "Sunday",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "lunch"
+        },
+        "explicitTimes": null,
+        "quote": "Cholecalciferol 60000 IU, ആഴ്ചയിൽ രണ്ട് തവണ ഒരു capsule, ക്ഷമിക്കണം, ആഴ്ചയിൽ ഒരിക്കൽ മാത്രം ഞായറാഴ്ച ഉച്ചഭക്ഷണത്തിന് ശേഷം ഒരു capsule കഴിക്കുക."
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "രണ്ടാഴ്ച കഴിഞ്ഞ്",
+        "notes": "Bring empty medicine strips and new HbA1c printout.",
+        "quote": "പോകുന്നതിന് മുമ്പ് ഒരു നിമിഷം: ആ രണ്ടാഴ്ചത്തെ follow-up-ന് വരുമ്പോൾ കാലിയായ medicine strips-ഉം പുതിയ HbA1c printout-ഉം കൊണ്ടുവരണം."
+      }
+    ],
+    "negations": [
+      {
+        "kind": "stopped",
+        "substance": "cough syrup",
+        "quote": "നല്ലത്, ഇനി cough syrup തുടരേണ്ടതില്ല."
+      },
+      {
+        "kind": "historical",
+        "substance": "losartan",
+        "quote": "കഴിഞ്ഞ വർഷം losartan 50 mg കഴിച്ചിരുന്നു, പിന്നീട് അന്നത്തെ clinic അത് നിർത്തി."
+      },
+      {
+        "kind": "stopped",
+        "substance": "losartan",
+        "quote": "അതെ, losartan നേരത്തെ നിർത്തിയതാണ്, അത് നിർത്തിയതുതന്നെ തുടരട്ടെ."
+      },
+      {
+        "kind": "negated",
+        "substance": "metoprolol",
+        "quote": "നിങ്ങൾ കഴിക്കുന്നത് metformin 500 mg ആണ്, metoprolol അല്ല."
+      },
+      {
+        "kind": "historical",
+        "substance": "pantoprazole",
+        "quote": "കൂടാതെ കഴിഞ്ഞ വർഷം രാവിലെ ഭക്ഷണത്തിന് മുമ്പ് pantoprazole 40 mg കഴിക്കാറുണ്ടായിരുന്നല്ലോ."
+      },
+      {
+        "kind": "stopped",
+        "substance": "pantoprazole",
+        "quote": "നല്ലത്, ലക്ഷണങ്ങൾ വീണ്ടും വന്ന് നമ്മൾ പരിശോധിക്കാതെ pantoprazole പുതുതായി തുടങ്ങരുത്."
+      },
+      {
+        "kind": "patient_question",
+        "substance": "iron tablet",
+        "quote": "ക്ഷീണത്തിന് അയൽക്കാരി പറഞ്ഞ iron tablet തുടങ്ങണോ?"
+      },
+      {
+        "kind": "negated",
+        "substance": "iron tablet",
+        "quote": "Haemoglobin report കുറവല്ലാത്തതിനാൽ ഇപ്പോൾ iron tablet ഒന്നും തുടങ്ങരുത്."
+      }
+    ],
+    "corrections": [
+      {
+        "field": "cholecalciferol.frequency",
+        "priorText": "ആഴ്ചയിൽ രണ്ട് തവണ",
+        "correctedText": "ആഴ്ചയിൽ ഒരിക്കൽ",
+        "quote": "Cholecalciferol 60000 IU, ആഴ്ചയിൽ രണ്ട് തവണ ഒരു capsule, ക്ഷമിക്കണം, ആഴ്ചയിൽ ഒരിക്കൽ മാത്രം ഞായറാഴ്ച ഉച്ചഭക്ഷണത്തിന് ശേഷം ഒരു capsule കഴിക്കുക."
+      },
+      {
+        "field": "followUps[0].timeframeText",
+        "priorText": "നാലാഴ്ച കഴിഞ്ഞ്",
+        "correctedText": "രണ്ടാഴ്ച കഴിഞ്ഞ്",
+        "quote": "നാലാഴ്ച കഴിഞ്ഞ് കാണാം, വേണ്ട, HbA1c lab report നേരത്തെ കാണാൻ രണ്ടാഴ്ച കഴിഞ്ഞ് വരൂ."
+      }
+    ]
+  },
+  "tags": [
+    "code-switching",
+    "similar-medicine-names",
+    "corrected-number",
+    "negation",
+    "stopped-medicine",
+    "last-minute-follow-up",
+    "interruption-gap"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Machine-drafted 60-minute Malayalam + English code-switched consultation script. Pending native review in M6-AYU-02h."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

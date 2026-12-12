@@ -1,0 +1,210 @@
+{
+  "id": "hi-visit-20m",
+  "locale": "hi-IN",
+  "minutes": 20,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    },
+    {
+      "label": "Speaker C",
+      "role": "caregiver"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "नमस्ते अर्जुन और कविता। आइए हर tablet को strip से मिलाकर ध्यान से देख लेते हैं।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "डॉक्टर, अर्जुन पिछले साल clinic बदलने से पहले atenolol 25 mg लेते थे।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "हाँ, वह पहले ही बंद की जा चुकी है। Atenolol दोबारा शुरू नहीं करनी है।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "और जो BP tablet पिछले महीने शुरू हुई थी, उसका क्या करना है?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Amlodipine 5 mg, रोज़ सुबह एक tablet जारी रखें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Pharmacy वाले ने पूछा कि sugar tablet glipizide है या glimepiride है।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Glipizide नहीं है। Glimepiride 1 mg, रोज़ नाश्ते से पहले एक tablet लेनी है।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "ठीक है, glipizide नहीं, नाश्ते से पहले glimepiride 1 mg।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Cholesterol के लिए atorvastatin 10 mg, माफ़ कीजिए, पिछली chart देखने दीजिए, रात के खाने के बाद atorvastatin 5 mg की एक tablet लें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "तो रात के खाने के बाद 5 mg लेनी है, 10 mg नहीं?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "बिल्कुल, रात के खाने के बाद सिर्फ़ 5 mg। और अभी aspirin शुरू नहीं करनी है।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "अगर सुबह नाश्ता छूट जाए तो क्या glimepiride की दो tablets एक साथ ले सकता हूँ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "नहीं, कभी भी दो tablets एक साथ मत लीजिए। खाना समय पर लिए बिना बदलाव न करें।"
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "क्या अगली विज़िट से पहले कोई blood test कराना होगा?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "अगले review से पहले एक fasting lipid profile करवा लें।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "धन्यवाद डॉक्टर, हम counter से prescription ले लेते हैं।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "जाने से पहले एक आखिरी बात: तीन हफ़्ते बाद घर की BP notebook साथ लेकर आइएगा।"
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "Amlodipine",
+        "strength": {
+          "value": 5,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": null,
+        "timeOfDay": "morning",
+        "explicitTimes": null,
+        "quote": "Amlodipine 5 mg, रोज़ सुबह एक tablet जारी रखें।"
+      },
+      {
+        "name": "Glimepiride",
+        "strength": {
+          "value": 1,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "before",
+          "meal": "breakfast"
+        },
+        "explicitTimes": null,
+        "quote": "Glimepiride 1 mg, रोज़ नाश्ते से पहले एक tablet लेनी है।"
+      },
+      {
+        "name": "atorvastatin",
+        "strength": {
+          "value": 5,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "dinner"
+        },
+        "explicitTimes": null,
+        "quote": "Cholesterol के लिए atorvastatin 10 mg, माफ़ कीजिए, पिछली chart देखने दीजिए, रात के खाने के बाद atorvastatin 5 mg की एक tablet लें।"
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "तीन हफ़्ते बाद",
+        "notes": "Bring home BP notebook and fasting lipid profile.",
+        "quote": "जाने से पहले एक आखिरी बात: तीन हफ़्ते बाद घर की BP notebook साथ लेकर आइएगा।"
+      }
+    ],
+    "negations": [
+      {
+        "kind": "historical",
+        "substance": "atenolol",
+        "quote": "डॉक्टर, अर्जुन पिछले साल clinic बदलने से पहले atenolol 25 mg लेते थे।"
+      },
+      {
+        "kind": "stopped",
+        "substance": "Atenolol",
+        "quote": "हाँ, वह पहले ही बंद की जा चुकी है। Atenolol दोबारा शुरू नहीं करनी है।"
+      },
+      {
+        "kind": "negated",
+        "substance": "Glipizide",
+        "quote": "Glipizide नहीं है।"
+      },
+      {
+        "kind": "negated",
+        "substance": "aspirin",
+        "quote": "और अभी aspirin शुरू नहीं करनी है।"
+      },
+      {
+        "kind": "patient_question",
+        "substance": "glimepiride",
+        "quote": "अगर सुबह नाश्ता छूट जाए तो क्या glimepiride की दो tablets एक साथ ले सकता हूँ?"
+      }
+    ],
+    "corrections": [
+      {
+        "field": "atorvastatin.strength",
+        "priorText": "atorvastatin 10 mg",
+        "correctedText": "atorvastatin 5 mg",
+        "quote": "Cholesterol के लिए atorvastatin 10 mg, माफ़ कीजिए, पिछली chart देखने दीजिए, रात के खाने के बाद atorvastatin 5 mg की एक tablet लें।"
+      }
+    ]
+  },
+  "tags": [
+    "code-switching",
+    "similar-medicine-names",
+    "corrected-number",
+    "negation",
+    "stopped-medicine",
+    "last-minute-follow-up"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Machine-drafted 20-minute Hindi + English code-switched consultation script. Pending native review in M6-AYU-02h."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

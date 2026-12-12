@@ -1,0 +1,112 @@
+{
+  "id": "hi-visit-05m",
+  "locale": "hi-IN",
+  "minutes": 5,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "नमस्ते मीरा। आज जल्दी से आपकी sugar tablets देख लेते हैं।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "नमस्ते डॉक्टर। मैं अपनी पुरानी prescription strip साथ लाई हूँ।"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Metformin 500 mg, रोज़ सुबह नाश्ते के बाद एक tablet जारी रखें।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "पिछले हफ़्ते जो allergy tablet cetirizine खाई थी, क्या वह भी अभी लेनी है?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "नहीं, खुजली ठीक हो गई है, इसलिए आज से cetirizine बंद कर दें।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "ठीक है डॉक्टर, cetirizine बंद कर दूँगी। अगली बार कब दिखाना है?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "दो हफ़्ते बाद सुबह की sugar readings लेकर follow-up के लिए आइए।"
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "धन्यवाद डॉक्टर, दो हफ़्ते बाद आऊँगी।"
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "Metformin",
+        "strength": {
+          "value": 500,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "breakfast"
+        },
+        "explicitTimes": null,
+        "quote": "Metformin 500 mg, रोज़ सुबह नाश्ते के बाद एक tablet जारी रखें।"
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "दो हफ़्ते बाद",
+        "notes": "Bring morning sugar readings.",
+        "quote": "दो हफ़्ते बाद सुबह की sugar readings लेकर follow-up के लिए आइए।"
+      }
+    ],
+    "negations": [
+      {
+        "kind": "patient_question",
+        "substance": "cetirizine",
+        "quote": "पिछले हफ़्ते जो allergy tablet cetirizine खाई थी, क्या वह भी अभी लेनी है?"
+      },
+      {
+        "kind": "stopped",
+        "substance": "cetirizine",
+        "quote": "नहीं, खुजली ठीक हो गई है, इसलिए आज से cetirizine बंद कर दें।"
+      }
+    ],
+    "corrections": []
+  },
+  "tags": [
+    "code-switching",
+    "stopped-medicine",
+    "negation",
+    "last-minute-follow-up"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Machine-drafted 5-minute Hindi + English code-switched consultation script. Pending native review in M6-AYU-02h."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

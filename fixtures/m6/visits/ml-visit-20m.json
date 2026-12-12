@@ -1,0 +1,210 @@
+{
+  "id": "ml-visit-20m",
+  "locale": "ml-IN",
+  "minutes": 20,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    },
+    {
+      "label": "Speaker C",
+      "role": "caregiver"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "നമസ്കാരം അർജുൻ, കവിത. നമുക്ക് ഓരോ ഗുളികയും strip നോക്കി വ്യക്തമായി പരിശോധിക്കാം."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "ഡോക്ടർ, അർജുൻ കഴിഞ്ഞ വർഷം atenolol 25 mg കഴിച്ചിരുന്നു, clinic മാറുന്നതിന് മുമ്പ്."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "അതെ, അത് മുമ്പ് നിർത്തിയതാണ്. Atenolol വീണ്ടും തുടങ്ങരുത്."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "കഴിഞ്ഞ മാസം തുടങ്ങിയ BP tablet-ന്റെ കാര്യം എന്താണ്?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Amlodipine 5 mg, ദിവസവും രാവിലെ ഒരു tablet തുടരുക."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "Pharmacy-യിൽ നിന്ന് ചോദിച്ചു, sugar tablet glipizide ആണോ അതോ glimepiride ആണോ എന്ന്."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Glipizide അല്ല. Glimepiride 1 mg, ദിവസവും പ്രഭാതഭക്ഷണത്തിന് മുമ്പ് ഒരു tablet കഴിക്കുക."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "ശരി, glipizide അല്ല, രാവിലെ ഭക്ഷണത്തിന് മുമ്പ് glimepiride 1 mg."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Cholesterol-ന് atorvastatin 10 mg, ക്ഷമിക്കണം, പഴയ chart നോക്കട്ടെ, രാത്രി ഭക്ഷണത്തിന് ശേഷം atorvastatin 5 mg ഒരു tablet കഴിക്കുക."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "അപ്പോൾ രാത്രി ഭക്ഷണത്തിന് ശേഷം 5 mg അല്ലേ, 10 mg അല്ലല്ലോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "ശരിയാണ്, രാത്രി ഭക്ഷണത്തിന് ശേഷം 5 mg മാത്രം. പിന്നെ ഇപ്പോൾ aspirin തുടങ്ങേണ്ടതില്ല."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "പ്രഭാതഭക്ഷണം വിട്ടുപോയാൽ glimepiride രണ്ട് tablet ഒരുമിച്ച് കഴിക്കാമോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "പാടില്ല, ഒരിക്കലും രണ്ട് tablet ഒരുമിച്ച് കഴിക്കരുത്. ഭക്ഷണ സമയം ശരിയാക്കാതെ അങ്ങനെ ചെയ്യരുത്."
+    },
+    {
+      "speaker": "Speaker C",
+      "text": "അടുത്ത വരവിന് മുമ്പ് ഏതെങ്കിലും blood test എടുക്കേണ്ടതുണ്ടോ?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "അടുത്ത review-ന് മുമ്പ് ഒരു fasting lipid profile എടുക്കണം."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "നന്ദി ഡോക്ടർ, ഞങ്ങൾ counter-ൽ നിന്ന് prescription വാങ്ങാം."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "പോകുന്നതിന് മുമ്പ് ഒരു കാര്യം കൂടി: മൂന്നാഴ്ച കഴിഞ്ഞ് വീട്ടിലെ BP notebook-മായി വരണം."
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "Amlodipine",
+        "strength": {
+          "value": 5,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": null,
+        "timeOfDay": "morning",
+        "explicitTimes": null,
+        "quote": "Amlodipine 5 mg, ദിവസവും രാവിലെ ഒരു tablet തുടരുക."
+      },
+      {
+        "name": "Glimepiride",
+        "strength": {
+          "value": 1,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "before",
+          "meal": "breakfast"
+        },
+        "explicitTimes": null,
+        "quote": "Glimepiride 1 mg, ദിവസവും പ്രഭാതഭക്ഷണത്തിന് മുമ്പ് ഒരു tablet കഴിക്കുക."
+      },
+      {
+        "name": "atorvastatin",
+        "strength": {
+          "value": 5,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "dinner"
+        },
+        "explicitTimes": null,
+        "quote": "Cholesterol-ന് atorvastatin 10 mg, ക്ഷമിക്കണം, പഴയ chart നോക്കട്ടെ, രാത്രി ഭക്ഷണത്തിന് ശേഷം atorvastatin 5 mg ഒരു tablet കഴിക്കുക."
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "മൂന്നാഴ്ച കഴിഞ്ഞ്",
+        "notes": "Bring home BP notebook and fasting lipid profile.",
+        "quote": "പോകുന്നതിന് മുമ്പ് ഒരു കാര്യം കൂടി: മൂന്നാഴ്ച കഴിഞ്ഞ് വീട്ടിലെ BP notebook-മായി വരണം."
+      }
+    ],
+    "negations": [
+      {
+        "kind": "historical",
+        "substance": "atenolol",
+        "quote": "ഡോക്ടർ, അർജുൻ കഴിഞ്ഞ വർഷം atenolol 25 mg കഴിച്ചിരുന്നു, clinic മാറുന്നതിന് മുമ്പ്."
+      },
+      {
+        "kind": "stopped",
+        "substance": "Atenolol",
+        "quote": "അതെ, അത് മുമ്പ് നിർത്തിയതാണ്. Atenolol വീണ്ടും തുടങ്ങരുത്."
+      },
+      {
+        "kind": "negated",
+        "substance": "Glipizide",
+        "quote": "Glipizide അല്ല."
+      },
+      {
+        "kind": "negated",
+        "substance": "aspirin",
+        "quote": "പിന്നെ ഇപ്പോൾ aspirin തുടങ്ങേണ്ടതില്ല."
+      },
+      {
+        "kind": "patient_question",
+        "substance": "glimepiride",
+        "quote": "പ്രഭാതഭക്ഷണം വിട്ടുപോയാൽ glimepiride രണ്ട് tablet ഒരുമിച്ച് കഴിക്കാമോ?"
+      }
+    ],
+    "corrections": [
+      {
+        "field": "atorvastatin.strength",
+        "priorText": "atorvastatin 10 mg",
+        "correctedText": "atorvastatin 5 mg",
+        "quote": "Cholesterol-ന് atorvastatin 10 mg, ക്ഷമിക്കണം, പഴയ chart നോക്കട്ടെ, രാത്രി ഭക്ഷണത്തിന് ശേഷം atorvastatin 5 mg ഒരു tablet കഴിക്കുക."
+      }
+    ]
+  },
+  "tags": [
+    "code-switching",
+    "similar-medicine-names",
+    "corrected-number",
+    "negation",
+    "stopped-medicine",
+    "last-minute-follow-up"
+  ],
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Machine-drafted 20-minute Malayalam + English code-switched consultation script. Pending native review in M6-AYU-02h."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}
