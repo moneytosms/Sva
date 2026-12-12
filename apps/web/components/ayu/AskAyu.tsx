@@ -648,7 +648,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
             )}
           </div>
           {onNavigate && locale === "en-IN" && (
-            <p className="hint">{t("walkthrough.navigationHint")}</p>
+            <p className="hint">{t("walkthrough.navigationHint")} {t("walkthrough.reportLinkHint")}</p>
           )}
 
           <div className="ayu-dock">

@@ -7,6 +7,7 @@ export const VisitTask = z.strictObject({
   text: z.string().trim().min(1).max(300),
   dueDate: z.string().refine(isLocalDate).nullable(),
   completed: z.boolean(),
+  reportDocumentId: z.uuid().optional(),
   source: z.strictObject({
     consultationId: z.uuid(),
     revision: z.number().int().positive(),
@@ -19,7 +20,12 @@ export type VisitTaskChange = { kind: "add"; task: VisitTask } | {
   id: string;
   completed: boolean;
   expected?: Pick<VisitTask, "text" | "dueDate">;
-} | { kind: "remove"; id: string };
+} | { kind: "remove"; id: string } | {
+  kind: "attachReport";
+  id: string;
+  reportId: string;
+  expected: Pick<VisitTask, "text" | "dueDate">;
+};
 export const VisitTasks = z.array(VisitTask).max(50);
 
 export const CardContact = z.strictObject({

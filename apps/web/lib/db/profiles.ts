@@ -289,6 +289,34 @@ export class ProfileRepository {
   }
 
   changeVisitTask(id: string, change: VisitTaskChange): Promise<Profile> {
+    if (change.kind === "attachReport") {
+      return transact(this.db, ["profiles", "meta", "documents", "documentBlobs"], "readwrite", async (t) => {
+        if (!(await isActive(t, id))) throw new ProfileNotFound();
+        const store = t.objectStore("profiles");
+        const profile = Profile.parse(await request(store.get(id)));
+        const tasks = profile.visitTasks ?? [];
+        const task = tasks.find((item) => item.id === change.id);
+        if (!task || task.text !== change.expected.text || task.dueDate !== change.expected.dueDate) {
+          throw new Error("Visit task changed before confirmation.");
+        }
+        const report = z.object({ profileId: z.literal(id), type: z.literal("lab_report") })
+          .safeParse(await request(t.objectStore("documents").get(change.reportId)));
+        const file = z.object({ profileId: z.literal(id), blob: z.instanceof(Blob) })
+          .safeParse(await request(t.objectStore("documentBlobs").get(change.reportId)));
+        if (!report.success || !file.success) throw new Error("Report is unavailable.");
+        if (task.completed && task.reportDocumentId === change.reportId) return profile;
+        if (task.completed) throw new Error("Visit task is already complete.");
+        const next = Profile.parse({
+          ...profile,
+          visitTasks: tasks.map((item) => item.id === task.id
+            ? { ...item, reportDocumentId: change.reportId, completed: true }
+            : item),
+          ...stamp(profile, { now: this.now(), deviceId: await getDeviceId(t) }),
+        });
+        await request(store.put(next));
+        return next;
+      });
+    }
     return this.updateActive(id, (profile) => {
       const tasks = profile.visitTasks ?? [];
       if (change.kind === "add") {

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
+import type { AyuNavigation } from "@/lib/ayu/navigation";
 import { LocaleProvider, useLocaleState, useT } from "@/lib/i18n/context";
 import { useCapability } from "@/lib/status/useCapability";
 import { useCanSwitchProfiles, useProfiles, useSession } from "../ProfileProvider";
@@ -18,6 +19,7 @@ const VisitWalkthroughSheet = dynamic(
   () => import("../ayu/VisitWalkthrough").then((m) => m.VisitWalkthroughSheet),
   { ssr: false },
 );
+const ReportLinkSheet = dynamic(() => import("../ayu/ReportLinkSheet").then((m) => m.ReportLinkSheet), { ssr: false });
 const ProfileSwitcherSheet = dynamic(
   () => import("./ProfileSwitcherSheet").then((m) => m.ProfileSwitcherSheet),
   { ssr: false },
@@ -138,8 +140,10 @@ function ShellOverlays() {
   const { ayuOpen, setAyuOpen, profileOpen, setProfileOpen } = useShellOverlays();
   const canSwitch = useCanSwitchProfiles();
   const [walkthroughSession, setWalkthroughSession] = useState<string | null>(null);
+  const [report, setReport] = useState<{ sessionId: string; request: Extract<AyuNavigation, { kind: "reportLink" }>["request"] } | null>(null);
   const walkthroughOpen = !!active && walkthroughSession === session.id;
-  useReturnFocus((ayuOpen && !!active) || walkthroughOpen);
+  const reportOpen = !!active && report?.sessionId === session.id;
+  useReturnFocus((ayuOpen && !!active) || walkthroughOpen || reportOpen);
 
   useEffect(() => {
     if (!ayuOpen) return;
@@ -162,6 +166,7 @@ function ShellOverlays() {
               onNavigate={(navigation) => {
                 setAyuOpen(false);
                 if (navigation.kind === "visitTasks") setWalkthroughSession(session.id);
+                else if (navigation.kind === "reportLink") setReport({ sessionId: session.id, request: navigation.request });
                 else router.push(navigation.href === "/" ? "/" : `${navigation.href}/`);
               }}
             />
@@ -169,6 +174,7 @@ function ShellOverlays() {
         </div>
       )}
       {walkthroughOpen && <VisitWalkthroughSheet readOnOpen onClose={() => setWalkthroughSession(null)} />}
+      {reportOpen && <ReportLinkSheet request={report.request} onClose={() => setReport(null)} />}
       {profileOpen && canSwitch && <ProfileSwitcherSheet onClose={() => setProfileOpen(false)} />}
     </>
   );
