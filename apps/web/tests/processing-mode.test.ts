@@ -24,7 +24,17 @@ afterEach(() => {
   resetBlockedAttempts();
 });
 
-const putRaw = (value: unknown) =>
+// Returns whatever fn throws, so assertions run on the unknown value without a cast.
+function thrownBy(fn: () => unknown): unknown {
+  try {
+    fn();
+  } catch (e) {
+    return e;
+  }
+  return undefined;
+}
+
+const putRaw =(value: unknown) =>
   transact(db, ["meta"], "readwrite", async (t) => void (await request(t.objectStore("meta").put({ key: "processingMode", value }))));
 
 describe("processing mode storage", () => {
@@ -58,14 +68,9 @@ describe("processing mode guard in apiUrl", () => {
 
   it("names the error and keeps the path in its message", () => {
     setCurrentMode("device_only");
-    try {
-      apiUrl("/api/health");
-      throw new Error("expected apiUrl to throw");
-    } catch (e) {
-      expect(e).toBeInstanceOf(DeviceOnlyError);
-      expect((e as Error).name).toBe("DeviceOnlyError");
-      expect((e as Error).message).toBe("/api/health");
-    }
+    const err = thrownBy(() => apiUrl("/api/health"));
+    expect(err).toBeInstanceOf(DeviceOnlyError);
+    expect(err).toMatchObject({ name: "DeviceOnlyError", message: "/api/health" });
   });
 
   it("resetBlockedAttempts sets the count to 0", () => {

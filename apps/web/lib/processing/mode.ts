@@ -17,13 +17,13 @@ export class DeviceOnlyError extends Error {
 
 const KEY = "processingMode";
 
-const Schema = z.enum(["device_only", "connected"]);
+const Row = z.object({ key: z.literal(KEY), value: z.enum(["device_only", "connected"]) });
 
 export function readProcessingMode(db: IDBDatabase): Promise<ProcessingMode> {
   return transact(db, ["meta"], "readonly", async (t) => {
-    const row = (await request(t.objectStore("meta").get(KEY))) as { key: string; value: unknown } | undefined;
-    const parsed = Schema.safeParse(row?.value);
-    return parsed.success ? parsed.data : DEFAULT_PROCESSING_MODE;
+    const raw: unknown = await request(t.objectStore("meta").get(KEY));
+    const parsed = Row.safeParse(raw);
+    return parsed.success ? parsed.data.value : DEFAULT_PROCESSING_MODE;
   });
 }
 
