@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shell/AppShell";
 import { LoadingState } from "@/components/ui/StateView";
 import { type CircleResult, eraseSubject, listLinks, registerSubject, revokeLink, updateLinkScopes } from "@/lib/account/circle";
 import { useAccount } from "@/lib/account/useAccount";
+import { loadGuarded } from "@/lib/session/load";
 import { circleErrorKey } from "@/lib/circle/invite";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -54,8 +55,7 @@ function CircleBody() {
     if (!signedIn || !activeId) return;
     const ac = new AbortController();
     let live = true;
-    manager
-      .guard(manager.current(), listLinks(activeId, ac.signal))
+    loadGuarded(manager, () => listLinks(activeId, ac.signal), { signal: ac.signal })
       .then((result) => {
         if (live) setLoaded({ profileId: activeId, result });
       })

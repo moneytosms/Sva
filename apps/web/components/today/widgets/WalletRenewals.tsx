@@ -7,6 +7,7 @@ import { TYPE_KEY } from "@/components/documents/labels";
 import type { StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
 import { addDays, fmtDate, localDateIn } from "@/lib/plan/dates";
+import { loadGuarded } from "@/lib/session/load";
 import { StaleSessionError } from "@/lib/session/session";
 
 const MAX_ROWS = 3;
@@ -21,9 +22,9 @@ export function WalletRenewals() {
   useEffect(() => {
     if (!documents || !active) return;
     let live = true;
+    const ac = new AbortController();
     const profileId = active.id;
-    manager
-      .guard(manager.current(), documents.list(profileId))
+    loadGuarded(manager, () => documents.list(profileId), { signal: ac.signal })
       .then((docs) => {
         if (live) setData({ profileId, docs });
       })
@@ -33,6 +34,7 @@ export function WalletRenewals() {
       });
     return () => {
       live = false;
+      ac.abort();
     };
   }, [documents, active, manager]);
 

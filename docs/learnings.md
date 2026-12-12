@@ -127,3 +127,6 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 
 ## check-i18n compares placeholders per entry, not per plural form (#137)
 `scripts/check-i18n.mjs` unions `{placeholders}` across `one` and `other`, so a `one` form that hard-codes `1` instead of `{count}` passes. Hindi selects `one` for 0, so that shows "1" for zero. Check plural forms one by one when reviewing. Seven catalogs (`admin`, `blood`, `bloodCompose`, `donor`, `notifications`, `sos`, `telegram`) set `reviewed` once in a `map` line instead of per entry.
+
+## A guarded first load can hang after a same-profile cancel (#258)
+`ProfileProvider` calls `session.invalidate("cancel")` when the visible profile set changes (right after sign-in). That keeps the profile, so an effect keyed on the profile id does not re-run and a read dropped by `guard` leaves the screen loading. Use `loadGuarded` from `lib/session/load.ts` for a screen's first read.
