@@ -218,19 +218,34 @@ Observed on 30 Nov 2026. Working target `bf700065aee34a0007c694d24d9685c01a9981d
 
 The README startup was reproduced in Linux CI. The walkthrough was exercised on the retired public demo at revision `c2806747530745eabc2c468b10291da90979ef66`. Its bridge and the tested FastAPI entry point, extraction and intent sources match `bf70006`. This browser run used Gradio’s static build and does not verify the Compose browser runtime. The 19.0 s synthetic English consultation returned in 1.98 s and the 1.95 s schedule clip in 1.32 s. Both were single hosted samples. The consent, speech and intent API checks used only committed fictional data, and the isolated browser was closed after reset. The repository has no project license file. The README records all rights reserved pending the lead’s decision and credits the dependencies. [Fixture licenses](../fixtures/audio/LICENSES.md) record the test audio assets separately. The current pre-rendered Ayu voice uses Piper; its credits are in [Ayu audio credits](../apps/web/public/audio/phrases/LICENSES.md).
 
+## iPhone and install checks from the Mac (#187, #226, 2026-12-12)
+
+Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` with Playwright 1.65.2 (WebKit 27.2 and Chromium) and curl. This is browser emulation, not an iPhone: the real-iPhone rows below stay open until someone runs `docs/ios.md` "Checklist before a demo" on a device. Xcode is not installed on this Mac, so the iOS Simulator and the Personal Team fallback were not run.
+
+| Check | Result |
+| --- | --- |
+| Manifest and icons served | Pass. `manifest.webmanifest` (`display: standalone`), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` and `sw.js` return 200. |
+| Chromium installability | Pass. `Page.getInstallabilityErrors` and manifest errors both empty. Lighthouse 12+ has no installability audit. |
+| 360 px overflow, WebKit iPhone emulation | Pass. No horizontal scroll on `/`, `/install`, `/settings`, `/circle`, `/emergency`, `/documents`, `/blood`, `/blood/ask`, `/blood/donor`, `/admin`. |
+| 360 px overflow, Chromium mobile | Pass on the same ten routes. |
+| WebKit APIs | `navigator.storage.persist`, service worker and `getUserMedia` present. |
+| Real iPhone: Add to Home Screen, `storage.persist()`, voice across relaunch, IndexedDB after force-quit, Web Push | Not run (needs a device). |
+| Xcode Personal Team fallback | Not run (Xcode not installed). |
+| Malayalam and Hindi at 360 px, keyboard-only pass, Ayu reduced motion | Not run. |
+
 ## Installable PWA checklist (#118)
 
 Manual checks for the install flow. Web install cannot guarantee closed-app alarms; Android APK adds them later.
 
 | Check | Device or tool | Expected | Result |
 | --- | --- | --- | --- |
-| Manifest and icons served | Static build `out/` | `manifest.webmanifest` and the four PNG icons load with 200 | Not run |
+| Manifest and icons served | Static build `out/` | `manifest.webmanifest` and the four PNG icons load with 200 | Pass on the hosted build, 2026-12-12 |
 | Lighthouse installable | Chrome DevTools on the hosted build | Installability checks pass | Not run |
 | Android Chrome install | Android phone, Chrome | Install from the menu opens Sva standalone | Not run |
 | iPhone Safari Add to Home Screen | iPhone, Safari | Share, Add to Home Screen, then open from the icon before creating records | Not run |
 | Storage persistence control | iPhone Safari and Android Chrome | `/install` reports persisted, not-persisted or unsupported honestly | Not run |
 | Desktop install | Chrome or Edge on desktop | Install icon in the address bar opens Sva in its own window | Not run |
-| 360 px layout | Browser at 360 px wide | `/install` and `/settings` show no horizontal scroll | Not run |
+| 360 px layout | Browser at 360 px wide | `/install` and `/settings` show no horizontal scroll | Pass in WebKit and Chromium, 2026-12-12 |
 | Keyboard access | Desktop browser, keyboard only | Install, storage check and links reach focus and activate | Not run |
 
 | Ayu animation (#128): states with `prefers-reduced-motion` on and off, 60 fps at 4x CPU throttle | |
