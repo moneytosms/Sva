@@ -449,3 +449,7 @@ Closing the sheet never ends an active recording; only Stop or Discard do.
 ## 2026-12-13: Internal catalogue (#355)
 
 Processing origin reuses `API_INTERNAL_URL`. A route is exhausted when this UTC month's spend exceeds its budget. The approved host list is rechecked at serve and probe time, so unset `SVA_PROVIDER_HOSTS` blocks every route (28k must set it). Late probe results are discarded if version or credential changed.
+
+## 2026-12-13: Places search proxy (#389)
+
+The stateless Google Places proxy lives in `apps/server`, which already holds external clients and rate limiting. Text Search uses `pageSize: 10`; all four categories use supported Places types.
