@@ -82,27 +82,17 @@ export function scopeOf(text: string): ScopeVerdict {
 export function splitRequest(text: string): string[] {
   const t = normalize(text);
   const parts: string[] = [];
-  // The separator that ended each part, so the third part can keep the wording.
-  const separators: string[] = [];
   let start = 0;
   for (const match of t.matchAll(SEPARATOR_PATTERN)) {
+    // The last part keeps every remaining separator, so nothing is dropped.
+    if (parts.length === MAX_PARTS - 1) break;
     const part = t.slice(start, match.index).trim();
-    if (part) {
-      parts.push(part);
-      separators.push(match[0]);
-    }
+    if (part) parts.push(part);
     start = match.index + match[0].length;
   }
-  const tail = t.slice(start).trim();
-  if (tail) parts.push(tail);
-  if (parts.length <= MAX_PARTS) return parts;
-
-  // At most three parts: the remainder stays one part for the caller to refuse.
-  const rest = [parts[2]];
-  for (let i = MAX_PARTS; i < parts.length; i += 1) {
-    rest.push(separators[i - 1], parts[i]);
-  }
-  return [parts[0], parts[1], rest.join("")];
+  const rest = t.slice(start).trim();
+  if (rest) parts.push(rest);
+  return parts;
 }
 
 export function allowedParts(text: string): string[] {
