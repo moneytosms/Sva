@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Field-by-field comparison of visit and prescription suggestions with resolution validity checks (#322).
 - Bystander SOS read-aloud script built only from caller-confirmed facts (#284).
 - Overlapping recognition window planning, word reconciliation and bounded transcript segmentation (#309).
 - One-item-at-a-time visit review queue state with defer, resume, reject and recap (#318).
