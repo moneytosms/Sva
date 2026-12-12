@@ -129,7 +129,10 @@ describe("places category slot registry", () => {
 
     const sample = filterPlaces()[0];
     for (const category of PlaceCategory.options) {
-      expect(renderEn(<CategoryDetails place={{ ...sample, category }} />)).toBe("");
+      // District hospitals now show the emergency-department evidence line (#387).
+      const details = renderEn(<CategoryDetails place={{ ...sample, category }} />);
+      if (category === "district_hospital") expect(details).toContain("Emergency department not confirmed.");
+      else expect(details).toBe("");
       expect(renderEn(<CategoryHandoffs category={category} />)).toBe("");
     }
   });
