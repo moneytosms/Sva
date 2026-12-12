@@ -1,7 +1,7 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/sos";
 
-type Plain = string | { one: string; other: string };
+type Plain = string | { one: string; other: string } | TranslatedMessageValue;
 // Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, Plain> = {
   "sos.button": "SOS",
@@ -72,6 +72,9 @@ const m: Record<K, Plain> = {
   "sos.settings.autoNote": "5 സെക്കൻഡ് റദ്ദാക്കൽ സമയത്തിന് ശേഷം അയക്കും.",
   "sos.settings.denied": "SMS അനുവദിച്ചില്ല. Android ക്രമീകരണത്തിൽ Sva-യ്ക്ക് SMS അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.",
   "sos.settings.saveFailed": "സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  // Pending native review (#282).
+  "sos.bystander.note": { text: "ഇത് മറ്റൊരാളെക്കുറിച്ചാണ്. അവരുടെ വിവരങ്ങൾ കാണിക്കുന്നില്ല.", reviewed: false },
+  "sos.bystander.show": { text: "{name}-ന്റെ അടിയന്തര കാർഡ് കാണിക്കുക", reviewed: false },
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

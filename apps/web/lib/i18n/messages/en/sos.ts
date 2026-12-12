@@ -68,6 +68,8 @@ export const en = {
   "sos.settings.autoNote": "Sent after the 5 second cancel window.",
   "sos.settings.denied": "SMS was not allowed. Allow SMS for Sva in Android settings, then try again.",
   "sos.settings.saveFailed": "Could not save. Try again.",
+  "sos.bystander.note": "This is about someone else. Their details are not shown.",
+  "sos.bystander.show": "Show {name}'s emergency card",
 } as const;
 
 export type K = keyof typeof en;
