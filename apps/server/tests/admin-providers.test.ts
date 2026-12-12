@@ -6,7 +6,7 @@ import {
   providerRouteVersions,
   providerRoutes as routeTable,
 } from "@sva/db";
-import { asc, eq, like, sql } from "drizzle-orm";
+import { and, asc, eq, like, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "../src/app";
@@ -347,6 +347,14 @@ describe.skipIf(!BASE_URL)("admin provider routes", () => {
 
     await passProbe(route.id);
     await act(route.id, "enable");
+    // Replacing the key of an enabled route disables it until probed again.
+    await call("PUT", `/${route.id}/credential`, tok, { key: KEY });
+    expect(await rowOf(route.id)).toMatchObject({
+      status: "disabled",
+      lastProbeOk: null,
+    });
+    await passProbe(route.id);
+    await act(route.id, "enable");
     const off = await act(route.id, "disable");
     expect(AdminProviderRoute.parse(await off.json()).status).toBe("disabled");
 
@@ -356,6 +364,8 @@ describe.skipIf(!BASE_URL)("admin provider routes", () => {
       "admin.provider_update",
       "admin.provider_enable",
       "admin.provider_update",
+      "admin.provider_enable",
+      "admin.provider_credential_rotate",
       "admin.provider_enable",
       "admin.provider_disable",
     ]);
@@ -412,6 +422,7 @@ describe.skipIf(!BASE_URL)("admin provider routes", () => {
     const keyed = async (id: string) => {
       const put = await call("PUT", `/${id}/credential`, tok, { key: KEY });
       expect(put.status).toBe(204);
+      await call("PATCH", `/${id}`, adminTok, { policy: input.policy });
       await passProbe(id);
       expect((await act(id, "enable")).status).toBe(200);
       return (await rowOf(id)).credentialId!;
@@ -423,6 +434,7 @@ describe.skipIf(!BASE_URL)("admin provider routes", () => {
         credentialRotatedAt: null,
         status: "disabled",
         lastProbe: null,
+        policy: { reviewedOn: null },
       });
       expect((await rowOf(id)).credentialId).toBeNull();
       expect(
@@ -461,6 +473,31 @@ describe.skipIf(!BASE_URL)("admin provider routes", () => {
       const credentialId = await keyed(route.id);
       await dropped(await act(route.id, "rollback", 1), route.id, credentialId);
     }
+  });
+
+  it("rollback refuses a destination that is no longer approved", async () => {
+    const route = await create();
+    await call("PATCH", `/${route.id}`, adminTok, { model: "changed-model" });
+    // Stands in for the operator removing a host after version 1 was saved.
+    await t.db
+      .update(providerRouteVersions)
+      .set({
+        snapshot: { ...input, baseUrl: "https://gone.example.test/v1" },
+      })
+      .where(
+        and(
+          eq(providerRouteVersions.routeId, route.id),
+          eq(providerRouteVersions.version, 1),
+        ),
+      );
+    const r = await act(route.id, "rollback", 1);
+    expect(r.status).toBe(400);
+    expect((await errorOf(r)).message).toBe("host_not_approved");
+    expect(await rowOf(route.id)).toMatchObject({
+      baseUrl: input.baseUrl,
+      model: "changed-model",
+      version: 2,
+    });
   });
 
   it("without a KEK the credential is refused and nothing is stored", async () => {

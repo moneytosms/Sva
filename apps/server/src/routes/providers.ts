@@ -12,7 +12,7 @@ import {
   providerRouteVersions,
   providerRoutes as routeTable,
 } from "@sva/db";
-import { and, asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq, sql } from "drizzle-orm";
 import { Hono, type Context, type Next } from "hono";
 import type { AppEnv } from "../app";
 import { audit } from "../audit";
@@ -129,7 +129,7 @@ const snapshot = (tx: DbTx, row: Row) =>
     .values({ routeId: row.id, version: row.version, snapshot: configOf(row) });
 
 // A changed config is a new version that must be probed again before enabling.
-// A key was issued for one provider, so a new host or kind discards it.
+// A key and a data policy review belong to one provider, so a new host or kind discards both.
 async function newVersion(tx: DbTx, from: Row, config: Config) {
   const moved =
     config.kind !== from.kind ||
@@ -137,6 +137,7 @@ async function newVersion(tx: DbTx, from: Row, config: Config) {
   const dropped = moved ? from.credentialId : null;
   const row = await saveRoute(tx, from.id, {
     ...config,
+    ...(moved ? { policy: { ...config.policy, reviewedOn: null } } : {}),
     ...NO_PROBE,
     ...(dropped ? { credentialId: null } : {}),
     status: "disabled",
@@ -224,6 +225,10 @@ export function providerRoutes(
     checkUrl(config.baseUrl);
     const createdBy = actorOf(c, secret).user.id;
     const row = await deps.db.transaction(async (tx) => {
+      // No row to lock yet, so serialise creates or two could both pass the cap.
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext('provider_routes_cap'))`,
+      );
       const [total] = await tx.select({ n: count() }).from(routeTable);
       if ((total?.n ?? 0) >= MAX_ROUTES)
         throw new AppError("CONFLICT", "No more routes can be added.");
@@ -297,7 +302,12 @@ export function providerRoutes(
             );
           credentialId = cred.id;
         }
-        const row = await saveRoute(tx, id, { ...NO_PROBE, credentialId });
+        // An unprobed key must never serve traffic.
+        const row = await saveRoute(tx, id, {
+          ...NO_PROBE,
+          credentialId,
+          status: "disabled",
+        });
         await record(tx, c, "credential_rotate", row);
       });
       return c.body(null, 204);
@@ -322,11 +332,10 @@ export function providerRoutes(
             ),
           );
         if (!old) throw notFound();
-        const next = await newVersion(
-          tx,
-          from,
-          CreateProviderRouteRequest.parse(old.snapshot),
-        );
+        const restored = CreateProviderRouteRequest.parse(old.snapshot);
+        // The approved list may have shrunk since that version was saved.
+        checkUrl(restored.baseUrl);
+        const next = await newVersion(tx, from, restored);
         row = next.row;
         await record(tx, c, action, row, {
           toVersion,
