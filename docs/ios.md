@@ -35,7 +35,7 @@ Limits of a free Personal Team:
 Steps (on the Mac, from the repo):
 
 1. Build the static app against the production API: `cd apps/web && npm ci && NEXT_PUBLIC_SVA_API_ORIGIN=https://sva.centralindia.cloudapp.azure.com npm run build`.
-2. Stage it for Capacitor: `cd ../mobile && npm ci && npm run stage`.
+2. Stage it for Capacitor: `cd ../mobile && npm ci && SVA_API_ORIGIN=https://sva.centralindia.cloudapp.azure.com npm run stage`.
 3. Add iOS without changing the committed files: `npm i --no-save @capacitor/ios@9.1.1 && npx cap add ios && npx cap sync ios`. The `ios/` folder is git-ignored; never commit it.
 4. In `ios/App/App/Info.plist` add `NSMicrophoneUsageDescription` (for example "Sva uses the microphone when you talk to Ayu.") and `NSCameraUsageDescription` for document photos.
 5. `npx cap open ios`. In Xcode, Signing & Capabilities: Team = the lead's Personal Team, bundle ID unique to that team (for example `in.sva.app.<lead>`). Remove any Push Notifications or Associated Domains capability.
