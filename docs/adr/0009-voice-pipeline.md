@@ -16,3 +16,9 @@ Ayu stays half-duplex (one side talks at a time) but feels hands-free: Silero VA
 ## Consequences
 
 Piper and eSpeak licences must be checked in the ticket that adds Piper. Fixed phrases (greeting, consent prompts, errors) are pre-rendered at build time with the best licensed voice and shipped as static audio.
+
+## Amendment (M6-AYU)
+
+#270 moves the default from server speech to local speech. Once M6-AYU-03 lands, a new install starts device-only: no Sva server and no external provider, only local recognition and synthesis. Existing installs keep the mode they already use; the change is not forced on them.
+
+Server speech becomes an explicit choice, enabled per feature in Settings. "Sva server" is its own processing place, separate from "on-device", even when Sva runs it on the user's own network or hardware. The UI shows it as such, and choosing it is a consent step, not a silent fallback.

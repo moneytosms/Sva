@@ -8,4 +8,4 @@ Add a phrase: add an entry to `phrases.json` for each locale, with `review.fluen
 
 Bump a voice: change `voice`, `revision`, `sha256`, `configSha256` and `license` in `phrases.json` together, re-render, and update `docs/voice-licences.md`.
 
-Licence rules: the Hindi voice dataset is non-commercial; the Malayalam dataset terms are unverified. Keep the attribution line and licence notes. Never pre-render medical advice, medicine names, doses, readbacks, answers, or the urgent 112 message; those stay dynamic.
+Licence rules: the Hindi voice dataset is CC BY-NC-SA 4.0, so non-commercial only; the Malayalam dataset terms are unverified, so confirm them before any commercial use. Keep the attribution line and licence notes. The fixed urgent 112 message (the exact `today.urgent.message` text in `en`, `ml` and `hi`) MAY be pre-rendered so it can play with no network (#270). Never pre-render medical advice, medicine names, doses, readbacks or answers; those stay dynamic.

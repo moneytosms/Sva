@@ -22,6 +22,10 @@ Speech recognition and synthesis stay on the Sva server by default (ADR 0009); o
 - Every response carries `processingPlace` (`device`, `sva_server`, `external`), and the UI shows it.
 - Gemini API free tier is excluded: its terms allow use of content for product improvement.
 
+## Amendment (M6-AYU)
+
+Offline speech is separate from the generative tiers above and is not gated by them. Local recognition and local speech output, with optional local voice activity detection, are mandatory on every supported phone, including supported iPhone Home Screen installs, so recording, transcription, asking and hearing an answer work in airplane mode (#270 section A). Tier 1 generative models remain gated by the #189 evaluation and its pass bar; that result does not change the offline speech requirement.
+
 ## Outcome (M5-05)
 
 Verdict: `deferred-needs-device-run` (Tier 1 is No-Go until measured). The pass bar is in `docs/research/llm-eval.md`: schema validity >= 98%, evidence spans 100% after post-check and >= 90% raw, null fidelity >= 90%, ml+hi field F1 above Tier 0 without an English drop, zero missed urgent, dose change, clinical advice or injection cases, and median latency <= 5 s on target hardware. Tier 0 baseline is measured with `scripts/llm-eval/`; Gemma 4 E2B was not run because the host Ollama (0.30.8) cannot pull `gemma4:e2b` and upgrading it needs root.
