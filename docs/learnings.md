@@ -124,3 +124,6 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 
 ## SEND_SMS on Google Play needs a declaration (#240)
 `SEND_SMS` is a restricted permission: a Play release needs a Play Console permissions declaration (emergency alert use), reviewed case by case. The CI debug and GitHub Release APKs are unaffected. The SOS text goes only to contacts the person opted in, after the 5 s cancel window; iPhone and web use `sms:` and `wa.me` links the person taps.
+
+## iOS Simulator on Xcode 27 (#187)
+Xcode 27 has no `Simulator.app`; the simulator window is `Xcode.app/Contents/Applications/DeviceHub.app`. `xcrun simctl` boots devices, opens URLs, installs and takes screenshots headless, but taps only land when Device Hub is the front window, and synthetic typing arrives garbled. The Simulator got no audio from the Mac microphone, so test Ayu's voice on a real iPhone.

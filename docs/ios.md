@@ -8,9 +8,9 @@ Needs an iPhone on iOS 16.4 or later. No Apple account, no expiry.
 
 1. Open Safari (not the browser inside WhatsApp, Instagram or Gmail) and go to `https://sva.centralindia.cloudapp.azure.com`.
 2. Open `/install` for the same steps in the app.
-3. Tap Share, then Add to Home Screen. If you see Open as Web App, keep it on. Tap Add.
+3. Tap Share, then Add to Home Screen. If you see Open as Web App, keep it on. Tap Add. On iOS 27 Safari's compact bar, Share is inside the menu button (three lines) next to the address, and Add to Home Screen is under View More in the share sheet.
 4. Close Safari. Open Sva from the new icon on the Home Screen.
-5. Set up your profile inside this Home Screen app. Use it from the icon from now on.
+5. Set up your profile inside this Home Screen app. Use it from the icon from now on. The first launch can show a blank white screen for several seconds while Sva loads; wait for it.
 
 Things to know:
 
