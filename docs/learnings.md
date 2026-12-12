@@ -163,3 +163,7 @@ Pydantic tagged unions emit `oneOf`/`discriminator`; rewrite to `anyOf` (see `_s
 ## Adding an exported store cascades
 
 A new `EXPORT_STORES` entry also needs labels in `components/ExportProfile.tsx` and updates to tests that pin DB_VERSION, store counts, export counts and the release-gate seed.
+
+## Validating destination URLs
+
+`isIP()` returns 0 for bracketed IPv6 from `URL.hostname`, and `URL.search`/`hash` are empty for a bare `?` or `#`. Strip brackets and check `href`.

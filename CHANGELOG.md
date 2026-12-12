@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Provider endpoint destination validation with an operator-approved host list on the account server (#352).
 - Provider key encryption helpers (AES-256-GCM seal/open, KEK loader) on the account server (#353).
 - Ayu routes detected tasks to their own views, after the SOS and urgent checks (#328).
 - Admin provider route contracts with fixtures; no response schema returns a credential (#350).
