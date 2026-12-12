@@ -38,6 +38,9 @@ const Raw = z.object({
     .optional(),
   TELEGRAM_WEBHOOK_SECRET: z.string().min(16).max(256).optional(),
   TELEGRAM_MODE: z.enum(["webhook", "polling"]).optional(),
+  // Unset approves no provider host and stores no credential; parsed where used.
+  SVA_PROVIDER_HOSTS: z.string().optional(),
+  SVA_PROVIDER_KEK: z.string().optional(),
 });
 
 // Meta's test number reaches at most 5 verified recipients (ADR 0010).
