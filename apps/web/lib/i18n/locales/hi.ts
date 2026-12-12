@@ -57,5 +57,9 @@ import { hi as ayuVisitPrepHi } from "../messages/hi/ayuVisitPrep";
 import { hi as ayuSnoozeHi } from "../messages/hi/ayuSnooze";
 import { hi as ayuSelfReportHi } from "../messages/hi/ayuSelfReport";
 import { hi as ayuCircleHi } from "../messages/hi/ayuCircle";
+import { hi as placesPharmacyHi } from "../messages/hi/placesPharmacy";
+import { hi as placesBloodHi } from "../messages/hi/placesBlood";
+import { hi as placesLabHi } from "../messages/hi/placesLab";
+import { hi as placesToiletHi } from "../messages/hi/placesToilet";
 
-export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale, processingHi, ayuPlanHi, ayuVisitPrepHi, ayuSnoozeHi, ayuSelfReportHi, ayuCircleHi);
+export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale, processingHi, ayuPlanHi, ayuVisitPrepHi, ayuSnoozeHi, ayuSelfReportHi, ayuCircleHi, placesPharmacyHi, placesBloodHi, placesLabHi, placesToiletHi);

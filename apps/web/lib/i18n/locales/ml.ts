@@ -57,5 +57,9 @@ import { ml as ayuVisitPrepMl } from "../messages/ml/ayuVisitPrep";
 import { ml as ayuSnoozeMl } from "../messages/ml/ayuSnooze";
 import { ml as ayuSelfReportMl } from "../messages/ml/ayuSelfReport";
 import { ml as ayuCircleMl } from "../messages/ml/ayuCircle";
+import { ml as placesPharmacyMl } from "../messages/ml/placesPharmacy";
+import { ml as placesBloodMl } from "../messages/ml/placesBlood";
+import { ml as placesLabMl } from "../messages/ml/placesLab";
+import { ml as placesToiletMl } from "../messages/ml/placesToilet";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl, placesPharmacyMl, placesBloodMl, placesLabMl, placesToiletMl);

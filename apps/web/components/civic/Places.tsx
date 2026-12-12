@@ -4,10 +4,28 @@ import { useEffect, useRef, useState } from "react";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
 import { filterPlaces, KERALA_DISTRICTS } from "@/lib/civic/places";
-import type { PlaceCategory } from "@/lib/civic/placeSchema";
+import { District, PlaceCategory } from "@/lib/civic/placeSchema";
 import { useT } from "@/lib/i18n/context";
+import { CategoryDetails, CategoryHandoffs, useCategoryLabels } from "./places/registry";
 
-type District = (typeof KERALA_DISTRICTS)[number];
+const CATEGORY_OPTIONS: readonly PlaceCategory[] = [
+  "district_hospital",
+  "jan_aushadhi",
+  "pharmacy_24x7",
+  "blood_centre",
+  "diagnostic_lab",
+  "public_toilet",
+];
+
+export function readPlacesFilterParams(search: string): { district?: District; category?: PlaceCategory } {
+  const params = new URLSearchParams(search);
+  const district = District.safeParse(params.get("district"));
+  const category = PlaceCategory.safeParse(params.get("category"));
+  return {
+    ...(district.success ? { district: district.data } : {}),
+    ...(category.success ? { category: category.data } : {}),
+  };
+}
 
 export function PlacesHeader() {
   const t = useT();
@@ -19,11 +37,12 @@ export function Places() {
   return <PlacesContent key={session.id} />;
 }
 
-function PlacesContent() {
+export function PlacesContent({ initialSearch }: { initialSearch?: string }) {
   const t = useT();
   const { session } = useProfiles();
-  const [district, setDistrict] = useState<District | "">("");
-  const [category, setCategory] = useState<PlaceCategory | "">("");
+  const initial = initialSearch ? readPlacesFilterParams(initialSearch) : undefined;
+  const [district, setDistrict] = useState<District | "">(initial?.district ?? "");
+  const [category, setCategory] = useState<PlaceCategory | "">(initial?.category ?? "");
   const [query, setQuery] = useState("");
   const [near, setNear] = useState<{ lat: number; lng: number } | undefined>();
   const [unavailable, setUnavailable] = useState(false);
@@ -32,6 +51,14 @@ function PlacesContent() {
   const request = useRef(0);
   useEffect(() => {
     mounted.current = true;
+    const { district: nextDistrict, category: nextCategory } = readPlacesFilterParams(window.location.search);
+    if (nextDistrict || nextCategory) {
+      Promise.resolve().then(() => {
+        if (!mounted.current) return;
+        if (nextDistrict) setDistrict(nextDistrict);
+        if (nextCategory) setCategory(nextCategory);
+      });
+    }
     return () => { mounted.current = false; request.current += 1; };
   }, []);
 
@@ -44,11 +71,7 @@ function PlacesContent() {
     kozhikode: t("places.kozhikode"), wayanad: t("places.wayanad"),
     kannur: t("places.kannur"), kasaragod: t("places.kasaragod"),
   };
-  const categories: Partial<Record<PlaceCategory, string>> = {
-    district_hospital: t("places.districtHospital"), blood_centre: t("places.bloodCentre"),
-    jan_aushadhi: t("places.janAushadhi"), pharmacy_24x7: t("places.pharmacy"),
-  };
-  const categoryOptions: PlaceCategory[] = ["blood_centre", "district_hospital", "jan_aushadhi", "pharmacy_24x7"];
+  const categories = useCategoryLabels();
   const results = filterPlaces({ district: district || undefined, category: category || undefined, query, near });
   function locate() {
     const current = session.current();
@@ -77,7 +100,7 @@ function PlacesContent() {
       </label>
       <fieldset className="field"><legend className="field-label">{t("places.category")}</legend>
         <label className="choice"><input type="radio" name="place-category" checked={category === ""} onChange={() => setCategory("")} />{t("places.all")}</label>
-        {categoryOptions.map((value) => <label className="choice" style={{ paddingInline: "0.625rem" }} key={value}><input type="radio" name="place-category" checked={category === value} onChange={() => setCategory(value)} />{categories[value]}</label>)}
+        {CATEGORY_OPTIONS.map((value) => <label className="choice" style={{ paddingInline: "0.625rem" }} key={value}><input type="radio" name="place-category" checked={category === value} onChange={() => setCategory(value)} />{categories[value]}</label>)}
       </fieldset>
       <label className="field"><span className="field-label">{t("places.search")}</span><input className="input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
       <div className="chip-row"><button type="button" className="button" ref={locationButton} onClick={locate}>{t("places.near")}</button>
@@ -86,10 +109,11 @@ function PlacesContent() {
       {near && <p className="hint" role="status">{t("places.using")}</p>}
       {unavailable && <p role="status">{t("places.unavailable")}</p>}
     </section>
+    {category && <CategoryHandoffs category={category} />}
     {results.length === 0 ? <p className="card glass" role="status">{t("places.empty")}</p> : results.map((place) => <article className="card glass stack" key={place.id}>
       <div>
         <h2 lang="en">{place.name}</h2>
-        <p className="hint">{categories[place.category] ?? ""} · {districts[place.district]}</p>
+        <p className="hint">{categories[place.category]} · {districts[place.district]}</p>
       </div>
       <div>
         <p lang="en">{place.address}</p>
@@ -102,6 +126,7 @@ function PlacesContent() {
             aria-label={t("places.source", { title: place.sourceTitle })}>{t("places.openSource")}</a>
         </div>
       </div>
+      <CategoryDetails place={place} />
     </article>)}
   </div>;
 }
