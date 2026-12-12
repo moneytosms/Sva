@@ -17,15 +17,15 @@ export function DemoVideoSection({ videoMp4, poster }: DemoVideoSectionProps) {
           <h2 id="demo-heading">Sva in ninety seconds.</h2>
         </header>
 
-        {/* preload="none" keeps the 5 MB file off the first load; it streams on play. */}
+        {/* preload="none" keeps the 2.5 MB file off the first load; it streams on play. */}
         <video
           className="demo-video"
           controls
           playsInline
           preload="none"
           poster={poster}
-          width={1280}
-          height={720}
+          width={960}
+          height={540}
         >
           <source src={videoMp4} type="video/mp4" />
         </video>
