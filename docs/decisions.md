@@ -445,3 +445,7 @@ Kinds use contract names `follow_up` and `measurement_task`. The closed error un
 ## 2026-12-13: Closing the visit sheet (#306)
 
 Closing the sheet never ends an active recording; only Stop or Discard do.
+
+## 2026-12-13: Internal catalogue (#355)
+
+Processing origin reuses `API_INTERNAL_URL`. A route is exhausted when this UTC month's spend exceeds its budget. The approved host list is rechecked at serve and probe time, so unset `SVA_PROVIDER_HOSTS` blocks every route (28k must set it). Late probe results are discarded if version or credential changed.

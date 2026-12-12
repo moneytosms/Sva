@@ -179,3 +179,7 @@ The last chunk arrives after `stop()` returns: stamp it with the clock value cap
 ## a11y gate lists files
 
 `tests/a11y-gate.test.ts` lists every file using `<Sheet>` or `<audio>`; add new ones there.
+
+## Key rotation keeps the route version
+
+Guard late writes with the credential's `rotatedAt` as well as the version.
