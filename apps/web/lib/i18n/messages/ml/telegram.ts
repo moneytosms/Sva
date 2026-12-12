@@ -1,7 +1,7 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/telegram";
 
-// Machine drafts; reviewed stays false until native review.
+// Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, string> = {
   "telegram.heading": "ടെലിഗ്രാം",
   "telegram.signedOut": "ടെലിഗ്രാം ബന്ധിപ്പിക്കാൻ സൈൻ ഇൻ ചെയ്യുക.",
@@ -22,4 +22,4 @@ const m: Record<K, string> = {
   "telegram.failed": "അത് നടന്നില്ല. വീണ്ടും ശ്രമിക്കുക.",
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: false }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

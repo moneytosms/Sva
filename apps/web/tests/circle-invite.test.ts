@@ -38,6 +38,8 @@ describe("circleErrorKey", () => {
     expect(circleErrorKey("INVITE_EXPIRED")).toBe("circle.error.expired");
     expect(circleErrorKey("INVITE_USED")).toBe("circle.error.used");
     expect(circleErrorKey("NOT_FOUND")).toBe("circle.error.notFound");
+    // Own invite or already linked: the server answers CONFLICT, which must not read as a generic failure.
+    expect(circleErrorKey("CONFLICT")).toBe("circle.error.alreadyLinked");
     expect(circleErrorKey("RATE_LIMITED")).toBe("circle.error.rateLimited");
   });
 

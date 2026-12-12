@@ -1,7 +1,7 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/notifications";
 
-// Machine drafts; reviewed stays false until native review.
+// Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, string> = {
   "notifications.heading": "सूचनाएँ",
   "notifications.signedOut": "इस डिवाइस पर परिवार के अपडेट पाने के लिए साइन इन करें।",
@@ -21,4 +21,4 @@ const m: Record<K, string> = {
   "notifications.working": "काम हो रहा है...",
 };
 
-export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: false }])) as Record<K, TranslatedMessageValue>;
+export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

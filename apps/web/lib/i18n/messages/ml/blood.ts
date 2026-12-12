@@ -2,7 +2,7 @@ import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/blood";
 
 type Plain = string | { one: string; other: string };
-// Machine drafts; reviewed stays false until native review.
+// Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, Plain> = {
   "blood.title": "രക്തം",
   "blood.check.title": "എനിക്ക് രക്തം നൽകാമോ?",
@@ -118,4 +118,4 @@ const m: Record<K, Plain> = {
   "blood.centreChecks": "സെന്റർ പരിശോധിക്കുന്നത്",
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: false } : { ...v, reviewed: false }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

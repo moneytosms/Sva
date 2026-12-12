@@ -81,7 +81,37 @@ Lighthouse 13.8.0 ran the mobile preset with simulated throttling against the bu
 | Accessibility | 97 | ≥ 95 |
 | Largest Contentful Paint | 1.202 s | ≤ 2.5 s |
 
-The earlier build's remaining Lighthouse finding was insufficient size or spacing of some touch targets. The consumer redesign merged in #248 after this measurement. Its mobile Lighthouse run is tracked in [#250](https://github.com/moneytosms/Sva/issues/250).
+The earlier build's remaining Lighthouse finding was insufficient size or spacing of some touch targets. The consumer redesign merged in #248 after this measurement.
+
+### Redesigned landing page mobile Lighthouse (#250)
+
+Measured on 12 Dec 2026 against commit `980313dec52a58eeb379ae5c1cd1e80893bd838a` on Windows 11. The Astro production build used the default GitHub Pages base path (`/Sva/`) and was served over loopback. These are local lab results. GitHub Pages network performance and real-device accessibility were outside this audit.
+
+| Metric | Run 1 | Run 2 | Run 3 | Median | Target | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Performance | 79 | 74 | 79 | 79 | ≥ 85 | Below target |
+| Accessibility | 100 | 100 | 100 | 100 | ≥ 95 | Meets target |
+| Largest Contentful Paint | 1.072 s | 1.062 s | 1.086 s | 1.072 s | ≤ 2.5 s | Meets target |
+| Total Blocking Time | 862 ms | 1,288 ms | 900 ms | 900 ms | — | Diagnostic |
+
+Lighthouse 13.8.0 used headless Chromium 159.0.8154.6, its mobile preset (412 × 823 CSS pixels, device scale factor 1.75), and simulated throttling (150 ms RTT, 1,638.4 Kbps throughput, 4× CPU slowdown). All three runs completed without Lighthouse runtime warnings.
+
+To reproduce, run the preview with Node.js 24 and set `CHROME_PATH` to the Chromium executable if Lighthouse does not find it automatically.
+
+```sh
+cd site
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4325
+```
+
+In another terminal, rerun the audit sequentially with output paths `run-1.json`, `run-2.json`, and `run-3.json`.
+
+```sh
+npx --yes lighthouse@13.8.0 http://127.0.0.1:4325/Sva/ --only-categories=performance,accessibility --throttling-method=simulate --chrome-flags=--headless --output=json --output-path=run-1.json --quiet
+```
+
+Total Blocking Time was the lowest-scoring performance metric in each run. Lighthouse flagged render-blocking resources in all three and forced reflow in two. Inspect the long main-thread tasks before making changes to the landing page.
 
 ## First Azure deployment (#114, 2026-12-10)
 

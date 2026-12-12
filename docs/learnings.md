@@ -125,5 +125,14 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 ## SEND_SMS on Google Play needs a declaration (#240)
 `SEND_SMS` is a restricted permission: a Play release needs a Play Console permissions declaration (emergency alert use), reviewed case by case. The CI debug and GitHub Release APKs are unaffected. The SOS text goes only to contacts the person opted in, after the 5 s cancel window; iPhone and web use `sms:` and `wa.me` links the person taps.
 
+## check-i18n compares placeholders per entry, not per plural form (#137)
+`scripts/check-i18n.mjs` unions `{placeholders}` across `one` and `other`, so a `one` form that hard-codes `1` instead of `{count}` passes. Hindi selects `one` for 0, so that shows "1" for zero. Check plural forms one by one when reviewing. Seven catalogs (`admin`, `blood`, `bloodCompose`, `donor`, `notifications`, `sos`, `telegram`) set `reviewed` once in a `map` line instead of per entry.
+
+## A guarded first load can hang after a same-profile cancel (#258)
+`ProfileProvider` calls `session.invalidate("cancel")` when the visible profile set changes (right after sign-in). That keeps the profile, so an effect keyed on the profile id does not re-run and a read dropped by `guard` leaves the screen loading. Use `loadGuarded` from `lib/session/load.ts` for a screen's first read.
+
+## Local compose stack for e2e (#259)
+`compose.yaml` sets `name: sva`, so `docker compose up` in a second checkout reuses (and can replace) another checkout's running containers; use `docker compose -p <name>` and `SVA_DB_PORT` for a separate stack. Keyless dev makes a new `BETTER_AUTH_SECRET` on every server start, so restarting only the server breaks sign-in (`BetterAuthError` on `/me`) until the database volume is reset (`down -v`). The OTP send limit is 5 per 15 minutes, so reset the stack between repeated e2e runs. Pass `E2E_OTP_LOG_CMD="docker compose -p <name> logs --no-log-prefix server"` and `E2E_LATENCY_MS=400` to `circle-real-profile.spec.ts` to widen race windows.
+
 ## iOS Simulator on Xcode 27 (#187)
 Xcode 27 has no `Simulator.app`; the simulator window is `Xcode.app/Contents/Applications/DeviceHub.app`. `xcrun simctl` boots devices, opens URLs, installs and takes screenshots headless, but taps only land when Device Hub is the front window, and synthetic typing arrives garbled. The Simulator got no audio from the Mac microphone, so test Ayu's voice on a real iPhone.

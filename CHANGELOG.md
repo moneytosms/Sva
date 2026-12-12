@@ -8,14 +8,19 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Mark every Malayalam and Hindi catalog entry reviewed after the fluent-reader review, unify repeated labels, and fix the `{count}` placeholder in two `one` plural forms; record the review in `docs/i18n-review.md` (#137).
+- Record the mobile Lighthouse results for the redesigned landing page (#250).
 - Refine `site/` into a compact, viewport-fitted Porcelain glassmorphic showcase with a split 3D Ayu hero, `FeatureTabsSection`, `CareBentoSection`, `ToolsMarqueeSection`, border-beam `GlassCard`, and restored `AyuSwimBackdrop`, removing hero eyebrow clutter.
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Family circle: re-read after a dropped register or invite, show the load error with Retry instead of loading forever, re-enable Create invite code, refresh the caregiver's person page, and say when someone is already in the circle; add a two-person e2e for a hand-made profile and a dependant (#259).
+- Stop `/circle` and the wallet renewals widget from staying stuck when the session is cancelled during their first load after sign-in (#258).
 - Keep visit reminders, the donor heading, emergency sharing controls, and long Settings labels readable on narrow screens. Record the Sva 1.0 accessibility and performance measurements (#196).
 - Fix `site/scripts/verify.mjs` apex base normalization and gitignored doc scanning, compress story backdrop JPGs, eliminate scroll jitter, refine hero and water-caustic framing, update the site favicon, and reach 100 Performance and 100 Accessibility in Lighthouse (#193).
 
 ### Added
+- Pre-showcase security and privacy review (`docs/security-review.md`) and plain-language data/DPDP posture document (`docs/privacy.md`), covering the 11 `SPEC.md` section 8 threats, route-by-route authorization sweep, dependency audits, privacy checks, external processors, and breach runbook (#195).
 - Add an accessible Ayu walkthrough to review upcoming visit tasks, hear transcript quotes, and confirm checklist completion in English, Malayalam and Hindi (#252).
 - Add a build-gated synthetic showcase kit with two device profiles, rehearsal-only caregiver and donor seed tooling, and a three-minute walkthrough (#194).
 - Motion-first Astro 7 + GSAP 3.15 + Lenis 1.3.1 landing showcase (`site/`) with a Deep Navy hero into 7 Porcelain and Navy story chapters, Astro View Transitions to `/guide/`, self-hosted Malayalam and Devanagari fonts, and a matching Hybrid Deep Navy and Porcelain sign-in screen redesign in `apps/web/components/account` (#193).

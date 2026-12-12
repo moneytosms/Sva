@@ -59,11 +59,11 @@ describe("Intl formatters", () => {
 });
 
 describe("shell catalog", () => {
-  it("has identical keys in every locale, all drafts unreviewed", () => {
+  it("has identical keys in every locale, all entries reviewed", () => {
     const keys = Object.keys(shell.en).sort();
     expect(Object.keys(shell.ml).sort()).toEqual(keys);
     expect(Object.keys(shell.hi).sort()).toEqual(keys);
-    for (const v of [...Object.values(shell.ml), ...Object.values(shell.hi)]) expect(v.reviewed).toBe(false);
+    for (const v of [...Object.values(shell.ml), ...Object.values(shell.hi)]) expect(v.reviewed).toBe(true);
     for (const k of keys) expect(k.startsWith("shell.")).toBe(true);
     expect(Object.keys(MESSAGES.en)).toEqual(expect.arrayContaining(keys));
   });

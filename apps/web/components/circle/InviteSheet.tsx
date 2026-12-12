@@ -54,8 +54,9 @@ export function InviteSheet({ subjectId, timezone, onClose }: { subjectId: strin
         }
       })
       .catch((e) => {
-        if (e instanceof StaleSessionError) return;
+        // A dropped result leaves no code to show; re-enable the button so the owner can try again.
         setBusy(false);
+        if (e instanceof StaleSessionError) return;
         setNotice("circle.error.generic");
       });
   };

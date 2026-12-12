@@ -98,9 +98,9 @@ describe("every suggestion passes classify()", () => {
     }
   });
 
-  it("ml and hi help catalog entries are marked unreviewed", () => {
+  it("ml and hi help catalog entries are marked reviewed", () => {
     for (const k of Object.keys(MESSAGES.en).filter((x) => x.startsWith("ayuHelp."))) {
-      for (const l of ["ml", "hi"] as const) expect(MESSAGES[l][k as keyof typeof MESSAGES.ml].reviewed).toBe(false);
+      for (const l of ["ml", "hi"] as const) expect(MESSAGES[l][k as keyof typeof MESSAGES.ml].reviewed).toBe(true);
     }
   });
 });

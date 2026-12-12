@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shell/AppShell";
 import { LoadingState } from "@/components/ui/StateView";
 import { type CircleResult, eraseSubject, listLinks, registerSubject, revokeLink, updateLinkScopes } from "@/lib/account/circle";
 import { useAccount } from "@/lib/account/useAccount";
+import { loadGuarded } from "@/lib/session/load";
 import { circleErrorKey } from "@/lib/circle/invite";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -54,13 +55,15 @@ function CircleBody() {
     if (!signedIn || !activeId) return;
     const ac = new AbortController();
     let live = true;
-    manager
-      .guard(manager.current(), listLinks(activeId, ac.signal))
+    loadGuarded(manager, () => listLinks(activeId, ac.signal), { signal: ac.signal })
       .then((result) => {
         if (live) setLoaded({ profileId: activeId, result });
       })
-      // listLinks reports failures as results; the only rejection is a profile switch, which is expected.
-      .catch(() => undefined);
+      // listLinks reports failures as results, so a rejection is a dropped read (a profile switch, or
+      // repeated cancels). Show the load error with Retry rather than loading forever.
+      .catch(() => {
+        if (live) setLoaded({ profileId: activeId, result: { ok: false, code: "ABORTED", retryable: true } });
+      });
     return () => {
       live = false;
       ac.abort();
@@ -91,7 +94,9 @@ function CircleBody() {
       .catch((e) => {
         if (ac.signal.aborted) return;
         setBusy(false);
-        if (!(e instanceof StaleSessionError)) setNotice({ key: "circle.error.generic", error: true });
+        // A dropped result may still have reached the server (registering, inviting), so re-read it.
+        if (e instanceof StaleSessionError) setReloadKey((k) => k + 1);
+        else setNotice({ key: "circle.error.generic", error: true });
       });
   }
 
