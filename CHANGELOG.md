@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Long visit capture engine with consent gate, space checks, 2-minute parts and pause gaps; no UI yet (#305).
 - On-device medication extraction (`extractLocal`), a port of the server rules with fixture parity tests (#315).
 - Provider endpoint destination validation with an operator-approved host list on the account server (#352).
 - Provider key encryption helpers (AES-256-GCM seal/open, KEK loader) on the account server (#353).

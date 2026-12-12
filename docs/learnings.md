@@ -171,3 +171,7 @@ A new `EXPORT_STORES` entry also needs labels in `components/ExportProfile.tsx` 
 ## Porting Python regex rules to JS
 
 Python `\b`/`\w` are Unicode-aware, JS `\b` is ASCII: use lookarounds on `[\p{L}\p{N}_]`. Python `$` also matches before a trailing newline (`(?=\n?$)`).
+
+## MediaRecorder flush is late
+
+The last chunk arrives after `stop()` returns: stamp it with the clock value captured at stop.

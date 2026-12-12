@@ -425,3 +425,7 @@ Categories live in `lib/civic/categories/`, one module and JSON file each. Evide
 ## 2026-12-13: Provider secret format (#353)
 
 `loadKek` round-trips the base64 to reject bad characters, GCM tags are pinned to 16 bytes, and every `open` failure is `secret_unreadable`.
+
+## 2026-12-13: Visit capture gaps and limits (#305)
+
+Gaps are written complete at resume or stop (the repository cannot close an open gap, so a crash mid-pause loses that row). The visit limit and part rotation run on chunk events, overrunning by at most one chunk. A participant joining withdraws consent in every phase.
