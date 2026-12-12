@@ -357,3 +357,7 @@ The guide endpoint shares the packaged E5 ranker and its inference slot with con
 ## 2026-12-13: On-device speech test fake (#290)
 
 The fake validates utterance length. An exhausted transcript script stays pending until its signal aborts, allowing cancellation tests without extending the shared speech interface.
+
+## 2026-12-13: Extraction parity request dates (#312)
+
+Parity fixtures record `sessionLocalDate` and `timezone` from the exact posted request. The existing strict extraction contract uses `sessionLocalDate`; the ticket's `consultationAt` reference was corrected without changing that contract.
