@@ -33,6 +33,9 @@ class Settings:
     azure_speech_key: str = field(default="", repr=False)
     azure_speech_region: str = field(default="", repr=False)
     guides_dir: str = field(default_factory=_guides_directory)
+    # Internal origin of the account server, which serves the routed-provider catalogue.
+    account_origin: str = ""
+    internal_token: str = field(default="", repr=False)
 
 
 def load() -> Settings:
@@ -52,4 +55,6 @@ def load() -> Settings:
         cloud_speech_provider=os.environ.get("CLOUD_SPEECH_PROVIDER", "").strip().lower() or "sarvam",
         azure_speech_key=os.environ.get("AZURE_SPEECH_KEY", "").strip(),
         azure_speech_region=os.environ.get("AZURE_SPEECH_REGION", "").strip().lower(),
+        account_origin=os.environ.get("ACCOUNT_ORIGIN", "").strip(),
+        internal_token=os.environ.get("SVA_INTERNAL_TOKEN", "").strip(),
     )
