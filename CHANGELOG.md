@@ -123,6 +123,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Client-side Silero VAD v5 hands-free end-of-turn for Ask Ayu commands with same-origin `/vad/` assets, MediaRecorder push-to-talk fallback, and `'wasm-unsafe-eval'` CSP token (#121).
 
 ### Removed
+- Remove the user-supplied Sarvam key path; cloud speech uses only the server key (#344).
 
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 
