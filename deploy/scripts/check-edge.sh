@@ -69,6 +69,10 @@ expect_header() {
   grep -qi "^$1: $2[[:space:]]*$" headers || fail "missing $1: $2"
 }
 
+expect_no_header() {
+  ! grep -qi "^$1:" headers || fail "unexpected $1"
+}
+
 expect_error() {
   expect_header Content-Type application/json
   node -e '
@@ -156,6 +160,9 @@ printf 'PASS 6 MiB OCR upload is rejected\n'
 request 403 /api/extract -H 'Origin: https://evil.example' --data-binary 'sva-edge-test-body'
 expect_error INVALID_INPUT
 printf 'PASS foreign Origin is forbidden when the allowlist is unset\n'
+request 503 /api/extract -X OPTIONS -H 'Origin: capacitor://localhost' -H 'Access-Control-Request-Method: POST'
+expect_no_header Access-Control-Allow-Origin
+printf 'PASS no CORS when the allowlist is unset\n'
 request 503 /api/extract -H "Origin: $origin" --data-binary '{}'
 expect_error PROVIDER_UNAVAILABLE true
 printf 'PASS same HTTPS Origin reaches the upstream route\n'
@@ -178,5 +185,19 @@ done
 request 403 /api/extract -H 'Origin: https://two.example.evil.example' --data-binary '{}'
 expect_error INVALID_INPUT
 printf 'PASS the allowlist matches both configured origins exactly\n'
+request 204 /api/speak -X OPTIONS -H 'Origin: https://one.example' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type'
+expect_header Access-Control-Allow-Origin https://one.example
+expect_header Access-Control-Allow-Methods 'GET, POST, PUT, PATCH, DELETE'
+expect_header Vary Origin
+request 503 /api/extract -H 'Origin: https://two.example' --data-binary '{}'
+expect_header Access-Control-Allow-Origin https://two.example
+expect_header Access-Control-Expose-Headers 'set-auth-token, x-sva-voice'
+request 404 /api/unknown -H 'Origin: https://one.example'
+expect_header Access-Control-Allow-Origin https://one.example
+request 503 /api/speak -X OPTIONS -H 'Origin: https://two.example.evil.example' -H 'Access-Control-Request-Method: POST'
+expect_no_header Access-Control-Allow-Origin
+request 200 / -H 'Origin: https://one.example'
+expect_no_header Access-Control-Allow-Origin
+printf 'PASS CORS answers allowlisted origins on API paths only\n'
 check_logs
 printf 'PASS Caddy logs contain no request headers, query strings, or bodies\n'
