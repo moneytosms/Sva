@@ -41,7 +41,8 @@ class CatalogueClient:
         self._payload: _Payload | None = None
         self._tried_at: float | None = None
 
-    async def route(self, route_id: str, version: int) -> tuple[CatalogueRoute, RouteSecret]:
+    async def route(self, route_id: str, version: int, probe: bool = False) -> tuple[CatalogueRoute, RouteSecret]:
+        """`probe` is for the admin route probe only: it runs before a route is enabled."""
         payload = await self._current()
         route = next((r for r in payload.catalogue.routes if r.routeId == route_id), None)
         if route is None:
@@ -49,7 +50,7 @@ class CatalogueClient:
         if route.version != version:
             raise RoutedFailure("STALE_ROUTE")
         secret = next((s for s in payload.secrets if s.routeId == route_id and s.version == version), None)
-        if route.availability != "available" or secret is None:
+        if secret is None or (route.availability != "available" and not probe):
             raise RoutedFailure("ROUTE_UNAVAILABLE")
         return route, secret
 
