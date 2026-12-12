@@ -28,3 +28,5 @@ Local IndexedDB persistence. Local records are canonical (SPEC ADR-005); there i
 - `civicCards.ts` stores user-entered 1930 report drafts locally. Every operation checks the active profile in the same transaction. The account hint accepts only the last four digits. Export and deletion use the shared profile-scoped registry. Never sync the card or send it to a speech service.
 - Records are not encrypted at rest. The UI says so; do not claim otherwise.
 - Tests use `fake-indexeddb` with a fresh `IDBFactory` per test; reopening a database on the same factory simulates a reload.
+
+- `visitAudio.ts` (v9): `visitRecordings` and `visitAudioChunks`, local_only. Each write is one transaction that re-checks the active profile. Chunks are counted in export, never serialised.
