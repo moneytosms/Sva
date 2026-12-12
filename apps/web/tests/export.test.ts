@@ -157,6 +157,8 @@ describe("profile export", () => {
       inbox: 0,
       sharing: 0,
       refills: 0,
+      visitRecordings: 0,
+      visitAudioChunks: 0,
     });
     for (const { store } of EXPORT_STORES) expect(e.counts[store]).toBe(e.records[store].length);
   });
@@ -177,7 +179,7 @@ describe("profile export", () => {
     expect(text).not.toContain(sessionDraft);
     expect(text).not.toContain("SESSION ONLY");
     // "documentBlobs" is the count-only key for the wallet's files (tests/documents-wipe.test.ts).
-    expect(keysDeep(e).filter((k) => /audio|blob|wav|recording/i.test(k) && k !== "documentBlobs")).toEqual([]);
+    expect(keysDeep(e).filter((k) => /audio|blob|wav|recording/i.test(k) && !["documentBlobs", "visitRecordings", "visitAudioChunks"].includes(k))).toEqual([]);
     expect(binary(e)).toBe(false);
   });
 

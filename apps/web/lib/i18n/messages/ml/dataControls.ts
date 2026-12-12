@@ -17,6 +17,8 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "settings.export.label.symptoms": { text: "നിങ്ങൾ രേഖപ്പെടുത്തിയ ലക്ഷണങ്ങൾ", reviewed: true },
   "settings.export.label.documents": { text: "നിങ്ങളുടെ വാലറ്റിലെ രേഖകൾ (വിവരങ്ങളും വാചകവും മാത്രം)", reviewed: true },
   "settings.export.label.documentBlobs": { text: "രേഖാ ഫയലുകൾ (ഈ ഉപകരണത്തിൽ മാത്രം നിലനിൽക്കും)", reviewed: true },
+  "settings.export.label.visitRecordings": { text: "കൺസൾട്ടേഷൻ റെക്കോർഡിങ്ങുകൾ (വിവരങ്ങൾ മാത്രം)", reviewed: false },
+  "settings.export.label.visitAudioChunks": { text: "കൺസൾട്ടേഷൻ ഓഡിയോ (ഈ ഉപകരണത്തിൽ മാത്രം നിലനിൽക്കും)", reviewed: false },
   "settings.export.label.inbox": { text: "വോയ്സ് നോട്ടും സന്ദേശ ഇൻബോക്സും", reviewed: true },
   "settings.export.label.sharing": { text: "കുടുംബ പങ്കിടൽ ക്രമീകരണങ്ങൾ", reviewed: true },
   "settings.export.label.refills": { text: "കൈവശമുള്ള ഗുളികകൾ", reviewed: true },
