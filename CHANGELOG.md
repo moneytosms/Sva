@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Versioned Cache Storage management and SHA-256 verification for web speech packs (#298).
 - OpenAI-compatible chat adapter and internal `POST /v1/routes/probe` for checking a provider route with fixed synthetic text before it is enabled (#357).
 - Detect care-circle status questions and build shared-summary facts per person (#336).
 - Follow-up date, cue, vague phrase and facility rules ported from Python to TypeScript (#314).

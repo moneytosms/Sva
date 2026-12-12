@@ -70,7 +70,9 @@ describe("client storage and logging", () => {
 
   it("never logs to the console and never writes Cache Storage outside the service worker", () => {
     expect(scan(/\bconsole\.(log|info|debug|warn|error|trace|dir|table)\b/)).toEqual([]);
-    expect(scan(/\bcaches\.(open|put|match|keys|delete)\b/)).toEqual([]);
+    // lib/voice/packs.ts alone stores public, hash-checked speech model files (#298); never records or /api responses.
+    expect(scan(/\bcaches\.(open|put|match|keys|delete)\b/).filter((hit) => !hit.startsWith("lib/voice/packs.ts:"))).toEqual([]);
+    expect(readFileSync(join(WEB, "lib/voice/packs.ts"), "utf-8")).toContain('url: z.string().startsWith("/speech/")');
   });
 
   it("fetches only same-origin paths from the browser", () => {
