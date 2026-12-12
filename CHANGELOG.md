@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Admin provider route contracts with fixtures; no response schema returns a credential (#350).
 - Visit audio is stored on this device as ordered, recoverable chunks in IndexedDB, DB v9 (#304).
 - Pre-rendered 112 urgent message audio in English, Malayalam and Hindi, played offline on press with no `/api/speak` fallback (#283).
 - Versioned Cache Storage management and SHA-256 verification for web speech packs (#298).
