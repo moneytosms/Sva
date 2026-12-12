@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Hospital emergency-department evidence (confirmed, no, or not confirmed with 112) and a destination preview before opening Google Maps (#387).
 - Deferred medication, follow-up and measurement suggestions stay on the device as needs-review candidates, never active (#319).
 - Field-by-field comparison of visit and prescription suggestions with resolution validity checks (#322).
 - Bystander SOS read-aloud script built only from caller-confirmed facts (#284).
