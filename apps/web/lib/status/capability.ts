@@ -9,15 +9,17 @@
 import { ErrorEnvelope, Health } from "@sva/contracts";
 import type { z } from "zod";
 import { apiUrl } from "@/lib/platform/api";
+import { DeviceOnlyError } from "@/lib/processing/mode";
 
 export type HealthT = z.infer<typeof Health>;
 
 export type Probe =
   | { kind: "health"; health: HealthT }
   | { kind: "api_error"; code: string }
-  | { kind: "no_host" };
+  | { kind: "no_host" }
+  | { kind: "device_only" };
 
-export type CapabilityState = "checking" | "ready" | "starting" | "partial" | "api_unreachable" | "host_unreachable";
+export type CapabilityState = "checking" | "ready" | "starting" | "partial" | "api_unreachable" | "host_unreachable" | "device_only";
 
 export type Capability = {
   state: CapabilityState;
@@ -38,8 +40,9 @@ export async function probe(fetcher: typeof fetch, signal?: AbortSignal): Promis
   let r: Response;
   try {
     r = await fetcher(apiUrl("/api/health"), { cache: "no-store", signal });
-  } catch {
-    return { kind: "no_host" };
+  } catch (e) {
+    // apiUrl refuses before any request is made, so nothing left the device.
+    return { kind: e instanceof DeviceOnlyError ? "device_only" : "no_host" };
   }
   const body: unknown = await r.json().catch(() => null);
   const h = Health.safeParse(body);
@@ -51,7 +54,8 @@ export async function probe(fetcher: typeof fetch, signal?: AbortSignal): Promis
 export function capability(p: Probe, online: boolean, prev: Capability = CHECKING): Capability {
   const base = { online, health: null, stt: false, tts: false, extraction: false };
   let next: Capability;
-  if (p.kind === "no_host") next = { ...base, state: "host_unreachable", recovered: false };
+  if (p.kind === "device_only") next = { ...base, state: "device_only", recovered: false };
+  else if (p.kind === "no_host") next = { ...base, state: "host_unreachable", recovered: false };
   else if (p.kind === "api_error") next = { ...base, state: "api_unreachable", recovered: false };
   else {
     const h = p.health;
@@ -61,7 +65,7 @@ export function capability(p: Probe, online: boolean, prev: Capability = CHECKIN
     const state = h.status === "ready" ? "ready" : h.status === "starting" ? "starting" : "partial";
     next = { online, health: h, stt, tts, extraction, state, recovered: false };
   }
-  next.recovered = next.state === "ready" && prev.state !== "checking" && prev.state !== "ready";
+  next.recovered = next.state === "ready" && prev.state !== "checking" && prev.state !== "ready" && prev.state !== "device_only";
   return next;
 }
 
@@ -82,6 +86,8 @@ export function summary(c: Capability): string {
       return `Some voice features are not available right now. ${saved}`;
     case "api_unreachable":
       return `Voice processing is unavailable. The local speech service is not responding. ${saved}`;
+    case "device_only":
+      return `On this device only. Speech and suggestions from the server are off. ${saved}`;
     case "host_unreachable":
       return c.online
         ? `Voice processing is unavailable. The Sva host could not be reached. ${saved}`
@@ -107,6 +113,8 @@ export type MonitorDeps = {
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (id: unknown) => void;
   now: () => number;
+  // Resolves once the stored processing mode is in memory; no check runs before it.
+  ready?: Promise<void>;
 };
 
 const MIN_GAP_MS = 2_000;
@@ -137,6 +145,13 @@ export class CapabilityMonitor {
   };
 
   recheck = (): Promise<void> => this.check(true);
+
+  // The processing mode changed: a check still in flight answers for the old mode, so drop it.
+  restart = (): Promise<void> => {
+    this.inflight?.abort();
+    this.inflight = null;
+    return this.check(true);
+  };
 
   private start() {
     const d = this.deps;
@@ -187,6 +202,8 @@ export class CapabilityMonitor {
     const ctl = new AbortController();
     this.inflight = ctl;
     this.last = d.now();
+    if (d.ready) await d.ready;
+    if (ctl.signal.aborted) return;
     // A host that accepts the connection but never answers counts as unreachable.
     const p = await probe(d.fetch, AbortSignal.any([ctl.signal, AbortSignal.timeout(PROBE_TIMEOUT_MS)]));
     if (ctl.signal.aborted) return;

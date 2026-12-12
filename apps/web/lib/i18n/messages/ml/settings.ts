@@ -65,6 +65,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "settings.row.account": { text: "അക്കൗണ്ട്", reviewed: true },
   "settings.row.language": { text: "ഭാഷ", reviewed: true },
   "settings.row.voice": { text: "ശബ്ദവും Ayu-വും", reviewed: true },
+  "settings.row.processing": { text: "പ്രോസസ്സിംഗ്", reviewed: false },
   "settings.row.reminders": { text: "ഓർമ്മപ്പെടുത്തലുകളും അറിയിപ്പുകളും", reviewed: true },
   "settings.row.emergency": { text: "അടിയന്തര കാർഡ്", reviewed: true },
   "settings.row.sos": { text: "SOS കോൺടാക്റ്റുകൾ", reviewed: true },

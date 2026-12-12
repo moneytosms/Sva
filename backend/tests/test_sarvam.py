@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.main as main
-from app.config import Settings
+from app.config import Settings, load
 from app.providers import cloud as cloud_mod
 from app.providers import whisper
 from app.providers.sarvam import SarvamSTT
@@ -45,7 +45,7 @@ class LocalModel:
         return iter([segment]), SimpleNamespace(language="en", language_probability=0.9)
 
 
-def client_for(tmp_path, monkeypatch, handler=None, *, allow=True, key=SECRET, user_keys=False, **extra):
+def client_for(tmp_path, monkeypatch, handler=None, *, allow=True, key=SECRET, **extra):
     seen = []
 
     def recording(request):
@@ -54,9 +54,9 @@ def client_for(tmp_path, monkeypatch, handler=None, *, allow=True, key=SECRET, u
 
     transport = httpx.MockTransport(recording)
     real = cloud_mod.build_cloud
-    monkeypatch.setattr(main, "build_cloud", lambda s, k="": real(s, k, transport=transport))
+    monkeypatch.setattr(main, "build_cloud", lambda s: real(s, transport=transport))
     monkeypatch.setattr(whisper, "_load_model", lambda path: LocalModel())
-    settings = Settings("local", "local", "rules", allow, str(tmp_path), sarvam_api_key=key, allow_user_provider_keys=user_keys, **extra)
+    settings = Settings("local", "local", "rules", allow, str(tmp_path), sarvam_api_key=key, **extra)
     return TestClient(main.create_app(settings)), seen
 
 
@@ -108,28 +108,6 @@ def test_cloud_detects_locale_without_hint(tmp_path, monkeypatch):
     body = post(client, metadata()).json()
     assert body["localeDetected"] == "hi-IN"
     assert body["warnings"] == []
-
-
-def test_byo_key_header_replaces_missing_server_key(tmp_path, monkeypatch):
-    def handler(request):
-        assert request.headers["api-subscription-key"] == USER_KEY
-        return httpx.Response(200, json={"transcript": "hello", "language_code": "en-IN"})
-
-    client, seen = client_for(tmp_path, monkeypatch, handler, key="", user_keys=True)
-    response = post(client, metadata(hint="en-IN"), headers={"X-Sarvam-Key": USER_KEY})
-    assert response.status_code == 200, response.text
-    assert response.json()["source"] == "cloud"
-    assert len(seen) == 1
-
-
-@pytest.mark.parametrize("bad", ["bad key with space", "k" * 201])
-def test_invalid_key_header_is_rejected_without_echo(tmp_path, monkeypatch, bad):
-    client, seen = client_for(tmp_path, monkeypatch, user_keys=True)
-    response = post(client, metadata(), headers={"X-Sarvam-Key": bad})
-    assert response.status_code == 400
-    assert response.json()["error"]["code"] == "INVALID_INPUT"
-    assert bad not in response.text
-    assert seen == []
 
 
 @pytest.mark.parametrize("status", [401, 402, 403, 429, 503])
@@ -221,13 +199,13 @@ def test_speak_without_consent_never_calls_sarvam(tmp_path, monkeypatch):
 def test_speak_with_consent_returns_sarvam_wav(tmp_path, monkeypatch):
     def handler(request):
         assert request.url == "https://api.sarvam.ai/text-to-speech"
-        assert request.headers["api-subscription-key"] == USER_KEY
+        assert request.headers["api-subscription-key"] == SECRET
         payload = json.loads(request.content)
         assert payload["language_code"] == "hi-IN" and payload["model"] == "bulbul:v4-flash"
         assert "speaker" not in payload
         return httpx.Response(200, json={"request_id": "r", "audios": [speak_wav()]})
 
-    client, seen = client_for(tmp_path, monkeypatch, handler, key="", user_keys=True)
+    client, seen = client_for(tmp_path, monkeypatch, handler)
     response = client.post("/v1/speak", json=SPEAK, headers={**CONSENT, "X-Sarvam-Key": USER_KEY})
     assert response.status_code == 200, response.text
     assert response.headers["X-Sva-Voice"] == "sarvam"
@@ -284,7 +262,7 @@ def test_sarvam_malformed_stt_reply_falls_back_to_local(tmp_path, monkeypatch, r
     assert len(seen) == 1
 
 
-def test_user_key_header_is_ignored_when_user_keys_are_off(tmp_path, monkeypatch):
+def test_user_key_header_is_ignored_without_server_key(tmp_path, monkeypatch):
     client, seen = client_for(tmp_path, monkeypatch, key="")
     with client:
         wait_ready(client)
@@ -294,7 +272,7 @@ def test_user_key_header_is_ignored_when_user_keys_are_off(tmp_path, monkeypatch
     assert USER_KEY not in response.text
 
 
-def test_user_key_header_never_replaces_the_server_key_when_off(tmp_path, monkeypatch):
+def test_user_key_header_never_replaces_the_server_key(tmp_path, monkeypatch):
     def handler(request):
         assert request.headers["api-subscription-key"] == SECRET
         return httpx.Response(200, json={"transcript": "hello", "language_code": "en-IN"})
@@ -304,7 +282,7 @@ def test_user_key_header_never_replaces_the_server_key_when_off(tmp_path, monkey
     assert len(seen) == 1
 
 
-def test_invalid_user_key_is_ignored_not_rejected_when_user_keys_are_off(tmp_path, monkeypatch):
+def test_invalid_user_key_is_ignored_not_rejected(tmp_path, monkeypatch):
     client, seen = client_for(tmp_path, monkeypatch, lambda r: httpx.Response(200, json={"transcript": "hi", "language_code": "en-IN"}))
     response = post(client, metadata(hint="en-IN"), headers={"X-Sarvam-Key": "bad key"})
     assert response.status_code == 200
@@ -315,12 +293,12 @@ AZ_KEY = "az-test-not-a-real-key"
 AZURE = {"cloud_speech_provider": "azure", "azure_speech_key": AZ_KEY, "azure_speech_region": "centralindia"}
 
 
-def test_user_keys_never_apply_to_azure(tmp_path, monkeypatch):
+def test_user_key_header_never_applies_to_azure(tmp_path, monkeypatch):
     def handler(request):
         assert request.headers["ocp-apim-subscription-key"] == AZ_KEY
         return httpx.Response(200, json={"RecognitionStatus": "Success", "DisplayText": "hello"})
 
-    client, seen = client_for(tmp_path, monkeypatch, handler, user_keys=True, **AZURE)
+    client, seen = client_for(tmp_path, monkeypatch, handler, **AZURE)
     response = post(client, metadata(hint="en-IN"), headers={"X-Sarvam-Key": USER_KEY})
     assert response.status_code == 200 and response.json()["source"] == "cloud"
     assert len(seen) == 1 and seen[0].url.host == "centralindia.stt.speech.microsoft.com"
@@ -381,7 +359,7 @@ def caps(client):
 
 
 def test_capabilities_cloud_is_null_when_external_is_off(tmp_path, monkeypatch):
-    for kwargs in ({"allow": False}, {"allow": False, "user_keys": True, **AZURE}):
+    for kwargs in ({"allow": False}, {"allow": False, **AZURE}):
         client, seen = client_for(tmp_path, monkeypatch, **kwargs)
         assert caps(client)["cloud"] == {"provider": None, "userKeysAllowed": False}
         assert seen == []
@@ -393,9 +371,8 @@ NONE = {"provider": None, "userKeysAllowed": False}
 @pytest.mark.parametrize(("kwargs", "expected"), [
     ({}, {"provider": "sarvam", "userKeysAllowed": False}),
     ({"key": ""}, NONE),
-    ({"key": "", "user_keys": True}, {"provider": "sarvam", "userKeysAllowed": True}),
     (AZURE | {"key": ""}, {"provider": "azure", "userKeysAllowed": False}),
-    (AZURE | {"user_keys": True}, {"provider": "azure", "userKeysAllowed": False}),
+    (AZURE, {"provider": "azure", "userKeysAllowed": False}),
     ({"cloud_speech_provider": "azure", "key": "k"}, NONE),
     ({"cloud_speech_provider": "azure", "azure_speech_key": AZ_KEY, "azure_speech_region": "bad.host"}, NONE),
     ({"cloud_speech_provider": "other"}, NONE),
@@ -405,23 +382,29 @@ def test_capabilities_cloud_reports_the_active_provider(tmp_path, monkeypatch, k
     assert caps(client)["cloud"] == expected
 
 
+def test_env_user_key_flag_is_ignored(tmp_path, monkeypatch):
+    monkeypatch.setenv("ALLOW_EXTERNAL_PROVIDERS", "true")
+    monkeypatch.setenv("SARVAM_API_KEY", SECRET)
+    monkeypatch.setenv("ALLOW_USER_PROVIDER_KEYS", "true")
+    monkeypatch.setenv("WHISPER_MODEL_DIR", str(tmp_path))
+    client = TestClient(main.create_app(load()))
+    assert caps(client)["cloud"] == {"provider": "sarvam", "userKeysAllowed": False}
+
+
 def test_settings_repr_hides_azure_key_and_region():
     text = repr(Settings("local", "local", "rules", True, "/x", **AZURE))
     assert AZ_KEY not in text and "centralindia" not in text
 
 
-@pytest.mark.parametrize(("kwargs", "supplied", "expected"), [
-    ({"allow": False}, "", None),
-    ({"key": ""}, "", None),
-    ({}, "", "sarvam"),
-    ({"key": "", "user_keys": True}, USER_KEY, "sarvam"),
-    ({"key": "", "user_keys": False}, USER_KEY, None),
-    (AZURE, USER_KEY, "azure"),
-    ({"cloud_speech_provider": "azure"}, "", None),
+@pytest.mark.parametrize(("kwargs", "expected"), [
+    ({"allow": False}, None),
+    ({"key": ""}, None),
+    ({}, "sarvam"),
+    (AZURE, "azure"),
+    ({"cloud_speech_provider": "azure"}, None),
 ])
-def test_build_cloud_combinations(kwargs, supplied, expected):
+def test_build_cloud_combinations(kwargs, expected):
     s = Settings("local", "local", "rules", kwargs.get("allow", True), "/x", sarvam_api_key=kwargs.get("key", SECRET),
-                 allow_user_provider_keys=kwargs.get("user_keys", False),
                  **{k: v for k, v in kwargs.items() if k.startswith(("cloud_", "azure_"))})
-    built = cloud_mod.build_cloud(s, supplied)
+    built = cloud_mod.build_cloud(s)
     assert (built.name if built else None) == expected

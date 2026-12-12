@@ -62,6 +62,7 @@ export const en = {
   "settings.row.account": "Account",
   "settings.row.language": "Language",
   "settings.row.voice": "Voice and Ayu",
+  "settings.row.processing": "Processing",
   "settings.row.reminders": "Reminders and notifications",
   "settings.row.emergency": "Emergency card",
   "settings.row.sos": "SOS contacts",

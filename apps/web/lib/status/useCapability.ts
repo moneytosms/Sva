@@ -7,6 +7,15 @@ import { type Capability, CapabilityMonitor, CHECKING } from "./capability";
 // poll runs only while at least one of them is mounted and the page is visible.
 let shared: CapabilityMonitor | null = null;
 
+// ProcessingModeLoader calls this once the stored mode is in memory. Until then no health check runs,
+// so a device-only choice is honoured from the first request after a reload.
+let markModeLoaded: () => void = () => {};
+const modeLoaded = new Promise<void>((resolve) => {
+  markModeLoaded = resolve;
+});
+export const processingModeLoaded = (): void => markModeLoaded();
+export const processingModeChanged = (): void => void shared?.restart();
+
 function monitor(): CapabilityMonitor {
   shared ??= new CapabilityMonitor({
     fetch: (...a) => fetch(...a),
@@ -20,6 +29,7 @@ function monitor(): CapabilityMonitor {
     setTimer: (fn, ms) => window.setTimeout(fn, ms),
     clearTimer: (id) => window.clearTimeout(id as number),
     now: () => Date.now(),
+    ready: modeLoaded,
   });
   return shared;
 }

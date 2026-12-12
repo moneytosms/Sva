@@ -11,7 +11,7 @@ from sva_contracts import Locale, TranscribeResponse
 
 from ..config import Settings
 from .azure_speech import AzureSTT, AzureTTS, valid_region
-from .sarvam import SarvamSTT, SarvamTTS, choose_key
+from .sarvam import SarvamSTT, SarvamTTS
 
 CloudName = Literal["sarvam", "azure"]
 
@@ -42,29 +42,22 @@ class _Cloud:
         return await self.tts.synthesize(text, locale)
 
 
-def user_keys_allowed(s: Settings) -> bool:
-    return s.allow_external and s.cloud_speech_provider == "sarvam" and s.allow_user_provider_keys
-
-
 def _azure_ready(s: Settings) -> bool:
     return bool(s.azure_speech_key) and valid_region(s.azure_speech_region)
 
 
 def active_provider(s: Settings) -> CloudName | None:
-    """The provider the UI may name: configured and enabled, or Sarvam when users may bring their own key."""
+    """The provider the UI may name: configured and enabled. Users never bring their own key."""
     if not s.allow_external:
         return None
     if s.cloud_speech_provider == "azure":
         return "azure" if _azure_ready(s) else None
-    if s.cloud_speech_provider == "sarvam" and (s.sarvam_api_key or s.allow_user_provider_keys):
+    if s.cloud_speech_provider == "sarvam" and s.sarvam_api_key:
         return "sarvam"
     return None
 
 
-def build_cloud(s: Settings, request_key: str = "", transport: httpx.AsyncBaseTransport | None = None) -> CloudSpeech | None:
-    """`request_key` is the raw X-Sarvam-Key header value. It is read only when users may bring a key
-    and the provider is Sarvam; otherwise it is ignored without being validated or echoed.
-    Raises SpeechFailure(INVALID_INPUT) only for a malformed key that is actually honoured."""
+def build_cloud(s: Settings, transport: httpx.AsyncBaseTransport | None = None) -> CloudSpeech | None:
     if not s.allow_external:
         return None
     if s.cloud_speech_provider == "azure":
@@ -73,8 +66,7 @@ def build_cloud(s: Settings, request_key: str = "", transport: httpx.AsyncBaseTr
         return _Cloud("azure", AzureSTT(s.azure_speech_key, s.azure_speech_region, transport),
                       AzureTTS(s.azure_speech_key, s.azure_speech_region, transport))
     if s.cloud_speech_provider == "sarvam":
-        key = choose_key(request_key, s.sarvam_api_key) if user_keys_allowed(s) else s.sarvam_api_key
-        if not key:
+        if not s.sarvam_api_key:
             return None
-        return _Cloud("sarvam", SarvamSTT(key, transport), SarvamTTS(key, transport))
+        return _Cloud("sarvam", SarvamSTT(s.sarvam_api_key, transport), SarvamTTS(s.sarvam_api_key, transport))
     return None

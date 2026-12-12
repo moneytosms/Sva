@@ -365,3 +365,15 @@ Parity fixtures record `sessionLocalDate` and `timezone` from the exact posted r
 ## 2026-12-13: Bystander subject classifier (#281)
 
 The subject of an urgent statement is a pure classifier. Anything not clearly about the speaker, including unknown, hides the active profile's card until the person confirms.
+
+## 2026-12-13: Processing mode saves on change (#275)
+
+The device-only radio saves on change, matching the voice settings; there is no Save button.
+
+## 2026-12-13: M6 offline speech, default mode, model boundary and urgent audio (#271)
+
+- Local recognition and speech output are mandatory on every supported phone, independent of the generative tiers (#270 A, ADR 0008).
+- Once M6-AYU-03 lands, new installs start device-only; existing installs keep their mode. "Sva server" is its own processing place (ADR 0009).
+- A model returns one validated intent or proposal, never tool calls, URLs, shell or SQL; order is urgent, scope, routing (ADR 0014).
+- The fixed 112 message may be pre-rendered; nothing else medical is. The Hindi Piper voice is CC BY-NC-SA 4.0, non-commercial only.
+- M6-AYU keys are new; M6-01 to M6-09 stay Launch keys.

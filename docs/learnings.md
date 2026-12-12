@@ -139,3 +139,7 @@ Xcode 27 has no `Simulator.app`; the simulator window is `Xcode.app/Contents/App
 
 ## Native apps call the API cross-origin (#263)
 The Android app runs at `https://localhost` and the iOS app at `capacitor://localhost`, so every `apiUrl()` call is cross-origin and needs CORS at the edge (JSON POSTs send a preflight `OPTIONS`). `SVA_EXTRA_ORIGINS` only relaxes the Caddy Origin check; it adds no CORS headers. Do not turn on `CapacitorHttp` to dodge this: it returns `audio/wav` bodies as text and ignores `AbortSignal`.
+
+- `currentMode()` is a memory mirror that starts at the default. Anything calling `apiUrl()` on page load must wait for the stored mode, or it runs as connected even when device-only is stored (#275).
+
+- Wave numbering from milestone issues alone is wrong when a blocker sits outside the milestone (#266); compute waves from the blocked_by API (#271).

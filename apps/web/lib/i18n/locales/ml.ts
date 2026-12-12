@@ -17,6 +17,7 @@ import { ml as circleViewMl } from "../messages/ml/circleView";
 import { ml as consultationFlowMl } from "../messages/ml/consultation-flow";
 import { ml as dosesNudgeMl } from "../messages/ml/dosesNudge";
 import { ml as voiceMl } from "../messages/ml/voice";
+import { ml as processingMl } from "../messages/ml/processing";
 import { ml as ayuHelpMl } from "../messages/ml/ayu-help";
 import { ml as refillsMl } from "../messages/ml/refills";
 import { ml as cloudSpeechMl } from "../messages/ml/cloudSpeech";
@@ -52,4 +53,4 @@ import { ml as settingsMl } from "../messages/ml/settings";
 import { ml as showcaseLocale } from "../messages/ml/showcase";
 import { ml as walkthroughLocale } from "../messages/ml/walkthrough";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl);

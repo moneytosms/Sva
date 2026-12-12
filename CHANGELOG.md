@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Settings > Processing lets people choose "On this device only"; status shows device-only and no server health check is made (#275).
+- Health-scope check for Ayu requests: unrelated topics are refused and mixed requests keep only their health part (#278).
 - Classify whose emergency card an urgent statement may show (self, other, unknown) for bystander mode (#281).
 - Draft the M6 benchmark protocol, device matrix, thresholds, staged synthetic visit scripts and safety cases (#272).
 - Add shared extraction parity fixtures with complete requests for English, Malayalam, Hindi and follow-ups (#312).
@@ -18,6 +20,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- M6 Ayu roadmap table; offline speech and urgent 112 audio decisions recorded in ADR 0008, 0009, 0014 and the voice AGENTS.md (#271).
 - Mark every Malayalam and Hindi catalog entry reviewed after the fluent-reader review, unify repeated labels, and fix the `{count}` placeholder in two `one` plural forms; record the review in `docs/i18n-review.md` (#137).
 - Record the mobile Lighthouse results for the redesigned landing page (#250).
 - Refine `site/` into a compact, viewport-fitted Porcelain glassmorphic showcase with a split 3D Ayu hero, `FeatureTabsSection`, `CareBentoSection`, `ToolsMarqueeSection`, border-beam `GlassCard`, and restored `AyuSwimBackdrop`, removing hero eyebrow clutter.
@@ -123,6 +126,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Client-side Silero VAD v5 hands-free end-of-turn for Ask Ayu commands with same-origin `/vad/` assets, MediaRecorder push-to-talk fallback, and `'wasm-unsafe-eval'` CSP token (#121).
 
 ### Removed
+- Remove the user-supplied Sarvam key path; cloud speech uses only the server key (#344).
 
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 

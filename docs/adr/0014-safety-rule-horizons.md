@@ -14,3 +14,11 @@ Allowed in 1.0:
 - **Cited reference guides** (schemes, blood eligibility, scam warning signs, hospital checklists) answered only from a curated corpus with source and "last verified" date; Ayu refuses when the corpus has no answer.
 
 Allowed later, each behind its own research ticket on sources and liability: general health information Q&A, and drug-interaction or duplicate-medicine warnings from a licensed drug database (warnings only, always "ask your doctor or pharmacist").
+
+## Amendment (M6-AYU)
+
+#270 keeps the rules above and adds an ordering and a model boundary.
+
+- A model returns one validated intent or one evidence-backed proposal with bounded parameters. It never returns tool calls, executable names, generated URLs, shell or SQL, or an action chain.
+- Application code resolves ids, authorises the operation, renders approved copy and asks for missing details. The same contracts hold with the model off.
+- The urgent check runs first, the scope check second and routing third. An explicit urgent statement interrupts other work and shows the fixed 112 message before anything else.

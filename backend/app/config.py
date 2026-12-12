@@ -32,7 +32,6 @@ class Settings:
     cloud_speech_provider: str = "sarvam"
     azure_speech_key: str = field(default="", repr=False)
     azure_speech_region: str = field(default="", repr=False)
-    allow_user_provider_keys: bool = False
     guides_dir: str = field(default_factory=_guides_directory)
 
 
@@ -53,5 +52,4 @@ def load() -> Settings:
         cloud_speech_provider=os.environ.get("CLOUD_SPEECH_PROVIDER", "").strip().lower() or "sarvam",
         azure_speech_key=os.environ.get("AZURE_SPEECH_KEY", "").strip(),
         azure_speech_region=os.environ.get("AZURE_SPEECH_REGION", "").strip().lower(),
-        allow_user_provider_keys=_flag("ALLOW_USER_PROVIDER_KEYS"),
     )
