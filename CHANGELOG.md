@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Session-scoped, memory-only per-feature processing grants bound to profile, route and notice version (#345).
 - Routed processing contracts: provider catalogue, consent binding, routed intent and extraction results, transcription job status (#351).
 - Active-plan and visit-prep question detectors with dated plan facts (#329).
 - Urgent help in Ask Ayu hides the active profile's emergency card, script and SOS contact names when the statement is about someone else or unclear, until an explicit press (#282).
