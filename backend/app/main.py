@@ -30,6 +30,7 @@ from .extract import add_extract_route
 from .guides import add_guides_route
 from .intent import IntentFailure, read_intent_request, respond
 from .ocr import add_ocr_route
+from .probe import add_probe_route
 from .providers.answer_ranker import AnswerRanker
 from .providers.cloud import active_provider, build_cloud
 from .providers.espeak import LocalEspeak, SpeakFailure
@@ -217,6 +218,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     add_question_matches_route(app, ranker, ranker_slot, error)
     add_guides_route(app, s, ranker, ranker_slot, error)
     add_ocr_route(app, s, error)
+    add_probe_route(app, s, error)
     return app
 
 

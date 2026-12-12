@@ -401,3 +401,15 @@ The device-only radio saves on change, matching the voice settings; there is no 
 ## 2026-12-13: Spoken self-report drafts (#334)
 
 Rule order is question, dose, reading, symptom. The medicine is the word after "my", skipping generic dose words; negated English symptom statements are dropped.
+
+## 2026-12-13: Circle facts respect scopes (#336)
+
+Dose counts appear only with the `view_adherence` scope, matching the status pill.
+
+## 2026-12-13: Route probe behaviour (#357)
+
+Probe refuses when `ALLOW_EXTERNAL_PROVIDERS` is not true (`external_disabled`), tests only chat capabilities (others report `unsupported_capability`), reads a fresh catalogue each call, success code is `ok`.
+
+## 2026-12-13: Speech packs may use Cache Storage (#298)
+
+The privacy gate exempts only `lib/voice/packs.ts` from the Cache Storage ban: the ticket requires Cache Storage for public speech model files. Records and `/api/` responses stay out. localStorage, sessionStorage and cookies remain banned everywhere.

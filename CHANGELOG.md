@@ -5,6 +5,10 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Pre-rendered 112 urgent message audio in English, Malayalam and Hindi, played offline on press with no `/api/speak` fallback (#283).
+- Versioned Cache Storage management and SHA-256 verification for web speech packs (#298).
+- OpenAI-compatible chat adapter and internal `POST /v1/routes/probe` for checking a provider route with fixed synthetic text before it is enabled (#357).
+- Detect care-circle status questions and build shared-summary facts per person (#336).
 - Follow-up date, cue, vague phrase and facility rules ported from Python to TypeScript (#314).
 - Parse a spoken dose, symptom or reading into an unconfirmed draft, keeping the user's words and units (#334).
 - Provider route and encrypted credential tables in migration 0003 (#349).

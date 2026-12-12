@@ -1,10 +1,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createUrgentPlayer } from "../components/ayu/UrgentAudio";
+import { sos } from "../lib/i18n/messages/sos";
+import { createT } from "../lib/i18n/t";
 import manifest from "../lib/voice/phrases.manifest.json";
 import phrases from "../lib/voice/phrases.json";
-import { PHRASE_IDS, phraseText, prerenderedFor } from "../lib/voice/phrases";
+import { PHRASE_IDS, phraseText, prerenderedFor, VOICE_ATTRIBUTION } from "../lib/voice/phrases";
+import type { AudioLike, PlayerState } from "../lib/voice/player";
 import { prerendered, WELCOME } from "../lib/voice/welcome";
 
 const PUBLIC = join(__dirname, "..", "public");
@@ -78,12 +82,84 @@ describe("pre-rendered Ayu phrases", () => {
 
   it("new Malayalam and Hindi phrases wait for native review", () => {
     for (const p of phrases.phrases) {
-      if (p.locale === "en-IN" || (p.id === "welcome")) continue;
+      if (p.locale === "en-IN" || p.id === "welcome" || p.id === "urgent_112") continue;
       expect(p.review.fluentReview, `${p.id}.${p.locale}`).toBe("pending");
+    }
+    for (const locale of ["ml-IN", "hi-IN"] as const) {
+      const urgent = phrases.phrases.find((p) => p.id === "urgent_112" && p.locale === locale);
+      expect(urgent?.review.fluentReview).toBe("approved");
+      expect(urgent?.review.reviewer).toBe("@nidheerakesh");
+      expect(urgent?.review.reviewedAt).toBe("2026-12-11");
     }
   });
 
-  it("no pre-rendered line carries digits or the urgent number", () => {
-    for (const p of phrases.phrases) expect(p.text, `${p.id}.${p.locale}`).not.toMatch(/\d/);
+  it("only urgent_112 carries digits or the urgent number", () => {
+    for (const p of phrases.phrases) {
+      if (p.id === "urgent_112") expect(p.text, `${p.id}.${p.locale}`).toContain("112");
+      else expect(p.text, `${p.id}.${p.locale}`).not.toMatch(/\d/);
+    }
+  });
+
+  it("urgent_112 matches today.urgent.message byte for byte and resolves its pre-rendered file", () => {
+    for (const locale of ["en-IN", "ml-IN", "hi-IN"] as const) {
+      const message = createT(locale)("today.urgent.message");
+      expect(phraseText("urgent_112", locale)).toBe(message);
+      expect(prerenderedFor(message, locale)).toBe(`/audio/phrases/urgent_112.${locale}.m4a`);
+    }
+  });
+});
+
+describe("UrgentAudio", () => {
+  const src = readFileSync(join(__dirname, "..", "components", "ayu", "UrgentAudio.tsx"), "utf-8");
+
+  it("requires a press, shows caption and attribution, and never uses autoplay", () => {
+    expect(src).not.toMatch(/autoPlay|autoplay/);
+    expect(src).toContain('phraseText("urgent_112", locale)');
+    expect(src).toContain('className="ayu-caption"');
+    expect(src).toContain("VOICE_ATTRIBUTION");
+    expect(VOICE_ATTRIBUTION).toContain("Piper");
+    expect(sos.en["sos.urgentAudio.play"]).toBe("Play the message");
+    expect(sos.en["sos.urgentAudio.failed"]).toBe("Audio could not play. Read the message above.");
+  });
+
+  it("plays pre-rendered audio without calling /api/speak and enters error if the file fails", async () => {
+    const fakeAudio = (): AudioLike => ({
+      src: "",
+      onended: null,
+      onerror: null,
+      play: () => Promise.resolve(),
+      pause: () => {},
+    });
+
+    const statesOk: PlayerState[] = [];
+    const fetchOk = vi.fn<typeof fetch>(async () => new Response(new Uint8Array([0, 0, 0, 0]), { headers: { "content-type": "audio/mp4" } }));
+    const okPlayer = createUrgentPlayer((s) => statesOk.push(s), {
+      fetch: fetchOk,
+      createAudio: fakeAudio,
+      createUrl: () => "blob:1",
+      revokeUrl: () => {},
+    });
+
+    const enMessage = createT("en-IN")("today.urgent.message");
+    await okPlayer.speak(enMessage, "en-IN");
+    expect(fetchOk).toHaveBeenCalledTimes(1);
+    expect(fetchOk.mock.calls[0][0]).toBe("/audio/phrases/urgent_112.en-IN.m4a");
+    expect(statesOk).toContain("playing");
+
+    const statesErr: PlayerState[] = [];
+    const fetchFail = vi.fn<typeof fetch>(async () => {
+      throw new Error("network blocked");
+    });
+    const errPlayer = createUrgentPlayer((s) => statesErr.push(s), {
+      fetch: fetchFail,
+      createAudio: fakeAudio,
+      createUrl: () => "blob:2",
+      revokeUrl: () => {},
+    });
+
+    await errPlayer.speak(enMessage, "en-IN");
+    expect(fetchFail).toHaveBeenCalledTimes(1);
+    expect(fetchFail.mock.calls[0][0]).toBe("/audio/phrases/urgent_112.en-IN.m4a");
+    expect(statesErr.at(-1)).toBe("error");
   });
 });
