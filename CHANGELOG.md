@@ -8,6 +8,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Record the mobile Lighthouse results for the redesigned landing page (#250).
 - Refine `site/` into a compact, viewport-fitted Porcelain glassmorphic showcase with a split 3D Ayu hero, `FeatureTabsSection`, `CareBentoSection`, `ToolsMarqueeSection`, border-beam `GlassCard`, and restored `AyuSwimBackdrop`, removing hero eyebrow clutter.
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
