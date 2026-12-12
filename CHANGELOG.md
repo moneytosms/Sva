@@ -13,6 +13,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Fix `site/scripts/verify.mjs` apex base normalization and gitignored doc scanning, compress story backdrop JPGs, eliminate scroll jitter, refine hero and water-caustic framing, update the site favicon, and reach 100 Performance and 100 Accessibility in Lighthouse (#193).
 
 ### Added
+- Add an accessible Ayu walkthrough to review upcoming visit tasks, hear transcript quotes, and confirm checklist completion in English, Malayalam and Hindi (#252).
 - Add a build-gated synthetic showcase kit with two device profiles, rehearsal-only caregiver and donor seed tooling, and a three-minute walkthrough (#194).
 - Motion-first Astro 7 + GSAP 3.15 + Lenis 1.3.1 landing showcase (`site/`) with a Deep Navy hero into 7 Porcelain and Navy story chapters, Astro View Transitions to `/guide/`, self-hosted Malayalam and Devanagari fonts, and a matching Hybrid Deep Navy and Porcelain sign-in screen redesign in `apps/web/components/account` (#193).
 - Customize on Medicines, Visits, Records and Help; page transitions on tab and back navigation; a light pink Talk to Ayu pill and a Settings gear on phones; switches and sheets on React Aria Components (#239, #245).

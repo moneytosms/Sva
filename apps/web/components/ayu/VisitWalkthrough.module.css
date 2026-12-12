@@ -1,0 +1,50 @@
+.flow,
+.field,
+.card {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.flow {
+  gap: 16px;
+}
+
+.flow p,
+.flow h4,
+.flow h5 {
+  margin: 0;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--sva-rule);
+  border-radius: var(--sva-radius-card);
+  background: var(--sva-primary-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.flow :global(.button) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
+.quote {
+  margin: 8px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--sva-primary);
+  white-space: pre-wrap;
+}
+
+.status:empty {
+  margin: -8px 0;
+}

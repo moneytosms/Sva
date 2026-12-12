@@ -14,7 +14,12 @@ export const VisitTask = z.strictObject({
   }).optional(),
 });
 export type VisitTask = z.infer<typeof VisitTask>;
-export type VisitTaskChange = { kind: "add"; task: VisitTask } | { kind: "check"; id: string; completed: boolean } | { kind: "remove"; id: string };
+export type VisitTaskChange = { kind: "add"; task: VisitTask } | {
+  kind: "check";
+  id: string;
+  completed: boolean;
+  expected?: Pick<VisitTask, "text" | "dueDate">;
+} | { kind: "remove"; id: string };
 export const VisitTasks = z.array(VisitTask).max(50);
 
 export const CardContact = z.strictObject({
