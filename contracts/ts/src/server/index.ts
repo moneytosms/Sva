@@ -27,6 +27,7 @@ export * from "./inboxRelay";
 export * from "./invites";
 export * from "./links";
 export * from "./me";
+export * from "./places";
 export * from "./providers";
 export * from "./push";
 export * from "./scopes";

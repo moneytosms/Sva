@@ -43,6 +43,9 @@ const Raw = z.object({
   SVA_PROVIDER_KEK: z.string().optional(),
   // Shared with the processing service; unset hides /internal/v1 and disables route probes.
   SVA_INTERNAL_TOKEN: z.string().optional(),
+  // Optional Google Places API (New) proxy settings; unset disables live place search.
+  GOOGLE_PLACES_API_KEY: z.string().min(20).optional(),
+  PLACES_DAILY_CAP: z.coerce.number().int().min(1).max(100000).default(300),
 });
 
 // Meta's test number reaches at most 5 verified recipients (ADR 0010).
