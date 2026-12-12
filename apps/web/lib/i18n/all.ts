@@ -49,7 +49,8 @@ import type { FeatureCatalog } from "./types";
 import { onboarding } from "./messages/onboarding";
 import { admin } from "./messages/admin";
 import { showcase } from "./messages/showcase";
-const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase] as const;
+import { walkthrough } from "./messages/walkthrough";
+const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough] as const;
 
 // Every locale at once, for tests and tooling. Client code must not import this: it would put
 // ml and hi back into the shell bundle (see locales.ts).

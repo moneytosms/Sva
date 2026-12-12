@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitWalkthroughLauncher } from "@/components/ayu/VisitWalkthrough";
 import { ScreenCustomizer } from "@/components/customize/ScreenCustomizer";
 import { LoadingState } from "@/components/ui/StateView";
 import { useEffect, useState } from "react";
@@ -53,6 +54,11 @@ export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
       <h2 id="before-visit-heading" className="section-heading">{t("visit.prep.heading")}</h2>
       {nextDate && <p className="hint">{t("visit.prep.nextReminder", { date: fmtDateLong(nextDate) })}</p>}
       {tasks.length > 0 && <p className="row-meta">{t("visit.prep.summary", { done: tasks.filter((task) => task.completed).length, total: tasks.length })}</p>}
+      {active && (
+        <div className="actions">
+          <VisitWalkthroughLauncher />
+        </div>
+      )}
       <ol className="visits-history before-visit-tasks">
         {tasks.map((task) => (
           <li key={task.id} className={task.completed ? "visits-history-entry visit-task-complete" : "visits-history-entry"}>

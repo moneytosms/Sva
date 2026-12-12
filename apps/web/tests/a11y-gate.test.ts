@@ -4,10 +4,11 @@
 // 360 px, 200% zoom and real script rendering need a browser (docs/release-gate.md).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-const WEB = new URL("..", import.meta.url).pathname;
+const WEB = fileURLToPath(new URL("..", import.meta.url));
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -16,7 +17,7 @@ function files(dir: string): string[] {
 }
 const SOURCES = [...files(join(WEB, "app")), ...files(join(WEB, "components"))].map((p) => {
   const text = readFileSync(p, "utf-8");
-  return { file: relative(WEB, p), text, sf: ts.createSourceFile(p, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX) };
+  return { file: relative(WEB, p).replaceAll("\\", "/"), text, sf: ts.createSourceFile(p, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX) };
 });
 
 type El = ts.JsxElement | ts.JsxSelfClosingElement;
@@ -78,13 +79,14 @@ describe("accessible names (static)", () => {
 
 describe("captions for spoken output (static)", () => {
   // Any component that can play audio must also render the spoken text as a caption.
-  const AUDIO = /new Audio\(|new SpeechPlayer\(|new ReadAloud\(|<audio\b/;
+  const AUDIO = /new Audio\(|new SpeechPlayer\(|new ReadAloud\(|useWalkthroughVoice\(|<audio\b/;
   const players = SOURCES.filter((s) => AUDIO.test(s.text));
 
   it("finds the audio paths", () => {
     expect(players.map((s) => s.file).sort()).toEqual([
       "components/AyuWelcome.tsx",
       "components/ayu/AskAyu.tsx",
+      "components/ayu/VisitWalkthrough.tsx",
       "components/blood/EligibilityCheck.tsx",
       "components/civic/ReportCard.tsx",
       "components/civic/SchemeGuide.tsx",
@@ -172,7 +174,7 @@ describe("skip link and focus return (static, #70)", () => {
     for (const f of [...dialogs, "components/DeleteData.tsx", "components/ExportProfile.tsx"]) expect(SOURCES.find((s) => s.file === f)!.text, f).toMatch(/useReturnFocus\(/);
     // Every other sheet is the shared Sheet, which restores focus itself.
     const sheets = SOURCES.filter((s) => /<Sheet\b/.test(s.text));
-    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/TodayMeasurements.tsx", "components/circle/AddDependantSheet.tsx", "components/circle/InviteSheet.tsx", "components/consultation/ConsultationWorkspace.tsx", "components/customize/ScreenCustomizer.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/inbox/InboxView.tsx", "components/native/DoseActionSheet.tsx", "components/readings/ReadingsView.tsx", "components/shell/ProfileSwitcherSheet.tsx", "components/sos/Sos.tsx", "components/today/TodayCustomizer.tsx", "components/today/TodayQuickActions.tsx", "components/ui/HelpSheet.tsx"]);
+    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/TodayMeasurements.tsx", "components/ayu/VisitWalkthrough.tsx", "components/circle/AddDependantSheet.tsx", "components/circle/InviteSheet.tsx", "components/consultation/ConsultationWorkspace.tsx", "components/customize/ScreenCustomizer.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/inbox/InboxView.tsx", "components/native/DoseActionSheet.tsx", "components/readings/ReadingsView.tsx", "components/shell/ProfileSwitcherSheet.tsx", "components/sos/Sos.tsx", "components/today/TodayCustomizer.tsx", "components/today/TodayQuickActions.tsx", "components/ui/HelpSheet.tsx"]);
     for (const s of sheets) expect(s.text, s.file).toMatch(/import \{[^}]*\bSheet\b[^}]*\} from "(?:\.\/ui\/Sheet|\.\/Sheet|\.\.\/ui\/Sheet|@\/components\/ui\/Sheet)"/);
   });
 });

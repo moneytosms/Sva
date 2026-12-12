@@ -299,6 +299,12 @@ export class ProfileRepository {
         return { visitTasks: alreadySaved ? tasks : [...tasks, task] };
       }
       if (change.kind === "remove") return { visitTasks: tasks.filter((task) => task.id !== change.id) };
+      if (change.expected) {
+        const current = tasks.find(({ id }) => id === change.id);
+        if (!current || current.text !== change.expected.text || current.dueDate !== change.expected.dueDate) {
+          throw new Error("Visit task changed before confirmation.");
+        }
+      }
       return { visitTasks: tasks.map((task) => task.id === change.id ? { ...task, completed: change.completed } : task) };
     });
   }
