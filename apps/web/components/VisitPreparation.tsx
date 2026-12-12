@@ -1,6 +1,8 @@
 "use client";
 
 import { VisitWalkthroughLauncher } from "@/components/ayu/VisitWalkthrough";
+import { ReportLinkSheet } from "@/components/ayu/ReportLinkSheet";
+import { useObjectUrl } from "@/components/documents/labels";
 import { ScreenCustomizer } from "@/components/customize/ScreenCustomizer";
 import { LoadingState } from "@/components/ui/StateView";
 import { useEffect, useState } from "react";
@@ -10,7 +12,7 @@ import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useScreenLayout } from "@/lib/layout/screenLayout";
 import { fmtDateLong, localDateIn } from "@/lib/plan/dates";
-import type { VisitTaskChange } from "@/lib/plan/visitPreparation";
+import type { VisitTask, VisitTaskChange } from "@/lib/plan/visitPreparation";
 import { useProfiles, useSession } from "./ProfileProvider";
 
 export function VisitsHeader() {
@@ -32,6 +34,7 @@ export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
   const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | "">("");
+  const [attach, setAttach] = useState<{ sessionId: string; task: VisitTask } | null>(null);
   const tasks = [...(active?.visitTasks ?? [])].sort((a, b) =>
     Number(a.completed) - Number(b.completed) || (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
   const save = async (change: VisitTaskChange) => {
@@ -72,6 +75,13 @@ export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
               <span className="row-meta">{task.completed
                 ? t("visit.prep.completedDue", { due: task.dueDate ? fmtDateLong(task.dueDate) : t("visit.prep.noDueDate") })
                 : task.dueDate ? fmtDateLong(task.dueDate) : t("visit.prep.noDueDate")}</span>
+              {active && task.reportDocumentId && (
+                <LinkedReport key={`${active.id}:${task.reportDocumentId}`} profileId={active.id} id={task.reportDocumentId} />
+              )}
+              {!task.completed && !task.reportDocumentId && (
+                <button type="button" className="link-button"
+                  onClick={() => setAttach({ sessionId: session.id, task })}>{t("walkthrough.reportLink")}</button>
+              )}
               <button type="button" className="link-button" disabled={busy} aria-label={t("visit.prep.removeAria", { text: task.text })}
                 onClick={() => void save({ kind: "remove", id: task.id })}>{t("visit.prep.remove")}</button>
             </div>
@@ -93,8 +103,19 @@ export function BeforeNextVisit({ nextDate }: { nextDate?: string }) {
         </form>
       )}
       {error && <p role="alert" className="notice">{t(error)}</p>}
+      {attach && attach.sessionId === session.id && (
+        <ReportLinkSheet initialTask={attach.task} onClose={() => setAttach(null)} />
+      )}
     </section>
   );
+}
+
+function LinkedReport({ profileId, id }: { profileId: string; id: string }) {
+  const t = useT();
+  const url = useObjectUrl(profileId, id, true);
+  return url
+    ? <a className="link-button" href={url} target="_blank" rel="noopener noreferrer">{t("walkthrough.reportOpen")}</a>
+    : null;
 }
 
 type LogEntry = { id: string; at: string; label: string; text: string; note?: string };

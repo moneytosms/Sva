@@ -27,6 +27,7 @@ export function DocumentView({
   onChanged,
   onDeleted,
   onBillConfirmed,
+  onLinkReport,
 }: {
   doc: StoredDocument;
   session: Session;
@@ -34,6 +35,7 @@ export function DocumentView({
   onChanged: () => void;
   onDeleted: (typeLabel: string) => void;
   onBillConfirmed: () => void;
+  onLinkReport?: (doc: StoredDocument) => void;
 }) {
   const t = useT();
   const { active, documents, plans, session: manager } = useProfiles();
@@ -169,6 +171,9 @@ export function DocumentView({
               onFocusBox={(box, quote) => setFocused(box ? { box, quote } : null)}
               renderFields={(saved) => {
                 if (saved.type === "bill") return <BillFields doc={saved} session={session} onConfirmed={onBillConfirmed} />;
+                if (saved.type === "lab_report" && onLinkReport) {
+                  return <button type="button" className="button" onClick={() => onLinkReport(saved)}>{t("walkthrough.reportLink")}</button>;
+                }
                 const firstLine = saved.ocr?.lines[0];
                 if (saved.type !== "prescription" || !firstLine || !plans) return null;
                 return (

@@ -4,7 +4,7 @@ import { Camera, Check, FileText, FileUp, Images, Plus } from "lucide-react";
 import { type DragEvent, useEffect, useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { Sheet } from "@/components/ui/Sheet";
-import { DocumentRejected } from "@/lib/db/documents";
+import { DocumentRejected, type StoredDocument } from "@/lib/db/documents";
 import { FileRejected, type Prepared, prepareFile } from "@/lib/documents/image";
 import { checkRoom } from "@/lib/documents/storage";
 import { useT } from "@/lib/i18n/context";
@@ -25,7 +25,7 @@ const SOURCES = [
 
 // Pick a file, prepare it on the device, then tag it. Nothing leaves the device; a save goes
 // through `commit` for the session the sheet was opened in, so a profile switch drops it.
-export function AddDocumentSheet({ session, onClose, onSaved }: { session: Session; onClose: () => void; onSaved: () => void }) {
+export function AddDocumentSheet({ session, onClose, onSaved }: { session: Session; onClose: () => void; onSaved: (doc: StoredDocument) => void }) {
   const t = useT();
   const { active, documents, session: manager } = useProfiles();
   const [step, setStep] = useState<Step>({ kind: "source" });
@@ -77,10 +77,10 @@ export function AddDocumentSheet({ session, onClose, onSaved }: { session: Sessi
     setError(null);
     try {
       if (!(await checkRoom(file.blob.size))) throw new DocumentRejected("quota");
-      await manager.commit(session, (pid) =>
+      const saved = await manager.commit(session, (pid) =>
         documents.add(pid, { type, docDate: clean(fields.docDate), validUntil: clean(fields.validUntil), facility: clean(fields.facility), notes: clean(fields.notes), ...file }),
       );
-      onSaved();
+      onSaved(saved);
     } catch (e) {
       if (e instanceof StaleSessionError) return;
       setBusy(false);
