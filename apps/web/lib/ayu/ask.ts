@@ -1,13 +1,14 @@
 // One question to Ayu (#19), typed or transcribed. Both paths run the same
 // steps: trim and bound the text, check explicit urgent statements on the
-// device before any request, validate the IntentRequest contract, then ask the
+// device before any request, refuse off-topic text there too, validate the IntentRequest contract, then ask the
 // stateless API. If the local host cannot be reached, the client copy of the
 // same bounded rules answers instead and the result says so.
 import { cpLen, ErrorEnvelope, IntentRequest, type IntentResult, IntentResponse } from "@sva/contracts";
 import type { LocaleCode } from "@/lib/db/profiles";
 import { apiUrl } from "@/lib/platform/api";
 import { isUrgent } from "@/lib/plan/urgent";
-import { classify } from "./rules";
+import { classify, unsupported } from "./rules";
+import { allowedParts, splitRequest } from "./scope";
 
 export const MAX_QUESTION_CHARS = 500;
 
@@ -45,9 +46,14 @@ export async function askAyu(raw: string, locale: LocaleCode, sessionId: string,
   const checked = checkQuestion(raw);
   if (!checked.ok) return { kind: "invalid", reason: checked.reason };
   if (isUrgent(checked.text)) return { kind: "urgent" };
-  const req = IntentRequest.safeParse({ sessionId, utterance: checked.text, locale, pending: null, allowed: [] });
+  // Urgent is checked on the whole text above; only health text goes any further.
+  const allowed = allowedParts(checked.text);
+  if (allowed.length === 0) return { kind: "result", result: unsupported("out_of_scope"), offline: true };
+  // A split is only used to drop something: "medicines and tablets" stays one question.
+  const utterance = allowed.length === splitRequest(checked.text).length ? checked.text : allowed[0];
+  const req = IntentRequest.safeParse({ sessionId, utterance, locale, pending: null, allowed: [] });
   if (!req.success) return { kind: "invalid", reason: "too_long" };
-  const offline = (): Asked => ({ kind: "result", result: classify(checked.text), offline: true });
+  const offline = (): Asked => ({ kind: "result", result: classify(utterance), offline: true });
   let status: number;
   let body: unknown;
   try {
