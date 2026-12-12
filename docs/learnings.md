@@ -148,3 +148,5 @@ The Android app runs at `https://localhost` and the iOS app at `capacitor://loca
 - `tests/sos-safety.test.ts` pins exact JSX and call literals in `AskAyu.tsx` and `UrgentHelp.tsx`; adding a prop on those lines fails it (#282).
 
 - Whole-word matching misses Malayalam inflected forms (അമ്മയ്ക്ക്), so bystander terms need a prefix rule, not just more words (#411).
+
+- Guide sources carry an `id` that the strict `GuideCitation` contract rejects; strip it when building a `GuideAnswerMatch` (#280).

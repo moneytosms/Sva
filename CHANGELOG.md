@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Offline fallback that answers Ayu guide questions from bundled cited blocks, and scope filtering before any guide request (#280).
 - Ayu parses reminder snooze requests; only 15, 30 or 60 minutes and never an implied duration (#332).
 - Session-scoped, memory-only per-feature processing grants bound to profile, route and notice version (#345).
 - Routed processing contracts: provider catalogue, consent binding, routed intent and extraction results, transcription job status (#351).
