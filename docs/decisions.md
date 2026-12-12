@@ -365,3 +365,7 @@ Parity fixtures record `sessionLocalDate` and `timezone` from the exact posted r
 ## 2026-12-13: Bystander subject classifier (#281)
 
 The subject of an urgent statement is a pure classifier. Anything not clearly about the speaker, including unknown, hides the active profile's card until the person confirms.
+
+## 2026-12-13: Processing mode saves on change (#275)
+
+The device-only radio saves on change, matching the voice settings; there is no Save button.
