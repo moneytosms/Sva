@@ -11,10 +11,14 @@ import { audit } from "../audit";
 import type { AppDeps } from "../deps";
 import { getEnv, type ServerEnv } from "../env";
 import { AppError } from "../errors";
+import { checkDestination, parseApprovedHosts } from "../providers/destination";
 import { loadKek, open } from "../providers/secrets";
 import { configOf } from "./providers";
 
-type InternalEnv = Pick<ServerEnv, "SVA_INTERNAL_TOKEN" | "SVA_PROVIDER_KEK">;
+type InternalEnv = Pick<
+  ServerEnv,
+  "SVA_INTERNAL_TOKEN" | "SVA_PROVIDER_KEK" | "SVA_PROVIDER_HOSTS"
+>;
 type Row = typeof routeTable.$inferSelect;
 
 const UsageRequest = z.strictObject({
@@ -39,7 +43,7 @@ const currentMonth = () => new Date().toISOString().slice(0, 7);
 const spentThisMonth = (row: Row) =>
   row.spentMonth === currentMonth() ? row.spentPaise : 0;
 
-function catalogueRoute(row: Row) {
+function catalogueRoute(row: Row, approved: boolean) {
   const config = configOf(row);
   const provider =
     KIND_NAMES[config.kind] ?? label(new URL(config.baseUrl).hostname);
@@ -59,8 +63,9 @@ function catalogueRoute(row: Row) {
     timeoutMs: config.limits.timeoutMs,
     retention: config.policy.retention,
     training: config.policy.training,
-    availability:
-      row.status !== "enabled"
+    availability: !approved
+      ? "policy_blocked"
+      : row.status !== "enabled"
         ? "disabled"
         : spentThisMonth(row) > config.monthlyBudgetPaise
           ? "budget_exhausted"
@@ -94,8 +99,12 @@ export function internalRoutes(
       )
       .orderBy(asc(routeTable.createdAt), asc(routeTable.id));
     const kek = loadKek(env().SVA_PROVIDER_KEK);
-    const usable = rows.flatMap(({ route, sealed }) => {
+    const hosts = parseApprovedHosts(env().SVA_PROVIDER_HOSTS);
+    const usable = rows.flatMap<{ route: Row; key: string | null }>(({ route, sealed }) => {
       if (!sealed) return [];
+      // The approved list may have shrunk since the route was saved: then no key leaves.
+      if (!checkDestination(route.baseUrl, hosts).ok)
+        return [{ route, key: null }];
       try {
         if (!kek) throw new Error("secret_unreadable");
         return [{ route, key: open(sealed, kek) }];
@@ -114,17 +123,21 @@ export function internalRoutes(
           1,
           ...rows.map((x) => x.route.updatedAt.getTime()),
         ),
-        routes: usable.map((x) => catalogueRoute(x.route)),
+        routes: usable.map((x) => catalogueRoute(x.route, x.key !== null)),
       }),
-      secrets: usable.map(({ route, key }) => ({
-        routeId: route.id,
-        version: route.version,
-        baseUrl: route.baseUrl,
-        model: route.model,
-        upstream: route.upstream,
-        kind: route.kind,
-        key,
-      })),
+      secrets: usable.flatMap(({ route, key }) =>
+        key === null
+          ? []
+          : {
+              routeId: route.id,
+              version: route.version,
+              baseUrl: route.baseUrl,
+              model: route.model,
+              upstream: route.upstream,
+              kind: route.kind,
+              key,
+            },
+      ),
     });
   });
 

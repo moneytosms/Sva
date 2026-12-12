@@ -123,6 +123,7 @@ describe.skipIf(!BASE_URL)("internal provider catalogue", () => {
     vi.stubEnv("BETTER_AUTH_SECRET", SECRET);
     vi.stubEnv("SVA_INTERNAL_TOKEN", TOKEN);
     vi.stubEnv("SVA_PROVIDER_KEK", KEK.toString("base64"));
+    vi.stubEnv("SVA_PROVIDER_HOSTS", "api.example.test/v1");
     vi.stubEnv("API_INTERNAL_URL", "http://processing.example.test:8000");
     await createTestUser(t.db, { email: "admin1@example.test", role: "admin" });
     await createTestUser(t.db, { email: "user1@example.test" });
@@ -224,6 +225,29 @@ describe.skipIf(!BASE_URL)("internal provider catalogue", () => {
     const got = await payload();
     expect(got.catalogue.routes.map((x) => x.routeId)).not.toContain(broken.id);
     expect(got.secrets.map((s) => s.routeId)).not.toContain(broken.id);
+  });
+
+  it("withholds the key once a destination is no longer approved", async () => {
+    const gone = await route({ baseUrl: "https://removed.example.test/v1" });
+    const got = await payload();
+    expect(
+      got.catalogue.routes.find((x) => x.routeId === gone.id)?.availability,
+    ).toBe("policy_blocked");
+    expect(got.secrets.map((s) => s.routeId)).not.toContain(gone.id);
+
+    const fake = processing(answer("ok"));
+    const res = await probe(gone.id);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      ok: false,
+      latencyMs: null,
+      code: "destination_rejected",
+    });
+    expect(fake).not.toHaveBeenCalled();
+    expect(await rowOf(gone.id)).toMatchObject({
+      lastProbeOk: false,
+      lastProbeCode: "destination_rejected",
+    });
   });
 
   it("usage over budget flips availability and audits once", async () => {

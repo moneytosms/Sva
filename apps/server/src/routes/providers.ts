@@ -167,11 +167,11 @@ export function providerRoutes(
   };
   r.use("/admin/providers/*", adminOnly, mayManage);
 
+  const destinationOf = (url: string) =>
+    checkDestination(url, parseApprovedHosts(env().SVA_PROVIDER_HOSTS));
+
   const checkUrl = (url: string) => {
-    const res = checkDestination(
-      url,
-      parseApprovedHosts(env().SVA_PROVIDER_HOSTS),
-    );
+    const res = destinationOf(url);
     // The reason enum only: the submitted URL is never echoed.
     if (!res.ok) throw new AppError("INVALID_INPUT", res.reason);
   };
@@ -334,12 +334,15 @@ export function providerRoutes(
         "Route testing is not configured.",
       );
     // No lock is held here: the processing service reads the catalogue back from us.
-    const result = await probeRoute(
-      API_INTERNAL_URL,
-      token,
-      { routeId: id, version },
-      configOf(probed.row).limits.timeoutMs + PROBE_OVERHEAD_MS,
-    );
+    // The approved list may have shrunk since the route was saved: then nothing is sent.
+    const result = destinationOf(probed.row.baseUrl).ok
+      ? await probeRoute(
+          API_INTERNAL_URL,
+          token,
+          { routeId: id, version },
+          configOf(probed.row).limits.timeoutMs + PROBE_OVERHEAD_MS,
+        )
+      : { ok: false, latencyMs: null, code: "destination_rejected" as const };
     const stored = await deps.db.transaction(async (tx) => {
       const row = await lockRoute(tx, id);
       // A late result must not describe a changed config or a replaced key.
