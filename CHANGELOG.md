@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- One-item-at-a-time visit review queue state with defer, resume, reject and recap (#318).
 - Validated Google Maps directions and search URL builders for civic places, checked before any external map link opens (#385).
 - Per-category detail and handoff slots on the places screen, four feature catalogs, all six category filters and URL prefiltering (#386).
 - Admin provider route endpoints: create, edit, write-only credential, enable, disable and rollback, each audited; a new key disables the route and a new host or provider kind drops the stored key and policy review (#354).
