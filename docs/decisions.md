@@ -429,3 +429,7 @@ Categories live in `lib/civic/categories/`, one module and JSON file each. Evide
 ## 2026-12-13: Visit capture gaps and limits (#305)
 
 Gaps are written complete at resume or stop (the repository cannot close an open gap, so a crash mid-pause loses that row). The visit limit and part rotation run on chunk events, overrunning by at most one chunk. A participant joining withdraws consent in every phase.
+
+## 2026-12-13: Provider route safety (#354)
+
+PATCH, rollback and credential replace clear the last probe and disable the route. A change of baseUrl host or provider kind also deletes the stored key and clears `policy.reviewedOn`. Rollback creates a new version and re-checks the destination. At most 50 routes.
