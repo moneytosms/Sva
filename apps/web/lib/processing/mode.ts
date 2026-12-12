@@ -53,43 +53,13 @@ export async function settleProcessingMode(db: IDBDatabase, countProfiles: () =>
   return mode;
 }
 
-// localStorage mirror so the first apiUrl() calls after a reload already see the stored mode.
-// IndexedDB stays the source of truth; the mirror is only read at module load.
-const MIRROR_KEY = "sva.processingMode";
-
-function mirrorStorage(): Storage | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-function readMirror(): ProcessingMode | null {
-  try {
-    const raw = mirrorStorage()?.getItem(MIRROR_KEY);
-    return raw === "device_only" || raw === "connected" ? raw : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeMirror(m: ProcessingMode): void {
-  try {
-    mirrorStorage()?.setItem(MIRROR_KEY, m);
-  } catch {
-    // Blocked storage: IndexedDB still holds the value; only the synchronous start is lost.
-  }
-}
-
 export function writeProcessingMode(db: IDBDatabase, m: ProcessingMode): Promise<void> {
   return transact(db, ["meta"], "readwrite", async (t) => {
     await request(t.objectStore("meta").put({ key: KEY, value: m }));
-  }).then(() => writeMirror(m));
+  });
 }
 
-let mode: ProcessingMode = readMirror() ?? DEFAULT_PROCESSING_MODE;
+let mode: ProcessingMode = DEFAULT_PROCESSING_MODE;
 let blocked = 0;
 
 export function currentMode(): ProcessingMode {
