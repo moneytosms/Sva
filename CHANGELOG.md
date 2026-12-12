@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Classify whose emergency card an urgent statement may show (self, other, unknown) for bystander mode (#281).
+- Draft the M6 benchmark protocol, device matrix, thresholds, staged synthetic visit scripts and safety cases (#272).
 - Add shared extraction parity fixtures with complete requests for English, Malayalam, Hindi and follow-ups (#312).
 - Add device-wide processing settings that refuse and count API calls while device-only mode is on (#274).
 - Add an on-device speech interface with readiness types, a 30 s utterance guard and a test fake (#290).

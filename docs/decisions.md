@@ -361,3 +361,7 @@ The fake validates utterance length. An exhausted transcript script stays pendin
 ## 2026-12-13: Extraction parity request dates (#312)
 
 Parity fixtures record `sessionLocalDate` and `timezone` from the exact posted request. The existing strict extraction contract uses `sessionLocalDate`; the ticket's `consultationAt` reference was corrected without changing that contract.
+
+## 2026-12-13: Bystander subject classifier (#281)
+
+The subject of an urgent statement is a pure classifier. Anything not clearly about the speaker, including unknown, hides the active profile's card until the person confirms.
