@@ -47,6 +47,8 @@ export const en = {
   "sos.script.allergies": "Allergies: {value}.",
   "sos.script.contacts": "Contacts: {value}.",
   "sos.script.happened": "What happened: {value}.",
+  "sos.script.relation": "The person is my {value}.",
+  "sos.script.bystanderAge": "They are about {value} years old.",
   "sos.msg.body": "I need help. This is an SOS from Sva.",
   "sos.msg.location": "My location: {link}",
   "sos.texts.window": "Texts go out in {n}",
