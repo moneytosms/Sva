@@ -1,0 +1,12 @@
+{
+  "schema": "TranscribeJobStatus",
+  "valid": false,
+  "why": "done job without transcript",
+  "data": {
+    "schemaVersion": "1.0",
+    "state": "done",
+    "transcript": null,
+    "turns": [],
+    "deletion": "unknown"
+  }
+}

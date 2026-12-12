@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "feature": {
+      "enum": [
+        "short_stt",
+        "consultation_stt",
+        "playback",
+        "intent",
+        "extraction",
+        "ocr"
+      ],
+      "title": "Feature",
+      "type": "string"
+    },
+    "grantId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "title": "Grantid",
+      "type": "string"
+    },
+    "noticeVersion": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Noticeversion",
+      "type": "integer"
+    },
+    "routeId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "title": "Routeid",
+      "type": "string"
+    },
+    "routeVersion": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Routeversion",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "grantId",
+    "feature",
+    "noticeVersion",
+    "routeId",
+    "routeVersion"
+  ],
+  "title": "ConsentBinding",
+  "type": "object"
+}

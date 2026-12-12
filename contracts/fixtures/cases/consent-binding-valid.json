@@ -1,0 +1,12 @@
+{
+  "schema": "ConsentBinding",
+  "valid": true,
+  "why": "intent grant bound to route version",
+  "data": {
+    "grantId": "00000200-0000-4000-8000-000000000001",
+    "feature": "intent",
+    "noticeVersion": 1,
+    "routeId": "00000100-0000-7000-8000-000000000001",
+    "routeVersion": 1
+  }
+}

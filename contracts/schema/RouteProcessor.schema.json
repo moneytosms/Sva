@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "region": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Region"
+    },
+    "role": {
+      "enum": [
+        "model_provider",
+        "upstream"
+      ],
+      "title": "Role",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "role",
+    "region"
+  ],
+  "title": "RouteProcessor",
+  "type": "object"
+}
