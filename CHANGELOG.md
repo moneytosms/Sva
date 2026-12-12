@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Overlapping recognition window planning, word reconciliation and bounded transcript segmentation (#309).
 - One-item-at-a-time visit review queue state with defer, resume, reject and recap (#318).
 - Validated Google Maps directions and search URL builders for civic places, checked before any external map link opens (#385).
 - Per-category detail and handoff slots on the places screen, four feature catalogs, all six category filters and URL prefiltering (#386).
