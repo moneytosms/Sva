@@ -43,6 +43,12 @@ describe("provider secrets", () => {
     expect(String(caught)).not.toContain(PLAIN);
   });
 
+  it("throws secret_unreadable for truncated tags of 4 and 15 bytes", () => {
+    const s = seal(PLAIN, KEK);
+    expect(() => open({ ...s, tag: s.tag.subarray(0, 4) }, KEK)).toThrow("secret_unreadable");
+    expect(() => open({ ...s, tag: s.tag.subarray(0, 15) }, KEK)).toThrow("secret_unreadable");
+  });
+
   it("throws secret_unreadable for a tampered ciphertext", () => {
     const s = seal(PLAIN, KEK);
     const ciphertext = Buffer.from(s.ciphertext);
