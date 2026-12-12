@@ -130,3 +130,6 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 
 ## A guarded first load can hang after a same-profile cancel (#258)
 `ProfileProvider` calls `session.invalidate("cancel")` when the visible profile set changes (right after sign-in). That keeps the profile, so an effect keyed on the profile id does not re-run and a read dropped by `guard` leaves the screen loading. Use `loadGuarded` from `lib/session/load.ts` for a screen's first read.
+
+## Local compose stack for e2e (#259)
+`compose.yaml` sets `name: sva`, so `docker compose up` in a second checkout reuses (and can replace) another checkout's running containers; use `docker compose -p <name>` and `SVA_DB_PORT` for a separate stack. Keyless dev makes a new `BETTER_AUTH_SECRET` on every server start, so restarting only the server breaks sign-in (`BetterAuthError` on `/me`) until the database volume is reset (`down -v`). The OTP send limit is 5 per 15 minutes, so reset the stack between repeated e2e runs. Pass `E2E_OTP_LOG_CMD="docker compose -p <name> logs --no-log-prefix server"` and `E2E_LATENCY_MS=400` to `circle-real-profile.spec.ts` to widen race windows.

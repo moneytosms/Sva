@@ -55,6 +55,7 @@ export const en = {
   "circle.error.expired": "This invite has expired. Ask for a new one.",
   "circle.error.used": "This invite has already been used. Ask for a new one.",
   "circle.error.revoked": "Access for this link was removed.",
+  "circle.error.alreadyLinked": "You are already in this family circle.",
   "circle.error.invalidCode": "Enter the 6-digit code.",
   "circle.error.load": "Could not load your circle.",
   "circle.retry": "Try again",

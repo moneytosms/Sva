@@ -54,6 +54,8 @@ export function PersonHeader() {
   return <PageHeader title={t("circleView.pageTitle")} />;
 }
 
+const POLL_MS = 60 * 1000;
+
 export function PersonSummary() {
   const t = useT();
   const locale = useLocale();
@@ -62,19 +64,34 @@ export function PersonSummary() {
   const valid = UUID_RE.test(id);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
+  // Refreshes like the Today card (focus and every minute while visible), so a summary the owner
+  // publishes after this page opened shows up without a reload.
   useEffect(() => {
     if (!valid) return;
-    const controller = new AbortController();
-    void fetchPersonSummary(id, controller.signal)
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        setLoaded(result.ok ? { id, person: result.data, now: new Date() } : { id, error: result.code });
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setLoaded({ id, error: "NETWORK" });
-      });
-    return () => controller.abort();
+    let controller: AbortController | null = null;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      void fetchPersonSummary(id, current.signal)
+        .then((result) => {
+          if (current.signal.aborted) return;
+          setLoaded(result.ok ? { id, person: result.data, now: new Date() } : { id, error: result.code });
+        })
+        .catch(() => {
+          if (current.signal.aborted) return;
+          setLoaded({ id, error: "NETWORK" });
+        });
+    };
+    refresh();
+    const timer = setInterval(refresh, POLL_MS);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      controller?.abort();
+    };
   }, [id, valid]);
 
   if (!valid) return <NoAccess />;

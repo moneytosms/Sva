@@ -35,5 +35,6 @@ export function circleErrorKey(code: AccountErrorCode): MessageKey {
   if (code === "INVITE_EXPIRED") return "circle.error.expired";
   if (code === "INVITE_USED") return "circle.error.used";
   if (code === "LINK_REVOKED") return "circle.error.revoked";
+  if (code === "CONFLICT") return "circle.error.alreadyLinked";
   return "circle.error.generic";
 }

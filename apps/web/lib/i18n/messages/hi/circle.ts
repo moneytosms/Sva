@@ -58,6 +58,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "circle.error.expired": { text: "यह आमंत्रण समाप्त हो गया है। नया माँगें।", reviewed: true },
   "circle.error.used": { text: "यह आमंत्रण पहले ही इस्तेमाल हो चुका है। नया माँगें।", reviewed: true },
   "circle.error.revoked": { text: "इस लिंक की पहुँच हटा दी गई है।", reviewed: true },
+  "circle.error.alreadyLinked": { text: "आप पहले से इस परिवार के घेरे में हैं।", reviewed: false },
   "circle.error.invalidCode": { text: "6 अंकों का कोड डालें।", reviewed: true },
   "circle.error.load": { text: "आपका घेरा लोड नहीं हो सका।", reviewed: true },
   "circle.retry": { text: "फिर कोशिश करें", reviewed: true },

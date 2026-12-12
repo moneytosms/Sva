@@ -58,6 +58,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "circle.error.expired": { text: "ഈ ക്ഷണം കാലഹരണപ്പെട്ടു. പുതിയത് ആവശ്യപ്പെടുക.", reviewed: true },
   "circle.error.used": { text: "ഈ ക്ഷണം ഇതിനകം ഉപയോഗിച്ചു. പുതിയത് ആവശ്യപ്പെടുക.", reviewed: true },
   "circle.error.revoked": { text: "ഈ ലിങ്കിന്റെ അനുമതി നീക്കപ്പെട്ടു.", reviewed: true },
+  "circle.error.alreadyLinked": { text: "നിങ്ങൾ ഇതിനകം ഈ കുടുംബ വലയത്തിലുണ്ട്.", reviewed: false },
   "circle.error.invalidCode": { text: "6 അക്ക കോഡ് നൽകുക.", reviewed: true },
   "circle.error.load": { text: "നിങ്ങളുടെ വലയം ലോഡ് ചെയ്യാനായില്ല.", reviewed: true },
   "circle.retry": { text: "വീണ്ടും ശ്രമിക്കുക", reviewed: true },
