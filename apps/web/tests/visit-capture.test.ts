@@ -39,7 +39,7 @@ const flush = async () => {
   for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-async function setup(opts: { estimate?: VisitDeps["estimate"] } = {}) {
+async function setup(opts: { estimate?: VisitDeps["estimate"]; media?: () => Promise<MediaStream> } = {}) {
   const db = await openDb(new IDBFactory());
   const profiles = new ProfileRepository(db);
   const [meera] = await seedTwo(profiles);
@@ -51,7 +51,7 @@ async function setup(opts: { estimate?: VisitDeps["estimate"] } = {}) {
   const stream = { getTracks: () => tracks } as unknown as MediaStream;
   const recorders: FakeRecorder[] = [];
   const deps: VisitDeps = {
-    getUserMedia: vi.fn(async () => stream),
+    getUserMedia: vi.fn(opts.media ?? (async () => stream)),
     createRecorder: vi.fn(() => {
       const r = new FakeRecorder(MIME);
       recorders.push(r);
@@ -75,7 +75,7 @@ async function setup(opts: { estimate?: VisitDeps["estimate"] } = {}) {
     cap.attest(true);
     await cap.start();
   };
-  return { m, cap, repo, db, deps, recorders, tracksStopped, begin, slice, advance, meera: meera.id };
+  return { m, cap, repo, db, deps, recorders, tracks, tracksStopped, begin, slice, advance, meera: meera.id };
 }
 
 describe("VisitCapture consent and space (#305)", () => {
@@ -121,6 +121,54 @@ describe("VisitCapture consent and space (#305)", () => {
     });
     await begin();
     expect(cap.snapshot()).toMatchObject({ phase: "recording", minutesLeft: 7 });
+  });
+
+  it("withdraws consent for a participant joining before the capture starts", async () => {
+    const { cap, deps } = await setup();
+    cap.attest(true);
+    await cap.pause("participant_joined");
+    expect(cap.snapshot()).toMatchObject({ phase: "idle", attested: false, lastGap: "participant_joined" });
+    await cap.start();
+    expect(deps.getUserMedia).not.toHaveBeenCalled();
+    expect(cap.snapshot()).toMatchObject({ phase: "error", failure: "not_attested" });
+  });
+
+  it("a participant joining while start waits for the mic ends the start without recording", async () => {
+    let grant!: (s: MediaStream) => void;
+    const { cap, deps, recorders, tracks, tracksStopped, repo, meera } = await setup({
+      media: () => new Promise<MediaStream>((r) => (grant = r)),
+    });
+    cap.attest(true);
+    const starting = cap.start();
+    await flush();
+    expect(cap.snapshot().phase).toBe("requesting");
+    await cap.pause("participant_joined");
+    grant({ getTracks: () => tracks } as unknown as MediaStream);
+    await starting;
+    await flush();
+    expect(deps.createRecorder).not.toHaveBeenCalled();
+    expect(recorders).toHaveLength(0);
+    expect(tracksStopped()).toBe(true);
+    expect(cap.snapshot()).toMatchObject({ phase: "error", failure: "not_attested", attested: false, recordingId: null, lastGap: "participant_joined" });
+    expect(await repo.list(meera)).toEqual([]);
+  });
+
+  it("a participant joining during an existing pause keeps one gap with its start and total length", async () => {
+    const { cap, advance, begin, repo, meera } = await setup();
+    await begin();
+    advance(60_000);
+    await cap.pause("paused");
+    advance(20_000);
+    await cap.pause("participant_joined");
+    expect(cap.snapshot()).toMatchObject({ phase: "paused", attested: false, lastGap: "participant_joined" });
+    advance(40_000);
+    await cap.resume();
+    expect(cap.snapshot()).toMatchObject({ phase: "paused", failure: "not_attested" });
+    cap.attest(true);
+    await cap.resume();
+    await cap.stop();
+    const rec = await repo.get(meera, cap.snapshot().recordingId as string);
+    expect(rec?.gaps).toEqual([{ atMs: 60_000, durationMs: 60_000, reason: "participant_joined" }]);
   });
 
   it("refuses a resume after a participant joined until everyone agrees again", async () => {

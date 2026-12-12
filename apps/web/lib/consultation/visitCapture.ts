@@ -189,8 +189,22 @@ export class VisitCapture {
   // Pauses write nothing until they end, so the gap row is complete (the repository cannot
   // close an open gap). A pause that never ends is written open at stop, interrupt or discard.
   async pause(reason: GapReason): Promise<void> {
+    // Consent is withdrawn in every phase, including while requesting, so start cannot record the new person.
+    if (reason === "participant_joined") {
+      this.attested = false;
+      this.lastGap = reason;
+    }
     const rec = this.rec;
-    if (this.phase !== "recording" || !rec) return;
+    if (this.phase === "paused" && this.pausedAt) {
+      // Already paused: one gap row keeps its start and total duration; a participant joining makes it that reason.
+      if (reason === "participant_joined") this.pausedAt.reason = reason;
+      this.emit();
+      return;
+    }
+    if (this.phase !== "recording" || !rec) {
+      this.emit();
+      return;
+    }
     const at = this.clock();
     this.recMs = at;
     this.since = null;
@@ -201,7 +215,6 @@ export class VisitCapture {
     }
     this.pausedAt = { atMs: this.base + at, at: this.deps.now(), reason };
     this.lastGap = reason;
-    if (reason === "participant_joined") this.attested = false;
     this.phase = "paused";
     this.emit();
   }
@@ -296,8 +309,9 @@ export class VisitCapture {
     return !this.session.signal.aborted && this.isCurrent(this.session);
   }
 
+  // A start whose consent was withdrawn while it waited must not record.
   private stale(): boolean {
-    return this.phase !== "requesting" || !this.live();
+    return this.phase !== "requesting" || !this.live() || !this.attested;
   }
 
   private emit(): void {
@@ -353,7 +367,7 @@ export class VisitCapture {
     }
     if (this.phase !== "discarded") {
       this.phase = "error";
-      this.failure = failure;
+      this.failure = failure ?? (this.attested ? null : "not_attested");
     }
     this.emit();
   }
