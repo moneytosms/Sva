@@ -13,6 +13,7 @@ import { useCapability } from "@/lib/status/useCapability";
 import { useCanSwitchProfiles, useProfiles, useSession } from "../ProfileProvider";
 import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
+import { ProcessingModeLoader } from "@/components/processing/ProcessingModeLoader";
 
 const AskAyu = dynamic(() => import("../ayu/AskAyu").then((m) => m.AskAyu), { ssr: false });
 const VisitWalkthroughSheet = dynamic(
@@ -247,6 +248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <main className="content" id="main" tabIndex={-1}>
             {children}
           </main>
+          <ProcessingModeLoader />
           <SharingSync />
           <ReminderSync />
           <DoseActionSheet />

@@ -65,6 +65,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "settings.row.account": { text: "खाता", reviewed: true },
   "settings.row.language": { text: "भाषा", reviewed: true },
   "settings.row.voice": { text: "आवाज़ और Ayu", reviewed: true },
+  "settings.row.processing": { text: "प्रोसेसिंग", reviewed: false },
   "settings.row.reminders": { text: "रिमाइंडर और सूचनाएँ", reviewed: true },
   "settings.row.emergency": { text: "आपातकालीन कार्ड", reviewed: true },
   "settings.row.sos": { text: "SOS संपर्क", reviewed: true },
