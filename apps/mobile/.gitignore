@@ -1,6 +1,5 @@
 node_modules/
 www/
-ios/
 android/local.properties
 *.jks
 *.keystore
