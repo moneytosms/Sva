@@ -105,6 +105,28 @@ def test_failed_refresh_never_serves_the_expired_catalogue():
     asyncio.run(client.route(ROUTE, 1))
 
 
+def test_cancelled_fetch_does_not_block_the_next_call():
+    server = Server()
+    hang = True
+
+    async def handle(request: httpx.Request) -> httpx.Response:
+        if hang:
+            await asyncio.Event().wait()
+        return server.handle(request)
+
+    client = CatalogueClient(ORIGIN, TOKEN, httpx.MockTransport(handle), lambda: server.now)
+
+    async def run() -> None:
+        nonlocal hang
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.01):
+                await client.route(ROUTE, 1)
+        hang = False
+        await client.route(ROUTE, 1)
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("response", [
     httpx.Response(404),
     httpx.Response(307, headers={"location": "https://elsewhere.test/"}),

@@ -67,7 +67,12 @@ class CatalogueClient:
                 self._tried_at = now
                 # Dropped before the fetch so an expired catalogue is never served after a failed refresh.
                 self._payload = None
-                response = await self._call("GET", "/internal/v1/provider-catalogue")
+                try:
+                    response = await self._call("GET", "/internal/v1/provider-catalogue")
+                except asyncio.CancelledError:
+                    # The caller gave up, which says nothing about the account server: the next call fetches again.
+                    self._tried_at = None
+                    raise
                 try:
                     self._payload = _Payload.model_validate_json(response.content)
                 except ValidationError:
