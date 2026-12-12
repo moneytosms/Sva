@@ -325,6 +325,42 @@
       "engine": "hi_IN-priyamvada-medium@3aa81dc90fa03bbac332095ba85e1f705d495d13",
       "license": "CC BY-NC-SA 4.0 (dataset)",
       "synthetic": true
+    },
+    {
+      "id": "urgent_112",
+      "locale": "en-IN",
+      "text": "This may be an emergency. Seek emergency medical help now. In India, call 112.",
+      "file": "/audio/phrases/urgent_112.en-IN.m4a",
+      "sha256": "dfff216e5c173d9d5cf3d02d0eec6a7e97bbdd3b8d0c162a3f00b402bfb1be42",
+      "bytes": 34673,
+      "durationMs": 7991,
+      "engine": "en_GB-alba-medium@3aa81dc90fa03bbac332095ba85e1f705d495d13",
+      "license": "CC BY 4.0 (dataset)",
+      "synthetic": true
+    },
+    {
+      "id": "urgent_112",
+      "locale": "ml-IN",
+      "text": "ഇത് അടിയന്തര സാഹചര്യമായിരിക്കാം. ഉടൻ വൈദ്യസഹായം തേടുക. ഇന്ത്യയിൽ 112 എന്ന നമ്പറിൽ വിളിക്കുക.",
+      "file": "/audio/phrases/urgent_112.ml-IN.m4a",
+      "sha256": "6bf74b881a93644cfb5ea53fd9a14fff05f0eaaea1c9e59ec031e99dfdc6b390",
+      "bytes": 33447,
+      "durationMs": 8792,
+      "engine": "ml_IN-meera-medium@3aa81dc90fa03bbac332095ba85e1f705d495d13",
+      "license": "unverified (dataset terms not checked)",
+      "synthetic": true
+    },
+    {
+      "id": "urgent_112",
+      "locale": "hi-IN",
+      "text": "यह आपातकालीन स्थिति हो सकती है। तुरंत चिकित्सा सहायता लें। भारत में 112 पर कॉल करें।",
+      "file": "/audio/phrases/urgent_112.hi-IN.m4a",
+      "sha256": "a55a0bfd1800936783ec4b93c546716351f321594e220dd729396b7a12d48dcc",
+      "bytes": 34226,
+      "durationMs": 8083,
+      "engine": "hi_IN-priyamvada-medium@3aa81dc90fa03bbac332095ba85e1f705d495d13",
+      "license": "CC BY-NC-SA 4.0 (dataset)",
+      "synthetic": true
     }
   ]
 }

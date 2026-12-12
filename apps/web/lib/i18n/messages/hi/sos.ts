@@ -83,6 +83,9 @@ const m: Record<K, Plain> = {
     text: "आपकी देखभाल मंडली को SOS अलर्ट भेजने के लिए Sva सर्वर की ज़रूरत है। 112 पर कॉल करें या अपने संपर्कों को संदेश भेजें।",
     reviewed: false,
   },
+  // Pending native review (#283).
+  "sos.urgentAudio.play": { text: "संदेश सुनें", reviewed: false },
+  "sos.urgentAudio.failed": { text: "ऑडियो नहीं चल सका। ऊपर दिया संदेश पढ़ें।", reviewed: false },
 };
 
 export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
