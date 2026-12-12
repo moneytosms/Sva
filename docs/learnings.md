@@ -155,3 +155,7 @@ The Android app runs at `https://localhost` and the iOS app at `capacitor://loca
 - A table with a user id column must be added to `ERASURE_USER_TABLES` and `EXPECTED_TABLES` together or the schema test fails (#349).
 
 - Python `_plus_months` returns None (not a clamped date) when the day does not exist in the target month; the TypeScript port does the same (#314).
+
+## OpenAI strict json_schema rejects oneOf
+
+Pydantic tagged unions emit `oneOf`/`discriminator`; rewrite to `anyOf` (see `_strict_schema` in `backend/app/probe.py`). Not yet confirmed by a live call.

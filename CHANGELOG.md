@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- OpenAI-compatible chat adapter and internal `POST /v1/routes/probe` for checking a provider route with fixed synthetic text before it is enabled (#357).
 - Detect care-circle status questions and build shared-summary facts per person (#336).
 - Follow-up date, cue, vague phrase and facility rules ported from Python to TypeScript (#314).
 - Parse a spoken dose, symptom or reading into an unconfirmed draft, keeping the user's words and units (#334).
