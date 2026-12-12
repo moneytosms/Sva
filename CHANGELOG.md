@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Stateless Google Places search proxy and shared search contracts (#389).
 - Internal provider catalogue and usage endpoints (token-gated, `/internal/v1`) and an admin route probe via the processing service (#355).
 - Record a whole visit (up to 60 minutes) from the consultation screen with per-visit consent, on-device audio, re-consent when someone joins, and a list to play or delete recordings (#306).
 - Hospital emergency-department evidence (confirmed, no, or not confirmed with 112) and a destination preview before opening Google Maps (#387).
