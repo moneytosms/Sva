@@ -46,6 +46,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Cloud speech needs a per-feature, per-profile consent, is blocked in device-only mode, drops replies after consent is withdrawn, and no longer accepts a user Sarvam key (#346).
 - Places split into per-category modules with optional evidence fields for accessibility, emergency care, accreditation and cleanliness (#384).
 - New installs start device-only; installs with existing profiles stay connected (#277).
 - Ask Ayu refuses off-topic requests on the device, before any request; a mixed request sends only its health part (#279).

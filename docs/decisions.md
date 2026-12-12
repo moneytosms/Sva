@@ -433,3 +433,7 @@ Gaps are written complete at resume or stop (the repository cannot close an open
 ## 2026-12-13: Provider route safety (#354)
 
 PATCH, rollback and credential replace clear the last probe and disable the route. A change of baseUrl host or provider kind also deletes the stored key and clears `policy.reviewedOn`. Rollback creates a new version and re-checks the destination. At most 50 routes.
+
+## 2026-12-13: Cloud speech consent (#346)
+
+Consent withdrawn after capture started cancels the clip instead of transcribing it locally. A grant only counts while the server reports the same provider. Every profile change revokes the previous profile's grants.
