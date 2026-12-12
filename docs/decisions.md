@@ -401,3 +401,7 @@ The device-only radio saves on change, matching the voice settings; there is no 
 ## 2026-12-13: Spoken self-report drafts (#334)
 
 Rule order is question, dose, reading, symptom. The medicine is the word after "my", skipping generic dose words; negated English symptom statements are dropped.
+
+## 2026-12-13: Circle facts respect scopes (#336)
+
+Dose counts appear only with the `view_adherence` scope, matching the status pill.

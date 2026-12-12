@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Detect care-circle status questions and build shared-summary facts per person (#336).
 - Follow-up date, cue, vague phrase and facility rules ported from Python to TypeScript (#314).
 - Parse a spoken dose, symptom or reading into an unconfirmed draft, keeping the user's words and units (#334).
 - Provider route and encrypted credential tables in migration 0003 (#349).
