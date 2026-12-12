@@ -63,15 +63,21 @@ When staged audio is recorded with consent in `M6-AYU-02h+`, evaluate across:
 
 ---
 
-## 4. Sample lengths and consultation edge cases
+## 4. Sample lengths, reproducible staging, and consultation edge cases
 
-Visit scripts in `fixtures/m6/visits/*.json` span 3 languages (`en-IN`, `ml-IN`, `hi-IN`) x 3 durations (`5`, `20`, `60` minutes):
+Visit scripts in `fixtures/m6/visits/*.json` span 3 languages (`en-IN`, `ml-IN`, `hi-IN`) x 3 durations (`5`, `20`, `60` minutes). Because reading 10 to 30 spoken turns straight through would finish in a couple of minutes and miss long-session stress, each script includes a `staging` timeline (`status: "draft"`, `timingKind: "planned_target_schedule_not_measured"`, `targetDurationSec = minutes * 60`). These are planned staging schedules for rehearsal and recording, not measured run durations.
 
-| Duration | Purpose | Edge cases covered | Script status |
+| Duration | Target span | Staging plan and edge cases covered | Script status |
 | --- | --- | --- | --- |
-| `5 min` | Fast follow-up check | Active med continuation, stopped medicine, relative follow-up | `pending` review |
-| `20 min` | Standard clinic review with caregiver | Multi-speaker attribution, similar medicine names (`glipizide` vs `glimepiride`), corrected number (`10 mg` -> `5 mg`), negation (`do not start aspirin`), patient dose question, last-minute follow-up | `pending` review |
-| `60 min` | Full chronic-care review and stress test | Long-session chunking, interruption/pause gap recovery, historical medicines (`losartan`, `pantoprazole`), similar names (`metformin` vs `metoprolol`), corrected frequency (`twice a week` -> `once a week`), corrected follow-up (`4 weeks` -> `2 weeks`), last-minute follow-up | `pending` review |
+| `5 min` | `300 s` | Spoken turns interleaved with two 60 s `intentional_silence` chart/vitals intervals (`recording`); active med continuation, stopped medicine, and closing follow-up in `260..300 s`. | `pending` review |
+| `20 min` | `1200 s` | Multi-speaker dialogue interleaved with `intentional_silence` intervals, one 60 s `capture_pause_simulated` (`paused_explicit`) phone/privacy pause, similar medicine names (`glipizide` vs `glimepiride`), corrected number (`10 mg` -> `5 mg`), negation (`do not start aspirin`), patient dose question, and closing follow-up in `1140..1200 s`. | `pending` review |
+| `60 min` | `3600 s` | Full chronic-care pacing: extended `intentional_silence` exam/lab-review/counseling intervals (`recording`), one 120 s `capture_pause_simulated` (`paused_explicit`) interruption with gap marker, historical medicines (`losartan`, `pantoprazole`), similar names (`metformin` vs `metoprolol`), corrected frequency (`twice a week` -> `once a week`), corrected follow-up (`4 weeks` -> `2 weeks`), and final doorway follow-up in `3480..3600 s`. | `pending` review |
+
+### Distinguishing silence, explicit pause, and lost capture
+
+- **`intentional_silence` (`captureState: "recording"`)**: The microphone and local chunked recorder remain active while the clinician reads charts, measures blood pressure, or prints sheets. Speech detection and transcription must tolerate extended quiet audio without hallucinating text or dropping the session.
+- **`capture_pause_simulated` (`captureState: "paused_explicit"`)**: The operator pauses and resumes capture during a simulated phone ring or room privacy moment. The app must record an explicit gap marker (`paused_explicit`) and resume cleanly without inventing transcript for the paused interval.
+- **Lost capture (unplanned gap without marker)**: Any dropped turn or silent truncation outside an explicit pause is a hard failure (`concealed_recording_loss_max = 0`).
 
 All `expected` fields follow **"unknown means unknown"**: relative phrases such as `"in two weeks"` keep `"date": null` and `"time": null` unless an explicit calendar date or clock time was spoken.
 

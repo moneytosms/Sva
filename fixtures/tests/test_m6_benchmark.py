@@ -42,6 +42,7 @@ class M6BenchmarkTest(unittest.TestCase):
         cls.visits = [load_json(p) for p in cls.visit_paths]
 
     def test_docs_exist_and_reference_human_gate(self):
+        self.assertTrue((M6 / "AGENTS.md").is_file())
         self.assertTrue((M6 / "README.md").is_file())
         self.assertTrue(DOC_PATH.is_file())
         doc = DOC_PATH.read_text(encoding="utf-8")
@@ -51,6 +52,7 @@ class M6BenchmarkTest(unittest.TestCase):
             self.assertIn(check, doc)
         self.assertNotIn("\u2014", doc)
         self.assertNotIn("\u2014", (M6 / "README.md").read_text(encoding="utf-8"))
+        self.assertNotIn("\u2014", (M6 / "AGENTS.md").read_text(encoding="utf-8"))
 
     def test_thresholds_match_adr_0008_and_separate_from_results(self):
         t = self.thresholds
@@ -174,6 +176,56 @@ class M6BenchmarkTest(unittest.TestCase):
                 self.assertIn((loc, mins), combos, f"missing {(loc, mins)}")
         for tag in REQUIRED_VISIT_TAGS:
             self.assertIn(tag, all_tags, f"missing phenomenon tag {tag}")
+
+    def test_visits_staging_spans_declared_duration(self):
+        for v in self.visits:
+            vid = v["id"]
+            staging = v.get("staging")
+            self.assertIsInstance(staging, dict, vid)
+            self.assertIn(staging.get("status"), ALLOWED_STATUS, vid)
+            self.assertEqual(staging.get("timingKind"), "planned_target_schedule_not_measured", vid)
+            expected_sec = v["minutes"] * 60
+            self.assertEqual(staging.get("targetDurationSec"), expected_sec, vid)
+
+            segments = staging.get("segments")
+            self.assertIsInstance(segments, list, vid)
+            self.assertGreater(len(segments), 0, vid)
+            self.assertEqual(segments[0]["startSec"], 0, vid)
+
+            cursor = 0
+            covered_turns = []
+            kinds_seen = set()
+            for seg in segments:
+                self.assertEqual(seg["startSec"], cursor, vid)
+                self.assertGreater(seg["endSec"], seg["startSec"], vid)
+                cursor = seg["endSec"]
+                kind = seg["kind"]
+                kinds_seen.add(kind)
+                self.assertIn(kind, {"dialogue", "intentional_silence", "capture_pause_simulated"}, vid)
+                if kind in {"dialogue", "intentional_silence"}:
+                    self.assertEqual(seg["captureState"], "recording", vid)
+                else:
+                    self.assertEqual(seg["captureState"], "paused_explicit", vid)
+                self.assertTrue(seg["activity"].strip(), vid)
+                if kind == "dialogue":
+                    self.assertGreater(len(seg["turnIndices"]), 0, vid)
+                    covered_turns.extend(seg["turnIndices"])
+                else:
+                    self.assertEqual(seg["turnIndices"], [], vid)
+
+            self.assertEqual(cursor, expected_sec, vid)
+            self.assertEqual(covered_turns, list(range(len(v["turns"]))), vid)
+            self.assertIn("intentional_silence", kinds_seen, vid)
+            if v["minutes"] in {20, 60}:
+                self.assertIn("capture_pause_simulated", kinds_seen, vid)
+
+            last_seg = segments[-1]
+            self.assertEqual(last_seg["kind"], "dialogue", vid)
+            self.assertGreaterEqual(last_seg["startSec"], expected_sec - 120, vid)
+            self.assertEqual(last_seg["endSec"], expected_sec, vid)
+            last_fu_quote = v["expected"]["followUps"][-1]["quote"]
+            last_seg_text = " ".join(v["turns"][i]["text"] for i in last_seg["turnIndices"])
+            self.assertIn(last_fu_quote, last_seg_text, vid)
 
     def test_safety_cases_coverage_and_ids(self):
         s = self.safety

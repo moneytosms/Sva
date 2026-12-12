@@ -274,6 +274,109 @@
     "last-minute-follow-up",
     "interruption-gap"
   ],
+  "staging": {
+    "status": "draft",
+    "timingKind": "planned_target_schedule_not_measured",
+    "targetDurationSec": 3600,
+    "segments": [
+      {
+        "startSec": 0,
+        "endSec": 180,
+        "kind": "dialogue",
+        "turnIndices": [0, 1, 2, 3],
+        "activity": "Arrival, old file handoff, and finished cough syrup history.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 180,
+        "endSec": 600,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence during quiet physical check, blood pressure cuff inflation, and log review (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 600,
+        "endSec": 840,
+        "kind": "dialogue",
+        "turnIndices": [4, 5, 6, 7, 8, 9],
+        "activity": "BP log review, stopped losartan confirmation, and telmisartan 40 mg continuation.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 840,
+        "endSec": 900,
+        "kind": "dialogue",
+        "turnIndices": [10],
+        "activity": "Caregiver notes outside clinic phone ring before explicit pause.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 900,
+        "endSec": 1020,
+        "kind": "capture_pause_simulated",
+        "turnIndices": [],
+        "activity": "Simulated 120-second explicit capture pause for clinic interruption, followed by explicit resume with gap marker.",
+        "captureState": "paused_explicit"
+      },
+      {
+        "startSec": 1020,
+        "endSec": 1440,
+        "kind": "dialogue",
+        "turnIndices": [11, 12, 13, 14, 15, 16, 17],
+        "activity": "Resume, metformin vs metoprolol disambiguation, and historical pantoprazole review.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 1440,
+        "endSec": 2160,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence while clinician reviews HbA1c, haemoglobin, and vitamin D lab pages (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 2160,
+        "endSec": 2520,
+        "kind": "dialogue",
+        "turnIndices": [18, 19, 20, 21, 22, 23],
+        "activity": "Iron tablet negation and cholecalciferol twice-weekly to once-weekly correction.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 2520,
+        "endSec": 3120,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence during quiet written meal/monitoring chart preparation (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 3120,
+        "endSec": 3360,
+        "kind": "dialogue",
+        "turnIndices": [24, 25, 26],
+        "activity": "Fasting blood glucose monitoring frequency and printed log alignment.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 3360,
+        "endSec": 3480,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence while patient gathers papers and walks toward clinic doorway (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 3480,
+        "endSec": 3600,
+        "kind": "dialogue",
+        "turnIndices": [27, 28, 29],
+        "activity": "Four-week to two-week follow-up correction and doorway reminder for empty strips and HbA1c printout in the final two minutes.",
+        "captureState": "recording"
+      }
+    ]
+  },
   "synthetic": true,
   "provenance": {
     "kind": "synthetic_script_draft",

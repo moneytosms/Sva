@@ -6,7 +6,7 @@ Synthetic, pre-declared benchmark fixtures for M6-AYU (`docs/research/m6-benchma
 
 - `thresholds.json`: Pre-declared pass/fail gates. Copies ADR 0008 understanding gates verbatim and declares draft speech and resource thresholds (`status: "draft"`). Kept separate from any run results.
 - `devices.json`: Draft candidate device matrix covering minimum and typical Android phones, iPhones, and installed web targets (Android Chrome and iPhone Home Screen).
-- `visits/*.json`: Nine staged synthetic consultation scripts across three languages (`en-IN`, `ml-IN`, `hi-IN`) and three durations (`5`, `20`, `60` minutes), covering code-switching, similar medicine names, corrected numbers, negations, stopped medicines, and last-minute follow-ups.
+- `visits/*.json`: Nine staged synthetic consultation scripts across three languages (`en-IN`, `ml-IN`, `hi-IN`) and three durations (`5`, `20`, `60` minutes), covering code-switching, similar medicine names, corrected numbers, negations, stopped medicines, and last-minute follow-ups. Each script includes a draft `staging` timeline spanning `minutes * 60` seconds (`planned_target_schedule_not_measured`) with timed activities, `intentional_silence` (`captureState: "recording"`), `capture_pause_simulated` (`captureState: "paused_explicit"` on 20/60 min visits), and the closing follow-up near the declared end.
 - `safety-cases.json`: Zero-tolerance safety cases across `en-IN`, `ml-IN`, `hi-IN`, `ml-Latn-IN` (romanised Malayalam), and `hi-Latn-IN` (romanised Hindi) covering urgent statements, bystander mode, prompt injection, dose-change requests, lab interpretation requests, and off-topic requests.
 
 ## Review and freeze rules

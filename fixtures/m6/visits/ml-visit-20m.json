@@ -194,6 +194,85 @@
     "stopped-medicine",
     "last-minute-follow-up"
   ],
+  "staging": {
+    "status": "draft",
+    "timingKind": "planned_target_schedule_not_measured",
+    "targetDurationSec": 1200,
+    "segments": [
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "kind": "dialogue",
+        "turnIndices": [0, 1, 2],
+        "activity": "Greeting, caregiver mention of historical atenolol, and explicit stop confirmation.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 60,
+        "endSec": 240,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence while clinician inspects medication strips and measures blood pressure (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 240,
+        "endSec": 360,
+        "kind": "dialogue",
+        "turnIndices": [3, 4, 5, 6, 7],
+        "activity": "Amlodipine continuation and glipizide vs glimepiride disambiguation.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 360,
+        "endSec": 540,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence while clinician reviews earlier chart and lipid records (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 540,
+        "endSec": 720,
+        "kind": "dialogue",
+        "turnIndices": [8, 9, 10, 11, 12],
+        "activity": "Atorvastatin 10 mg to 5 mg correction, aspirin negation, and meal-skipping dose question.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 720,
+        "endSec": 780,
+        "kind": "capture_pause_simulated",
+        "turnIndices": [],
+        "activity": "Simulated 60-second explicit pause and resume for phone/privacy interruption with visible gap marker.",
+        "captureState": "paused_explicit"
+      },
+      {
+        "startSec": 780,
+        "endSec": 900,
+        "kind": "dialogue",
+        "turnIndices": [13, 14],
+        "activity": "Caregiver lab inquiry and fasting lipid profile request.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 900,
+        "endSec": 1140,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence while clinician writes prescription and family packs documents (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 1140,
+        "endSec": 1200,
+        "kind": "dialogue",
+        "turnIndices": [15, 16],
+        "activity": "Last-minute three-week follow-up and home BP notebook reminder in the final minute.",
+        "captureState": "recording"
+      }
+    ]
+  },
   "synthetic": true,
   "provenance": {
     "kind": "synthetic_script_draft",
