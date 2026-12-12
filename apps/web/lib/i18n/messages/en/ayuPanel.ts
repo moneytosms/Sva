@@ -43,6 +43,9 @@ export const en = {
   "ayu.panel.stopSpeaking": "Stop speaking",
   "ayu.panel.playResponse": "Play response",
   "ayu.panel.speak": "Speak",
+  "ayu.panel.startOver": "Start over",
+  "ayu.panel.yesterday": "Yesterday",
+  "ayu.panel.tomorrow": "Tomorrow",
 } as const;
 
 export type K = keyof typeof en;

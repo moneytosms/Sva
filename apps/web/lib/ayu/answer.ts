@@ -13,6 +13,7 @@ import { fmtQty } from "@/lib/plan/format";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { createT } from "@/lib/i18n/t";
 import { type ReadbackLocale, readbackTemplate } from "@/lib/plan/readback";
+import { normalize } from "@/lib/plan/urgent";
 import { type DoseReport, type DoseSnooze, type DoseState, localTimeIn, type Occurrence, todaysOccurrences } from "@/lib/plan/occurrences";
 
 export const MAX_SPOKEN_CHARS = 500;
@@ -24,7 +25,14 @@ const dateIn = (d: string, locale: ReadbackLocale) =>
 // Ask Ayu's own error and notice lines, in the profile language.
 export function askCopy(locale: ReadbackLocale) {
   const t = createT(locale);
-  return { gone: t("ayu.answer.askGone"), failed: t("ayu.answer.askFailed"), tooLong: (max: number) => t("ayu.answer.askTooLong", { max }), readFailed: t("ayu.answer.askReadFailed") };
+  return {
+    gone: t("ayu.answer.askGone"),
+    failed: t("ayu.answer.askFailed"),
+    tooLong: (max: number) => t("ayu.answer.askTooLong", { max }),
+    readFailed: t("ayu.answer.askReadFailed"),
+    whichDay: t("ayu.answer.whichDay"),
+    yesterdayOrTomorrow: t("ayu.answer.yesterdayOrTomorrow"),
+  };
 }
 
 export type Records = {
@@ -117,20 +125,47 @@ function doseLine(o: Occurrence, p: MedicationPlan, timeZone: string, locale: Re
   return { id: o.id, medicine, when, state };
 }
 
-function today(r: Records, name: string, now: Date, timeZone: string, locale: ReadbackLocale): Answer {
+// An instant whose profile-local calendar date is `localDate`. Only the date is used for a day other than
+// today, so noon UTC is shifted by a day when the profile zone is far enough east or west to move it.
+const DAY_MS = 86_400_000;
+function anchorOf(localDate: string, timeZone: string): Date {
+  const noon = Date.parse(`${localDate}T12:00:00Z`);
+  const got = localDateIn(new Date(noon), timeZone);
+  return new Date(got < localDate ? noon + DAY_MS : got > localDate ? noon - DAY_MS : noon);
+}
+
+// The doses of one profile-local day. Today uses the real clock and snoozes; any other day is
+// "upcoming" when it is still ahead, otherwise reported or "not reported". Never "missed".
+export function dayAnswer(r: Records, name: string, localDate: string, now: Date, timeZone: string, locale: ReadbackLocale): Answer {
   const t = createT(locale);
+  const today = localDateIn(now, timeZone);
+  const isToday = localDate === today;
   const plans = r.plans.filter((p) => p.profileId === r.profileId && p.status === "active");
   const reports = r.reports.filter((x) => x.profileId === r.profileId);
   const byId = new Map(plans.map((p) => [p.id, p]));
-  const lines = todaysOccurrences(plans, reports, r.prefs, now, timeZone, r.snoozes).map((o) => doseLine(o, byId.get(o.planId)!, timeZone, locale));
+  const at = isToday ? now : anchorOf(localDate, timeZone);
+  const dated = (o: Occurrence): Occurrence => {
+    if (isToday || o.state === "taken" || o.state === "skipped") return o;
+    return { ...o, state: localDate > today ? "upcoming" : "not_reported" };
+  };
+  const lines = todaysOccurrences(plans, reports, r.prefs, at, timeZone, isToday ? r.snoozes : [])
+    .map(dated)
+    .map((o) => doseLine(o, byId.get(o.planId)!, timeZone, locale));
+  const when = dateIn(localDate, locale);
   if (lines.length === 0) {
-    const caption = t("ayu.answer.todayNone", { name });
+    const caption = isToday ? t("ayu.answer.todayNone", { name }) : t("ayu.answer.dayNone", { date: when, name });
     return { kind: "today", caption, spoken: caption, lines };
   }
-  const head = lines.length === 1 ? t("ayu.answer.todayOne", { name }) : t("ayu.answer.todayMany", { count: lines.length, name });
+  const head = isToday
+    ? lines.length === 1 ? t("ayu.answer.todayOne", { name }) : t("ayu.answer.todayMany", { count: lines.length, name })
+    : lines.length === 1 ? t("ayu.answer.dayOne", { date: when, name }) : t("ayu.answer.dayMany", { count: lines.length, date: when, name });
   const caption = `${head} ${lines.map((l) => `${l.medicine}, ${l.when}: ${l.state}.`).join(" ")}`;
   return { kind: "today", caption, spoken: spoken(caption, `${head} ${t("ayu.answer.todayHint")}`), lines };
 }
+
+// Hindi "kal" means both yesterday and tomorrow, so it needs a choice. Only the bare word counts.
+const KAL = /^(?:(?:what about|and) )?(kal|कल)$/;
+export const isKal = (text: string): boolean => KAL.test(normalize(text).replace(/[?!.]/g, "").replace(/\s+/g, " ").trim());
 
 const uniq = (xs: string[]) => [...new Set(xs)];
 const quotesOf = (x: { provenance: { quotes: { quote: string }[] } }) => uniq(x.provenance.quotes.map((q) => q.quote));
@@ -316,7 +351,7 @@ export function answer(result: IntentResult, r: Records, name: string, now: Date
     case "URGENT_HELP":
       return { kind: "urgent" };
     case "QUERY_TODAY":
-      return today(r, name, now, timeZone, locale);
+      return dayAnswer(r, name, localDateIn(now, timeZone), now, timeZone, locale);
     case "QUERY_NEXT_APPOINTMENT":
       return followUp(r, name, now, timeZone, locale);
     case "QUERY_CONSULTATION":

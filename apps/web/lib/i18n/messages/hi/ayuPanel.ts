@@ -46,4 +46,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "ayu.panel.stopSpeaking": { text: "बोलना बंद करें", reviewed: true },
   "ayu.panel.playResponse": { text: "उत्तर चलाएँ", reviewed: true },
   "ayu.panel.speak": { text: "बोलें", reviewed: true },
+  "ayu.panel.startOver": { text: "फिर से शुरू करें", reviewed: false },
+  "ayu.panel.yesterday": { text: "गुज़रा कल", reviewed: false },
+  "ayu.panel.tomorrow": { text: "आने वाला कल", reviewed: false },
 };
