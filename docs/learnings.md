@@ -143,3 +143,4 @@ The Android app runs at `https://localhost` and the iOS app at `capacitor://loca
 - `currentMode()` is a memory mirror that starts at the default. Anything calling `apiUrl()` on page load must wait for the stored mode, or it runs as connected even when device-only is stored (#275).
 
 - Wave numbering from milestone issues alone is wrong when a blocker sits outside the milestone (#266); compute waves from the blocked_by API (#271).
+- JavaScript match `index` and lengths are UTF-16 units; evidence spans are code points. Convert with `cpLen(text.slice(0, index))` before calling `span` (#313).
