@@ -397,3 +397,7 @@ The device-only radio saves on change, matching the voice settings; there is no 
 - Provider keys are stored as AES-256-GCM ciphertext under `SVA_PROVIDER_KEK`, held only in server env (#349).
 - A failed usage report is logged without content and keeps the provider result; a failed catalogue refresh drops the expired catalogue and is not retried for 30 s (#356).
 - Hindi "kal" with no live context asks "Which day do you mean?"; follow-ups do not move the remembered day (#327).
+
+## 2026-12-13: Spoken self-report drafts (#334)
+
+Rule order is question, dose, reading, symptom. The medicine is the word after "my", skipping generic dose words; negated English symptom statements are dropped.

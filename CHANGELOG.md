@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Parse a spoken dose, symptom or reading into an unconfirmed draft, keeping the user's words and units (#334).
 - Provider route and encrypted credential tables in migration 0003 (#349).
 - Processing-service routed-provider registry and catalogue client that rejects stale or unavailable routes before any transfer (#356).
 - Ayu follow-ups for tomorrow or yesterday from the day last shown, with Start over and a choice for Hindi "kal" (#327).
