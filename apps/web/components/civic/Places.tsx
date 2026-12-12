@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
 import { filterPlaces, KERALA_DISTRICTS } from "@/lib/civic/places";
-import { District, PlaceCategory } from "@/lib/civic/placeSchema";
+import { District, Place, PlaceCategory } from "@/lib/civic/placeSchema";
 import { useT } from "@/lib/i18n/context";
+import { DestinationPreview } from "./places/DestinationPreview";
 import { CategoryDetails, CategoryHandoffs, useCategoryLabels } from "./places/registry";
 
 const CATEGORY_OPTIONS: readonly PlaceCategory[] = [
@@ -46,6 +47,7 @@ export function PlacesContent({ initialSearch }: { initialSearch?: string }) {
   const [query, setQuery] = useState("");
   const [near, setNear] = useState<{ lat: number; lng: number } | undefined>();
   const [unavailable, setUnavailable] = useState(false);
+  const [preview, setPreview] = useState<Place | null>(null);
   const locationButton = useRef<HTMLButtonElement>(null);
   const mounted = useRef(false);
   const request = useRef(0);
@@ -117,16 +119,17 @@ export function PlacesContent({ initialSearch }: { initialSearch?: string }) {
       </div>
       <div>
         <p lang="en">{place.address}</p>
-        {place.hours && <p>{t("places.hours", { hours: place.hours })}</p>}
-        {place.phone && <p><a href={`tel:${place.phone}`}>{place.phone}</a></p>}
-        <p className="hint">{t("places.verified", { date: place.lastVerified })}</p>
+        {place.hours ? <p>{t("places.hours", { hours: place.hours })}</p> : <p className="hint">{t("places.hoursMissing")}</p>}
+        {place.phone ? <p><a href={`tel:${place.phone}`}>{place.phone}</a></p> : <p className="hint">{t("places.phoneMissing")}</p>}
+        <p className="hint">{t("places.sourceLine", { date: place.lastVerified })}</p>
         <div className="actions">
-          <a className="button" href={place.mapUrl} target="_blank" rel="noopener noreferrer">{t("places.map")}</a>
+          <button type="button" className="button" onClick={() => setPreview(place)}>{t("places.map")}</button>
           <a className="button" href={place.sourceUrl} target="_blank" rel="noopener noreferrer"
             aria-label={t("places.source", { title: place.sourceTitle })}>{t("places.openSource")}</a>
         </div>
       </div>
       <CategoryDetails place={place} />
     </article>)}
+    {preview && <DestinationPreview place={preview} onClose={() => setPreview(null)} />}
   </div>;
 }
