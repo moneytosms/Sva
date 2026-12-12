@@ -11,6 +11,15 @@ describe("urgentSubject", () => {
     "मेरी बहन बेहोश हो गई",
     "അമ്മ ബോധം പോയി",
     "I think my sister fainted",
+    "my uncle fainted, help me",
+    "mom fainted, tell me what to do",
+    "मुझे लगता है पापा बेहोश हो गए",
+    "mujhe lagta hai papa behosh ho gaye",
+    "appa bodham poyi",
+    "അപ്പ ബോധം പോയി",
+    "they collapsed",
+    "tell me what to do, them fainted",
+    "I think my uncle fainted",
   ])("is other: %s", (text) => {
     expect(urgentSubject(text)).toBe("other");
   });

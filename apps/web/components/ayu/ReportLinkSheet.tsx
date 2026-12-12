@@ -8,6 +8,7 @@ import { reportChoice, reportMetadata, reportTestName, type reportLinkRequest } 
 import { useWalkthroughVoice } from "@/lib/ayu/useWalkthroughVoice";
 import { matchVisitTask, normalizeCommand, openVisitTasks } from "@/lib/ayu/visitWalkthrough";
 import type { StoredDocument } from "@/lib/db/documents";
+import { urgentSubject, type UrgentSubject } from "@/lib/emergency/subject";
 import { useT } from "@/lib/i18n/context";
 import { fmtDateLong } from "@/lib/plan/dates";
 import type { VisitTask } from "@/lib/plan/visitPreparation";
@@ -30,7 +31,7 @@ export function ReportLinkSheet({ initialReport, initialTask, request, onClose }
   const [choice, setChoice] = useState<VisitTask | null>(null);
   const [saved, setSaved] = useState<VisitTask | null>(null);
   const [busy, setBusy] = useState(false);
-  const [urgent, setUrgent] = useState(false);
+  const [urgent, setUrgent] = useState<UrgentSubject | null>(null);
   const [notice, setNotice] = useState("");
   const [text, setText] = useState("");
   const busyRef = useRef(false);
@@ -141,7 +142,7 @@ export function ReportLinkSheet({ initialReport, initialTask, request, onClose }
     if (isUrgent(raw)) {
       voice.cancelRecording();
       voice.stopSpeaking();
-      setUrgent(true);
+      setUrgent(urgentSubject(raw));
       return;
     }
     if (busyRef.current) return;
@@ -168,7 +169,7 @@ export function ReportLinkSheet({ initialReport, initialTask, request, onClose }
   return (
     <Sheet title={t("walkthrough.reportLink")} icon={<FileText size={20} aria-hidden="true" />}
       onClose={() => { if (!busyRef.current) onClose(); }}>
-      {urgent ? <UrgentHelp onBack={onClose} /> : (
+      {urgent ? <UrgentHelp subject={urgent} onBack={onClose} /> : (
         <div className="form" lang="en-IN">
           <p className="ayu-caption" role="status">{notice || prompt || t("walkthrough.reportLoading")}</p>
           {voice.playback === "blocked" && <button className="button" type="button" onClick={voice.resume}>{t("walkthrough.playRetry")}</button>}

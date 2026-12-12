@@ -8,6 +8,7 @@ import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { visitReviewCommand } from "@/lib/ayu/navigation";
 import { useWalkthroughVoice } from "@/lib/ayu/useWalkthroughVoice";
 import type { VisitSummaryGroup } from "@/lib/consultation/visitSummary";
+import { urgentSubject, type UrgentSubject } from "@/lib/emergency/subject";
 import { useT } from "@/lib/i18n/context";
 import { isUrgent } from "@/lib/plan/urgent";
 import { speakerLabel } from "./labels";
@@ -27,7 +28,7 @@ export function SpokenVisitReview({ suggestions, saved, onAdd, saving }: Props) 
   const session = useSession();
   const [review, setReview] = useState<Review | null>(null);
   const [typed, setTyped] = useState("");
-  const [urgent, setUrgent] = useState(false);
+  const [urgent, setUrgent] = useState<UrgentSubject | null>(null);
   const adding = useRef(false);
   const opener = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -57,7 +58,7 @@ export function SpokenVisitReview({ suggestions, saved, onAdd, saving }: Props) 
     voice.stopSpeaking();
     setReview(null);
     setTyped("");
-    setUrgent(false);
+    setUrgent(null);
   };
   const open = () => {
     const queue = suggestions.filter(({ text }) => !saved(text));
@@ -72,7 +73,7 @@ export function SpokenVisitReview({ suggestions, saved, onAdd, saving }: Props) 
     if (isUrgent(raw)) {
       voice.stopSpeaking();
       voice.cancelRecording();
-      setUrgent(true);
+      setUrgent(urgentSubject(raw));
       return;
     }
     if (urgent || saving || adding.current) return;
@@ -114,7 +115,7 @@ export function SpokenVisitReview({ suggestions, saved, onAdd, saving }: Props) 
     );
   }
 
-  if (urgent) return <UrgentHelp onBack={finish} />;
+  if (urgent) return <UrgentHelp subject={urgent} onBack={finish} />;
 
   return (
     <section className="card" aria-label={t("walkthrough.reviewTitle")} lang="en-IN">
