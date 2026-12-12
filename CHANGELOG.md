@@ -5,6 +5,49 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Stateless Google Places search proxy and shared search contracts (#389).
+- Internal provider catalogue and usage endpoints (token-gated, `/internal/v1`) and an admin route probe via the processing service (#355).
+- Record a whole visit (up to 60 minutes) from the consultation screen with per-visit consent, on-device audio, re-consent when someone joins, and a list to play or delete recordings (#306).
+- Hospital emergency-department evidence (confirmed, no, or not confirmed with 112) and a destination preview before opening Google Maps (#387).
+- Deferred medication, follow-up and measurement suggestions stay on the device as needs-review candidates, never active (#319).
+- Field-by-field comparison of visit and prescription suggestions with resolution validity checks (#322).
+- Bystander SOS read-aloud script built only from caller-confirmed facts (#284).
+- Overlapping recognition window planning, word reconciliation and bounded transcript segmentation (#309).
+- One-item-at-a-time visit review queue state with defer, resume, reject and recap (#318).
+- Validated Google Maps directions and search URL builders for civic places, checked before any external map link opens (#385).
+- Per-category detail and handoff slots on the places screen, four feature catalogs, all six category filters and URL prefiltering (#386).
+- Admin provider route endpoints: create, edit, write-only credential, enable, disable and rollback, each audited; a new key disables the route and a new host or provider kind drops the stored key and policy review (#354).
+- Long visit capture engine with consent gate, space checks, 2-minute parts and pause gaps; no UI yet (#305).
+- On-device medication extraction (`extractLocal`), a port of the server rules with fixture parity tests (#315).
+- Provider endpoint destination validation with an operator-approved host list on the account server (#352).
+- Provider key encryption helpers (AES-256-GCM seal/open, KEK loader) on the account server (#353).
+- Ayu routes detected tasks to their own views, after the SOS and urgent checks (#328).
+- Admin provider route contracts with fixtures; no response schema returns a credential (#350).
+- Visit audio is stored on this device as ordered, recoverable chunks in IndexedDB, DB v9 (#304).
+- Pre-rendered 112 urgent message audio in English, Malayalam and Hindi, played offline on press with no `/api/speak` fallback (#283).
+- Versioned Cache Storage management and SHA-256 verification for web speech packs (#298).
+- OpenAI-compatible chat adapter and internal `POST /v1/routes/probe` for checking a provider route with fixed synthetic text before it is enabled (#357).
+- Detect care-circle status questions and build shared-summary facts per person (#336).
+- Follow-up date, cue, vague phrase and facility rules ported from Python to TypeScript (#314).
+- Parse a spoken dose, symptom or reading into an unconfirmed draft, keeping the user's words and units (#334).
+- Provider route and encrypted credential tables in migration 0003 (#349).
+- Processing-service routed-provider registry and catalogue client that rejects stale or unavailable routes before any transfer (#356).
+- Ayu follow-ups for tomorrow or yesterday from the day last shown, with Start over and a choice for Hindi "kal" (#327).
+- Offline fallback that answers Ayu guide questions from bundled cited blocks, and scope filtering before any guide request (#280).
+- Ayu parses reminder snooze requests; only 15, 30 or 60 minutes and never an implied duration (#332).
+- Session-scoped, memory-only per-feature processing grants bound to profile, route and notice version (#345).
+- Routed processing contracts: provider catalogue, consent binding, routed intent and extraction results, transcription job status (#351).
+- Active-plan and visit-prep question detectors with dated plan facts (#329).
+- Urgent help in Ask Ayu hides the active profile's emergency card, script and SOS contact names when the statement is about someone else or unclear, until an explicit press (#282).
+- Ayu short-lived conversation context and day follow-ups (#326).
+- Port Malayalam and Hindi rule patterns, normalization and code-point spans to TypeScript (#313).
+- Settings > Processing lets people choose "On this device only"; status shows device-only and no server health check is made (#275).
+- Health-scope check for Ayu requests: unrelated topics are refused and mixed requests keep only their health part (#278).
+- Classify whose emergency card an urgent statement may show (self, other, unknown) for bystander mode (#281).
+- Draft the M6 benchmark protocol, device matrix, thresholds, staged synthetic visit scripts and safety cases (#272).
+- Add shared extraction parity fixtures with complete requests for English, Malayalam, Hindi and follow-ups (#312).
+- Add device-wide processing settings that refuse and count API calls while device-only mode is on (#274).
+- Add an on-device speech interface with readiness types, a 30 s utterance guard and a test fake (#290).
 - Record the multi-device run (care circle, emergency card, blood composer; push-dependent rows blocked on VAPID) in `docs/validation.md` (#224).
 - Link lab reports to visit tasks with an Ayu readback and explicit confirmation (#264).
 - Add a 90-second demo video section under the landing-site hero (`site/public/media/sva-demo.mp4`, loads only on play).
@@ -13,12 +56,18 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Cloud speech needs a per-feature, per-profile consent, is blocked in device-only mode, drops replies after consent is withdrawn, and no longer accepts a user Sarvam key (#346).
+- Places split into per-category modules with optional evidence fields for accessibility, emergency care, accreditation and cleanliness (#384).
+- New installs start device-only; installs with existing profiles stay connected (#277).
+- Ask Ayu refuses off-topic requests on the device, before any request; a mixed request sends only its health part (#279).
+- M6 Ayu roadmap table; offline speech and urgent 112 audio decisions recorded in ADR 0008, 0009, 0014 and the voice AGENTS.md (#271).
 - Mark every Malayalam and Hindi catalog entry reviewed after the fluent-reader review, unify repeated labels, and fix the `{count}` placeholder in two `one` plural forms; record the review in `docs/i18n-review.md` (#137).
 - Record the mobile Lighthouse results for the redesigned landing page (#250).
 - Refine `site/` into a compact, viewport-fitted Porcelain glassmorphic showcase with a split 3D Ayu hero, `FeatureTabsSection`, `CareBentoSection`, `ToolsMarqueeSection`, border-beam `GlassCard`, and restored `AyuSwimBackdrop`, removing hero eyebrow clutter.
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Urgent help hides the active card for bare family words and they/them, and the report, walkthrough and visit review panels pass the subject (#411).
 - Family circle: re-read after a dropped register or invite, show the load error with Retry instead of loading forever, re-enable Create invite code, refresh the caregiver's person page, and say when someone is already in the circle; add a two-person e2e for a hand-made profile and a dependant (#259).
 - Stop `/circle` and the wallet renewals widget from staying stuck when the session is cancelled during their first load after sign-in (#258).
 - Keep visit reminders, the donor heading, emergency sharing controls, and long Settings labels readable on narrow screens. Record the Sva 1.0 accessibility and performance measurements (#196).
@@ -118,6 +167,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Client-side Silero VAD v5 hands-free end-of-turn for Ask Ayu commands with same-origin `/vad/` assets, MediaRecorder push-to-talk fallback, and `'wasm-unsafe-eval'` CSP token (#121).
 
 ### Removed
+- Remove the user-supplied Sarvam key path; cloud speech uses only the server key (#344).
 
 - Hugging Face Space deployment pipeline (`space/`, `scripts/build-hf-space.sh`, `deploy-hf.yml`, `keepalive-hf.yml`, `docs/deploy-hf.md`), `apps/web/lib/hosting.ts`, and hosted-demo UI copy (#102).
 

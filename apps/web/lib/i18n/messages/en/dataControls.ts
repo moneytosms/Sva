@@ -14,6 +14,8 @@ export const en = {
   "settings.export.label.symptoms": "Symptoms you recorded",
   "settings.export.label.documents": "Documents in your wallet (details and text only)",
   "settings.export.label.documentBlobs": "Document files (stay on this device)",
+  "settings.export.label.visitRecordings": "Consultation recordings (details only)",
+  "settings.export.label.visitAudioChunks": "Consultation audio (stays on this device)",
   "settings.export.label.inbox": "Voice note and message inbox",
   "settings.export.label.sharing": "Family sharing settings",
   "settings.export.label.refills": "Tablets on hand",

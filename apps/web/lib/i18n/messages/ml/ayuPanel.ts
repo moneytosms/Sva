@@ -46,4 +46,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "ayu.panel.stopSpeaking": { text: "സംസാരം നിർത്തുക", reviewed: true },
   "ayu.panel.playResponse": { text: "മറുപടി പ്ലേ ചെയ്യുക", reviewed: true },
   "ayu.panel.speak": { text: "സംസാരിക്കുക", reviewed: true },
+  "ayu.panel.startOver": { text: "വീണ്ടും തുടങ്ങുക", reviewed: false },
+  "ayu.panel.yesterday": { text: "ഇന്നലെ", reviewed: false },
+  "ayu.panel.tomorrow": { text: "നാളെ", reviewed: false },
 };

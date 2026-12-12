@@ -1,0 +1,20 @@
+{
+  "schema": "ProviderCapability",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid intent capability",
+      "data": "intent"
+    },
+    {
+      "valid": true,
+      "why": "valid stt_long capability",
+      "data": "stt_long"
+    },
+    {
+      "valid": false,
+      "why": "unknown capability is rejected",
+      "data": "chat"
+    }
+  ]
+}

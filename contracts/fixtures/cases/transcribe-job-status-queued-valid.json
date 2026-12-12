@@ -1,0 +1,12 @@
+{
+  "schema": "TranscribeJobStatus",
+  "valid": true,
+  "why": "queued job has no transcript yet",
+  "data": {
+    "schemaVersion": "1.0",
+    "state": "queued",
+    "transcript": null,
+    "turns": [],
+    "deletion": "not_supported"
+  }
+}

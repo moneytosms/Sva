@@ -14,7 +14,7 @@
         "properties": {
           "id": { "type": "string", "minLength": 1 },
           "name": { "type": "string", "minLength": 1 },
-          "category": { "enum": ["district_hospital", "blood_centre", "jan_aushadhi", "pharmacy_24x7"] },
+          "category": { "enum": ["district_hospital", "blood_centre", "jan_aushadhi", "pharmacy_24x7", "diagnostic_lab", "public_toilet"] },
           "district": { "enum": ["thiruvananthapuram", "kollam", "pathanamthitta", "alappuzha", "kottayam", "idukki", "ernakulam", "thrissur", "palakkad", "malappuram", "kozhikode", "wayanad", "kannur", "kasaragod"] },
           "address": { "type": "string", "minLength": 1 },
           "phone": { "type": ["string", "null"] },
@@ -24,7 +24,40 @@
           "mapUrl": { "type": "string", "pattern": "^(https://|geo:)" },
           "lastVerified": { "type": "string", "format": "date" },
           "sourceTitle": { "type": "string", "minLength": 1 },
-          "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" }
+          "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+          "emergencyDepartment": { "$ref": "#/$defs/claim" },
+          "accessibility": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entrance", "parking", "seating", "toilet"],
+            "properties": {
+              "entrance": { "$ref": "#/$defs/claim" },
+              "parking": { "$ref": "#/$defs/claim" },
+              "seating": { "$ref": "#/$defs/claim" },
+              "toilet": { "$ref": "#/$defs/claim" }
+            }
+          },
+          "accreditation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["body", "certificate", "validUntil", "scopeUrl"],
+            "properties": {
+              "body": { "const": "NABL" },
+              "certificate": { "type": "string", "minLength": 1 },
+              "validUntil": { "type": "string", "format": "date" },
+              "scopeUrl": { "type": "string", "format": "uri", "pattern": "^https://" }
+            }
+          },
+          "cleanliness": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["observed", "sourceTitle", "sourceUrl"],
+            "properties": {
+              "observed": { "type": "string", "format": "date" },
+              "sourceTitle": { "type": "string", "minLength": 1 },
+              "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" }
+            }
+          }
         },
         "allOf": [
           {
@@ -37,6 +70,25 @@
           }
         ]
       }
+    }
+  },
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "sourceUrl", "checked"],
+      "properties": {
+        "value": { "enum": ["yes", "no", "unknown"] },
+        "sourceUrl": { "type": ["string", "null"], "format": "uri", "pattern": "^https://" },
+        "checked": { "type": ["string", "null"], "format": "date" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "value": { "const": "unknown" } } },
+          "then": { "properties": { "sourceUrl": { "type": "null" }, "checked": { "type": "null" } } },
+          "else": { "properties": { "sourceUrl": { "type": "string" }, "checked": { "type": "string" } } }
+        }
+      ]
     }
   }
 }

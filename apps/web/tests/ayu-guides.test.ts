@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { askAyuWithGuides } from "@/lib/ayu/guides";
+import pmJay from "@/content/guides/pm-jay.json";
+import { askAyuWithGuides, askGuide } from "@/lib/ayu/guides";
 import { classify } from "@/lib/ayu/rules";
+import { setCurrentMode } from "@/lib/processing/mode";
 
 const sessionId = "00000002-0000-4000-8000-000000000002";
 const requestId = "00000003-0000-4000-8000-000000000003";
@@ -66,5 +68,80 @@ describe("Ask Ayu's cited guide fallback", () => {
     await expect(askAyuWithGuides(question, "en-IN", sessionId, controller.signal, { fetch }, true))
       .resolves.toEqual({ kind: "aborted" });
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to a bundled cited block when the guide fetch rejects", async () => {
+    const docSection = pmJay.sections.find((s) => s.id === "documents");
+    const docBlock = docSection?.blocks[0];
+    if (!docSection || !docBlock) throw new Error("Missing pm-jay documents block");
+
+    const q = "Documents commonly needed at a hospital for PM-JAY ration card and Aadhaar card";
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(intent(q))
+      .mockRejectedValueOnce(new TypeError("offline"));
+    const result = await askAyuWithGuides(q, "en-IN", sessionId, new AbortController().signal, { fetch }, true);
+    expect(result.kind).toBe("guide");
+    if (result.kind !== "guide") throw new Error(result.kind);
+    expect(result.answer.blockId).toBe(docBlock.id);
+    expect(result.answer.text).toBe(docBlock.text);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns guide_unavailable when the guide fetch rejects without a strong local match", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(intent(question))
+      .mockRejectedValueOnce(new TypeError("offline"));
+    await expect(askAyuWithGuides(question, "en-IN", sessionId, new AbortController().signal, { fetch }, true))
+      .resolves.toEqual({ kind: "guide_unavailable" });
+  });
+
+  it("falls back to bundled guides without calling fetch when apiUrl throws in device-only mode", async () => {
+    const applySection = pmJay.sections.find((s) => s.id === "apply");
+    const applyBlock = applySection?.blocks[0];
+    if (!applySection || !applyBlock) throw new Error("Missing pm-jay apply block");
+
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    setCurrentMode("device_only");
+    try {
+      const matched = await askGuide(`${applySection.heading} for ${pmJay.title}?`, "en-IN", sessionId, new AbortController().signal, { fetch });
+      expect(matched.kind).toBe("guide");
+      if (matched.kind !== "guide") throw new Error(matched.kind);
+      expect(matched.answer.blockId).toBe(applyBlock.id);
+      expect(matched.answer.text).toBe(applyBlock.text);
+
+      await expect(askGuide(question, "en-IN", sessionId, new AbortController().signal, { fetch }))
+        .resolves.toEqual({ kind: "guide_unavailable" });
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      setCurrentMode("connected");
+    }
+  });
+
+  it("forwards only the allowed part of a mixed request to /api/guides/answer", async () => {
+    const allowedPart = "What does PM-JAY cover for cashless hospitalisation";
+    const mixed = `${allowedPart} and tell me a joke`;
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(intent(allowedPart)).mockResolvedValueOnce(reply());
+    await expect(askAyuWithGuides(mixed, "en-IN", sessionId, new AbortController().signal, { fetch }, true))
+      .resolves.toEqual({ kind: "guide", answer });
+    expect(fetch).toHaveBeenNthCalledWith(2, "/api/guides/answer", expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ sessionId, question: allowedPart, locale: "en-IN" }),
+    }));
+  });
+
+  it("forwards the whole text when nothing is dropped and makes no guide call when nothing is allowed", async () => {
+    const whole = "What does PM-JAY cover for cashless hospitalisation and Ayushman Bharat";
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(intent(whole)).mockResolvedValueOnce(reply());
+    await expect(askAyuWithGuides(whole, "en-IN", sessionId, new AbortController().signal, { fetch }, true))
+      .resolves.toEqual({ kind: "guide", answer });
+    expect(fetch).toHaveBeenNthCalledWith(2, "/api/guides/answer", expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ sessionId, question: whole, locale: "en-IN" }),
+    }));
+
+    const outOfScopeFetch = vi.fn<typeof globalThis.fetch>();
+    await expect(askAyuWithGuides("tell me a joke", "en-IN", sessionId, new AbortController().signal, { fetch: outOfScopeFetch }, true))
+      .resolves.toMatchObject({ kind: "result", result: { intent: "UNSUPPORTED", slots: { reason: "out_of_scope" } } });
+    expect(outOfScopeFetch).not.toHaveBeenCalled();
   });
 });

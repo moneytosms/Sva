@@ -4,6 +4,7 @@
 // and the session. An edit (`sync` with a new key), Stop, or a session change
 // stops playback and drops late responses; the caption is kept but marked stale.
 import { Capabilities } from "@sva/contracts";
+import { type Grant, stillValid } from "@/lib/consent/grants";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { loadLocale } from "@/lib/i18n/locales";
 import { createT, toShort } from "@/lib/i18n/t";
@@ -11,7 +12,7 @@ import type { MedicationProposal } from "@/lib/plan/medication";
 import { type Readback, readback, type ReadbackLocale, tooLong } from "@/lib/plan/readback";
 import { apiUrl } from "@/lib/platform/api";
 import type { Session } from "@/lib/session/session";
-import { cloudSpeechHeaders } from "./cloudSpeech";
+import { cloudGrant, cloudSpeechHeaders } from "./cloudSpeech";
 import { type PlayerDeps, type PlayerState, SpeechPlayer, type Voice } from "./player";
 
 export type ReadAloudView = {
@@ -39,15 +40,33 @@ export class ReadAloud {
   private token = 0;
   private ctl: AbortController | null = null;
   private key: string | null = null;
+  // The playback grant and profile of the current play; every speak request is checked against them.
+  private grant: Grant | null = null;
+  private profileId: string | null = null;
 
   constructor(private readonly d: ReadAloudDeps) {
     this.player = new SpeechPlayer({
       ...d,
-      speechHeaders: cloudSpeechHeaders,
+      fetch: (input, init) => this.send(input, init),
+      speechHeaders: () => cloudSpeechHeaders(this.profileId),
       preferDeviceVoice: true,
       onVoice: (voice) => this.set({ voice }),
       onState: (state, message) => this.set({ state, message: message ?? "" }),
     });
+  }
+
+  // A request carrying consent goes out, and its reply is used, only while its grant stands.
+  private async send(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+    const grant = new Headers(init?.headers).has("X-Sva-External-Consent") ? this.grant : null;
+    const check = () => {
+      if (!grant || stillValid(grant)) return;
+      this.stop();
+      throw new DOMException("consent withdrawn", "AbortError");
+    };
+    check();
+    const r = await this.d.fetch(input, init);
+    check();
+    return r;
   }
 
   current(): ReadAloudView {
@@ -79,6 +98,8 @@ export class ReadAloud {
     const note = english ? t("ayu.readaloud.fallback", { language: t(NAMES[locale]) }) : "";
     if (tooLong(said)) return this.set({ state: "error", caption: said, note, message: t("ayu.readaloud.tooLong") });
     this.set({ caption: said, note });
+    this.profileId = session.profileId;
+    this.grant = cloudGrant(session.profileId, "playback");
     await this.player.speak(said.text, said.locale, signal);
   }
 

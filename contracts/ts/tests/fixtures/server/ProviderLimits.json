@@ -1,0 +1,42 @@
+{
+  "schema": "ProviderLimits",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid limits",
+      "data": {
+        "timeoutMs": 10000,
+        "maxPayloadBytes": 1048576,
+        "maxConcurrent": 4
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "timeoutMs": 10000,
+        "maxPayloadBytes": 1048576,
+        "maxConcurrent": 4,
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "timeoutMs 0 is rejected",
+      "data": {
+        "timeoutMs": 0,
+        "maxPayloadBytes": 1048576,
+        "maxConcurrent": 4
+      }
+    },
+    {
+      "valid": false,
+      "why": "maxConcurrent above 8 is rejected",
+      "data": {
+        "timeoutMs": 10000,
+        "maxPayloadBytes": 1048576,
+        "maxConcurrent": 9
+      }
+    }
+  ]
+}

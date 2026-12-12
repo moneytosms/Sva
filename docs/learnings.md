@@ -139,3 +139,47 @@ Xcode 27 has no `Simulator.app`; the simulator window is `Xcode.app/Contents/App
 
 ## Native apps call the API cross-origin (#263)
 The Android app runs at `https://localhost` and the iOS app at `capacitor://localhost`, so every `apiUrl()` call is cross-origin and needs CORS at the edge (JSON POSTs send a preflight `OPTIONS`). `SVA_EXTRA_ORIGINS` only relaxes the Caddy Origin check; it adds no CORS headers. Do not turn on `CapacitorHttp` to dodge this: it returns `audio/wav` bodies as text and ignores `AbortSignal`.
+
+- `currentMode()` is a memory mirror that starts at the default. Anything calling `apiUrl()` on page load must wait for the stored mode, or it runs as connected even when device-only is stored (#275).
+
+- Wave numbering from milestone issues alone is wrong when a blocker sits outside the milestone (#266); compute waves from the blocked_by API (#271).
+- JavaScript match `index` and lengths are UTF-16 units; evidence spans are code points. Convert with `cpLen(text.slice(0, index))` before calling `span` (#313).
+
+- `tests/sos-safety.test.ts` pins exact JSX and call literals in `AskAyu.tsx` and `UrgentHelp.tsx`; adding a prop on those lines fails it (#282).
+
+- Whole-word matching misses Malayalam inflected forms (അമ്മയ്ക്ക്), so bystander terms need a prefix rule, not just more words (#411).
+
+- Guide sources carry an `id` that the strict `GuideCitation` contract rejects; strip it when building a `GuideAnswerMatch` (#280).
+
+- On a new install's very first load there is no localStorage mirror, so `apiUrl()` callers that run before `ProcessingModeLoader` resolves still see "connected" (#277).
+- A table with a user id column must be added to `ERASURE_USER_TABLES` and `EXPECTED_TABLES` together or the schema test fails (#349).
+
+- Python `_plus_months` returns None (not a clamped date) when the day does not exist in the target month; the TypeScript port does the same (#314).
+
+## OpenAI strict json_schema rejects oneOf
+
+Pydantic tagged unions emit `oneOf`/`discriminator`; rewrite to `anyOf` (see `_strict_schema` in `backend/app/probe.py`). Not yet confirmed by a live call.
+
+## Adding an exported store cascades
+
+A new `EXPORT_STORES` entry also needs labels in `components/ExportProfile.tsx` and updates to tests that pin DB_VERSION, store counts, export counts and the release-gate seed.
+
+## Validating destination URLs
+
+`isIP()` returns 0 for bracketed IPv6 from `URL.hostname`, and `URL.search`/`hash` are empty for a bare `?` or `#`. Strip brackets and check `href`.
+
+## Porting Python regex rules to JS
+
+Python `\b`/`\w` are Unicode-aware, JS `\b` is ASCII: use lookarounds on `[\p{L}\p{N}_]`. Python `$` also matches before a trailing newline (`(?=\n?$)`).
+
+## MediaRecorder flush is late
+
+The last chunk arrives after `stop()` returns: stamp it with the clock value captured at stop.
+
+## a11y gate lists files
+
+`tests/a11y-gate.test.ts` lists every file using `<Sheet>` or `<audio>`; add new ones there.
+
+## Key rotation keeps the route version
+
+Guard late writes with the credential's `rotatedAt` as well as the version.

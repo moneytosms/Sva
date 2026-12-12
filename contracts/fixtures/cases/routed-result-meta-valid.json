@@ -1,0 +1,22 @@
+{
+  "schema": "RoutedResultMeta",
+  "valid": true,
+  "why": "external processing with two processors",
+  "data": {
+    "routeId": "00000101-0000-7000-8000-000000000002",
+    "routeVersion": 2,
+    "processingPlace": "external",
+    "processors": [
+      {
+        "name": "llm-host",
+        "role": "upstream",
+        "region": null
+      },
+      {
+        "name": "sarvam",
+        "role": "model_provider",
+        "region": "IN"
+      }
+    ]
+  }
+}

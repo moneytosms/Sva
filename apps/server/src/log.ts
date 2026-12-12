@@ -4,7 +4,7 @@ export type LogLevel = "debug" | "info" | "warn" | "error";
 const RANK: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
 // Keys whose values may hold credentials, contact details or health content.
-const SENSITIVE = /authorization|cookie|token|secret|password|email|phone|body|text|transcript|payload|notes|medicine/i;
+const SENSITIVE = /authorization|cookie|token|secret|password|email|phone|body|text|transcript|payload|notes|medicine|kek/i;
 const REDACTED = "[redacted]";
 
 export interface LogFields {

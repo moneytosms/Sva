@@ -68,7 +68,7 @@ const invalid = () =>
   new AppError("INVALID_INPUT", "Some details were not valid.");
 
 // Non-admins get 404, not 403, so the console's existence is not revealed.
-async function adminOnly(c: Context<AppEnv>, next: Next): Promise<void> {
+export async function adminOnly(c: Context<AppEnv>, next: Next): Promise<void> {
   c.header("Cache-Control", "no-store");
   const u = c.get("user");
   if (!u) throw new AppError("UNAUTHENTICATED", "Please sign in.");

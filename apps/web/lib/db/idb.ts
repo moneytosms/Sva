@@ -4,8 +4,8 @@
 import { z } from "zod";
 
 export const DB_NAME = "sva";
-// v8 pre-creates every remaining 1.0 store, so no later milestone bumps this again.
-export const DB_VERSION = 8;
+// v8 pre-creates every remaining 1.0 store. v9 adds visit audio (M6, #304).
+export const DB_VERSION = 9;
 
 export type StoreName =
   | "profiles"
@@ -29,7 +29,9 @@ export type StoreName =
   | "bills"
   | "refills"
   | "civicCards"
-  | "emergencyCard";
+  | "emergencyCard"
+  | "visitRecordings"
+  | "visitAudioChunks";
 
 // Pre-created in v8 for later 1.0 features. Keyed by "id" unless one record per profile.
 export const PRECREATED_STORES = ["inbox", "sharing", "documents", "documentBlobs", "bills", "refills", "civicCards", "emergencyCard"] as const satisfies readonly StoreName[];
@@ -71,6 +73,14 @@ function upgrade(db: IDBDatabase): void {
   for (const name of PRECREATED_STORES)
     if (!db.objectStoreNames.contains(name))
       db.createObjectStore(name, { keyPath: STORE_REGISTRY[name].keyPath }).createIndex("profileId", "profileId");
+  // v9 (#304): recoverable visit audio, one row per recording and one per chunk.
+  if (!db.objectStoreNames.contains("visitRecordings"))
+    db.createObjectStore("visitRecordings", { keyPath: "id" }).createIndex("profileId", "profileId");
+  if (!db.objectStoreNames.contains("visitAudioChunks")) {
+    const chunks = db.createObjectStore("visitAudioChunks", { keyPath: "id" });
+    chunks.createIndex("profileId", "profileId");
+    chunks.createIndex("recordingId", "recordingId");
+  }
 }
 
 export function openDb(factory: IDBFactory = indexedDB, name: string = DB_NAME): Promise<IDBDatabase> {
@@ -144,6 +154,8 @@ export const STORE_REGISTRY: Record<StoreName, StoreInfo> = {
   refills: { keyPath: "id", index: "profileId", syncMode: "sync_eligible", profileScoped: true },
   civicCards: { keyPath: "id", index: "profileId", syncMode: "sync_eligible", profileScoped: true },
   emergencyCard: { keyPath: "profileId", index: "profileId", syncMode: "sync_eligible", profileScoped: true },
+  visitRecordings: { keyPath: "id", index: "profileId", syncMode: "local_only", profileScoped: true },
+  visitAudioChunks: { keyPath: "id", index: "profileId", syncMode: "local_only", profileScoped: true },
 };
 
 export const SYNC_MODE = Object.fromEntries(

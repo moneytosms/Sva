@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import data from "@/content/places/kerala.json";
 import jsonSchema from "@/content/places/places.schema.json";
 import { Place, PlacesDataset } from "@/lib/civic/placeSchema";
 import { filterPlaces, haversineKm, KERALA_DISTRICTS, PLACES } from "@/lib/civic/places";
+
+const data = { schema: 1, places: PLACES };
+const optionalEvidence = ["emergencyDepartment", "accessibility", "accreditation", "cleanliness"];
 
 const today = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata",
@@ -38,7 +40,7 @@ describe("curated Kerala places", () => {
     const placeJsonSchema = jsonSchema.properties.places.items;
     const schemaKeys = Object.keys(placeJsonSchema.properties).sort();
     expect(schemaKeys).toEqual(Object.keys(Place.shape).sort());
-    expect([...placeJsonSchema.required].sort()).toEqual(schemaKeys);
+    expect([...placeJsonSchema.required].sort()).toEqual(schemaKeys.filter((key) => !optionalEvidence.includes(key)));
     expect(JSON.parse(readFileSync(sourceFile, "utf8"))).toEqual(jsonSchema);
     expect(PlacesDataset.safeParse({
       schema: 1,

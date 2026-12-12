@@ -1,0 +1,166 @@
+{
+  "id": "en-visit-05m",
+  "locale": "en-IN",
+  "minutes": 5,
+  "speakers": [
+    {
+      "label": "Speaker A",
+      "role": "clinician"
+    },
+    {
+      "label": "Speaker B",
+      "role": "patient"
+    }
+  ],
+  "turns": [
+    {
+      "speaker": "Speaker A",
+      "text": "Good morning Meera. Let us review your diabetes tablets quickly today."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Good morning Doctor. I brought my old prescription strip with me."
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Continue metformin 500 mg, one tablet after breakfast every day."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Should I also keep taking the allergy tablet cetirizine I used last week?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "No, stop cetirizine from today since the itching has settled."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Okay, I will stop cetirizine. When should I check in again?"
+    },
+    {
+      "speaker": "Speaker A",
+      "text": "Come back for a follow-up in two weeks with your morning sugar readings."
+    },
+    {
+      "speaker": "Speaker B",
+      "text": "Thank you Doctor, I will see you in two weeks."
+    }
+  ],
+  "expected": {
+    "medications": [
+      {
+        "name": "metformin",
+        "strength": {
+          "value": 500,
+          "unit": "mg"
+        },
+        "dose": {
+          "value": 1,
+          "unit": "tablet"
+        },
+        "frequency": "daily",
+        "mealTiming": {
+          "relation": "after",
+          "meal": "breakfast"
+        },
+        "explicitTimes": null,
+        "quote": "Continue metformin 500 mg, one tablet after breakfast every day."
+      }
+    ],
+    "followUps": [
+      {
+        "date": null,
+        "time": null,
+        "timeframeText": "in two weeks",
+        "notes": "Bring morning sugar readings.",
+        "quote": "Come back for a follow-up in two weeks with your morning sugar readings."
+      }
+    ],
+    "negations": [
+      {
+        "kind": "patient_question",
+        "substance": "cetirizine",
+        "quote": "Should I also keep taking the allergy tablet cetirizine I used last week?"
+      },
+      {
+        "kind": "stopped",
+        "substance": "cetirizine",
+        "quote": "No, stop cetirizine from today since the itching has settled."
+      }
+    ],
+    "corrections": []
+  },
+  "tags": [
+    "stopped-medicine",
+    "negation",
+    "last-minute-follow-up"
+  ],
+  "staging": {
+    "status": "draft",
+    "timingKind": "planned_target_schedule_not_measured",
+    "targetDurationSec": 300,
+    "segments": [
+      {
+        "startSec": 0,
+        "endSec": 30,
+        "kind": "dialogue",
+        "turnIndices": [0, 1],
+        "activity": "Greeting and review of old prescription strip.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 30,
+        "endSec": 90,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence while clinician inspects prescription strip and checks vitals log (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 90,
+        "endSec": 150,
+        "kind": "dialogue",
+        "turnIndices": [2, 3],
+        "activity": "Metformin continuation and patient question about cetirizine.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 150,
+        "endSec": 210,
+        "kind": "intentional_silence",
+        "turnIndices": [],
+        "activity": "Intentional recorded silence while clinician checks allergy notes and writes chart entry (mic active).",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 210,
+        "endSec": 260,
+        "kind": "dialogue",
+        "turnIndices": [4, 5],
+        "activity": "Clinician stops cetirizine and patient asks about follow-up.",
+        "captureState": "recording"
+      },
+      {
+        "startSec": 260,
+        "endSec": 300,
+        "kind": "dialogue",
+        "turnIndices": [6, 7],
+        "activity": "Closing follow-up instruction in the final minute of the 5-minute visit.",
+        "captureState": "recording"
+      }
+    ]
+  },
+  "synthetic": true,
+  "provenance": {
+    "kind": "synthetic_script_draft",
+    "humanVoice": false,
+    "humanReviewed": false,
+    "notes": "Fictional 5-minute English consultation script. Names and regimen are synthetic placeholders."
+  },
+  "review": {
+    "fluentReview": "pending",
+    "clinicalWording": "pending",
+    "reviewer": null,
+    "reviewedAt": null
+  }
+}

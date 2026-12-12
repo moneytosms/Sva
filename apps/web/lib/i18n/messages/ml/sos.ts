@@ -1,7 +1,7 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/sos";
 
-type Plain = string | { one: string; other: string };
+type Plain = string | { one: string; other: string } | TranslatedMessageValue;
 // Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, Plain> = {
   "sos.button": "SOS",
@@ -72,6 +72,23 @@ const m: Record<K, Plain> = {
   "sos.settings.autoNote": "5 സെക്കൻഡ് റദ്ദാക്കൽ സമയത്തിന് ശേഷം അയക്കും.",
   "sos.settings.denied": "SMS അനുവദിച്ചില്ല. Android ക്രമീകരണത്തിൽ Sva-യ്ക്ക് SMS അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.",
   "sos.settings.saveFailed": "സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  // Pending native review (#282).
+  "sos.bystander.note": { text: "ഇത് മറ്റൊരാളെക്കുറിച്ചാണ്. അവരുടെ വിവരങ്ങൾ കാണിക്കുന്നില്ല.", reviewed: false },
+  "sos.bystander.show": { text: "{name}-ന്റെ അടിയന്തര കാർഡ് കാണിക്കുക", reviewed: false },
+  "sos.bystander.texts": { text: "SOS കോൺടാക്റ്റുകൾക്ക് സന്ദേശം അയക്കുന്നു", reviewed: false },
+  "sos.bystander.textsSent": { text: "SOS കോൺടാക്റ്റുകൾക്ക് സന്ദേശങ്ങൾ അയച്ചു", reviewed: false },
+  "sos.bystander.textsFailed": { text: "സന്ദേശങ്ങൾ അയക്കാനായില്ല. സ്വയം അയക്കാൻ കാർഡ് കാണിക്കുക.", reviewed: false },
+  // Pending native review (#276).
+  "sos.alert.deviceOnly": {
+    text: "നിങ്ങളുടെ പരിചരണ വലയത്തിലേക്ക് SOS അലർട്ടുകൾ അയക്കാൻ Sva സെർവർ ആവശ്യമാണ്. 112 വിളിക്കുക അല്ലെങ്കിൽ നിങ്ങളുടെ കോൺടാക്റ്റുകൾക്ക് സന്ദേശം അയക്കുക.",
+    reviewed: false,
+  },
+  // Pending native review (#283).
+  "sos.urgentAudio.play": { text: "സന്ദേശം കേൾപ്പിക്കുക", reviewed: false },
+  "sos.urgentAudio.failed": { text: "ഓഡിയോ പ്ലേ ചെയ്യാനായില്ല. മുകളിലുള്ള സന്ദേശം വായിക്കുക.", reviewed: false },
+  // Pending native review (#284).
+  "sos.script.relation": { text: "ഈ വ്യക്തി എന്റെ {value} ആണ്.", reviewed: false },
+  "sos.script.bystanderAge": { text: "ഇവർക്ക് ഏകദേശം {value} വയസ്സുണ്ട്.", reviewed: false },
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

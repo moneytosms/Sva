@@ -34,7 +34,7 @@ const STATUS: Partial<Record<SosAlert["kind"], MessageKey>> = {
   none: "sos.alert.none",
 };
 
-export function SosScreen({ sos }: { sos: SosController }) {
+export function SosScreen({ sos, bystander = false }: { sos: SosController; bystander?: boolean }) {
   const t = useT();
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
@@ -51,6 +51,7 @@ export function SosScreen({ sos }: { sos: SosController }) {
   const [place, setPlace] = useState("");
   const [happened, setHappened] = useState("");
   const [cardOpen, setCardOpen] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   useReturnFocus(true);
 
@@ -89,10 +90,13 @@ export function SosScreen({ sos }: { sos: SosController }) {
   const cardLocale = saved?.cardLocale ?? active?.locale ?? "en-IN";
   const cardT = useTFor(cardLocale);
   const rows = useMemo(() => (active && saved ? cardRows(saved, { profile: active, medicines, now: new Date(), t: cardT }) : []), [active, saved, medicines, cardT]);
-  const script = useMemo(() => buildScript(rows, cardLocale, { place, happened }, cardT), [rows, cardLocale, place, happened, cardT]);
+  // About someone else (or unclear): the active card and its script stay hidden until an explicit press.
+  const showCard = !bystander || revealed;
+  const visibleRows = useMemo(() => (showCard ? rows : []), [showCard, rows]);
+  const script = useMemo(() => buildScript(visibleRows, cardLocale, { place, happened }, cardT), [visibleRows, cardLocale, place, happened, cardT]);
 
   function spokenScriptText() {
-    const speechRows = rows.map((row) => cardRowForSpeech(row, cardLocale));
+    const speechRows = visibleRows.map((row) => cardRowForSpeech(row, cardLocale));
     return buildScript(speechRows, cardLocale, { place, happened }, cardT).text;
   }
 
@@ -140,9 +144,25 @@ export function SosScreen({ sos }: { sos: SosController }) {
       </a>
 
       {showCountdown && <SosCountdown remaining={remaining} messageKey={signedIn ? "sos.alert.window" : "sos.texts.window"} onCancel={() => dispatch({ type: "cancelAlert" })} />}
-      <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} cancelled={kind === "cancelled"} />
-      {rows.length > 0 && <CompactCard rows={rows} cardLocale={cardLocale} expanded={cardOpen} onToggle={() => setCardOpen((v) => !v)} controls="sos-full-card" />}
-      {cardOpen && rows.length > 0 && (
+      {/* Contact names and numbers are card data: until the press, only a name-free line, so auto-texts are never silent. */}
+      {showCard && <ContactTexts recipients={recipients} locale={cardLocale} location={sos.sharedLocation} texts={sos.texts} cancelled={kind === "cancelled"} />}
+      {!showCard && recipients.length > 0 && (
+        <p role="status" className={styles.status}>
+          {t(kind === "cancelled" ? "sos.alert.cancelled" : sos.texts === "sent" ? "sos.bystander.textsSent" : sos.texts === "failed" ? "sos.bystander.textsFailed" : "sos.bystander.texts")}
+        </p>
+      )}
+      {!showCard && (
+        <div className={styles.details}>
+          <p className={styles.fixed}>{t("sos.bystander.note")}</p>
+          {(rows.length > 0 || recipients.length > 0) && (
+            <button type="button" className="button button-large" onClick={() => setRevealed(true)}>
+              {t("sos.bystander.show", { name: active?.displayName ?? "" })}
+            </button>
+          )}
+        </div>
+      )}
+      {visibleRows.length > 0 && <CompactCard rows={rows} cardLocale={cardLocale} expanded={cardOpen} onToggle={() => setCardOpen((v) => !v)} controls="sos-full-card" />}
+      {cardOpen && visibleRows.length > 0 && (
         <div id="sos-full-card">
           <CardView rows={rows} cardLocale={cardLocale} title={cardT("visit.emergency.heading")} />
         </div>

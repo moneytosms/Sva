@@ -22,6 +22,8 @@ export const LABEL_KEYS: Record<ExportStore, MessageKey> = {
   symptoms: "settings.export.label.symptoms",
   documents: "settings.export.label.documents",
   documentBlobs: "settings.export.label.documentBlobs",
+  visitRecordings: "settings.export.label.visitRecordings",
+  visitAudioChunks: "settings.export.label.visitAudioChunks",
   inbox: "settings.export.label.inbox",
   sharing: "settings.export.label.sharing",
   refills: "settings.export.label.refills",

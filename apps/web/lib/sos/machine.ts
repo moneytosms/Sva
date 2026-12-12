@@ -12,6 +12,7 @@ export type SosResult =
   | { status: "sent"; sosId: string; recipients: number }
   | { status: "no_recipients" }
   | { status: "not_signed_in" }
+  | { status: "device_only" }
   | { status: "failed"; retryable: boolean }
   | { status: "queued" };
 
@@ -22,6 +23,7 @@ export type SosAlert =
   | { kind: "sent"; recipients: number }
   | { kind: "cancelled" }
   | { kind: "none" }
+  | { kind: "device_only" }
   | { kind: "failed"; reason: "error" | "expired" };
 
 export type SosState =
@@ -102,9 +104,11 @@ export function sosReducer(state: SosState, event: SosEvent, now: number, newId:
           ? { kind: "sent", recipients: result.recipients }
           : result.status === "queued"
             ? { kind: "queued", queuedAt: now, location }
-            : result.status === "failed"
-              ? { kind: "failed", reason: "error" }
-              : { kind: "none" };
+            : result.status === "device_only"
+              ? { kind: "device_only" }
+              : result.status === "failed"
+                ? { kind: "failed", reason: "error" }
+                : { kind: "none" };
       return stay({ ...state, alert });
     }
     case "online": {

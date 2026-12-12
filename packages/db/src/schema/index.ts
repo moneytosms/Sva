@@ -7,3 +7,4 @@ export * from "./notifications";
 export * from "./donors";
 export * from "./audit";
 export * from "./relay";
+export * from "./providers";

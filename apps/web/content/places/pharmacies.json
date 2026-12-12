@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "places": [
+    {
+      "id": "in-hospital-pharmacy-government-medical-college-thrissur",
+      "name": "In hospital Pharmacy, Government Medical College Thrissur",
+      "category": "pharmacy_24x7",
+      "district": "thrissur",
+      "address": "Government Medical College, Mulangunnathukavu, Thrissur, Kerala",
+      "phone": null,
+      "hours": "24/7",
+      "lat": null,
+      "lng": null,
+      "mapUrl": "geo:0,0?q=In%20hospital%20Pharmacy%2C%20Government%20Medical%20College%2C%20Mulangunnathukavu%2C%20Thrissur%2C%20Kerala",
+      "lastVerified": "2026-12-11",
+      "sourceTitle": "Government Medical College Thrissur, 24x7 Casuality Facilities",
+      "sourceUrl": "https://gmctcr.kerala.gov.in/content?cid=31"
+    }
+  ]
+}

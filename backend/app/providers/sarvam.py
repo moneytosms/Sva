@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import io
-import re
 import uuid
 import wave
 from time import monotonic
@@ -32,8 +31,6 @@ CODEMIX_LOCALES = ("ml-IN", "hi-IN")
 # Sync REST accepts short clips only; 29 s keeps each request under the assumed 30 s cap.
 CHUNK_SAMPLES = 29 * SAMPLE_RATE
 LANGUAGES: dict[str, Locale] = {"en-IN": "en-IN", "ml-IN": "ml-IN", "hi-IN": "hi-IN"}
-KEY_HEADER = "x-sarvam-key"
-_KEY_FORMAT = re.compile(r"[!-~]{1,200}")
 TTS_URL = "https://api.sarvam.ai/text-to-speech"
 TTS_MODEL = "bulbul:v4-flash"
 TTS_TIMEOUT_SECONDS = 15.0
@@ -55,20 +52,6 @@ def _unavailable(retryable: bool) -> SpeechFailure:
 
 def stt_mode(locale_hint: Locale | None) -> str:
     return "codemix" if locale_hint in CODEMIX_LOCALES else "transcribe"
-
-
-def request_key(headers, server_key: str) -> str:
-    """The user's X-Sarvam-Key (kept in client memory) replaces the server key when non-empty. Never echoed."""
-    return choose_key(headers.get(KEY_HEADER, ""), server_key)
-
-
-def choose_key(supplied: str, server_key: str) -> str:
-    supplied = supplied.strip()
-    if not supplied:
-        return server_key
-    if _KEY_FORMAT.fullmatch(supplied) is None:
-        raise SpeechFailure("INVALID_INPUT", "The Sarvam key is not in a valid format.", 400)
-    return supplied
 
 
 class SarvamSTT:

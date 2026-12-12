@@ -1,0 +1,20 @@
+{
+  "schema": "ProviderProbeCode",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid ok probe code",
+      "data": "ok"
+    },
+    {
+      "valid": true,
+      "why": "valid policy_blocked probe code",
+      "data": "policy_blocked"
+    },
+    {
+      "valid": false,
+      "why": "unknown probe code is rejected",
+      "data": "unknown_error"
+    }
+  ]
+}

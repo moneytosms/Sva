@@ -70,7 +70,9 @@ describe("client storage and logging", () => {
 
   it("never logs to the console and never writes Cache Storage outside the service worker", () => {
     expect(scan(/\bconsole\.(log|info|debug|warn|error|trace|dir|table)\b/)).toEqual([]);
-    expect(scan(/\bcaches\.(open|put|match|keys|delete)\b/)).toEqual([]);
+    // lib/voice/packs.ts alone stores public, hash-checked speech model files (#298); never records or /api responses.
+    expect(scan(/\bcaches\.(open|put|match|keys|delete)\b/).filter((hit) => !hit.startsWith("lib/voice/packs.ts:"))).toEqual([]);
+    expect(readFileSync(join(WEB, "lib/voice/packs.ts"), "utf-8")).toContain('url: z.string().startsWith("/speech/")');
   });
 
   it("fetches only same-origin paths from the browser", () => {
@@ -111,7 +113,8 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
   "capacitorjs.com": "documentation link inside @capacitor/camera PWA elements error message",
   "wa.me": "user-opened WhatsApp share link built in lib/platform/share.ts; nothing is fetched (ADR 0010)",
-  "maps.google.com": "user-sent SOS location link built in lib/emergency/sosMessage.ts, only after the person chooses to share location; nothing is fetched",
+  "www.google.com": "user-opened Google Maps directions link built in lib/civic/maps.ts after a destination preview; nothing is fetched (same rule as wa.me)",
+  "maps.google.com":"user-sent SOS location link built in lib/emergency/sosMessage.ts, only after the person chooses to share location; nothing is fetched",
   "t.me": "user-opened Telegram share link built in lib/blood/compose.ts; nothing is fetched (ADR 0010)",
   a: "core-js URL feature-detection with a dummy base",
   x: "URL parsing with a dummy base",

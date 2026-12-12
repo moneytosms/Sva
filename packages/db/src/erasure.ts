@@ -46,6 +46,7 @@ export const ERASURE_USER_TABLES: readonly ErasureEntry[] = [
   { table: "shared_summaries", columns: ["created_by"], action: "delete" },
   { table: "emergency_cards", columns: ["updated_by"], action: "delete" },
   { table: "feature_flags", columns: ["updated_by"], action: "anonymise" },
+  { table: "provider_routes", columns: ["created_by"], action: "anonymise" },
   { table: "subjects", columns: ["owner_user_id", "claimed_by_user_id"], action: "mark_erased" },
   { table: "audit_log", columns: ["actor_user_id"], action: "anonymise" },
   { table: "consent_events", columns: ["user_id", "on_behalf_of"], action: "retain" },

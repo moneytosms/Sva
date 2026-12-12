@@ -1,0 +1,91 @@
+{
+  "schema": "AdminProviderRoutesResponse",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid routes list response",
+      "data": {
+        "routes": [
+          {
+            "id": "0193b8a2-7c4e-7d21-9f3a-5b6c7d8e9f01",
+            "name": "primary-intent-route",
+            "kind": "openai_compatible",
+            "capability": "intent",
+            "baseUrl": "https://provider.example.test/v1",
+            "model": "synthetic-model-v1",
+            "upstream": null,
+            "status": "enabled",
+            "version": 1,
+            "hasCredential": true,
+            "credentialRotatedAt": "2026-12-10T08:30:00Z",
+            "limits": {
+              "timeoutMs": 10000,
+              "maxPayloadBytes": 1048576,
+              "maxConcurrent": 4
+            },
+            "policy": {
+              "retention": "none",
+              "retentionDays": 0,
+              "training": "no",
+              "region": "in-south-1",
+              "audienceCleared": true,
+              "reviewedOn": "2026-12-10"
+            },
+            "monthlyBudgetPaise": 500000,
+            "spentPaise": 0,
+            "lastProbe": null,
+            "createdAt": "2026-12-10T08:00:00Z",
+            "updatedAt": "2026-12-10T08:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "routes": [],
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "route with http:// baseUrl is rejected",
+      "data": {
+        "routes": [
+          {
+            "id": "0193b8a2-7c4e-7d21-9f3a-5b6c7d8e9f01",
+            "name": "primary-intent-route",
+            "kind": "openai_compatible",
+            "capability": "intent",
+            "baseUrl": "http://provider.example.test/v1",
+            "model": "synthetic-model-v1",
+            "upstream": null,
+            "status": "enabled",
+            "version": 1,
+            "hasCredential": false,
+            "credentialRotatedAt": null,
+            "limits": {
+              "timeoutMs": 10000,
+              "maxPayloadBytes": 1048576,
+              "maxConcurrent": 4
+            },
+            "policy": {
+              "retention": "none",
+              "retentionDays": 0,
+              "training": "no",
+              "region": null,
+              "audienceCleared": true,
+              "reviewedOn": null
+            },
+            "monthlyBudgetPaise": 500000,
+            "spentPaise": 0,
+            "lastProbe": null,
+            "createdAt": "2026-12-10T08:00:00Z",
+            "updatedAt": "2026-12-10T08:00:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}

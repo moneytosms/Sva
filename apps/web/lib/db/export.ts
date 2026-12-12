@@ -4,6 +4,7 @@ import { localDateIn } from "@/lib/plan/dates";
 import { StoredCivicCard } from "./civicCards";
 import { StoredBill } from "./bills";
 import { StoredDocument } from "./documents";
+import { VisitRecording } from "./visitAudio";
 import { FollowUp, MeasurementTask, MedicationPlan } from "./plans";
 import { InboxItem } from "./inbox";
 import { Observation } from "./observations";
@@ -39,6 +40,9 @@ export const EXPORT_STORES = [
   { store: "sharing", via: "profileId", schema: SharingRecord },
   { store: "refills", via: "profileId", schema: RefillRecord },
   { store: "civicCards", via: "profileId", schema: StoredCivicCard },
+  { store: "visitRecordings", via: "profileId", schema: VisitRecording },
+  // Counted, never serialised: recorded audio stays on the device.
+  { store: "visitAudioChunks", via: "profileId", schema: null, countOnly: true },
 ] as const satisfies readonly { store: StoreName; via: "profileId" | "consultation"; schema: ZodType | null; countOnly?: true }[];
 
 export type ExportStore = (typeof EXPORT_STORES)[number]["store"];

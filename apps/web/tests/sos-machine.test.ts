@@ -108,6 +108,7 @@ describe("results", () => {
     expect(result({ status: "sent", sosId: "x", recipients: 3 })).toEqual({ kind: "sent", recipients: 3 });
     expect(result({ status: "no_recipients" })?.kind).toBe("none");
     expect(result({ status: "not_signed_in" })?.kind).toBe("none");
+    expect(result({ status: "device_only" })).toEqual({ kind: "device_only" });
     expect(result({ status: "failed", retryable: true })).toMatchObject({ kind: "failed", reason: "error" });
     expect(result({ status: "queued" })).toMatchObject({ kind: "queued" });
   });

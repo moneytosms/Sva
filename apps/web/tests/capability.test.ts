@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { askAyu } from "../lib/ayu/ask";
 import type { MedicationPlan } from "../lib/db/plans";
 import { todaysOccurrences } from "../lib/plan/occurrences";
+import { setCurrentMode } from "../lib/processing/mode";
 import {
   type Capability,
   capability,
@@ -278,5 +279,17 @@ describe("daily care while the speech API is down", () => {
     expect(st("08:30")).toEqual(["due", "upcoming"]);
     expect(st("10:30")).toEqual(["not_reported", "upcoming"]);
     expect(net).not.toHaveBeenCalled();
+  });
+});
+
+describe("device-only mode (#275)", () => {
+  afterEach(() => setCurrentMode("connected"));
+
+  it("is its own state, not an unreachable host, and coming back does not claim voice is back", async () => {
+    setCurrentMode("device_only");
+    const off = capability(await probe(OUTCOMES.ok()), true);
+    expect(off).toMatchObject({ state: "device_only", stt: false, tts: false });
+    expect(summary(off)).toContain("still work on this device");
+    expect(capability({ kind: "health", health: READY }, true, off).recovered).toBe(false);
   });
 });

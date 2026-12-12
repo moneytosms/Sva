@@ -353,3 +353,103 @@ The guide endpoint shares the packaged E5 ranker and its inference slot with con
 - The loader requires a deliberate Settings confirmation while signed in to the dedicated synthetic account. A fresh device can make Ammachi its owner. If a local owner exists, the loader preserves that profile and adds Ammachi and Priya as the rehearsal account's managed profiles. The loader refreshes the app after committing the active profile.
 - Existing repositories validate the fixture's evidence and field-by-field verification. The prescription source PNG is also generated as a JPEG for the wallet's existing image contract.
 - Server rehearsal accounts, the care link and the donor opt-in are seeded explicitly against a local database with a dedicated rehearsal name. No fixture health data is uploaded by the seed. Care summary sharing, nudge permissions and notification subscriptions use the existing consent flows.
+
+## 2026-12-13: On-device speech test fake (#290)
+
+The fake validates utterance length. An exhausted transcript script stays pending until its signal aborts, allowing cancellation tests without extending the shared speech interface.
+
+## 2026-12-13: Extraction parity request dates (#312)
+
+Parity fixtures record `sessionLocalDate` and `timezone` from the exact posted request. The existing strict extraction contract uses `sessionLocalDate`; the ticket's `consultationAt` reference was corrected without changing that contract.
+
+## 2026-12-13: Bystander subject classifier (#281)
+
+The subject of an urgent statement is a pure classifier. Anything not clearly about the speaker, including unknown, hides the active profile's card until the person confirms.
+
+## 2026-12-13: Processing mode saves on change (#275)
+
+The device-only radio saves on change, matching the voice settings; there is no Save button.
+
+## 2026-12-13: M6 offline speech, default mode, model boundary and urgent audio (#271)
+
+- Local recognition and speech output are mandatory on every supported phone, independent of the generative tiers (#270 A, ADR 0008).
+- Once M6-AYU-03 lands, new installs start device-only; existing installs keep their mode. "Sva server" is its own processing place (ADR 0009).
+- A model returns one validated intent or proposal, never tool calls, URLs, shell or SQL; order is urgent, scope, routing (ADR 0014).
+- The fixed 112 message may be pre-rendered; nothing else medical is. The Hindi Piper voice is CC BY-NC-SA 4.0, non-commercial only.
+- M6-AYU keys are new; M6-01 to M6-09 stay Launch keys.
+
+## 2026-12-13: Urgent help with no statement text (#282)
+
+`UrgentHelp` callers that pass no subject count as unknown, so the card stays hidden until a press. In bystander mode the SOS text status stays visible without names.
+
+## 2026-12-13: Routed contracts and scope splitting (#351, #279)
+
+- Every named routed model is listed in `SCHEMAS`; `SCHEMA_VERSION` is unchanged because the change only adds. `ProviderCatalogue` does not reject duplicate `(routeId, version)` pairs yet.
+- Ayu sends the whole question unless scope drops a part; only then does it send the first allowed part.
+
+## 2026-12-13: Snooze type import (#332)
+
+`SnoozeMinutes` is imported from `lib/db/snoozes`, where it is defined, not from `lib/plan/snooze`.
+
+## 2026-12-13: Start mode, routed providers, day follow-ups (#277, #349, #356, #327)
+
+- `readProcessingMode` stays non-null; `readStoredProcessingMode` returns null when nothing is stored (#277).
+- Provider keys are stored as AES-256-GCM ciphertext under `SVA_PROVIDER_KEK`, held only in server env (#349).
+- A failed usage report is logged without content and keeps the provider result; a failed catalogue refresh drops the expired catalogue and is not retried for 30 s (#356).
+- Hindi "kal" with no live context asks "Which day do you mean?"; follow-ups do not move the remembered day (#327).
+
+## 2026-12-13: Spoken self-report drafts (#334)
+
+Rule order is question, dose, reading, symptom. The medicine is the word after "my", skipping generic dose words; negated English symptom statements are dropped.
+
+## 2026-12-13: Circle facts respect scopes (#336)
+
+Dose counts appear only with the `view_adherence` scope, matching the status pill.
+
+## 2026-12-13: Route probe behaviour (#357)
+
+Probe refuses when `ALLOW_EXTERNAL_PROVIDERS` is not true (`external_disabled`), tests only chat capabilities (others report `unsupported_capability`), reads a fresh catalogue each call, success code is `ok`.
+
+## 2026-12-13: Speech packs may use Cache Storage (#298)
+
+The privacy gate exempts only `lib/voice/packs.ts` from the Cache Storage ban: the ticket requires Cache Storage for public speech model files. Records and `/api/` responses stay out. localStorage, sessionStorage and cookies remain banned everywhere.
+
+## 2026-12-13: DB_VERSION 9 for visit audio (#304)
+
+The v8 note said no later milestone bumps it; that covered 1.0 pre-created stores only. Visit audio needs two new stores.
+
+## 2026-12-13: One module per place category (#384)
+
+Categories live in `lib/civic/categories/`, one module and JSON file each. Evidence keys are optional on Place; absent means unknown. A yes/no claim requires `sourceUrl` and `checked`.
+
+## 2026-12-13: Provider secret format (#353)
+
+`loadKek` round-trips the base64 to reject bad characters, GCM tags are pinned to 16 bytes, and every `open` failure is `secret_unreadable`.
+
+## 2026-12-13: Visit capture gaps and limits (#305)
+
+Gaps are written complete at resume or stop (the repository cannot close an open gap, so a crash mid-pause loses that row). The visit limit and part rotation run on chunk events, overrunning by at most one chunk. A participant joining withdraws consent in every phase.
+
+## 2026-12-13: Provider route safety (#354)
+
+PATCH, rollback and credential replace clear the last probe and disable the route. A change of baseUrl host or provider kind also deletes the stored key and clears `policy.reviewedOn`. Rollback creates a new version and re-checks the destination. At most 50 routes.
+
+## 2026-12-13: Cloud speech consent (#346)
+
+Consent withdrawn after capture started cancels the clip instead of transcribing it locally. A grant only counts while the server reports the same provider. Every profile change revokes the previous profile's grants.
+
+## 2026-12-13: Deferred visit items (#319)
+
+Kinds use contract names `follow_up` and `measurement_task`. The closed error union has no schema or state code: those map to `bad_evidence`; another profile's record maps to `not_active`.
+
+## 2026-12-13: Closing the visit sheet (#306)
+
+Closing the sheet never ends an active recording; only Stop or Discard do.
+
+## 2026-12-13: Internal catalogue (#355)
+
+Processing origin reuses `API_INTERNAL_URL`. A route is exhausted when this UTC month's spend exceeds its budget. The approved host list is rechecked at serve and probe time, so unset `SVA_PROVIDER_HOSTS` blocks every route (28k must set it). Late probe results are discarded if version or credential changed.
+
+## 2026-12-13: Places search proxy (#389)
+
+The stateless Google Places proxy lives in `apps/server`, which already holds external clients and rate limiting. Text Search uses `pageSize: 10`; all four categories use supported Places types.

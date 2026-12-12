@@ -1,0 +1,27 @@
+{
+  "schema": "RoutedIntentRequest",
+  "valid": false,
+  "why": "provider tools field smuggled into request",
+  "data": {
+    "request": {
+      "sessionId": "00000002-0000-4000-8000-000000000002",
+      "utterance": "Morning tablet kazhichu.",
+      "locale": "ml-IN",
+      "pending": null,
+      "allowed": [
+        {
+          "ref": "d1",
+          "label": "Metformin, after breakfast"
+        }
+      ]
+    },
+    "binding": {
+      "grantId": "00000200-0000-4000-8000-000000000001",
+      "feature": "intent",
+      "noticeVersion": 1,
+      "routeId": "00000100-0000-7000-8000-000000000001",
+      "routeVersion": 1
+    },
+    "tools": []
+  }
+}

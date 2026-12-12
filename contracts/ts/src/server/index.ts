@@ -9,6 +9,7 @@ import * as inboxRelay from "./inboxRelay";
 import * as invites from "./invites";
 import * as links from "./links";
 import * as me from "./me";
+import * as providers from "./providers";
 import * as push from "./push";
 import * as sos from "./sos";
 import * as subjects from "./subjects";
@@ -26,6 +27,8 @@ export * from "./inboxRelay";
 export * from "./invites";
 export * from "./links";
 export * from "./me";
+export * from "./places";
+export * from "./providers";
 export * from "./push";
 export * from "./scopes";
 export * from "./sos";
@@ -79,4 +82,16 @@ export const SERVER_SCHEMAS = {
   AdminInviteResponse: admin.AdminInviteResponse,
   AdminHealthResponse: admin.AdminHealthResponse,
   AdminFlagsResponse: admin.AdminFlagsResponse,
+  ProviderKind: providers.ProviderKind,
+  ProviderCapability: providers.ProviderCapability,
+  ProviderLimits: providers.ProviderLimits,
+  ProviderPolicy: providers.ProviderPolicy,
+  AdminProviderRoute: providers.AdminProviderRoute,
+  ProviderProbeCode: providers.ProviderProbeCode,
+  CreateProviderRouteRequest: providers.CreateProviderRouteRequest,
+  PatchProviderRouteRequest: providers.PatchProviderRouteRequest,
+  RotateProviderCredentialRequest: providers.RotateProviderCredentialRequest,
+  ProviderRouteActionRequest: providers.ProviderRouteActionRequest,
+  AdminProviderRoutesResponse: providers.AdminProviderRoutesResponse,
+  ProviderProbeResponse: providers.ProviderProbeResponse,
 } as const;
