@@ -20,6 +20,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- M6 Ayu roadmap table; offline speech and urgent 112 audio decisions recorded in ADR 0008, 0009, 0014 and the voice AGENTS.md (#271).
 - Mark every Malayalam and Hindi catalog entry reviewed after the fluent-reader review, unify repeated labels, and fix the `{count}` placeholder in two `one` plural forms; record the review in `docs/i18n-review.md` (#137).
 - Record the mobile Lighthouse results for the redesigned landing page (#250).
 - Refine `site/` into a compact, viewport-fitted Porcelain glassmorphic showcase with a split 3D Ayu hero, `FeatureTabsSection`, `CareBentoSection`, `ToolsMarqueeSection`, border-beam `GlassCard`, and restored `AyuSwimBackdrop`, removing hero eyebrow clutter.
