@@ -86,6 +86,9 @@ const m: Record<K, Plain> = {
   // Pending native review (#283).
   "sos.urgentAudio.play": { text: "സന്ദേശം കേൾപ്പിക്കുക", reviewed: false },
   "sos.urgentAudio.failed": { text: "ഓഡിയോ പ്ലേ ചെയ്യാനായില്ല. മുകളിലുള്ള സന്ദേശം വായിക്കുക.", reviewed: false },
+  // Pending native review (#284).
+  "sos.script.relation": { text: "ഈ വ്യക്തി എന്റെ {value} ആണ്.", reviewed: false },
+  "sos.script.bystanderAge": { text: "ഇവർക്ക് ഏകദേശം {value} വയസ്സുണ്ട്.", reviewed: false },
 };
 
 export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
