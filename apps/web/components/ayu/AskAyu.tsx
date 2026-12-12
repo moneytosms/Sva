@@ -26,6 +26,7 @@ import { askAyuWithGuides } from "@/lib/ayu/guides";
 import { ayuNavigation, type AyuNavigation } from "@/lib/ayu/navigation";
 import type { LocaleCode } from "@/lib/i18n/types";
 import { isUrgent } from "@/lib/plan/urgent";
+import { type UrgentSubject, urgentSubject } from "@/lib/emergency/subject";
 import { isSosCommand } from "@/lib/sos/phrases";
 import { prerenderedFor } from "@/lib/voice/phrases";
 import { type PlayerState, SpeechPlayer, VOICE_LABEL, type Voice } from "@/lib/voice/player";
@@ -62,7 +63,7 @@ type Step =
   | { kind: "ready" }
   | { kind: "thinking"; question: string }
   | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean }
-  | { kind: "urgent" }
+  | { kind: "urgent"; subject: UrgentSubject }
   | { kind: "error"; message: string };
 
 const MIC_FAILURE: Record<Failure, MessageKey> = {
@@ -258,8 +259,9 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     return () => window.clearInterval(id);
   }, [listening]);
 
-  // Urgent help stops everything: capture, any request and any speech.
-  const interrupt = () => {
+  // Urgent help stops everything: capture, any request and any speech. Without the words the subject is
+  // unknown, which hides the active card like a bystander.
+  const interrupt = (question?: string) => {
     barge.current?.disarm();
     rec?.cancel();
     stopSpeech();
@@ -268,7 +270,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     setPending(null);
     lastAnsweredRef.current = null;
     setHistory([]);
-    setStep({ kind: "urgent" });
+    setStep({ kind: "urgent", subject: question ? urgentSubject(question) : "unknown" });
   };
 
   // Stops capture, speech and any earlier request, and returns a check that this turn is still the current one.
@@ -312,7 +314,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
       const records = await loadRecords(active.id, plans, doses, consultations);
       if (!live()) return;
       const a = make(records);
-      if (a.kind === "urgent") return interrupt();
+      if (a.kind === "urgent") return interrupt(question);
       present(question, offline, a);
     } catch {
       if (live()) setStep({ kind: "error", message: askCopy(locale).readFailed });
@@ -332,7 +334,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
 
   const run = async (question: string) => {
     if (!active || !manager.isCurrent(session)) return;
-    // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert.
+    // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert. It names no one, so the
+    // subject is unknown and the card stays hidden until a press.
     if (isSosCommand(question)) return interrupt();
     const checked = checkQuestion(question);
     if (checked.ok && (locale === "en-IN" || voiceLocale === "en-IN") && onNavigate && !isUrgent(checked.text)) {
@@ -354,7 +357,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     if (checked.ok) setStep({ kind: "thinking", question: checked.text });
     const asked = await askAyuWithGuides(question, locale, session.id, signal, { fetch: (...a) => fetch(...a) }, !waiting);
     if (asked.kind === "urgent") {
-      if (manager.isCurrent(session)) interrupt();
+      if (manager.isCurrent(session)) interrupt(question);
       return;
     }
     if (!live()) return;
@@ -465,7 +468,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
 
       {step.kind === "urgent" ? (
         <div className="ayu-body ayu-body-urgent">
-          <UrgentHelp onBack={() => setStep({ kind: "ready" })} />
+          <UrgentHelp subject={step.subject} onBack={() => setStep({ kind: "ready" })} />
           <AyuAvatar state="concerned" size={64} />
         </div>
       ) : (

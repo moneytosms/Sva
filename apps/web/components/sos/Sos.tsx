@@ -10,7 +10,8 @@ import { useSos } from "./useSos";
 
 // One SOS control. `variant="open"` is a plain button that opens the confirm step (for the urgent-help panel).
 // `hash` also reacts to `#sos` (confirm step) and `#emergency` (plain card); a visit alone never starts an alert.
-export function Sos({ variant = "hold", hash = false }: { variant?: "hold" | "open"; hash?: boolean }) {
+// `bystander` hides the active profile's card in the SOS screen until an explicit press (urgent help about someone else).
+export function Sos({ variant = "hold", hash = false, bystander = false }: { variant?: "hold" | "open"; hash?: boolean; bystander?: boolean }) {
   const t = useT();
   const sos = useSos();
   const [plainCard, setPlainCard] = useState(false);
@@ -54,7 +55,7 @@ export function Sos({ variant = "hold", hash = false }: { variant?: "hold" | "op
           </div>
         </Sheet>
       )}
-      {state.phase === "active" && <SosScreen sos={sos} />}
+      {state.phase === "active" && <SosScreen sos={sos} bystander={bystander} />}
       {plainCard && (
         <Sheet title={t("visit.emergency.heading")} onClose={() => setPlainCard(false)}>
           <CardScreen />

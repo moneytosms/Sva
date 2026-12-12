@@ -1,7 +1,7 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/sos";
 
-type Plain = string | { one: string; other: string };
+type Plain = string | { one: string; other: string } | TranslatedMessageValue;
 // Reviewed by a fluent reader (docs/i18n-review.md).
 const m: Record<K, Plain> = {
   "sos.button": "SOS",
@@ -72,6 +72,12 @@ const m: Record<K, Plain> = {
   "sos.settings.autoNote": "5 सेकंड रद्द करने के समय के बाद भेजा जाएगा।",
   "sos.settings.denied": "SMS की अनुमति नहीं मिली। Android सेटिंग में Sva को SMS की अनुमति दें और फिर कोशिश करें।",
   "sos.settings.saveFailed": "सहेजा नहीं जा सका। फिर कोशिश करें।",
+  // Pending native review (#282).
+  "sos.bystander.note": { text: "यह किसी और के बारे में है। उनकी जानकारी नहीं दिखाई जा रही है।", reviewed: false },
+  "sos.bystander.show": { text: "{name} का आपातकालीन कार्ड दिखाएं", reviewed: false },
+  "sos.bystander.texts": { text: "SOS संपर्कों को संदेश भेजे जा रहे हैं", reviewed: false },
+  "sos.bystander.textsSent": { text: "SOS संपर्कों को संदेश भेजे गए", reviewed: false },
+  "sos.bystander.textsFailed": { text: "संदेश नहीं भेजे जा सके। खुद भेजने के लिए कार्ड दिखाएं।", reviewed: false },
 };
 
-export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
