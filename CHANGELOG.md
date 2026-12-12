@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- On-device medication extraction (`extractLocal`), a port of the server rules with fixture parity tests (#315).
 - Provider endpoint destination validation with an operator-approved host list on the account server (#352).
 - Provider key encryption helpers (AES-256-GCM seal/open, KEK loader) on the account server (#353).
 - Ayu routes detected tasks to their own views, after the SOS and urgent checks (#328).

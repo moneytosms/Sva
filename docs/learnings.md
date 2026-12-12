@@ -167,3 +167,7 @@ A new `EXPORT_STORES` entry also needs labels in `components/ExportProfile.tsx` 
 ## Validating destination URLs
 
 `isIP()` returns 0 for bracketed IPv6 from `URL.hostname`, and `URL.search`/`hash` are empty for a bare `?` or `#`. Strip brackets and check `href`.
+
+## Porting Python regex rules to JS
+
+Python `\b`/`\w` are Unicode-aware, JS `\b` is ASCII: use lookarounds on `[\p{L}\p{N}_]`. Python `$` also matches before a trailing newline (`(?=\n?$)`).
