@@ -41,6 +41,10 @@ describe("splitRequest", () => {
     expect(splitRequest("what is due today and tell me a joke")).toEqual(["what is due today", "tell me a joke"]);
   });
 
+  it("keeps the original casing of each part", () => {
+    expect(splitRequest("Take Metformin AND tell me a joke")).toEqual(["Take Metformin", "tell me a joke"]);
+  });
+
   it("keeps at most three parts", () => {
     expect(splitRequest("a; b; c; d")).toHaveLength(3);
   });

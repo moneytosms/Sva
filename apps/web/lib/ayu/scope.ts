@@ -56,20 +56,18 @@ const UNRELATED: Record<"en" | "romanised" | "ml" | "hi", string[]> = {
 // Requests are split on coordinators in English, romanised Malayalam, Malayalam
 // and Hindi, so a mixed request keeps only its separable health part.
 const SEPARATORS = [";", ". ", " and ", " also ", " aur ", " pinne ", " और ", " പിന്നെ "];
-const SEPARATOR_PATTERN = new RegExp(
-  SEPARATORS.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
-  "g",
-);
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Case-insensitive on the original text, so "AND" splits like "and".
+const SEPARATOR_PATTERN = new RegExp(SEPARATORS.map(escapeRegex).join("|"), "gi");
 const MAX_PARTS = 3;
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Longest first so a longer phrase wins over its own prefix.
 const PHRASES = Object.values(UNRELATED)
   .flat()
   .map(normalize)
   .sort((a, b) => b.length - a.length);
 const WHOLE_WORD = new RegExp(
-  `(?<![\\p{L}\\p{M}\\p{N}])(?:${PHRASES.map(escape).join("|")})(?![\\p{L}\\p{M}\\p{N}])`,
+  `(?<![\\p{L}\\p{M}\\p{N}])(?:${PHRASES.map(escapeRegex).join("|")})(?![\\p{L}\\p{M}\\p{N}])`,
   "u",
 );
 
@@ -79,18 +77,18 @@ export function scopeOf(text: string): ScopeVerdict {
   return WHOLE_WORD.test(normalize(text)) ? { kind: "out_of_scope" } : { kind: "in_scope" };
 }
 
+// Parts keep the caller's casing and marks; only scopeOf normalizes for matching.
 export function splitRequest(text: string): string[] {
-  const t = normalize(text);
   const parts: string[] = [];
   let start = 0;
-  for (const match of t.matchAll(SEPARATOR_PATTERN)) {
+  for (const match of text.matchAll(SEPARATOR_PATTERN)) {
     // The last part keeps every remaining separator, so nothing is dropped.
     if (parts.length === MAX_PARTS - 1) break;
-    const part = t.slice(start, match.index).trim();
+    const part = text.slice(start, match.index).trim();
     if (part) parts.push(part);
     start = match.index + match[0].length;
   }
-  const rest = t.slice(start).trim();
+  const rest = text.slice(start).trim();
   if (rest) parts.push(rest);
   return parts;
 }
