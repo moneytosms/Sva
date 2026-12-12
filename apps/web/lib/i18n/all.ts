@@ -15,6 +15,7 @@ import { circleView } from "./messages/circleView";
 import { consultationFlow } from "./messages/consultation-flow";
 import { dosesNudge } from "./messages/dosesNudge";
 import { voice } from "./messages/voice";
+import { processing } from "./messages/processing";
 import { ayuHelp } from "./messages/ayu-help";
 import { refills } from "./messages/refills";
 import { cloudSpeech } from "./messages/cloudSpeech";
@@ -50,7 +51,7 @@ import { onboarding } from "./messages/onboarding";
 import { admin } from "./messages/admin";
 import { showcase } from "./messages/showcase";
 import { walkthrough } from "./messages/walkthrough";
-const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough] as const;
+const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough, processing] as const;
 
 // Every locale at once, for tests and tooling. Client code must not import this: it would put
 // ml and hi back into the shell bundle (see locales.ts).

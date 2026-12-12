@@ -46,7 +46,7 @@ export function ServiceStatus() {
         </h2>
         <p role="status" className="status-line">
           <span className={`status-dot status-${cap.state}`} aria-hidden="true" />
-          {summary(cap)}
+          {cap.state === "device_only" ? t("processing.status.deviceOnly") : summary(cap)}
         </p>
         {health && (
           <ul className="rows">
@@ -65,7 +65,7 @@ export function ServiceStatus() {
         <MeaningExplainer>
           <p className="hint">{t("uxPages.meaning.processing")}</p>
         </MeaningExplainer>
-        {cap.state !== "checking" && cap.state !== "ready" && (
+        {cap.state !== "checking" && cap.state !== "ready" && cap.state !== "device_only" && (
           <div className="actions">
             <button type="button" className="button button-glass" onClick={cap.recheck}>
               <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />

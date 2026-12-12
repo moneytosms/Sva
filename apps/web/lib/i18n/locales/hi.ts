@@ -17,6 +17,7 @@ import { hi as circleViewHi } from "../messages/hi/circleView";
 import { hi as consultationFlowHi } from "../messages/hi/consultation-flow";
 import { hi as dosesNudgeHi } from "../messages/hi/dosesNudge";
 import { hi as voiceHi } from "../messages/hi/voice";
+import { hi as processingHi } from "../messages/hi/processing";
 import { hi as ayuHelpHi } from "../messages/hi/ayu-help";
 import { hi as refillsHi } from "../messages/hi/refills";
 import { hi as cloudSpeechHi } from "../messages/hi/cloudSpeech";
@@ -52,4 +53,4 @@ import { hi as settingsHi } from "../messages/hi/settings";
 import { hi as showcaseLocale } from "../messages/hi/showcase";
 import { hi as walkthroughLocale } from "../messages/hi/walkthrough";
 
-export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale);
+export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale, processingHi);
