@@ -102,7 +102,7 @@ const any = (ps: RegExp[], t: string) => ps.some((p) => p.test(t));
 const has = (ws: string[], t: string) => ws.some((w) => t.includes(normalize(w)));
 const pair = (ps: [string[], string[]][], t: string) => ps.some(([a, b]) => has(a, t) && has(b, t));
 
-const unsupported = (reason: "clinical_advice" | "dose_change" | "out_of_scope" | "unrecognized"): IntentResult => ({
+export const unsupported = (reason: "clinical_advice" | "dose_change" | "out_of_scope" | "unrecognized"): IntentResult => ({
   intent: "UNSUPPORTED",
   clarification: reason === "unrecognized" ? "REPHRASE" : null,
   slots: { reason },
