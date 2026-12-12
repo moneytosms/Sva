@@ -14,7 +14,8 @@ import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { summary } from "@/lib/status/capability";
 import { useCapability } from "@/lib/status/useCapability";
-import { cloudAvailable, readCloudSpeech } from "@/lib/voice/cloudSpeech";
+import { subscribe } from "@/lib/consent/grants";
+import { cloudAvailable, cloudGrant, cloudSpeechActive, type SttFeature } from "@/lib/voice/cloudSpeech";
 import {
   attachLifecycle,
   browserDeps,
@@ -82,24 +83,28 @@ export function canAdvanceCaptureStep(step: number, attested: boolean): boolean 
   return step !== CONSENT_STEP || attested;
 }
 
-export function RecordConsultation({ profileId, profileName, locale, session, isCurrent, onCreate, questionCount, onPrepareQuestions, onCaptureChange }: Props) {
-  const [recordingLocale, setRecordingLocale] = useState<LocaleCode>(locale);
-  // Cloud is used only when this tab opted in and the server has a key; until that check resolves, it stays local.
-  const [cloudBox] = useState(() => ({ on: false }));
-  const [cloud, setCloud] = useState(false);
-  const [rec] = useState(() => {
-    const deps = browserDeps();
-    return deps ? new ConsultationRecorder(session, isCurrent, locale, deps, CONSULTATION, () => cloudBox.on) : null;
-  });
+// The destination shown before a transfer: the same read the sender makes, on every render.
+// The capability check only forces a render once the server has answered.
+export function useSttCloud(session: Session, feature: SttFeature): boolean {
+  const [, setChecks] = useState(0);
   useEffect(() => {
     const ctl = new AbortController();
-    void cloudAvailable(fetch, ctl.signal).then((ok) => {
-      if (ctl.signal.aborted) return;
-      cloudBox.on = ok && readCloudSpeech();
-      setCloud(cloudBox.on);
+    void cloudAvailable(fetch, ctl.signal).then(() => {
+      if (!ctl.signal.aborted) setChecks((n) => n + 1);
     });
     return () => ctl.abort();
-  }, [cloudBox]);
+  }, [session]);
+  const read = () => cloudSpeechActive(session.profileId, feature);
+  return useSyncExternalStore(subscribe, read, read);
+}
+
+export function RecordConsultation({ profileId, profileName, locale, session, isCurrent, onCreate, questionCount, onPrepareQuestions, onCaptureChange }: Props) {
+  const [recordingLocale, setRecordingLocale] = useState<LocaleCode>(locale);
+  const cloud = useSttCloud(session, "consultation_stt");
+  const [rec] = useState(() => {
+    const deps = browserDeps();
+    return deps ? new ConsultationRecorder(session, isCurrent, locale, deps, CONSULTATION, () => cloudGrant(session.profileId, "consultation_stt")) : null;
+  });
   const cap = useCapability();
   const checkAgain = cap.recheck;
   const [retain, setRetain] = useState(false);

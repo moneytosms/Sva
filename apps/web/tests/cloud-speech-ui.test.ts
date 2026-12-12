@@ -1,3 +1,8 @@
+import { buildProposal, EMPTY_FORM } from "../lib/plan/medication";
+import { activeGrant, grant, revoke, revokeAll } from "../lib/consent/grants";
+import { transcribeInboxFile } from "../lib/inbox/ingest";
+import { SessionManager } from "../lib/session/session";
+import { ReadAloud } from "../lib/voice/readaloud";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -5,8 +10,10 @@ import { askCopy } from "../lib/ayu/answer";
 import { sourceLabel } from "../components/consultation/labels";
 import { createT } from "../lib/i18n/t";
 import { type AudioLike, SpeechPlayer, type Voice } from "../lib/voice/player";
+import { AddToInbox } from "../components/inbox/AddToInbox";
+import { useSttCloud } from "../components/consultation/RecordConsultation";
 import { CloudSpeechSection } from "../app/settings/CloudSpeechSection";
-import { cloudAvailable, cloudSpeechHeaders, writeCloudPlayback, writeSarvamKey } from "../lib/voice/cloudSpeech";
+import { cloudAvailable, cloudGrant } from "../lib/voice/cloudSpeech";
 
 // The section reads state through hooks; the test pins them: the capability check is "done" (the
 // only state that starts as null) and effects do not run, so the module state set below is what renders.
@@ -16,6 +23,8 @@ vi.mock("react", async (orig) => ({
   useEffect: () => {},
 }));
 vi.mock("@/lib/i18n", () => ({ useT: () => createT("en-IN") }));
+vi.mock("@/components/ProfileProvider", () => ({ useProfiles: () => ({ active: { id: "a" } }), useSession: () => ({ profileId: "a" }) }));
+vi.mock("@/lib/i18n/context", () => ({ useT: () => createT("en-IN") }));
 
 const caps = (cloud: { provider: "sarvam" | "azure" | null; userKeysAllowed: boolean }, external = true) => ({
   schemaVersion: "1.0",
@@ -31,33 +40,23 @@ const serve = (c: ReturnType<typeof caps>) => cloudAvailable((async () => Respon
 const html = () => renderToStaticMarkup(createElement(CloudSpeechSection));
 
 afterEach(async () => {
-  writeCloudPlayback(false);
-  writeSarvamKey("");
+  revokeAll();
   await serve(caps({ provider: null, userKeysAllowed: false }, false));
 });
 
 describe("cloud speech section", () => {
-  it("names Sarvam, shows the processing place and the key field when user keys are allowed", async () => {
+  it("names Sarvam, shows the processing place and never a key field", async () => {
     await serve(caps({ provider: "sarvam", userKeysAllowed: true }));
     const out = html();
     expect(out).toContain("Cloud speech (Sarvam AI)");
     expect(out).toContain("outside the Sva server");
-    expect(out).toContain('id="sarvam-key"');
+    expect(out).not.toContain("<input id=");
+    expect(out).not.toContain('type="password"');
   });
 
-  it("names Azure and has no key input, and headers never carry a user key", async () => {
+  it("names Azure", async () => {
     await serve(caps({ provider: "azure", userKeysAllowed: false }));
-    writeCloudPlayback(true);
-    writeSarvamKey("sk-user-1");
-    const out = html();
-    expect(out).toContain("Microsoft Azure Speech");
-    expect(out).not.toContain('id="sarvam-key"');
-    expect(cloudSpeechHeaders()).toEqual({ "X-Sva-External-Consent": "true" });
-  });
-
-  it("hides the key field for Sarvam when the server keeps user keys off", async () => {
-    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
-    expect(html()).not.toContain('id="sarvam-key"');
+    expect(html()).toContain("Microsoft Azure Speech");
   });
 
   it("stays hidden when no provider is reported", async () => {
@@ -66,6 +65,129 @@ describe("cloud speech section", () => {
   });
 });
 
+describe("late cloud results", () => {
+  const PROFILE = "33333333-3333-4333-8333-333333333333";
+  const allow = async (feature: "playback" | "short_stt") => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    grant({ profileId: PROFILE, feature, route: "sarvam", noticeVersion: 1 });
+  };
+
+  it("drops speech that arrives after the playback grant is revoked", async () => {
+    await allow("playback");
+    const built = buildProposal("11111111-1111-4111-8111-111111111111", { ...EMPTY_FORM, name: "Metformin" }, {});
+    if (!built.success) throw new Error("bad proposal");
+    let reply!: (r: Response) => void;
+    const requests: Headers[] = [];
+    const createAudio = vi.fn();
+    const ra = new ReadAloud({
+      fetch: (async (url: string, init?: RequestInit) => {
+        if (url === "/api/capabilities") return Response.json(caps({ provider: "sarvam", userKeysAllowed: false }));
+        requests.push(new Headers(init?.headers));
+        return new Promise<Response>((r) => (reply = r));
+      }) as unknown as typeof fetch,
+      createAudio,
+      createUrl: () => "blob:x",
+      revokeUrl: () => {},
+      onView: () => {},
+    });
+    const m = new SessionManager(PROFILE);
+    const done = ra.play(built.data, "en-IN", 1, m.current(), (s, p) => m.guard(s, p));
+    await vi.waitFor(() => expect(requests).toHaveLength(1));
+    // Exactly these headers: consent, and no user key.
+    expect([...requests[0].keys()].sort()).toEqual(["content-type", "x-sva-external-consent"]);
+    revoke(PROFILE, "playback");
+    reply(new Response(wav(), { headers: { "content-type": "audio/wav" } }));
+    await done;
+    expect(createAudio).not.toHaveBeenCalled();
+    expect(ra.current().state).toBe("idle");
+  });
+
+  it("drops an inbox transcript that arrives after its grant is revoked", async () => {
+    await allow("short_stt");
+    const m = new SessionManager(PROFILE);
+    const r = await transcribeInboxFile(new File([new Uint8Array([1])], "a.wav", { type: "audio/wav" }), {
+      session: m.current(),
+      isCurrent: (s) => m.isCurrent(s),
+      locale: "en-IN",
+      isConsultation: false,
+      participantAttestation: false,
+      cloud: true,
+      grant: cloudGrant(PROFILE, "short_stt"),
+      fetch: (async () => {
+        revoke(PROFILE, "short_stt");
+        return Response.json({});
+      }) as unknown as typeof fetch,
+    });
+    expect(r).toEqual({ ok: false, failure: "stale" });
+  });
+});
+
+const { revokeDeletedGrants, revokeGrantsOnProfileChange } = await vi.importActual<typeof import("../components/ProfileProvider")>("../components/ProfileProvider");
+
+describe("grants end with the active profile", () => {
+  const consent = (profileId: string) => grant({ profileId, feature: "playback", route: "sarvam", noticeVersion: 1 });
+
+  it("revokes on every session profile change: another profile, sign-out fallback, none", () => {
+    const m = new SessionManager(null);
+    revokeGrantsOnProfileChange(m);
+    m.switchTo("a");
+    consent("a");
+    m.invalidate();
+    expect(activeGrant("a", "playback")).not.toBeNull();
+    // Add dependant, create profile and the owner fallback all switch the session like this.
+    m.switchTo("dependant");
+    expect(activeGrant("a", "playback")).toBeNull();
+    consent("dependant");
+    m.switchTo(null);
+    expect(activeGrant("dependant", "playback")).toBeNull();
+  });
+
+  it("revokes on delete and reset even when the same profile id comes back", () => {
+    consent("demo");
+    consent("other");
+    revokeDeletedGrants({ kind: "consultation", profileId: "demo", consultationId: "c" });
+    expect(activeGrant("demo", "playback")).not.toBeNull();
+    revokeDeletedGrants({ kind: "profile", profileId: "demo" });
+    expect(activeGrant("demo", "playback")).toBeNull();
+    expect(activeGrant("other", "playback")).not.toBeNull();
+    revokeDeletedGrants({ kind: "reset" });
+    expect(activeGrant("other", "playback")).toBeNull();
+  });
+});
+
+describe("consultation consent sheet destination", () => {
+  const session = new SessionManager("a").current();
+  const shown = () => renderToStaticMarkup(createElement(() => String(useSttCloud(session, "consultation_stt"))));
+
+  // Effects do not run here, so this is the sheet before its own capability check returns.
+  it("says cloud whenever the sender would use it, before its own check returns", async () => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    expect(shown()).toBe("false");
+    grant({ profileId: "a", feature: "consultation_stt", route: "sarvam", noticeVersion: 1 });
+    expect(cloudGrant("a", "consultation_stt")).not.toBeNull();
+    expect(shown()).toBe("true");
+    revoke("a", "consultation_stt");
+    expect(shown()).toBe("false");
+  });
+});
+
+describe("inbox processing place hint", () => {
+  const shown = () => renderToStaticMarkup(createElement(AddToInbox, { onAdded: () => {} }));
+  const cloud = createT("en-IN")("inbox.place.cloud");
+  const local = createT("en-IN")("inbox.place.local");
+
+  it("follows the grant the upload reads, before its own check returns", async () => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    // The box starts on a single-speaker note, so a consultation grant does not count.
+    grant({ profileId: "a", feature: "consultation_stt", route: "sarvam", noticeVersion: 1 });
+    expect(shown()).toContain(local);
+    grant({ profileId: "a", feature: "short_stt", route: "sarvam", noticeVersion: 1 });
+    expect(shown()).toContain(cloud);
+    expect(shown()).not.toContain(local);
+    revoke("a", "short_stt");
+    expect(shown()).toContain(local);
+  });
+});
 
 const wav = () => {
   const b = new Uint8Array(200);
@@ -102,14 +224,13 @@ describe("speech request headers", () => {
     expect(voices).toEqual(["sarvam", "espeak"]);
   });
 
-  it("sends the consent and key headers only when the provider supplies them", async () => {
+  it("sends the consent header only when the provider supplies it", async () => {
     const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(wav(), { headers: { "content-type": "audio/wav", "x-sva-voice": "sarvam" } }));
-    const cloud = player(() => ({ "X-Sva-External-Consent": "true", "X-Sarvam-Key": "sk-1" }), fetchMock);
+    const cloud = player(() => ({ "X-Sva-External-Consent": "true" }), fetchMock);
     await cloud.p.speak("Hello.", "en-IN");
     expect(fetchMock.mock.calls[0][1]?.headers).toEqual({
       "content-type": "application/json",
       "X-Sva-External-Consent": "true",
-      "X-Sarvam-Key": "sk-1",
     });
     expect(cloud.voices).toEqual(["sarvam"]);
 
