@@ -413,3 +413,7 @@ Probe refuses when `ALLOW_EXTERNAL_PROVIDERS` is not true (`external_disabled`),
 ## 2026-12-13: Speech packs may use Cache Storage (#298)
 
 The privacy gate exempts only `lib/voice/packs.ts` from the Cache Storage ban: the ticket requires Cache Storage for public speech model files. Records and `/api/` responses stay out. localStorage, sessionStorage and cookies remain banned everywhere.
+
+## 2026-12-13: DB_VERSION 9 for visit audio (#304)
+
+The v8 note said no later milestone bumps it; that covered 1.0 pre-created stores only. Visit audio needs two new stores.

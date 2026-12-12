@@ -159,3 +159,7 @@ The Android app runs at `https://localhost` and the iOS app at `capacitor://loca
 ## OpenAI strict json_schema rejects oneOf
 
 Pydantic tagged unions emit `oneOf`/`discriminator`; rewrite to `anyOf` (see `_strict_schema` in `backend/app/probe.py`). Not yet confirmed by a live call.
+
+## Adding an exported store cascades
+
+A new `EXPORT_STORES` entry also needs labels in `components/ExportProfile.tsx` and updates to tests that pin DB_VERSION, store counts, export counts and the release-gate seed.
