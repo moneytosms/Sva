@@ -52,5 +52,10 @@ import { ml as settingsMl } from "../messages/ml/settings";
 
 import { ml as showcaseLocale } from "../messages/ml/showcase";
 import { ml as walkthroughLocale } from "../messages/ml/walkthrough";
+import { ml as ayuPlanMl } from "../messages/ml/ayuPlan";
+import { ml as ayuVisitPrepMl } from "../messages/ml/ayuVisitPrep";
+import { ml as ayuSnoozeMl } from "../messages/ml/ayuSnooze";
+import { ml as ayuSelfReportMl } from "../messages/ml/ayuSelfReport";
+import { ml as ayuCircleMl } from "../messages/ml/ayuCircle";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl);

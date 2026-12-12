@@ -28,6 +28,7 @@ import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voi
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { askAyuWithGuides } from "@/lib/ayu/guides";
 import { ayuNavigation, type AyuNavigation } from "@/lib/ayu/navigation";
+import { type AyuTask, detectTask } from "@/lib/ayu/tasks";
 import type { LocaleCode } from "@/lib/i18n/types";
 import { isUrgent } from "@/lib/plan/urgent";
 import { type UrgentSubject, urgentSubject } from "@/lib/emergency/subject";
@@ -47,6 +48,7 @@ import { AyuCoachMarks } from "./CoachMarks";
 import { AyuHelpSheet } from "./HelpSheet";
 import { Suggestions, useSuggestionChips } from "./Suggestions";
 import { Sos } from "@/components/sos/Sos";
+import { AyuTaskView } from "./tasks/AyuTaskView";
 import { UrgentHelp } from "./UrgentHelp";
 import styles from "./AskAyuEnhancements.module.css";
 
@@ -70,6 +72,7 @@ type Step =
   | { kind: "ready" }
   | { kind: "thinking"; question: string }
   | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean }
+  | { kind: "task"; task: AyuTask }
   | { kind: "urgent"; subject: UrgentSubject }
   | { kind: "error"; message: string };
 
@@ -372,6 +375,13 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     // subject is unknown and the card stays hidden until a press.
     if (isSosCommand(question)) return interrupt();
     const checked = checkQuestion(question);
+    if (checked.ok && isUrgent(checked.text)) return interrupt(checked.text);
+    const task = checked.ok ? detectTask(checked.text) : null;
+    if (task) {
+      begin();
+      setStep({ kind: "task", task });
+      return;
+    }
     if (checked.ok && (locale === "en-IN" || voiceLocale === "en-IN") && onNavigate && !isUrgent(checked.text)) {
       const navigation = ayuNavigation(checked.text);
       if (navigation) {
@@ -587,6 +597,10 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                   ))}
                 </ul>
               </details>
+            )}
+
+            {step.kind === "task" && (
+              <AyuTaskView task={step.task} onDone={() => setStep({ kind: "ready" })} />
             )}
 
             {(step.kind === "thinking" || step.kind === "answered") && (
