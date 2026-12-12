@@ -14,6 +14,7 @@ import { inboxRelayRoutes } from "./inbox-relay";
 import { inviteRoutes } from "./invites";
 import { linkRoutes } from "./links";
 import { meRoutes } from "./me";
+import { providerRoutes } from "./providers";
 import { pushRoutes } from "./push";
 import { sosRoutes } from "./sos";
 import { subjectRoutes } from "./subjects";
@@ -39,6 +40,7 @@ export function mountRoutes(app: Hono<AppEnv>, deps: AppDeps): void {
   app.route("/api/v1", donorRoutes(deps, secret));
   app.route("/api/v1", bloodRequestRoutes(deps, secret));
   app.route("/api/v1", adminRoutes(deps, secret));
+  app.route("/api/v1", providerRoutes(deps, secret));
   // Mounted at the root: the bot webhook is /api/telegram/webhook, outside /api/v1 (ADR 0010).
   app.route("/", telegramRoutes(deps, secret));
 }
