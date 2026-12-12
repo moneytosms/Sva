@@ -129,15 +129,26 @@ const snapshot = (tx: DbTx, row: Row) =>
     .values({ routeId: row.id, version: row.version, snapshot: configOf(row) });
 
 // A changed config is a new version that must be probed again before enabling.
-async function newVersion(tx: DbTx, from: Row, config: Config): Promise<Row> {
+// A key was issued for one provider, so a new host or kind discards it.
+async function newVersion(tx: DbTx, from: Row, config: Config) {
+  const moved =
+    config.kind !== from.kind ||
+    new URL(config.baseUrl).host !== new URL(from.baseUrl).host;
+  const dropped = moved ? from.credentialId : null;
   const row = await saveRoute(tx, from.id, {
     ...config,
     ...NO_PROBE,
+    ...(dropped ? { credentialId: null } : {}),
     status: "disabled",
     version: from.version + 1,
   });
+  if (dropped) {
+    await tx
+      .delete(providerCredentials)
+      .where(eq(providerCredentials.id, dropped));
+  }
   await snapshot(tx, row);
-  return row;
+  return { row, credentialDropped: dropped !== null };
 }
 
 export function providerRoutes(
@@ -166,7 +177,7 @@ export function providerRoutes(
     c: Context<AppEnv>,
     action: string,
     row: Row,
-    meta: Record<string, string | number> = {},
+    meta: Record<string, string | number | boolean> = {},
   ) => {
     const a = actorOf(c, secret);
     return audit(tx, {
@@ -238,8 +249,11 @@ export function providerRoutes(
     if (patch.baseUrl !== undefined) checkUrl(patch.baseUrl);
     const out = await deps.db.transaction(async (tx) => {
       const from = await lockRoute(tx, id);
-      const row = await newVersion(tx, from, { ...configOf(from), ...patch });
-      await record(tx, c, "update", row);
+      const { row, credentialDropped } = await newVersion(tx, from, {
+        ...configOf(from),
+        ...patch,
+      });
+      await record(tx, c, "update", row, { credentialDropped });
       return wire(row, await rotatedAt(tx, row));
     });
     return c.json(out);
@@ -308,12 +322,16 @@ export function providerRoutes(
             ),
           );
         if (!old) throw notFound();
-        row = await newVersion(
+        const next = await newVersion(
           tx,
           from,
           CreateProviderRouteRequest.parse(old.snapshot),
         );
-        await record(tx, c, action, row, { toVersion });
+        row = next.row;
+        await record(tx, c, action, row, {
+          toVersion,
+          credentialDropped: next.credentialDropped,
+        });
       } else {
         if (action === "enable") {
           if (!from.credentialId)

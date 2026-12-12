@@ -104,7 +104,10 @@ describe.skipIf(!BASE_URL)("admin provider routes", () => {
     t = await createTestCtx();
     // Read once by getEnv() on the first request that needs it.
     vi.stubEnv("BETTER_AUTH_SECRET", SECRET);
-    vi.stubEnv("SVA_PROVIDER_HOSTS", "api.example.test/v1");
+    vi.stubEnv(
+      "SVA_PROVIDER_HOSTS",
+      "api.example.test/v1 second.example.test/v1",
+    );
     vi.stubEnv("SVA_PROVIDER_KEK", KEK);
     adminId = await createTestUser(t.db, {
       email: "admin1@example.test",
@@ -398,6 +401,66 @@ describe.skipIf(!BASE_URL)("admin provider routes", () => {
       action: "admin.provider_rollback",
       meta: { version: 3, toVersion: 1 },
     });
+  });
+
+  it("a new host or kind drops the stored key, by PATCH or rollback", async () => {
+    await createTestUser(t.db, {
+      email: "admin4@example.test",
+      role: "admin",
+    });
+    const tok = await signInTestUser(t, "admin4@example.test");
+    const keyed = async (id: string) => {
+      const put = await call("PUT", `/${id}/credential`, tok, { key: KEY });
+      expect(put.status).toBe(204);
+      await passProbe(id);
+      expect((await act(id, "enable")).status).toBe(200);
+      return (await rowOf(id)).credentialId!;
+    };
+    const dropped = async (r: Response, id: string, credentialId: string) => {
+      expect(r.status).toBe(200);
+      expect(AdminProviderRoute.parse(await r.json())).toMatchObject({
+        hasCredential: false,
+        credentialRotatedAt: null,
+        status: "disabled",
+        lastProbe: null,
+      });
+      expect((await rowOf(id)).credentialId).toBeNull();
+      expect(
+        await t.db
+          .select()
+          .from(providerCredentials)
+          .where(eq(providerCredentials.id, credentialId)),
+      ).toHaveLength(0);
+      expect((await auditsFor(id)).at(-1)!.meta).toMatchObject({
+        credentialDropped: true,
+      });
+    };
+    const second = "https://second.example.test/v1";
+
+    for (const change of [{ baseUrl: second }, { kind: "groq" }]) {
+      const route = await create();
+      const credentialId = await keyed(route.id);
+      // Same host and kind keep the key.
+      const same = await call("PATCH", `/${route.id}`, adminTok, {
+        baseUrl: `${input.baseUrl}/chat`,
+        model: "synthetic-model-2",
+      });
+      expect(AdminProviderRoute.parse(await same.json()).hasCredential).toBe(
+        true,
+      );
+      await dropped(
+        await call("PATCH", `/${route.id}`, adminTok, change),
+        route.id,
+        credentialId,
+      );
+    }
+
+    for (const change of [{ baseUrl: second }, { kind: "groq" }]) {
+      const route = await create();
+      await call("PATCH", `/${route.id}`, adminTok, change);
+      const credentialId = await keyed(route.id);
+      await dropped(await act(route.id, "rollback", 1), route.id, credentialId);
+    }
   });
 
   it("without a KEK the credential is refused and nothing is stored", async () => {
