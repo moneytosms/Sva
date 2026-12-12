@@ -23,6 +23,8 @@ The single owner of the PostgreSQL schema for the Sva server (`@sva/db`): Drizzl
 | `audit_log.meta` | ids and enums only, never health content |
 | `notification_outbox.params` | ids and enums only; templates render text at send time |
 | `inbox_relay.body` | user-sent text, 1 to 4000 chars, never audio; deleted on claim or after 7 days |
+| `provider_routes.limits`, `provider_routes.policy` | route config only, never a key or health content |
+| `provider_route_versions.snapshot` | route config without the credential, never a key or health content |
 
 `shared_summaries.payload` and `emergency_cards.fields` are JSON validated by contracts in `contracts/ts`, holding only fields the owner consented to share.
 
