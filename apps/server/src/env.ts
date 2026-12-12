@@ -41,6 +41,8 @@ const Raw = z.object({
   // Unset approves no provider host and stores no credential; parsed where used.
   SVA_PROVIDER_HOSTS: z.string().optional(),
   SVA_PROVIDER_KEK: z.string().optional(),
+  // Shared with the processing service; unset hides /internal/v1 and disables route probes.
+  SVA_INTERNAL_TOKEN: z.string().optional(),
 });
 
 // Meta's test number reaches at most 5 verified recipients (ADR 0010).
