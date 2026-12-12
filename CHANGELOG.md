@@ -16,6 +16,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Fix `site/scripts/verify.mjs` apex base normalization and gitignored doc scanning, compress story backdrop JPGs, eliminate scroll jitter, refine hero and water-caustic framing, update the site favicon, and reach 100 Performance and 100 Accessibility in Lighthouse (#193).
 
 ### Added
+- Pre-showcase security and privacy review (`docs/security-review.md`) and plain-language data/DPDP posture document (`docs/privacy.md`), covering the 11 `SPEC.md` section 8 threats, route-by-route authorization sweep, dependency audits, privacy checks, external processors, and breach runbook (#195).
 - Add an accessible Ayu walkthrough to review upcoming visit tasks, hear transcript quotes, and confirm checklist completion in English, Malayalam and Hindi (#252).
 - Add a build-gated synthetic showcase kit with two device profiles, rehearsal-only caregiver and donor seed tooling, and a three-minute walkthrough (#194).
 - Motion-first Astro 7 + GSAP 3.15 + Lenis 1.3.1 landing showcase (`site/`) with a Deep Navy hero into 7 Porcelain and Navy story chapters, Astro View Transitions to `/guide/`, self-hosted Malayalam and Devanagari fonts, and a matching Hybrid Deep Navy and Porcelain sign-in screen redesign in `apps/web/components/account` (#193).
