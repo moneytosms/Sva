@@ -2,12 +2,12 @@
 // same-origin /api/transcribe proxy and dropped; only the returned text is kept by the caller.
 // Fetch is injected so every refusal is testable without a network.
 import { ErrorEnvelope, TranscribeResponse } from "@sva/contracts";
+import { type Grant, stillValid } from "@/lib/consent/grants";
 import { cleanText } from "@/lib/consultation/segments";
 import type { LocaleCode } from "@/lib/db/profiles";
 import { MAX_INBOX_CHARS } from "@/lib/db/inbox";
 import { apiUrl } from "@/lib/platform/api";
 import type { Session } from "@/lib/session/session";
-import { sarvamKeyHeaders } from "@/lib/voice/cloudSpeech";
 
 export const MAX_INBOX_BYTES = 20 * 1024 * 1024;
 // Same ceiling as consultation capture; the server also checks the decoded length.
@@ -47,8 +47,10 @@ export type IngestOptions = {
   locale: LocaleCode;
   isConsultation: boolean;
   participantAttestation: boolean;
-  // True only when this tab opted in to the external provider and the server allows it.
+  // True only when this profile holds a grant for the external provider and the server allows it.
   cloud: boolean;
+  // That grant. A reply that arrives after it is revoked is dropped.
+  grant?: Grant | null;
   fetch: typeof fetch;
 };
 
@@ -98,13 +100,13 @@ export async function transcribeInboxFile(file: File, o: IngestOptions): Promise
   let status: number;
   let body: unknown;
   try {
-    const r = await o.fetch(apiUrl("/api/transcribe"), { method: "POST", headers: cloud ? sarvamKeyHeaders() : {}, body: form, signal: o.session.signal });
+    const r = await o.fetch(apiUrl("/api/transcribe"), { method: "POST", body: form, signal: o.session.signal });
     status = r.status;
     body = await r.json().catch(() => null);
   } catch {
     return { ok: false, failure: live() ? "unavailable" : "stale" };
   }
-  if (!live()) return { ok: false, failure: "stale" };
+  if (!live() || (o.grant && !stillValid(o.grant))) return { ok: false, failure: "stale" };
   if (status !== 200) {
     const env = ErrorEnvelope.safeParse(body);
     return { ok: false, failure: env.success ? codeFailure(env.data.error.code) : "unavailable" };

@@ -155,7 +155,7 @@ export function ReviewQuestions({ draft, revision, store, onSaved }: ReviewProps
     createAudio: () => new Audio(),
     createUrl: (blob) => URL.createObjectURL(blob),
     revokeUrl: (url) => URL.revokeObjectURL(url),
-    speechHeaders: cloudSpeechHeaders,
+    speechHeaders: () => cloudSpeechHeaders(draft.profileId),
     preferDeviceVoice: true,
     onVoice: setVoice,
     onState: (state, message) => {

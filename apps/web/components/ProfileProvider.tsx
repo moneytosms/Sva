@@ -3,6 +3,7 @@
 import "@/lib/zodConfig";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "@/lib/account/useAccount";
+import { revokeProfile } from "@/lib/consent/grants";
 import type { PreparedQuestionChange } from "@/lib/consultation/questions";
 import { ConsultationRepository } from "@/lib/db/consultations";
 import { seedDemoSamples } from "@/lib/db/demoSeed";
@@ -321,6 +322,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
           if (!visible.some((v) => v.id === id)) return;
           const p = await r.setActive(id);
           session.switchTo(p?.id ?? null);
+          if (active && active.id !== p?.id) revokeProfile(active.id);
           setActive(p);
         }),
       setLocale: (locale) =>

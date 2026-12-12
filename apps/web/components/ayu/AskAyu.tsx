@@ -24,7 +24,7 @@ import {
 } from "@/lib/ayu/answer";
 import { addDays, type AyuContext, dayFollowUp, liveContext, remember, startContext } from "@/lib/ayu/context";
 import { localDateIn } from "@/lib/plan/dates";
-import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
+import { cloudAvailable, cloudGrant, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { askAyuWithGuides } from "@/lib/ayu/guides";
 import { ayuNavigation, type AyuNavigation } from "@/lib/ayu/navigation";
@@ -164,7 +164,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
   const [rec] = useState(() => {
     const base = browserDeps();
     const deps = base && { ...base, vadOptions: () => ({ endSilenceMs: settingsRef.current.endSilenceMs }) };
-    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), voiceLocale, deps, COMMAND, cloudSpeechActive) : null;
+    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), voiceLocale, deps, COMMAND, () => cloudGrant(session.profileId, "short_stt")) : null;
   });
   useEffect(() => {
     const ac = new AbortController();
@@ -186,7 +186,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
         lookup: prerenderedFor,
         // Only a real element can feed the meter; the device voice reports null, so Ayu holds the static pose.
         onAudioElement: (el) => setAudioEl(typeof HTMLAudioElement !== "undefined" && el instanceof HTMLAudioElement ? el : null),
-        speechHeaders: cloudSpeechHeaders,
+        speechHeaders: () => cloudSpeechHeaders(session.profileId),
         preferDeviceVoice: true,
         onVoice: setVoice,
       }),

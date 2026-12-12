@@ -7,10 +7,10 @@ import { ErrorEnvelope, TranscribeResponse } from "@sva/contracts";
 import type { z } from "zod";
 import { MAX_SEGMENTS, type NewDraft } from "@/lib/consultation/model";
 import { cleanText } from "@/lib/consultation/segments";
+import type { Grant } from "@/lib/consent/grants";
 import type { LocaleCode } from "@/lib/db/profiles";
 import { apiUrl } from "@/lib/platform/api";
 import type { Session } from "@/lib/session/session";
-import { sarvamKeyHeaders } from "./cloudSpeech";
 import { createVad, NO_SPEECH_TIMEOUT_MS, type VadHandle, type VadOptions } from "./vad";
 
 export const LIMIT_MS = 120_000;
@@ -132,7 +132,7 @@ export class ConsultationRecorder {
   private chunks: Blob[] = [];
   private bytes = 0;
   private clip: Blob | null = null;
-  private cloudAtStart = false;
+  private grantAtStart: Grant | null = null;
   private ctl: AbortController | null = null;
   private disarm: (() => void) | null = null;
   private disarmNoSpeech: (() => void) | null = null;
@@ -144,8 +144,8 @@ export class ConsultationRecorder {
     private locale: LocaleCode,
     private readonly deps: Deps,
     private readonly mode: Mode = CONSULTATION,
-    // Check before recording and again before upload so a later opt-in cannot change where an existing clip goes.
-    private readonly cloud: () => boolean = () => false,
+    // The cloud grant in force now. Read before recording, so a later opt-in cannot change where a clip goes.
+    private readonly cloud: () => Grant | null = () => null,
   ) {
     session.signal.addEventListener("abort", () => this.cancel(), { once: true });
   }
@@ -197,7 +197,7 @@ export class ConsultationRecorder {
   async start(locale = this.locale): Promise<void> {
     if (this.snap.phase !== "attesting" || (this.mode.attest && !this.snap.attested) || !this.live()) return;
     this.locale = locale;
-    this.cloudAtStart = this.cloud();
+    this.grantAtStart = this.cloud();
     this.speechHeard = false;
     this.set({ phase: "requesting", autoEndUnavailable: false });
     let stream: MediaStream;
@@ -397,6 +397,10 @@ export class ConsultationRecorder {
   private async upload(): Promise<void> {
     const clip = this.clip;
     if (!clip) return;
+    const grant = this.grantAtStart;
+    // Consent withdrawn since capture started: report cancelled, never reroute the clip to local.
+    const withdrawn = () => grant !== null && this.cloud() !== grant;
+    if (withdrawn()) return this.cancel();
     const ctl = new AbortController();
     this.ctl = ctl;
     this.set({ phase: "transcribing", failure: null, canRetry: false });
@@ -404,7 +408,7 @@ export class ConsultationRecorder {
     const form = new FormData();
     const essence = clip.type.split(";")[0].trim().toLowerCase();
     form.set("audio", clip, `${this.mode.purpose}.${EXTENSIONS[essence] ?? "audio"}`);
-    const cloud = this.cloudAtStart && this.cloud();
+    const cloud = grant !== null;
     form.set(
       "metadata",
       JSON.stringify({
@@ -419,15 +423,15 @@ export class ConsultationRecorder {
     let status: number;
     let body: unknown;
     try {
-      const headers = cloud ? sarvamKeyHeaders() : {};
-      const r = await this.deps.fetch(apiUrl("/api/transcribe"), { method: "POST", headers, body: form, signal: AbortSignal.any([this.session.signal, ctl.signal]) });
+      const r = await this.deps.fetch(apiUrl("/api/transcribe"), { method: "POST", body: form, signal: AbortSignal.any([this.session.signal, ctl.signal]) });
       status = r.status;
       body = await r.json().catch(() => null);
     } catch {
-      if (applies()) this.fail("unavailable", true);
-      return;
+      if (!applies()) return;
+      return withdrawn() ? this.cancel() : this.fail("unavailable", true);
     }
     if (!applies()) return;
+    if (withdrawn()) return this.cancel();
     this.ctl = null;
     if (status === 200) {
       const ok = TranscribeResponse.safeParse(body);

@@ -8,7 +8,7 @@ import type { LocaleCode } from "@/lib/db/profiles";
 import { type IngestFailure, refuseFile, transcribeInboxFile } from "@/lib/inbox/ingest";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { cloudAvailable, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
+import { cloudAvailable, cloudGrant, cloudSpeechActive } from "@/lib/voice/cloudSpeech";
 import { attachLifecycle, browserDeps, COMMAND, COMMAND_LIMIT_MS, CONSULTATION, ConsultationRecorder, type Failure, LIMIT_MS } from "@/lib/voice/recorder";
 import { LANG, LOCALE_NAMES } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
@@ -69,9 +69,9 @@ export function AddToInbox({ onAdded, embedded = false }: { onAdded: () => void;
 
   useEffect(() => {
     const ac = new AbortController();
-    void cloudAvailable(fetch, ac.signal).then(() => !ac.signal.aborted && setCloud(cloudSpeechActive()));
+    void cloudAvailable(fetch, ac.signal).then(() => !ac.signal.aborted && setCloud(cloudSpeechActive(session.profileId, consult ? "consultation_stt" : "short_stt")));
     return () => ac.abort();
-  }, []);
+  }, [consult, session]);
 
   const add = async (value: Omit<InboxInput, "externalRef">): Promise<boolean> => {
     if (!inbox) return false;
@@ -89,7 +89,7 @@ export function AddToInbox({ onAdded, embedded = false }: { onAdded: () => void;
   // A new recorder when the consultation choice changes, because its mode fixes the limit and the attestation rule.
   const rec = useMemo(() => {
     const deps = browserDeps();
-    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), locale, deps, consult ? CONSULTATION : COMMAND, cloudSpeechActive) : null;
+    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), locale, deps, consult ? CONSULTATION : COMMAND, () => cloudGrant(session.profileId, consult ? "consultation_stt" : "short_stt")) : null;
     // The language is passed again when recording starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [consult, session, manager]);
@@ -155,7 +155,8 @@ export function AddToInbox({ onAdded, embedded = false }: { onAdded: () => void;
       locale,
       isConsultation: consult,
       participantAttestation: attested,
-      cloud: cloudSpeechActive(),
+      cloud: cloudSpeechActive(session.profileId, consult ? "consultation_stt" : "short_stt"),
+      grant: cloudGrant(session.profileId, consult ? "consultation_stt" : "short_stt"),
       fetch: (...a) => fetch(...a),
     });
     if (ticket.current !== mine) return;
