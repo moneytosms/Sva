@@ -14,11 +14,17 @@ test("reviews individual suggestions and opens the saved task from the common Ay
       tts: provider("piper", "disabled"), extraction: provider("rules", "ready"),
     },
   }));
-  // This scenario exercises the task fallback and keeps audio output off the network.
-  for (const endpoint of ["extract", "question-matches", "speak"]) {
+  await page.route("**/api/extract", (route) => route.fulfill({
+    json: {
+      schemaVersion: "1.0", mode: "rules", revision: 1, requestId: "10000000-0000-4000-8000-000000000012",
+      candidates: [], warnings: [],
+    },
+  }));
+  // The visit-task rules still find source-backed tasks when E5 is unavailable.
+  for (const endpoint of ["question-matches", "speak"]) {
     await page.route(`**/api/${endpoint}`, (route) => route.fulfill({ status: 503, json: {} }));
   }
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(appDialog("Welcome to Sva")).toBeHidden();
 
@@ -33,7 +39,8 @@ test("reviews individual suggestions and opens the saved task from the common Ay
   await expect(page).toHaveURL(/\/consultation\/?$/, { timeout: 30_000 });
   await page.getByRole("button", { name: "Type or use a demo" }).click();
   await page.getByRole("textbox", { name: "Transcript" }).fill(`${bloodTest} ${medicineCourse} Do not get a scan.`);
-  await page.getByLabel("Keep on this device").check();
+  await page.getByText("Keep on this device", { exact: true }).click();
+  await expect(page.getByRole("switch", { name: /Keep on this device/ })).toBeChecked();
   await page.getByRole("button", { name: "Add the transcript" }).click();
   await page.getByRole("button", { name: "Hear suggested tasks with Ayu" }).click();
   const review = page.getByRole("region", { name: "Review suggested tasks with Ayu" });
@@ -50,7 +57,7 @@ test("reviews individual suggestions and opens the saved task from the common Ay
   await expect(review.getByRole("status").filter({ hasText: "reached the end" })).toBeVisible();
   await review.getByRole("button", { name: "Finish voice review" }).click();
 
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await askAyu("What should I do before my next visit?");
   const walkthrough = appDialog("Visit tasks with Ayu");
   await expect(walkthrough.getByRole("heading", { name: bloodTest })).toBeFocused();
@@ -62,12 +69,14 @@ test("reviews individual suggestions and opens the saved task from the common Ay
 
 test("uses the browser microphone path before routing a recognized command", async ({ page }) => {
   test.setTimeout(90_000);
+  await page.context().grantPermissions(["microphone"]);
   const stt = { provider: "faster-whisper", mode: "local", state: "ready" };
   const tts = { provider: "piper", mode: "local", state: "ready" };
   const extraction = { provider: "rules", mode: "local", state: "ready" };
   await page.route("**/api/health", (route) => route.fulfill({
     json: { schemaVersion: "1.0", status: "ready", stt, tts, extraction },
   }));
+  await page.route("**/vad/**", (route) => route.abort());
   await page.route("**/api/transcribe", async (route) => {
     expect(route.request().method()).toBe("POST");
     expect(route.request().postDataBuffer()?.length).toBeGreaterThan(1000);
@@ -81,7 +90,7 @@ test("uses the browser microphone path before routing a recognized command", asy
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
