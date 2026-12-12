@@ -150,3 +150,6 @@ The Android app runs at `https://localhost` and the iOS app at `capacitor://loca
 - Whole-word matching misses Malayalam inflected forms (അമ്മയ്ക്ക്), so bystander terms need a prefix rule, not just more words (#411).
 
 - Guide sources carry an `id` that the strict `GuideCitation` contract rejects; strip it when building a `GuideAnswerMatch` (#280).
+
+- On a new install's very first load there is no localStorage mirror, so `apiUrl()` callers that run before `ProcessingModeLoader` resolves still see "connected" (#277).
+- A table with a user id column must be added to `ERASURE_USER_TABLES` and `EXPECTED_TABLES` together or the schema test fails (#349).

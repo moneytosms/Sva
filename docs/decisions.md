@@ -390,3 +390,10 @@ The device-only radio saves on change, matching the voice settings; there is no 
 ## 2026-12-13: Snooze type import (#332)
 
 `SnoozeMinutes` is imported from `lib/db/snoozes`, where it is defined, not from `lib/plan/snooze`.
+
+## 2026-12-13: Start mode, routed providers, day follow-ups (#277, #349, #356, #327)
+
+- `readProcessingMode` stays non-null; `readStoredProcessingMode` returns null when nothing is stored (#277).
+- Provider keys are stored as AES-256-GCM ciphertext under `SVA_PROVIDER_KEK`, held only in server env (#349).
+- A failed usage report is logged without content and keeps the provider result; a failed catalogue refresh drops the expired catalogue and is not retried for 30 s (#356).
+- Hindi "kal" with no live context asks "Which day do you mean?"; follow-ups do not move the remembered day (#327).

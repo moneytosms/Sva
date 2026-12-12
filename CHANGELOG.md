@@ -5,6 +5,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Provider route and encrypted credential tables in migration 0003 (#349).
+- Processing-service routed-provider registry and catalogue client that rejects stale or unavailable routes before any transfer (#356).
+- Ayu follow-ups for tomorrow or yesterday from the day last shown, with Start over and a choice for Hindi "kal" (#327).
 - Offline fallback that answers Ayu guide questions from bundled cited blocks, and scope filtering before any guide request (#280).
 - Ayu parses reminder snooze requests; only 15, 30 or 60 minutes and never an implied duration (#332).
 - Session-scoped, memory-only per-feature processing grants bound to profile, route and notice version (#345).
@@ -28,6 +31,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- New installs start device-only; installs with existing profiles stay connected (#277).
 - Ask Ayu refuses off-topic requests on the device, before any request; a mixed request sends only its health part (#279).
 - M6 Ayu roadmap table; offline speech and urgent 112 audio decisions recorded in ADR 0008, 0009, 0014 and the voice AGENTS.md (#271).
 - Mark every Malayalam and Hindi catalog entry reviewed after the fluent-reader review, unify repeated labels, and fix the `{count}` placeholder in two `one` plural forms; record the review in `docs/i18n-review.md` (#137).
