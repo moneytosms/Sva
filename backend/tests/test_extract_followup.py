@@ -198,7 +198,7 @@ def snapshot():
     for key, (locale, text, *_) in TARGETS.items():
         data = body(text, locale=locale, speakers=DOCTOR)
         out.append({"key": key, "locale": locale, "revision": data["revision"], "sessionLocalDate": data["sessionLocalDate"],
-                    "segments": data["segments"], "response": post(data).json()})
+                    "segments": data["segments"], "request": data, "response": post(data).json()})
     return out
 
 
