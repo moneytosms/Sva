@@ -8,9 +8,9 @@ Needs an iPhone on iOS 16.4 or later. No Apple account, no expiry.
 
 1. Open Safari (not the browser inside WhatsApp, Instagram or Gmail) and go to `https://sva.centralindia.cloudapp.azure.com`.
 2. Open `/install` for the same steps in the app.
-3. Tap Share, then Add to Home Screen. If you see Open as Web App, keep it on. Tap Add.
+3. Tap Share, then Add to Home Screen. If you see Open as Web App, keep it on. Tap Add. On iOS 27 Safari's compact bar, Share is inside the menu button (three lines) next to the address, and Add to Home Screen is under View More in the share sheet.
 4. Close Safari. Open Sva from the new icon on the Home Screen.
-5. Set up your profile inside this Home Screen app. Use it from the icon from now on.
+5. Set up your profile inside this Home Screen app. Use it from the icon from now on. The first launch can show a blank white screen for several seconds while Sva loads; wait for it.
 
 Things to know:
 
@@ -35,7 +35,7 @@ Limits of a free Personal Team:
 Steps (on the Mac, from the repo):
 
 1. Build the static app against the production API: `cd apps/web && npm ci && NEXT_PUBLIC_SVA_API_ORIGIN=https://sva.centralindia.cloudapp.azure.com npm run build`.
-2. Stage it for Capacitor: `cd ../mobile && npm ci && npm run stage`.
+2. Stage it for Capacitor: `cd ../mobile && npm ci && SVA_API_ORIGIN=https://sva.centralindia.cloudapp.azure.com npm run stage`.
 3. Add iOS without changing the committed files: `npm i --no-save @capacitor/ios@9.1.1 && npx cap add ios && npx cap sync ios`. The `ios/` folder is git-ignored; never commit it.
 4. In `ios/App/App/Info.plist` add `NSMicrophoneUsageDescription` (for example "Sva uses the microphone when you talk to Ayu.") and `NSCameraUsageDescription` for document photos.
 5. `npx cap open ios`. In Xcode, Signing & Capabilities: Team = the lead's Personal Team, bundle ID unique to that team (for example `in.sva.app.<lead>`). Remove any Push Notifications or Associated Domains capability.

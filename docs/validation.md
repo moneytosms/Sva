@@ -250,7 +250,7 @@ The README startup was reproduced in Linux CI. The walkthrough was exercised on 
 
 ## iPhone and install checks from the Mac (#187, #226, 2026-12-12)
 
-Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` with Playwright 1.65.2 (WebKit 27.2 and Chromium) and curl. This is browser emulation, not an iPhone: the real-iPhone rows below stay open until someone runs `docs/ios.md` "Checklist before a demo" on a device. Xcode is not installed on this Mac, so the iOS Simulator and the Personal Team fallback were not run.
+Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` with Playwright 1.65.2 (WebKit 27.2 and Chromium), curl, and the Xcode 27.2 iOS 27.2 Simulator (iPhone 17e, opened in Device Hub). Simulator results are not a real iPhone: the real-iPhone rows stay open until someone runs `docs/ios.md` "Checklist before a demo" on a device.
 
 | Check | Result |
 | --- | --- |
@@ -259,9 +259,19 @@ Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` wi
 | 360 px overflow, WebKit iPhone emulation | Pass. No horizontal scroll on `/`, `/install`, `/settings`, `/circle`, `/emergency`, `/documents`, `/blood`, `/blood/ask`, `/blood/donor`, `/admin`. |
 | 360 px overflow, Chromium mobile | Pass on the same ten routes. |
 | WebKit APIs | `navigator.storage.persist`, service worker and `getUserMedia` present. |
-| Real iPhone: Add to Home Screen, `storage.persist()`, voice across relaunch, IndexedDB after force-quit, Web Push | Not run (needs a device). |
-| Xcode Personal Team fallback | Not run (Xcode not installed). |
-| Malayalam and Hindi at 360 px, keyboard-only pass, Ayu reduced motion | Not run. |
+| Simulator: Add to Home Screen | Pass. Safari menu (three lines), Share, View More, Add to Home Screen. Sheet showed name Sva, the navy icon and Open as Web App on. The icon opens Sva full screen with no Safari bars, on a fresh onboarding (separate storage from Safari). `/install` still says "Tap the Share button", which on iOS 27 sits inside the menu. |
+| Simulator: first launch | Blank white screen for about 15 to 30 s before onboarding, on the first open and again after a device restart. Not yet known whether a real iPhone does the same. |
+| Simulator: microphone prompt | iOS shows its own prompt naming `sva.centralindia.cloudapp.azure.com`. After Allow, onboarding shows "Microphone is ready"; the orange mic indicator stays on until leaving that step. |
+| Simulator: Ask Ayu | Typed path pass: "What is due today?" answered "No doses are scheduled today for <name> in the verified care plan." with caption and the local natural voice. Spoken path not testable: the Simulator received no audio from the Mac microphone, and Ayu showed "Couldn't hear that" with Try again and typing. |
+| Simulator: persistence across device restart | Pass. After `simctl shutdown` and boot, reopening the icon went straight to Today with the same profile. |
+| Simulator: microphone after relaunch | iOS asked for the microphone again after the restart (the known WebKit re-prompt). After Allow, listening started normally. |
+| Simulator: `storage.persist()` | Not read. The installed app shows "Sva is open as an installed app on this device" and links nowhere to `/install`, so the persistence status was not visible. |
+| Simulator: Settings, Reminders and notifications | The notifications part of the first card renders empty (blank area above a divider) when not signed in. |
+| Real iPhone: all of the above, Consultation recording, Web Push | Not run (needs a device). |
+| Xcode fallback, iOS Simulator | Builds and runs. Xcode 27.2, iOS 27.2 Simulator (iPhone 17e), `@capacitor/ios` 9.1.1 installed with `--no-save`, `ios/` git-ignored. `xcodebuild -sdk iphonesimulator` succeeds unsigned; the app loads the bundled build at `capacitor://localhost` and shows onboarding (first cold launch took several seconds of white screen). It keeps its own storage, apart from Safari and the Home Screen web app, and reaches "Microphone is ready" in onboarding. It still has the default Capacitor icon on the Home Screen. No entitlements file, so no Push capability. Signing onto a real iPhone with a Personal Team not run. |
+| Malayalam and Hindi at 360 px, WebKit | Pass. A synthetic profile onboarded in each language; the ten routes plus `/consultation` have no horizontal scroll and no clipped button or heading text. `/documents` filter chips run past the edge by design (sideways-scrolling row). |
+| Keyboard only, Chromium 1280 px | Pass on `/settings`, `/circle`, `/emergency`, `/install`: every control is reached, each shows a focus ring, focus cycles back to the start, Enter on Settings, Language opens `/settings/language`. WebKit on macOS skips links on Tab by default, so it was not used here. |
+| Ayu motion, Chromium 360 px | `prefers-reduced-motion: no-preference`: one running animation (the Talk to Ayu sheen), 60 fps at 4x CPU throttle. `reduce`: no running animations, 60 fps. Individual Ayu states (listening, speaking and so on) were not driven. |
 
 ## Installable PWA checklist (#118)
 
@@ -274,9 +284,9 @@ Manual checks for the install flow. Web install cannot guarantee closed-app alar
 | Android Chrome install | Android phone, Chrome | Install from the menu opens Sva standalone | Not run |
 | iPhone Safari Add to Home Screen | iPhone, Safari | Share, Add to Home Screen, then open from the icon before creating records | Not run |
 | Storage persistence control | iPhone Safari and Android Chrome | `/install` reports persisted, not-persisted or unsupported honestly | Not run |
-| Desktop install | Chrome or Edge on desktop | Install icon in the address bar opens Sva in its own window | Not run |
+| Desktop install | Chrome or Edge on desktop | Install icon in the address bar opens Sva in its own window | Chromium reports no installability errors; the install click itself not run |
 | 360 px layout | Browser at 360 px wide | `/install` and `/settings` show no horizontal scroll | Pass in WebKit and Chromium, 2026-12-12 |
-| Keyboard access | Desktop browser, keyboard only | Install, storage check and links reach focus and activate | Not run |
+| Keyboard access | Desktop browser, keyboard only | Install, storage check and links reach focus and activate | Pass in Chromium, 2026-12-12 |
 
 | Ayu animation (#128): states with `prefers-reduced-motion` on and off, 60 fps at 4x CPU throttle | |
 

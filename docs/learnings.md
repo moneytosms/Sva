@@ -133,3 +133,6 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 
 ## Local compose stack for e2e (#259)
 `compose.yaml` sets `name: sva`, so `docker compose up` in a second checkout reuses (and can replace) another checkout's running containers; use `docker compose -p <name>` and `SVA_DB_PORT` for a separate stack. Keyless dev makes a new `BETTER_AUTH_SECRET` on every server start, so restarting only the server breaks sign-in (`BetterAuthError` on `/me`) until the database volume is reset (`down -v`). The OTP send limit is 5 per 15 minutes, so reset the stack between repeated e2e runs. Pass `E2E_OTP_LOG_CMD="docker compose -p <name> logs --no-log-prefix server"` and `E2E_LATENCY_MS=400` to `circle-real-profile.spec.ts` to widen race windows.
+
+## iOS Simulator on Xcode 27 (#187)
+Xcode 27 has no `Simulator.app`; the simulator window is `Xcode.app/Contents/Applications/DeviceHub.app`. `xcrun simctl` boots devices, opens URLs, installs and takes screenshots headless, but taps only land when Device Hub is the front window, and synthetic typing arrives garbled. The Simulator got no audio from the Mac microphone, so test Ayu's voice on a real iPhone.
