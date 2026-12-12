@@ -6,6 +6,17 @@ test("chooses the dated CBC by command, cancels, then attaches the chosen report
   test.setTimeout(90_000);
   await page.route("**/api/health", (route) => route.fulfill({ status: 503, json: {} }));
   await page.route("**/api/speak", (route) => route.fulfill({ status: 503, json: {} }));
+  // Observe the file behind the link without making a blob: fetch, which Caddy's connect-src blocks.
+  await page.addInitScript(() => {
+    const reportBlobs = new Map<string, Blob>();
+    Object.assign(window, { reportBlobs });
+    const createObjectUrl = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (value) => {
+      const url = createObjectUrl(value);
+      if (value instanceof Blob && value.type === "application/pdf") reportBlobs.set(url, value);
+      return url;
+    };
+  });
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
@@ -87,8 +98,9 @@ test("chooses the dated CBC by command, cancels, then attaches the chosen report
   await expect(page.getByRole("checkbox", { name: TITLE })).toBeChecked();
   const link = page.getByRole("link", { name: "Open report" });
   await expect(link).toHaveAttribute("href", /^blob:/);
-  expect(await link.evaluate(async (element) => {
+  expect(await link.evaluate((element) => {
     const url = element.getAttribute("href");
-    return url ? (await fetch(url)).text() : "";
+    const { reportBlobs } = window as Window & { reportBlobs?: Map<string, Blob> };
+    return url ? reportBlobs?.get(url)?.text() : undefined;
   })).toContain("Synthetic report for December 12");
 });
