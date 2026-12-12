@@ -231,7 +231,9 @@ Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` wi
 | WebKit APIs | `navigator.storage.persist`, service worker and `getUserMedia` present. |
 | Real iPhone: Add to Home Screen, `storage.persist()`, voice across relaunch, IndexedDB after force-quit, Web Push | Not run (needs a device). |
 | Xcode Personal Team fallback | Not run (Xcode not installed). |
-| Malayalam and Hindi at 360 px, keyboard-only pass, Ayu reduced motion | Not run. |
+| Malayalam and Hindi at 360 px, WebKit | Pass. A synthetic profile onboarded in each language; the ten routes plus `/consultation` have no horizontal scroll and no clipped button or heading text. `/documents` filter chips run past the edge by design (sideways-scrolling row). |
+| Keyboard only, Chromium 1280 px | Pass on `/settings`, `/circle`, `/emergency`, `/install`: every control is reached, each shows a focus ring, focus cycles back to the start, Enter on Settings, Language opens `/settings/language`. WebKit on macOS skips links on Tab by default, so it was not used here. |
+| Ayu motion, Chromium 360 px | `prefers-reduced-motion: no-preference`: one running animation (the Talk to Ayu sheen), 60 fps at 4x CPU throttle. `reduce`: no running animations, 60 fps. Individual Ayu states (listening, speaking and so on) were not driven. |
 
 ## Installable PWA checklist (#118)
 
@@ -244,9 +246,9 @@ Manual checks for the install flow. Web install cannot guarantee closed-app alar
 | Android Chrome install | Android phone, Chrome | Install from the menu opens Sva standalone | Not run |
 | iPhone Safari Add to Home Screen | iPhone, Safari | Share, Add to Home Screen, then open from the icon before creating records | Not run |
 | Storage persistence control | iPhone Safari and Android Chrome | `/install` reports persisted, not-persisted or unsupported honestly | Not run |
-| Desktop install | Chrome or Edge on desktop | Install icon in the address bar opens Sva in its own window | Not run |
+| Desktop install | Chrome or Edge on desktop | Install icon in the address bar opens Sva in its own window | Chromium reports no installability errors; the install click itself not run |
 | 360 px layout | Browser at 360 px wide | `/install` and `/settings` show no horizontal scroll | Pass in WebKit and Chromium, 2026-12-12 |
-| Keyboard access | Desktop browser, keyboard only | Install, storage check and links reach focus and activate | Not run |
+| Keyboard access | Desktop browser, keyboard only | Install, storage check and links reach focus and activate | Pass in Chromium, 2026-12-12 |
 
 | Ayu animation (#128): states with `prefers-reduced-motion` on and off, 60 fps at 4x CPU throttle | |
 
