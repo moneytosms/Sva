@@ -39,6 +39,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Places split into per-category modules with optional evidence fields for accessibility, emergency care, accreditation and cleanliness (#384).
 - New installs start device-only; installs with existing profiles stay connected (#277).
 - Ask Ayu refuses off-topic requests on the device, before any request; a mixed request sends only its health part (#279).
 - M6 Ayu roadmap table; offline speech and urgent 112 audio decisions recorded in ADR 0008, 0009, 0014 and the voice AGENTS.md (#271).

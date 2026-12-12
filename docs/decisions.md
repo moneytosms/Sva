@@ -417,3 +417,7 @@ The privacy gate exempts only `lib/voice/packs.ts` from the Cache Storage ban: t
 ## 2026-12-13: DB_VERSION 9 for visit audio (#304)
 
 The v8 note said no later milestone bumps it; that covered 1.0 pre-created stores only. Visit audio needs two new stores.
+
+## 2026-12-13: One module per place category (#384)
+
+Categories live in `lib/civic/categories/`, one module and JSON file each. Evidence keys are optional on Place; absent means unknown. A yes/no claim requires `sourceUrl` and `checked`.
