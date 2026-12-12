@@ -8,6 +8,7 @@ import { localDateIn } from "@/lib/plan/dates";
 import { emptyFuForm, type FollowUpProposal, type FuField, type FuForm } from "@/lib/plan/followup";
 import { EMPTY_FORM, type MedField, type MedForm, type MedicationProposal } from "@/lib/plan/medication";
 import { apiUrl } from "@/lib/platform/api";
+import { DeviceOnlyError } from "@/lib/processing/mode";
 
 export type Suggestion = {
   id: string;
@@ -157,6 +158,7 @@ export async function requestExtract(t: TranscriptRevision, opts: ExtractOptions
     });
   } catch (e) {
     if (opts.signal.aborted) throw e;
+    if (e instanceof DeviceOnlyError) throw new ExtractUnavailable("Suggestions are unavailable right now.");
     throw new ExtractUnavailable("Suggestions are unavailable right now.");
   }
   if (!res.ok) throw new ExtractUnavailable("Suggestions are unavailable right now.");

@@ -2,8 +2,9 @@ import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/sos";
 
 type Plain = string | { one: string; other: string };
+type ReviewedKey = Exclude<K, "sos.alert.deviceOnly">;
 // Reviewed by a fluent reader (docs/i18n-review.md).
-const m: Record<K, Plain> = {
+const m: Record<ReviewedKey, Plain> = {
   "sos.button": "SOS",
   "sos.button.hint": "2 सेकंड दबाए रखें",
   "sos.button.counter": "दबाए रखें {n} सेकंड",
@@ -74,4 +75,10 @@ const m: Record<K, Plain> = {
   "sos.settings.saveFailed": "सहेजा नहीं जा सका। फिर कोशिश करें।",
 };
 
-export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+export const hi: FeatureCatalog<K>["hi"] = {
+  ...(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<ReviewedKey, TranslatedMessageValue>),
+  "sos.alert.deviceOnly": {
+    text: "आपकी देखभाल मंडली को SOS अलर्ट भेजने के लिए Sva सर्वर की ज़रूरत है। 112 पर कॉल करें या अपने संपर्कों को संदेश भेजें।",
+    reviewed: false,
+  },
+};

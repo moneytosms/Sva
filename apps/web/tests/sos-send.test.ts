@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { blockedAttempts, DeviceOnlyError, resetBlockedAttempts, setCurrentMode } from "@/lib/processing/mode";
 import { cancelSos, createServerSosTransport, dropQueued, queuedIds, sendSos, setSosTransport, type SosAlertRequest, type SosTransport } from "@/lib/sos/send";
 
 const token = vi.hoisted(() => ({ value: "tok-test" as string | null }));
@@ -44,6 +45,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   token.value = "tok-test";
+  setCurrentMode("connected");
+  resetBlockedAttempts();
   setSosTransport(createServerSosTransport());
   for (const id of queuedIds()) dropQueued(id);
 });
@@ -100,6 +103,23 @@ describe("sendSos", () => {
     const result = await sendSos(req, c.signal);
     expect(c.signal.aborted).toBe(true);
     expect(result).toMatchObject({ status: "sent", sosId: "late" });
+  });
+  it("in device-only mode returns device_only without calling fetch or queueing", async () => {
+    setCurrentMode("device_only");
+    const f = fetchMock(json(200, okBody));
+    expect(await sendSos(req, live())).toEqual({ status: "device_only" });
+    expect(f).not.toHaveBeenCalled();
+    expect(queuedIds()).toEqual([]);
+    expect(blockedAttempts()).toBe(1);
+  });
+  it("maps a transport throwing DeviceOnlyError to device_only", async () => {
+    setSosTransport(
+      fake(async () => {
+        throw new DeviceOnlyError(`/api/v1/subjects/${SUBJECT}/sos`);
+      }),
+    );
+    expect(await sendSos(req, live())).toEqual({ status: "device_only" });
+    expect(queuedIds()).toEqual([]);
   });
 });
 
@@ -244,5 +264,24 @@ describe("offline queue", () => {
     vi.stubGlobal("navigator", { onLine: false });
     await sendSos({ ...req, location: { lat: 10.5, lng: 76.2, accuracyM: 40 } }, live());
     expect(store.setItem).not.toHaveBeenCalled();
+  });
+  it("offline in device-only mode returns device_only and keeps queuedIds empty", async () => {
+    setCurrentMode("device_only");
+    vi.stubGlobal("navigator", { onLine: false });
+    const f = fetchMock(json(200, okBody));
+    expect(await sendSos(req, live())).toEqual({ status: "device_only" });
+    expect(queuedIds()).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("switching to device-only drops any existing queue entry on retry instead of sending or re-queueing", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    expect(await sendSos(req, live())).toEqual({ status: "queued" });
+    expect(queuedIds()).toEqual([req.clientEventId]);
+    setCurrentMode("device_only");
+    vi.stubGlobal("navigator", { onLine: true });
+    const f = fetchMock(json(200, okBody));
+    expect(await sendSos(req, live())).toEqual({ status: "device_only" });
+    expect(queuedIds()).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
   });
 });

@@ -2,6 +2,8 @@
 // accountFetch, so a signed-out user gets "not signed in" without any request. setSosTransport stays for tests.
 
 import { accountFetch } from "@/lib/account/client";
+import { apiUrl } from "@/lib/platform/api";
+import { DeviceOnlyError } from "@/lib/processing/mode";
 import { SosCancelResponse, SosResponse } from "@sva/contracts";
 import type { LocaleCode } from "@/lib/i18n/types";
 
@@ -13,7 +15,12 @@ export type SosAlertRequest = {
   locale: LocaleCode;
 };
 
-export type SosSendResult = { status: "sent"; sosId: string; recipients: number } | { status: "no_recipients" } | { status: "not_signed_in" } | { status: "failed"; retryable: boolean };
+export type SosSendResult =
+  | { status: "sent"; sosId: string; recipients: number }
+  | { status: "no_recipients" }
+  | { status: "not_signed_in" }
+  | { status: "device_only" }
+  | { status: "failed"; retryable: boolean };
 
 export type SosCancelResult = { status: "cancelled" | "too_late" | "failed" };
 
@@ -27,8 +34,15 @@ export interface SosTransport {
 export function createServerSosTransport(): SosTransport {
   return {
     async send(req, signal) {
+      const path = `/api/v1/subjects/${encodeURIComponent(req.subjectId)}/sos` as const;
+      try {
+        apiUrl(path);
+      } catch (e) {
+        if (e instanceof DeviceOnlyError) return { status: "device_only" };
+        throw e;
+      }
       const location = req.location ? { lat: req.location.lat, lng: req.location.lng } : null;
-      const res = await accountFetch(`/api/v1/subjects/${encodeURIComponent(req.subjectId)}/sos`, SosResponse, {
+      const res = await accountFetch(path, SosResponse, {
         method: "POST",
         body: {
           clientEventId: req.clientEventId,
@@ -86,13 +100,21 @@ const offline = () => typeof navigator !== "undefined" && navigator.onLine === f
 export async function sendSos(req: SosAlertRequest, signal: AbortSignal, now = Date.now()): Promise<SosSendResult | { status: "queued" }> {
   queue.delete(req.clientEventId);
   if (signal.aborted) return { status: "failed", retryable: false };
+  // Check processing mode before offline queueing so device-only alerts are never queued or retried.
+  try {
+    apiUrl(`/api/v1/subjects/${encodeURIComponent(req.subjectId)}/sos`);
+  } catch (e) {
+    if (e instanceof DeviceOnlyError) return { status: "device_only" };
+    throw e;
+  }
   if (offline()) {
     queue.set(req.clientEventId, { req, queuedAt: now });
     return { status: "queued" };
   }
   try {
     return await transport.send(req, signal);
-  } catch {
+  } catch (e) {
+    if (e instanceof DeviceOnlyError) return { status: "device_only" };
     return { status: "failed", retryable: true };
   }
 }

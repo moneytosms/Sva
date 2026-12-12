@@ -2,8 +2,9 @@ import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/sos";
 
 type Plain = string | { one: string; other: string };
+type ReviewedKey = Exclude<K, "sos.alert.deviceOnly">;
 // Reviewed by a fluent reader (docs/i18n-review.md).
-const m: Record<K, Plain> = {
+const m: Record<ReviewedKey, Plain> = {
   "sos.button": "SOS",
   "sos.button.hint": "2 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക",
   "sos.button.counter": "പിടിക്കുക {n} സെ",
@@ -74,4 +75,10 @@ const m: Record<K, Plain> = {
   "sos.settings.saveFailed": "സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = {
+  ...(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<ReviewedKey, TranslatedMessageValue>),
+  "sos.alert.deviceOnly": {
+    text: "നിങ്ങളുടെ പരിചരണ വലയത്തിലേക്ക് SOS അലർട്ടുകൾ അയക്കാൻ Sva സെർവർ ആവശ്യമാണ്. 112 വിളിക്കുക അല്ലെങ്കിൽ നിങ്ങളുടെ കോൺടാക്റ്റുകൾക്ക് സന്ദേശം അയക്കുക.",
+    reviewed: false,
+  },
+};
