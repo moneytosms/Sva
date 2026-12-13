@@ -15,7 +15,8 @@ import { useT } from "@/lib/i18n/context";
 // Client page: the heading and copy come from the catalog in the active locale. Static export safe.
 export default function BloodPage() {
   const t = useT();
-  const signedIn = useAccount().status === "signed_in";
+  const status = useAccount().status;
+  const signedIn = status === "signed_in";
   const [checking, setChecking] = useState(false);
   return (
     <>
@@ -41,6 +42,17 @@ export default function BloodPage() {
                 </Link>
               ))}
             </div>
+            {status === "signed_out" ? (
+              // A hint, not locked tiles: ADR 0016 keeps signed-in features hidden; the lead chose this one line (#445).
+              <section className="card glass">
+                <p>{t("bloodCompose.signedOut.body")}</p>
+                <div className="actions">
+                  <Link href="/blood/ask" className="button button-primary">
+                    {t("bloodCompose.signedOut.action")}
+                  </Link>
+                </div>
+              </section>
+            ) : null}
             <NeverPay />
             <Pointers />
           </>
