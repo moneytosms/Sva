@@ -6,7 +6,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.intent import URGENT_PHRASES, classify
+from app.intent import (
+    CHEST_STEMS,
+    NEAR_WORDS,
+    PAIN_STEMS,
+    URGENT_PHRASES,
+    classify,
+    is_urgent,
+)
 from app.main import create_app
 from sva_contracts import ErrorEnvelope, IntentRequest, IntentResponse
 
@@ -130,6 +137,31 @@ def test_urgent_list_mirrors_the_web_list():
     start = src.index("= {", src.index("const PHRASES"))
     block = src[start:src.index("\n};", start)]
     assert re.findall(r'"([^"]+)",', block) == URGENT_PHRASES
+
+
+def test_chest_pain_stems_mirror_the_web_list():
+    if not URGENT_TS.exists():
+        pytest.skip("web source not present in this build context")
+    src = URGENT_TS.read_text(encoding="utf-8")
+
+    def block(name: str) -> list[str]:
+        start = src.index("[", src.index(f"export const {name}"))
+        return re.findall(r'"([^"]+)"', src[start:src.index("];", start)])
+
+    assert block("CHEST_STEMS") == CHEST_STEMS
+    assert block("PAIN_STEMS") == PAIN_STEMS
+    assert re.search(r"export const NEAR_WORDS = (\d+);", src).group(1) == str(NEAR_WORDS)
+
+
+@pytest.mark.parametrize("text,urgent", [
+    ("നെഞ്ചിൽ, വല്ലാത്ത വേദന", True),
+    ("seene mein ek do dard", True),
+    ("seene mein ek do teen dard", False),
+    ("pain first, then my chest", False),
+    ("നെഞ്ചെരിച്ചിൽ ഉണ്ട്", False),
+])
+def test_chest_then_pain_window(text, urgent):
+    assert is_urgent(text) is urgent
 
 
 @pytest.mark.parametrize("body,code,status", [

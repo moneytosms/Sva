@@ -95,6 +95,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Run the built-client privacy gate in CI after the static export, and fail there when the export is missing instead of skipping (#432).
 - Ask for blood no longer offers or shares a past "Needed by" date, and its hint names only the fields still missing (#424).
 - Make the speech player chunk test drain pending work instead of counting microtask ticks, so it passes on Node 22 as well as 24 (#422).
 - Allowlist the four reviewed official handoff links on the places route so the built-client privacy gate passes after a build (#430).
@@ -102,6 +103,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Keep account, speech, health, and OCR startup on the device until the saved processing mode is known; storage errors stay device-only (#412).
 - Repair browser CI for device-only defaults and the current visit database without skipping connected or offline checks.
 - Urgent help hides the active card for bare family words and they/them, and the report, walkthrough and visit review panels pass the subject (#411).
+- Catch urgent chest pain with words in between (ml, ml-Latn, hi, hi-Latn, en) and Malayalam bystander wording such as "not waking up" in the web, backend and Telegram urgent rules; new terms pending native review (#423).
 - Family circle: re-read after a dropped register or invite, show the load error with Retry instead of loading forever, re-enable Create invite code, refresh the caregiver's person page, and say when someone is already in the circle; add a two-person e2e for a hand-made profile and a dependant (#259).
 - Stop `/circle` and the wallet renewals widget from staying stuck when the session is cancelled during their first load after sign-in (#258).
 - Keep visit reminders, the donor heading, emergency sharing controls, and long Settings labels readable on narrow screens. Record the Sva 1.0 accessibility and performance measurements (#196).

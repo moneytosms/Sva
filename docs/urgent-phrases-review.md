@@ -98,7 +98,32 @@ These forms were chosen by a non-native, non-clinician pass. Hindi and Malayalam
 | दम घुट रहा | hi | breathlessness | REPHRASE | no | Common emotional idiom ("घर में दम घुटता है"). Reviewer may add. | |
 | ശ്വാസം കിട്ടാതെ | ml | breathlessness | REPHRASE | no | Mostly conditional ("ശ്വാസം കിട്ടാതെ വന്നാൽ ഇൻഹേലർ"), a question about the plan rather than an event. | |
 | ശ്വാസമെടുക്കാൻ ബുദ്ധിമുട്ട് | ml | breathlessness | REPHRASE | no | Reasonable, but joined and spaced spellings both need entries; left for fluent review. | |
-| सीने में बहुत दर्द | hi | chest pain | REPHRASE | no | Inserted adjectives break the substring; adding each intensifier does not scale. Flagged as a known gap. | |
+| सीने में बहुत दर्द | hi | chest pain | REPHRASE | no | Inserted adjectives break the substring; adding each intensifier does not scale. Flagged as a known gap; covered since #423 by the chest-then-pain rule below. | |
+
+## Additions for #423 (pending review by @nidheerakesh)
+
+Machine drafted on 2026-12-13, not yet reviewed by a fluent speaker or a clinician. In all three lists (`apps/web/lib/plan/urgent.ts`, `backend/app/intent.py`, `apps/server/src/telegram/urgent.ts`).
+
+**Chest-then-pain rule.** After normalizing, the text is split into words (any Unicode punctuation counts as a space). It is urgent when a word starts with a chest stem and one of the next four words starts with a pain stem. Chest first only.
+
+- Chest stems: `chest`, `നെഞ്ച`, `ചെസ്റ്റ`, `nenj`, `nench`, `सीने`, `सीना`, `छाती`, `चेस्ट`, `seene`, `seena`, `chhati`, `chhaati`.
+- Pain stems: `pain`, `hurt`, `ache`, `വേദന`, `പെയിൻ`, `vedana`, `दर्द`, `पेन`, `dard`.
+- Now urgent: നെഞ്ചിൽ വല്ലാത്ത വേദന, nenjil bhayankara vedana, chestil nalla vedana, सीने में बहुत तेज दर्द, seene mein bahut dard, My chest really hurts.
+- Stays out: knee pain after moving the chest of drawers, chest X-ray, നെഞ്ചെരിച്ചിലിന്റെ മരുന്ന് (heartburn medicine), a pain word five or more words after the chest word.
+- Risks: negation ("seene mein dard nahi"), "chest" next to an unrelated pain ("the chest of drawers hurt my foot"), and छाती also meaning breast. Each shows the 112 message and blocks logging that text as a symptom; none can hide it.
+
+| Phrase | Language | Category | Risk notes | Approve |
+|---|---|---|---|---|
+| ഉണരുന്നില്ല | ml | unconsciousness | "Not waking up", like the approved "won't wake up". Also "the child does not wake up early". | |
+| തലകറങ്ങി വീണു | ml | unconsciousness | Fell from dizziness; the usual way to say someone fainted. Dizziness alone (തലകറക്കം) stays out. | |
+| തല കറങ്ങി വീണു | ml | unconsciousness | Spaced spelling. | |
+| ബോധം വരുന്നില്ല | ml | unconsciousness | Consciousness not coming back. Low. | |
+| unarunnilla | ml-Latn | unconsciousness | As ഉണരുന്നില്ല. | |
+| thalakarangi veenu | ml-Latn | unconsciousness | As തലകറങ്ങി വീണു. | |
+| thala karangi veenu | ml-Latn | unconsciousness | Spaced spelling. | |
+| bodham varunnilla | ml-Latn | unconsciousness | As ബോധം വരുന്നില്ല. | |
+
+Still out on purpose: ശ്വാസംമുട്ടൽ and its forms (asthma), and എഴുന്നേൽക്കുന്നില്ല alone ("not getting up", for example from bed).
 
 ## Near-miss risks (not added, or limits of the matcher)
 
