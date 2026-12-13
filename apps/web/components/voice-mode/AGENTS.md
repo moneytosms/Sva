@@ -14,5 +14,8 @@ Full-screen voice surface for Ayu. The shell opens it through `openVoiceMode` an
 - Listening starts on entry and again after Ayu stops. It stops on pause, typing, urgent words, an app-hidden event, leaving, a mic fault or 2 silent turns. Never add a path that records in the background.
 - `VerifyCard` announces its own speech with the `sva:verify-speaking` window event, so the loop does not listen over it.
 
+## Sarvam offer
+- When the server reports Sarvam and the profile lacks `short_stt` or `playback`, `SarvamConsent` replaces the screen before anything listens or speaks. Grants go through `grant()` in `lib/consent/grants.ts`; `consultation_stt` belongs to the visit flow. "Not now" lasts until reload.
+
 ## Test
 `npm run build`, `node scripts/serve-static.mjs <port>`, then `E2E_BASE_URL=http://localhost:<port> npx playwright test e2e/voice-mode.spec.ts`.

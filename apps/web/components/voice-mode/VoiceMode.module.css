@@ -444,3 +444,18 @@
     transform: none;
   }
 }
+
+.offer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.offer > section {
+  width: 100%;
+  max-width: 420px;
+}

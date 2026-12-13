@@ -115,3 +115,37 @@ test("voice mode on a device-only install: no consent sheet, says voice is off",
   await expect(voice).toBeHidden();
   await expect(page).toHaveURL(/\/settings\/processing\/$/);
 });
+
+test("voice mode: offers Sarvam once, and Not now is remembered until reload", async ({ page }) => {
+  const local = { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] };
+  await page.route("**/api/capabilities", (route) =>
+    route.fulfill({
+      json: {
+        schemaVersion: "1.0",
+        stt: local,
+        tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] },
+        extraction: { provider: "rules", mode: "local", state: "ready" },
+        fixturesAvailable: true,
+        externalProvidersAllowed: true,
+        cloud: { provider: "sarvam", userKeysAllowed: false },
+        limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
+  const offer = voice.getByRole("heading", { name: "Clearer voice with Sarvam" });
+  await expect(offer).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice-sarvam.png` });
+  await voice.getByRole("button", { name: "Not now" }).click();
+  await expect(offer).toBeHidden();
+
+  await voice.getByRole("button", { name: "Switch to app" }).click();
+  await expect(voice).toBeHidden();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  await expect(voice.getByRole("button", { name: "Type instead" })).toBeVisible();
+  await expect(offer).toBeHidden();
+});
