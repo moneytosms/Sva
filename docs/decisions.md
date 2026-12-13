@@ -461,3 +461,7 @@ The pure helpers treat observations dated within 30 Kerala calendar days as rece
 ## 2026-12-13: Choosing the prescription value in a visit comparison (#323)
 
 `Use the prescription` copies only that field's form values into the receipt and removes the visit's words for that field, because they no longer support the value. The receipt then asks for words from the visit for that field as well as the method and every check. Any resolution of an item that no longer holds when its receipt opens drops all of that item's resolutions; a changed or deleted document drops the whole comparison.
+
+## 2026-12-13: Asking Ayu through an approved route (#364)
+
+The routed call lives in a new `apps/web/lib/ayu/routedAsk.ts` so it can be tested without rendering the panel; `ask.ts` and `routedIntent.ts` are unchanged. It repeats the local length, urgent and off-topic checks before any send, so off-topic text is refused on the device and never reaches a provider. A reply that arrives after the grant is turned off is dropped and shown as a failure with the same two choices. Ask again keeps the outside service; only Use Sva without it answers locally, for that one question. Settings lists every available intent route from the catalogue; turning one on replaces any other intent route for that profile. The ml and hi strings are marked unreviewed for native review.
