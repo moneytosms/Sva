@@ -1,5 +1,6 @@
 import { OcrExtractResponse, OcrMetadata, OcrStatus } from "@sva/contracts";
 import type { OcrResult } from "@/lib/db/documents";
+import { pendingProcessingMode } from "@/lib/processing/mode";
 import { apiUrl } from "@/lib/platform/api";
 
 type Status = ReturnType<typeof OcrStatus.parse>;
@@ -17,6 +18,9 @@ export class ExternalOcrError extends Error {
 
 export async function fetchOcrStatus(signal: AbortSignal): Promise<Status> {
   try {
+    const pending = pendingProcessingMode();
+    if (pending) await pending;
+    signal?.throwIfAborted();
     const response = await fetch(apiUrl("/api/ocr/status"), { signal, cache: "no-store" });
     if (!response.ok) return disabled;
     return OcrStatus.parse(await response.json());

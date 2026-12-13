@@ -9,7 +9,7 @@
 import { ErrorEnvelope, Health } from "@sva/contracts";
 import type { z } from "zod";
 import { apiUrl } from "@/lib/platform/api";
-import { DeviceOnlyError } from "@/lib/processing/mode";
+import { DeviceOnlyError, pendingProcessingMode } from "@/lib/processing/mode";
 
 export type HealthT = z.infer<typeof Health>;
 
@@ -39,6 +39,9 @@ const localReady = (p: HealthT["stt"]) => p.state === "ready" && p.mode === "loc
 export async function probe(fetcher: typeof fetch, signal?: AbortSignal): Promise<Probe> {
   let r: Response;
   try {
+    const pending = pendingProcessingMode();
+    if (pending) await pending;
+    signal?.throwIfAborted();
     r = await fetcher(apiUrl("/api/health"), { cache: "no-store", signal });
   } catch (e) {
     // apiUrl refuses before any request is made, so nothing left the device.

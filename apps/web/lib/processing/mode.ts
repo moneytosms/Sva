@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { request, transact } from "@/lib/db/idb";
+import { ProfileRepository } from "@/lib/db/profiles";
+import { openDb, request, transact } from "@/lib/db/idb";
 
 // Device-wide processing mode (#274). Stored in the existing "meta" store, never per profile.
 // apiUrl() is synchronous, so the stored value is mirrored in memory; callers keep the mirror in sync.
 export type ProcessingMode = "device_only" | "connected";
 
-// In-memory start value before the stored mode is known. Installs that predate M6 keep "connected";
+// Installs that predate M6 keep "connected";
 // new installs get "device_only" from initialMode().
 export const DEFAULT_PROCESSING_MODE: ProcessingMode = "connected";
 
@@ -59,11 +60,37 @@ export function writeProcessingMode(db: IDBDatabase, m: ProcessingMode): Promise
   });
 }
 
-let mode: ProcessingMode = DEFAULT_PROCESSING_MODE;
+// In a browser "not read yet" must never permit a request. The static renderer
+// has no device storage. The first client effect or caller starts the same read.
+let mode: ProcessingMode | null = typeof window === "undefined" ? DEFAULT_PROCESSING_MODE : null;
+let startup: Promise<void> | undefined;
+
+async function initialize(): Promise<void> {
+  try {
+    const db = await openDb();
+    try {
+      await settleProcessingMode(db, async () => (await new ProfileRepository(db).list()).length);
+    } finally {
+      db.close();
+    }
+  } catch {
+    // A blocked upgrade, failure to read or failed initial write is not consent.
+    // Keep this page offline without overwriting a stored choice.
+    setCurrentMode("device_only");
+  }
+}
+
+// Concurrent callers (including a Strict Mode remount) share one initialization.
+// Already settled calls need no async hop; consumers re-check apiUrl at send time.
+export function pendingProcessingMode(): Promise<void> | undefined {
+  if (mode !== null) return undefined;
+  return startup ??= initialize();
+}
+
 let blocked = 0;
 
 export function currentMode(): ProcessingMode {
-  return mode;
+  return mode ?? "device_only";
 }
 
 export function setCurrentMode(m: ProcessingMode): void {

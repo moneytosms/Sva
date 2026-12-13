@@ -68,6 +68,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Keep account, speech, health, and OCR startup on the device until the saved processing mode is known; storage errors stay device-only (#412).
 - Repair browser CI for device-only defaults and the current visit database without skipping connected or offline checks.
 - Urgent help hides the active card for bare family words and they/them, and the report, walkthrough and visit review panels pass the subject (#411).
 - Family circle: re-read after a dropped register or invite, show the load error with Retry instead of loading forever, re-enable Create invite code, refresh the caregiver's person page, and say when someone is already in the circle; add a two-person e2e for a hand-made profile and a dependant (#259).

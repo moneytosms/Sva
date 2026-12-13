@@ -43,7 +43,7 @@ test("Meera invites Arjun, Arjun joins from the link, Meera removes access", asy
   const arjunCtx = await browser.newContext();
   const meera = await meeraCtx.newPage();
   const arjun = await arjunCtx.newPage();
-  const errors = [...collectErrors(meera), ...collectErrors(arjun)];
+  const errors = [collectErrors(meera), collectErrors(arjun)];
 
   await openSampleProfiles(meera);
   await openSampleProfiles(arjun);
@@ -75,7 +75,7 @@ test("Meera invites Arjun, Arjun joins from the link, Meera removes access", asy
   await expect(meera.getByRole("heading", { name: "Removed" })).toBeVisible();
   await expect(meera.getByRole("button", { name: "Remove access" })).toHaveCount(0);
 
-  expect(errors).toEqual([]);
+  expect(errors.flat()).toEqual([]);
   await meeraCtx.close();
   await arjunCtx.close();
 });
