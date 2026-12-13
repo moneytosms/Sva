@@ -21,3 +21,10 @@ it("keeps symptom words from the original utterance", async () => {
     name: "log_symptom", args: { text: "Headache, after lunch!" },
   });
 });
+
+it("dispatches exact document, note and appointment phrases", async () => {
+  const { extraFastPath } = await import("./fastpath");
+  expect(extraFastPath("read document doc 1", "en", "read document doc-1")).toMatchObject({ name: "read_document", args: { documentId: "doc-1" } });
+  expect(extraFastPath("add note hello", "en", "add note Hello.")).toMatchObject({ name: "add_note", args: { text: "Hello." } });
+  expect(extraFastPath("add appointment clinic 2026 12 15", "en", "add appointment Clinic 2026-12-15")).toMatchObject({ name: "add_appointment", args: { title: "Clinic", when: "2026-12-15" } });
+});

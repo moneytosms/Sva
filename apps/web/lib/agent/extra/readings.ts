@@ -42,7 +42,7 @@ export async function recordReading(args: Record<string, unknown>, ctx: ReadingC
   const [kind, label] = kinds[args.kind as keyof typeof kinds];
   const units: readonly string[] = KIND_UNITS[kind];
   const unit = typeof args.unit === "string" ? args.unit : units.length === 1 ? units[0] : "";
-  if (!units.includes(unit)) return { forModel: { status: "unit_required", units }, say: t("today.obs.unitMissing") };
+  if (!units.includes(unit)) return { forModel: { status: "unit_required", units }, say: t("agentExtra.chooseUnit") };
   if (!ctx.repos.observations) return { forModel: { status: "unavailable" }, say: t("today.measure.saveError") };
   const now = new Date();
   const date = localDateIn(now, ctx.timeZone);

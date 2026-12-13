@@ -492,7 +492,7 @@ The lead chose (on #224, Finding 6) that an opted-in donor sees matched requests
 
 Separate voice notes and free-form appointments have no matching domain writer or creation screen. The tools say they cannot save those items and point to a future consultation; they do not write or pretend a screen was opened. Single-unit readings show the unit for confirmation, and readings with multiple possible units require a choice.
 
-Language requests open language settings because the existing setter is not session-bound. Sharing requests open sharing settings without sending, because the existing publisher does not support the requested choice of content.
+Language requests open language settings because the existing setter is not session-bound. Sharing requests open sharing settings without sending, because the existing publisher does not support the requested choice of content. Document text stays out of the agent provider; a local card offers an explicit read-aloud action using the existing speech consent.
 
 ## 2026-12-13: Voice agent client (#453)
 

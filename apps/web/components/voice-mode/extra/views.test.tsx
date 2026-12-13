@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppointmentsView, DocumentView, DocumentsView, RefillsView } from "./views";
 
+vi.mock("@/components/ProfileProvider", () => ({ useSession: () => ({ id: "session", profileId: "profile", signal: new AbortController().signal }), useProfiles: () => ({ voiceLocale: "en-IN" }) }));
 vi.mock("@/lib/i18n/context", () => ({ useT: () => (key: string) => key }));
 
 describe("extra card views", () => {

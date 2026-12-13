@@ -22,7 +22,7 @@ export async function readDocument(args: Record<string, unknown>, ctx: Context) 
   const doc = await ctx.guard(ctx.repos.documents.get(ctx.profileId, args.documentId));
   if (!doc) return { forModel: { status: "not_found" } };
   return {
-    forModel: { status: "found" },
+    forModel: { status: "shown_on_screen", title: doc.type },
     say: createT(ctx.locale)("agentExtra.document"),
     card: { kind: "document", type: doc.type, date: doc.docDate, facility: doc.facility, notes: doc.notes, lines: doc.ocr?.lines.map((line) => line.text) ?? [] },
   };

@@ -3,7 +3,7 @@ import { recordReading } from "./readings";
 import type { RecordInput } from "@/lib/db/observations";
 
 function context(yes: boolean) {
-  const record = vi.fn(async (_input: RecordInput) => ({}));
+  const record = vi.fn(async (input: RecordInput) => ({ profileId: input.activeProfileId }));
   const confirm = vi.fn(async () => yes);
   const committed = vi.fn();
   const commit = async <T>(write: (profileId: string) => Promise<T>): Promise<T> => { committed(); return write("profile"); };

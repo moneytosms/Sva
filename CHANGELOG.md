@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Add voice tools for readings, symptoms, documents and care navigation, with confirmed local writes (#461).
 - Client agent loop and local tool registry for voice mode: offline fast path, on-device tools, confirmed dose logging (#453).
 - Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
 - Define the voice-mode agent turn and tool contracts in TypeScript and Python, with per-tool argument checks and size limits (#451).
