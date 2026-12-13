@@ -1,12 +1,12 @@
-import data from "@/content/places/kerala.json";
-import { KERALA_DISTRICTS, PlacesDataset } from "./placeSchema";
+import { CATEGORY_MODULES } from "./categories/registry";
+import { KERALA_DISTRICTS } from "./placeSchema";
 import type { District, Place, PlaceCategory } from "./placeSchema";
 
 export { KERALA_DISTRICTS };
 export type { District, Place, PlaceCategory };
 export type Coordinates = { lat: number; lng: number };
 
-export const PLACES: Place[] = PlacesDataset.parse(data).places;
+export const PLACES: Place[] = CATEGORY_MODULES.flatMap((group) => [...group.places]);
 
 export function haversineKm(a: Coordinates, b: Coordinates): number {
   const radians = (degrees: number) => (degrees * Math.PI) / 180;

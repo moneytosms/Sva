@@ -285,6 +285,30 @@ Run from the lead's Mac against `https://sva.centralindia.cloudapp.azure.com` wi
 | Keyboard only, Chromium 1280 px | Pass on `/settings`, `/circle`, `/emergency`, `/install`: every control is reached, each shows a focus ring, focus cycles back to the start, Enter on Settings, Language opens `/settings/language`. WebKit on macOS skips links on Tab by default, so it was not used here. |
 | Ayu motion, Chromium 360 px | `prefers-reduced-motion: no-preference`: one running animation (the Talk to Ayu sheen), 60 fps at 4x CPU throttle. `reduce`: no running animations, 60 fps. Individual Ayu states (listening, speaking and so on) were not driven. |
 
+## Local build install checks (#226, 2026-12-13)
+
+Local headless checks against a local production build. Not a device result. Headless Chromium was planned but could not run: this environment has no Chromium binary and Playwright browser downloads are disabled, so every check below was made without a browser. `cd apps/web && npm ci && npm run build`, then `node scripts/check-pwa-build.mjs`, which serves `out/` on `127.0.0.1` and reads the files the build ships. The live domain was not contacted.
+
+| Check | Result |
+| --- | --- |
+| `index.html` links `/manifest.webmanifest` | Pass |
+| Manifest returns 200 (`application/manifest+json`) and parses | Pass |
+| `name` and `short_name` set, `display: standalone` | Pass |
+| `start_url` `/` is inside `scope` `/`; both return HTML with 200 | Pass |
+| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: 200, `image/png`, PNG header size equals the declared `sizes` | Pass (192x192, 512x512, 512x512) |
+| An `any` PNG icon of 144 px or more for Chromium's install criteria | Pass |
+| `<link rel=icon>` and `<link rel=apple-touch-icon>` load | Pass (192x192 and 180x180) |
+| Manifest shortcuts (Talk to Ayu, Record consultation, SOS, Emergency card) resolve inside scope | Pass |
+| `sw.js` returns 200 as JavaScript and has a fetch handler | Pass |
+| Built client registers `/sw.js` with scope `/` | Pass (found in the shipped chunks; registration in a browser not run) |
+| Ayu: every animation in `AyuAvatar.module.css` sits inside `prefers-reduced-motion: no-preference` and names a defined keyframe | Pass (13 animations) |
+| Ayu: `listening`, `thinking`, `speaking`, `happy`, `concerned`, `sleeping`, `error` each keep a static pose outside the motion query, so reduced motion still shows the state | Pass (`idle` is the default pose) |
+| `globals.css` stops all transitions and animations under `reduce` (covers the 300 ms `.eyes` transition) | Pass |
+| Chromium `Page.getInstallabilityErrors` on the local build | Not run (no browser) |
+| Service worker registers in a browser | Not run (no browser) |
+| Each Ayu state at 360 px: no horizontal overflow, no running animation under `reduce` | Not run (no browser). The 2026-12-12 Mac run above covers 360 px overflow and reduced motion on the hosted build, but not per state. |
+| Desktop install click, Android Chrome install, real iPhone rows | Not run (need a device) |
+
 ## Installable PWA checklist (#118)
 
 Manual checks for the install flow. Web install cannot guarantee closed-app alarms; Android APK adds them later.
@@ -332,6 +356,8 @@ Production build on HTTPS or localhost with VAPID set; sign in, Settings, Accoun
 | | Android phone | Android Chrome | | |
 | | iPhone | Home Screen app (iOS 16.4+) | | |
 | | Laptop | Desktop Chrome | | |
+| 2026-12-12 | iPhone | iOS 27.2.1, Home Screen app | Not run: VAPID not set on the Azure server; Settings shows "Notifications are not set up on this server yet." (pass for the unset state) | @nidheerakesh |
+| 2026-12-12 | Laptop | Google Chrome 158.0.8127.36 | Not run: VAPID not set; unset state shown as above (pass) | @nidheerakesh |
 
 ## SOS two-device check (#160)
 
@@ -340,3 +366,28 @@ Device A signed in as the owner (synthetic profile), device B as a caregiver wit
 | Date | Devices | Alert received (yes/no, seconds) | Cancel sent nothing (yes/no) | Who |
 | --- | --- | --- | --- | --- |
 | | | | | |
+| 2026-12-12 | Laptop (A), iPhone (B) | Not run: needs push (VAPID not set) | Not run | @nidheerakesh |
+
+## Multi-device run (#224, 2026-12-12)
+
+Deployed app `https://sva.centralindia.cloudapp.azure.com`, synthetic profiles, two accounts. Laptop: Google Chrome 158.0.8127.36 (owner). iPhone: iOS 27.2.1, Home Screen app (caregiver). No Android device, so Android rows are N/A.
+
+| Scenario | Result |
+| --- | --- |
+| 1. Care circle: register, invite (code, link, QR), join, scopes, readings opt-in, remove access, status pill | Pass after #258 and #259. Before them `/circle` hung on "Still loading..." after sign-in and repeated Add taps created duplicate dependants. |
+| 2. Web Push | Unset state passes on both devices. Delivery, permission prompt and deny guidance not run: VAPID not set on the server. |
+| 3. Emergency card: 112 and 108 `tel:` links, read aloud in en/ml/hi, A6 and wallet print, QR in en/ml/hi, hidden fields | Pass. |
+| 3. SOS alert, cancel window, offline queue | Not run: needs push. |
+| 4. Missed-dose nudge | Not run: needs push. |
+| 5. Ask for blood: compose in en/ml/hi, WhatsApp and SMS links | Pass, with finding 5. |
+| 5. Request matching, donor accept, contact reveal, withdraw | Blocked: `apps/server/src/jobs/bloodMatch.ts:53` skips donors with no push or Telegram channel, so nothing matches on this server. |
+
+Findings (details on #224):
+
+1. `/circle` stuck loading after sign-in (fixed, #258).
+2. Duplicate dependants from repeated Add while the page hung; dropped register and invite results (fixed, #259).
+3. Settings, Reminders and notifications: an empty strip with a divider above Install Sva (cosmetic).
+4. Signed out, `/blood` gives no hint that signing in unlocks requesting blood (decision, ADR 0016).
+5. Ask for blood accepts a past "Needed by" date; the incomplete hint does not say which field is missing.
+6. Donor matching needs a push or Telegram channel; with neither on the server, Donor requests stays empty (decision on in-app matching).
+

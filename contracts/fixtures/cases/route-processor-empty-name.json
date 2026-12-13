@@ -1,0 +1,10 @@
+{
+  "schema": "RouteProcessor",
+  "valid": false,
+  "why": "name must be 1..60 code points",
+  "data": {
+    "name": "",
+    "role": "model_provider",
+    "region": "IN"
+  }
+}

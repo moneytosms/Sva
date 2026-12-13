@@ -1,0 +1,42 @@
+{
+  "schema": "ProviderProbeResponse",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid ok probe response",
+      "data": {
+        "ok": true,
+        "latencyMs": 145,
+        "code": "ok"
+      }
+    },
+    {
+      "valid": true,
+      "why": "valid failed probe response with null latency",
+      "data": {
+        "ok": false,
+        "latencyMs": null,
+        "code": "timeout"
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "ok": true,
+        "latencyMs": 145,
+        "code": "ok",
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "negative latencyMs is rejected",
+      "data": {
+        "ok": true,
+        "latencyMs": -1,
+        "code": "ok"
+      }
+    }
+  ]
+}

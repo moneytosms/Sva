@@ -1,0 +1,22 @@
+{
+  "schema": "TranscribeJobCreated",
+  "valid": false,
+  "why": "job handle contains a space",
+  "data": {
+    "schemaVersion": "1.0",
+    "jobHandle": "job handle 9f2c4e1a7b3d5f60",
+    "expiresAt": "2026-12-13T04:30:00Z",
+    "meta": {
+      "routeId": "00000102-0000-7000-8000-000000000003",
+      "routeVersion": 1,
+      "processingPlace": "external",
+      "processors": [
+        {
+          "name": "sarvam",
+          "role": "model_provider",
+          "region": "IN"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "RoutedIntentRequest",
+  "valid": false,
+  "why": "binding feature is extraction, not intent",
+  "data": {
+    "request": {
+      "sessionId": "00000002-0000-4000-8000-000000000002",
+      "utterance": "Morning tablet kazhichu.",
+      "locale": "ml-IN",
+      "pending": null,
+      "allowed": [
+        {
+          "ref": "d1",
+          "label": "Metformin, after breakfast"
+        }
+      ]
+    },
+    "binding": {
+      "grantId": "00000200-0000-4000-8000-000000000001",
+      "feature": "extraction",
+      "noticeVersion": 1,
+      "routeId": "00000101-0000-7000-8000-000000000002",
+      "routeVersion": 2
+    }
+  }
+}

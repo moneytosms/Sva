@@ -1,0 +1,17 @@
+{
+  "schema": "RoutedResultMeta",
+  "valid": false,
+  "why": "device is not an external processing place",
+  "data": {
+    "routeId": "00000100-0000-7000-8000-000000000001",
+    "routeVersion": 1,
+    "processingPlace": "device",
+    "processors": [
+      {
+        "name": "sarvam",
+        "role": "model_provider",
+        "region": "IN"
+      }
+    ]
+  }
+}

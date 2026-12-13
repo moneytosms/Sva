@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enableConnected } from "./helpers/processing";
 
 test("requester and donor see contact only once the donor accepts", async ({ page }) => {
   test.setTimeout(45_000);
@@ -28,6 +29,10 @@ test("requester and donor see contact only once the donor accepts", async ({ pag
     if(path.endsWith(id))return r.fulfill({json:mode==="donor"?summary("donor"):{...common,myRole:"requester",status:closed?"closed":"open",counts:{notified:4,accepted:accepted?1:0,declined:1},acceptedDonors:accepted?[{firstName:"Arjun",phone:donorPhone}]:[]}});
     return r.fulfill({status:503,json:{}});
   });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableConnected(page);
   const p = page;
   await p.goto("/blood/request/",{waitUntil:"domcontentloaded",timeout:90000});
   await p.evaluate(async () => {

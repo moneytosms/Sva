@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enableConnected } from "./helpers/processing";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
 
@@ -27,6 +28,8 @@ test("reviews individual suggestions and opens the saved task from the common Ay
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(appDialog("Welcome to Sva")).toBeHidden();
+  await enableConnected(page);
+  await page.goto("/");
 
   async function askAyu(phrase: string) {
     await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
@@ -93,6 +96,8 @@ test("uses the browser microphone path before routing a recognized command", asy
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableConnected(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const dialog = page.getByRole("dialog", { name: "Talk to Ayu", exact: true });
   await dialog.getByRole("button", { name: "Speak", exact: true }).click();
@@ -103,4 +108,18 @@ test("uses the browser microphone path before routing a recognized command", asy
   await stop.click();
   await expect(page).toHaveURL(/\/medicines\/?$/, { timeout: 30_000 });
   await expect(dialog).toBeHidden();
+});
+
+test("replaces an unconfirmed symptom draft on the next typed Ayu request", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  const panel = page.getByRole("dialog", { name: "Talk to Ayu", exact: true });
+  const question = panel.getByRole("textbox", { name: "Type your question" });
+  for (const phrase of ["I have a cough", "I have a fever"]) {
+    await question.fill(phrase);
+    await question.press("Enter");
+    await expect(panel.locator("textarea")).toHaveValue(phrase);
+  }
 });

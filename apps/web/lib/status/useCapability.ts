@@ -7,6 +7,8 @@ import { type Capability, CapabilityMonitor, CHECKING } from "./capability";
 // poll runs only while at least one of them is mounted and the page is visible.
 let shared: CapabilityMonitor | null = null;
 
+export const processingModeChanged = (): void => void shared?.restart();
+
 function monitor(): CapabilityMonitor {
   shared ??= new CapabilityMonitor({
     fetch: (...a) => fetch(...a),

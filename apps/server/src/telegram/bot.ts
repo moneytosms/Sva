@@ -7,6 +7,7 @@ import { telegramLinks, telegramLinkTokens } from "@sva/db";
 import { audit } from "../audit";
 import type { TelegramConfig } from "../env";
 import type { Logger } from "../log";
+import { toLocale } from "../notify/types";
 import { registerBloodCallbacks } from "./blood";
 import { registerQuickHelp } from "./quickhelp";
 
@@ -83,6 +84,7 @@ export async function linkFromToken(db: Db, args: LinkArgs): Promise<LinkOutcome
           chatId: args.chatId,
           linkedAt: args.now,
           unlinkedAt: null,
+          spokenRepliesAt: null,
         },
       });
 
@@ -103,7 +105,7 @@ export async function unlinkByTelegramUserId(db: Db, telegramUserId: bigint, now
   return db.transaction(async (tx) => {
     const [row] = await tx
       .update(telegramLinks)
-      .set({ unlinkedAt: now })
+      .set({ unlinkedAt: now, spokenRepliesAt: null })
       .where(and(eq(telegramLinks.telegramUserId, telegramUserId), isNull(telegramLinks.unlinkedAt)))
       .returning({ userId: telegramLinks.userId });
     if (!row) return null;
@@ -123,7 +125,7 @@ export async function unlinkForUser(db: Db, userId: string, now: Date): Promise<
   return db.transaction(async (tx) => {
     const rows = await tx
       .update(telegramLinks)
-      .set({ unlinkedAt: now })
+      .set({ unlinkedAt: now, spokenRepliesAt: null })
       .where(and(eq(telegramLinks.userId, userId), isNull(telegramLinks.unlinkedAt)))
       .returning({ userId: telegramLinks.userId });
     if (rows.length === 0) return false;
@@ -142,7 +144,13 @@ export async function unlinkForUser(db: Db, userId: string, now: Date): Promise<
 // Bot replies carry no health data and never name a person (ADR 0010). Localized copies and the
 // digest and nudge templates arrive with the message templates ticket.
 const REPLIES = {
-  linked: "Sva is connected to this Telegram account. Send /unlink any time to disconnect.",
+  linked: {
+    en: "Sva is connected to this Telegram account. Telegram receives your messages before Sva does; linking does not allow outside AI services. Send /unlink any time to disconnect.",
+    // needs native review
+    ml: "ഈ Telegram അക്കൗണ്ട് Sva-യുമായി ബന്ധിപ്പിച്ചു. നിങ്ങളുടെ സന്ദേശങ്ങൾ Sva-യ്ക്ക് മുമ്പ് Telegram സ്വീകരിക്കുന്നു; അക്കൗണ്ട് ബന്ധിപ്പിക്കുന്നത് പുറത്തുള്ള AI സേവനങ്ങൾക്ക് അനുമതി നൽകുന്നില്ല. ബന്ധം വിച്ഛേദിക്കാൻ എപ്പോൾ വേണമെങ്കിലും /unlink അയയ്ക്കുക.",
+    // needs native review
+    hi: "यह Telegram खाता Sva से जुड़ गया है। आपके संदेश Sva से पहले Telegram को मिलते हैं; खाता जोड़ने से बाहरी AI सेवाओं को अनुमति नहीं मिलती। खाता अलग करने के लिए कभी भी /unlink भेजें।",
+  },
   invalid: "This link is not valid or has expired. Open Sva, Settings, Telegram, and make a new link.",
   taken: "This Telegram account is already connected to another Sva account. Disconnect it there first.",
   unlinked: "Sva is disconnected from this Telegram account. You can connect it again from Sva Settings.",
@@ -223,7 +231,7 @@ export function createTelegramBot(
       now: now(),
     });
     if (outcome !== "linked") deps.logger.info("telegram link refused", { meta: { outcome } });
-    await send(String(ctx.chat.id), REPLIES[outcome]);
+    await send(String(ctx.chat.id), outcome === "linked" ? REPLIES.linked[toLocale(ctx.from.language_code)] : REPLIES[outcome]);
   });
 
   bot.command("unlink", async (ctx) => {
@@ -233,7 +241,9 @@ export function createTelegramBot(
   });
 
   registerBloodCallbacks(bot, deps.db, cfg.token);
-  registerQuickHelp(bot, deps.db, { token: cfg.token, apiInternalUrl: process.env.API_INTERNAL_URL ?? "http://api:8000", appOrigin: process.env.APP_ORIGIN ?? "http://localhost:3000" });
+  const voice = registerQuickHelp(bot, deps.db, { token: cfg.token, apiInternalUrl: process.env.API_INTERNAL_URL ?? "http://api:8000", appOrigin: process.env.APP_ORIGIN ?? "http://localhost:3000" });
+
+  bot.command("voice", voice);
 
   return {
     bot,

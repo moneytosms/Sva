@@ -11,3 +11,10 @@ The seed covers selected facilities in Kerala. Verification dates record when th
 The [PMBI locator](https://janaushadhi.gov.in/locate-kendra) did not return verifiable Kerala store rows. The Jan Aushadhi category starts empty. Sites with unconfirmed pharmacy hours are omitted from the 24-hour category. The seed omits other unverified facilities, and missing hours, phone numbers, and coordinates are recorded as null.
 
 Distance sorting uses a location rounded to two decimal places in memory, after the user requests it. Places without published coordinates appear after places with coordinates. The production permissions policy may prevent the browser from obtaining location. District and text filtering still work.
+
+
+## Official lookup handoffs (2026-12-13)
+
+- [PMBI Jan Aushadhi locator](https://janaushadhi.gov.in/locate-kendra): official locator interface. A listing is not a stock or price guarantee.
+- [eRaktKosh](https://eraktkosh.mohfw.gov.in/) and [Kerala blood transfusion services](https://ksacs.kerala.gov.in/en/blood-transfusion-services/): official handoffs, not Sva live stock.
+- [NABL accredited laboratory scope search](https://nabl-india.org/lab-accreditation-rds/): official scope lookup. A scope is not current availability for a specific test.

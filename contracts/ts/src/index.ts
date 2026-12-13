@@ -511,6 +511,106 @@ export const IntentResponse = z.strictObject({
   result: IntentResult,
 });
 
+// ---------------------------------------------------------------- routed processing
+
+const ROUTE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+export const RouteId = z.string().regex(ROUTE_ID_RE);
+const PosInt = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
+const RouteLabel = text(1, 60);
+export const ProcessingFeature = z.enum(["short_stt", "consultation_stt", "playback", "intent", "extraction", "ocr"]);
+
+export const RouteProcessor = z.strictObject({
+  name: RouteLabel,
+  role: z.enum(["model_provider", "upstream"]),
+  region: text(1, 40).nullable(),
+});
+
+export const CatalogueRoute = z.strictObject({
+  routeId: RouteId,
+  version: PosInt,
+  capability: z.enum(["intent", "extraction", "stt_short", "stt_long", "tts"]),
+  label: RouteLabel,
+  processors: z.array(RouteProcessor).min(1).max(2),
+  locales: z.array(Locale).min(1).max(3),
+  maxPayloadBytes: PosInt,
+  timeoutMs: z.number().int().min(1000).max(60000),
+  retention: z.enum(["none", "temporary", "provider_default", "unknown"]),
+  training: z.enum(["no", "yes", "unknown"]),
+  availability: z.enum(["available", "disabled", "budget_exhausted", "policy_blocked"]),
+});
+
+export const ProviderCatalogue = z.strictObject({
+  schemaVersion: z.literal("1.0"),
+  catalogueVersion: PosInt,
+  routes: z.array(CatalogueRoute).max(50),
+});
+
+export const ConsentBinding = z.strictObject({
+  grantId: Uuid,
+  feature: ProcessingFeature,
+  noticeVersion: PosInt,
+  routeId: RouteId,
+  routeVersion: PosInt,
+});
+
+export const RoutedResultMeta = z.strictObject({
+  routeId: RouteId,
+  routeVersion: PosInt,
+  processingPlace: z.literal("external"),
+  processors: z.array(RouteProcessor).min(1).max(2),
+});
+
+export const RoutedIntentRequest = z
+  .strictObject({ request: IntentRequest, binding: ConsentBinding })
+  .refine((r) => r.binding.feature === "intent", "binding feature must be intent");
+
+const LocalIntentMeta = z.strictObject({
+  processingPlace: z.literal("sva_server"),
+  processors: z.array(RouteProcessor).max(0),
+});
+
+export const RoutedIntentResponse = z.strictObject({
+  response: IntentResponse,
+  meta: z.union([RoutedResultMeta, LocalIntentMeta]),
+}).refine(({ response: { result }, meta }) =>
+  meta.processingPlace === "external" ||
+  (result.intent === "URGENT_HELP" && result.clarification === null) ||
+  (result.intent === "UNSUPPORTED" && (
+    (result.slots.reason === "dose_change" && result.clarification === null) ||
+    (result.slots.reason === "unrecognized" && result.clarification === "REPHRASE")
+  )), "local metadata requires a safety result");
+
+export const RoutedExtractRequest = z
+  .strictObject({ request: ExtractRequest, binding: ConsentBinding })
+  .refine((r) => r.binding.feature === "extraction", "binding feature must be extraction");
+
+export const RoutedExtractResponse = z
+  .strictObject({ response: ExtractResponse, meta: RoutedResultMeta })
+  .refine((r) => r.response.mode === "llm", "routed extraction must report llm mode");
+
+const TranscribeTurn = z.strictObject({ segmentId: Uuid, turn: z.number().int().min(0).max(20) });
+
+export const TranscribeJobCreated = z.strictObject({
+  schemaVersion: z.literal("1.0"),
+  jobHandle: z
+    .string()
+    .min(16)
+    .max(512)
+    .regex(/^[A-Za-z0-9_.-]+$/),
+  expiresAt: Instant,
+  meta: RoutedResultMeta,
+});
+
+export const TranscribeJobStatus = z
+  .strictObject({
+    schemaVersion: z.literal("1.0"),
+    state: z.enum(["queued", "running", "done", "failed", "cancelled"]),
+    transcript: TranscribeResponse.nullable(),
+    turns: z.array(TranscribeTurn),
+    deletion: z.enum(["requested", "not_supported", "unknown"]),
+  })
+  .refine((s) => (s.transcript !== null) === (s.state === "done"), "transcript is required exactly when state is done");
+
 const GUIDE_SCHEMAS = guideSchemas(Uuid, LocalDate, Locale, text);
 export const { GuideAnswerRequest, GuideCitation, GuideAnswerMatch, GuideAnswerResponse } = GUIDE_SCHEMAS;
 export type GuideAnswerMatch = z.infer<typeof GuideAnswerMatch>;
@@ -532,6 +632,17 @@ export const SCHEMAS = {
   ConsultationReview,
   IntentRequest,
   IntentResponse,
+  RouteProcessor,
+  CatalogueRoute,
+  ProviderCatalogue,
+  ConsentBinding,
+  RoutedResultMeta,
+  RoutedIntentRequest,
+  RoutedIntentResponse,
+  RoutedExtractRequest,
+  RoutedExtractResponse,
+  TranscribeJobCreated,
+  TranscribeJobStatus,
   ...OCR_SCHEMAS,
   ...GUIDE_SCHEMAS,
 } as const;

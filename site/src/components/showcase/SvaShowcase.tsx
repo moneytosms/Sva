@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react";
 import { FloatingGlassNav } from "./FloatingGlassNav";
 import { AyuSwimBackdrop } from "./AyuSwimBackdrop";
 import { HeroScreen } from "./HeroScreen";
+import { DemoVideoSection } from "./DemoVideoSection";
 import { FeatureTabsSection } from "./FeatureTabsSection";
 import { CareBentoSection } from "./CareBentoSection";
 import { ToolsMarqueeSection } from "./ToolsMarqueeSection";
@@ -18,6 +19,8 @@ export interface SvaShowcaseProps {
   posterWebp: string;
   videoWebm: string;
   videoMp4: string;
+  demoMp4: string;
+  demoPoster: string;
   ayuListeningSvg: string;
   ayuHappySvg: string;
   ayuConcernedSvg: string;
@@ -123,6 +126,8 @@ export function SvaShowcase(props: SvaShowcaseProps) {
           appUrl={props.appUrl}
           apkUrl={props.apkUrl}
         />
+
+        <DemoVideoSection videoMp4={props.demoMp4} poster={props.demoPoster} />
 
         <FeatureTabsSection
           ayuListeningSvg={props.ayuListeningSvg}

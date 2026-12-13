@@ -1,0 +1,1 @@
+ALTER TABLE "telegram_links" ADD COLUMN "spoken_replies_at" timestamp with time zone;

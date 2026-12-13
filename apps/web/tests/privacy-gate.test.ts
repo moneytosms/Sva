@@ -70,7 +70,9 @@ describe("client storage and logging", () => {
 
   it("never logs to the console and never writes Cache Storage outside the service worker", () => {
     expect(scan(/\bconsole\.(log|info|debug|warn|error|trace|dir|table)\b/)).toEqual([]);
-    expect(scan(/\bcaches\.(open|put|match|keys|delete)\b/)).toEqual([]);
+    // lib/voice/packs.ts alone stores public, hash-checked speech model files (#298); never records or /api responses.
+    expect(scan(/\bcaches\.(open|put|match|keys|delete)\b/).filter((hit) => !hit.startsWith("lib/voice/packs.ts:"))).toEqual([]);
+    expect(readFileSync(join(WEB, "lib/voice/packs.ts"), "utf-8")).toContain('url: z.string().startsWith("/speech/")');
   });
 
   it("fetches only same-origin paths from the browser", () => {
@@ -111,7 +113,8 @@ const HOST_ALLOWLIST: Record<string, string> = {
   "web.dev": "documentation link inside onnxruntime-web crossOriginIsolated warning",
   "capacitorjs.com": "documentation link inside @capacitor/camera PWA elements error message",
   "wa.me": "user-opened WhatsApp share link built in lib/platform/share.ts; nothing is fetched (ADR 0010)",
-  "maps.google.com": "user-sent SOS location link built in lib/emergency/sosMessage.ts, only after the person chooses to share location; nothing is fetched",
+  "www.google.com": "user-opened Google Maps directions link built in lib/civic/maps.ts after a destination preview; nothing is fetched (same rule as wa.me)",
+  "maps.google.com":"user-sent SOS location link built in lib/emergency/sosMessage.ts, only after the person chooses to share location; nothing is fetched",
   "t.me": "user-opened Telegram share link built in lib/blood/compose.ts; nothing is fetched (ADR 0010)",
   a: "core-js URL feature-detection with a dummy base",
   x: "URL parsing with a dummy base",
@@ -133,6 +136,17 @@ const PLACES_SOURCE_URLS = new Set([
   "https://dhs.kerala.gov.in/wp-content/uploads/2025/10/GH.pdf",
   "https://www.ksacs.kerala.gov.in/wp-content/uploads/2020/11/List-of-Government-Blood-Centers.pdf",
   "https://gmctcr.kerala.gov.in/content?cid=31",
+]);
+
+// Exact reviewed official handoff buttons for the directory categories
+// (lib/civic/categories/{bloodCentre,pharmacy,diagnosticLab}.ts). They are
+// string constants rendered only as user-pressed anchors with
+// rel="noopener noreferrer" on the directory route; nothing is fetched or embedded.
+const PLACES_HANDOFF_URLS = new Set([
+  "https://eraktkosh.mohfw.gov.in/",
+  "https://ksacs.kerala.gov.in/en/blood-transfusion-services/",
+  "https://janaushadhi.gov.in/locate-kendra",
+  "https://nabl-india.org/lab-accreditation-rds/",
 ]);
 
 // Exact reviewed destinations for the blood hub pointer cards (lib/blood/pointers.ts).
@@ -209,7 +223,7 @@ const OUT = join(WEB, "out");
 const STATIC = join(OUT, "_next/static");
 const CITATIONS_BY_PAGE = new Map([
   [join(OUT, "checklists", "index.html"), CITATION_URLS],
-  [join(OUT, "help", "places", "index.html"), PLACES_SOURCE_URLS],
+  [join(OUT, "help", "places", "index.html"), new Set([...PLACES_SOURCE_URLS, ...PLACES_HANDOFF_URLS])],
   [join(OUT, "help", "schemes", "index.html"), SCHEME_SOURCE_URLS],
   [join(OUT, "help", "scam", "index.html"), SCAM_SOURCE_URLS],
   [join(OUT, "help", "1930", "index.html"), REPORT_SOURCE_URLS],
@@ -233,7 +247,9 @@ it("permits a scheme citation with HTML-encoded query parameters on the scheme p
 });
 
 // Skipped with a visible title until `npm run build` has produced apps/web/out.
-describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; skipped when out/ is missing)", () => {
+// CI sets SVA_PRIVACY_REQUIRE_OUT=1 after its build so a missing export fails instead of skipping.
+const REQUIRE_OUT = process.env.SVA_PRIVACY_REQUIRE_OUT === "1";
+describe.skipIf(!existsSync(OUT) && !REQUIRE_OUT)("built client (static export in apps/web/out; skipped when out/ is missing)", () => {
   // skipIf still runs this body to collect tests, so guard the scan for runs before a build (CI tests before it builds).
   const built = existsSync(OUT) ? [...files(STATIC, /\.(js|css)$/), ...files(OUT, /\.html$/)] : [];
 

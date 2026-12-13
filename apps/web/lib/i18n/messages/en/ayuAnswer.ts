@@ -19,6 +19,12 @@ export const en = {
     other: "{count} doses today for {name}.",
   },
   "ayu.answer.todayHint": "The list is on the screen.",
+  "ayu.answer.dayNone":
+    "No doses are scheduled for {date} for {name} in the verified care plan.",
+  "ayu.answer.dayOne": "One dose on {date} for {name}.",
+  "ayu.answer.dayMany": "{count} doses on {date} for {name}.",
+  "ayu.answer.whichDay": "Which day do you mean?",
+  "ayu.answer.yesterdayOrTomorrow": "Yesterday or tomorrow?",
   "ayu.answer.state.upcoming": "upcoming",
   "ayu.answer.state.due": "due now",
   "ayu.answer.state.snoozed": "snoozed",

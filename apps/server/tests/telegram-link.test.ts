@@ -120,6 +120,7 @@ describe.skipIf(!BASE_URL)("telegram link", () => {
     expect(link).toMatchObject({ userId: uidA, telegramUserId: 7001n, chatId: 7001n, unlinkedAt: null });
     expect(link!.linkedAt.getTime()).toBe(NOW.getTime());
     expect(replies.at(-1)).toContain("connected");
+    expect(replies.at(-1)).toContain("Telegram receives your messages before Sva does; linking does not allow outside AI services.");
     const used = await t.db.select().from(telegramLinkTokens).where(eq(telegramLinkTokens.tokenHash, hashLinkToken(token)));
     expect(used).toHaveLength(1);
     expect(used[0]!.usedAt?.getTime()).toBe(NOW.getTime());

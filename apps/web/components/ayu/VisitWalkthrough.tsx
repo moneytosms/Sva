@@ -11,6 +11,7 @@ import {
   visitCommand, type WalkthroughSource, walkthroughSource,
 } from "@/lib/ayu/visitWalkthrough";
 import { useWalkthroughVoice } from "@/lib/ayu/useWalkthroughVoice";
+import { urgentSubject, type UrgentSubject } from "@/lib/emergency/subject";
 import { useI18n } from "@/lib/i18n/context";
 import { formatDate } from "@/lib/i18n/t";
 import { isUrgent } from "@/lib/plan/urgent";
@@ -68,7 +69,7 @@ function Walkthrough({ readOnOpen }: { readOnOpen: boolean }) {
   const [allowSemantic, setAllowSemantic] = useState(false);
   const [autoRead, setAutoRead] = useState(readOnOpen);
   const [saving, setSaving] = useState(false);
-  const [urgent, setUrgent] = useState(false);
+  const [urgent, setUrgent] = useState<UrgentSubject | null>(null);
   const savingRef = useRef(false);
   const lookup = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -95,12 +96,12 @@ function Walkthrough({ readOnOpen }: { readOnOpen: boolean }) {
     setNotice(text);
     if (autoRead) voice.speak(text, locale);
   };
-  const urgentHelp = () => {
+  const urgentHelp = (statement: string) => {
     lookup.current?.abort();
     voice.stopSpeaking();
     voice.cancelRecording();
     setPreview(null);
-    setUrgent(true);
+    setUrgent(urgentSubject(statement));
   };
   const due = (task: VisitTask) => task.dueDate
     ? t("walkthrough.due", { date: formatDate(new Date(`${task.dueDate}T00:00:00Z`), locale, "UTC") })
@@ -203,7 +204,7 @@ function Walkthrough({ readOnOpen }: { readOnOpen: boolean }) {
 
   const findTask = async (query: string, complete: boolean) => {
     if (preview || !query.trim()) return;
-    if (isUrgent(query)) return urgentHelp();
+    if (isUrgent(query)) return urgentHelp(query);
     clearLookup();
     const controller = new AbortController();
     lookup.current = controller;
@@ -239,7 +240,7 @@ function Walkthrough({ readOnOpen }: { readOnOpen: boolean }) {
     const checked = checkQuestion(raw);
     if (!checked.ok) return spoken(t("walkthrough.unsupported"));
     const action = visitCommand(checked.text);
-    if (action.kind === "urgent") return urgentHelp();
+    if (action.kind === "urgent") return urgentHelp(checked.text);
     if (action.kind === "cancel" && preview) return cancelConfirm();
     if (action.kind === "confirm") {
       if (preview) await confirm();
@@ -262,7 +263,7 @@ function Walkthrough({ readOnOpen }: { readOnOpen: boolean }) {
     voiceCommand.current = (raw) => void runCommand(raw);
   });
 
-  if (urgent) return <UrgentHelp onBack={() => setUrgent(false)} />;
+  if (urgent) return <UrgentHelp subject={urgent} onBack={() => setUrgent(null)} />;
 
   return (
     <div className={styles.flow}>

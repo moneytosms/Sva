@@ -70,3 +70,5 @@ Problems found (not fixable in the catalogs alone; reported on the issue):
 - Meal timing is composed as `{meal} के बाद` / `{meal}ന് ശേഷം` from the standalone meal word, so Hindi reads "रात का खाना के बाद" (should be "रात के खाने के बाद") and Malayalam "പ്രഭാതഭക്ഷണംന് ശേഷം" (should be "പ്രഭാതഭക്ഷണത്തിന് ശേഷം"). Needs one key per meal and timing.
 - Malayalam Today: the dose status badge "എടുത്തതായി റിപ്പോർട്ട്" truncates the medicine name ("Amlodip").
 - Malayalam bottom navigation: "സന്ദർശനങ്ങൾ" and "രേഖകൾ" run together.
+
+- Ayu scope deny list, ml and hi phrases (`apps/web/lib/ayu/scope.ts`): pending native review (#278).

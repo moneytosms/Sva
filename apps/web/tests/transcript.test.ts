@@ -15,7 +15,8 @@ describe("segmentsFromText", () => {
 
   it("rejects empty, too many and oversized input", () => {
     expect(segmentsFromText(" \n\n ").ok).toBe(false);
-    expect(segmentsFromText(Array(51).fill("x").join("\n\n")).ok).toBe(false);
+    expect(segmentsFromText(Array(300).fill("x").join("\n\n")).ok).toBe(true);
+    expect(segmentsFromText(Array(301).fill("x").join("\n\n")).ok).toBe(false);
     expect(segmentsFromText("ക".repeat(5001)).ok).toBe(false);
     expect(segmentsFromText("ക".repeat(5000)).ok).toBe(true);
   });

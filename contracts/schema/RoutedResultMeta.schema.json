@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "RouteProcessor": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "role": {
+          "enum": [
+            "model_provider",
+            "upstream"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "region"
+      ],
+      "title": "RouteProcessor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "processingPlace": {
+      "const": "external",
+      "title": "Processingplace",
+      "type": "string"
+    },
+    "processors": {
+      "items": {
+        "$ref": "#/$defs/RouteProcessor"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "title": "Processors",
+      "type": "array"
+    },
+    "routeId": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "title": "Routeid",
+      "type": "string"
+    },
+    "routeVersion": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "title": "Routeversion",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "routeId",
+    "routeVersion",
+    "processingPlace",
+    "processors"
+  ],
+  "title": "RoutedResultMeta",
+  "type": "object"
+}

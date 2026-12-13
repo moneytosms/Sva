@@ -1,0 +1,10 @@
+{
+  "schema": "RouteProcessor",
+  "valid": true,
+  "why": "cloud processor with region",
+  "data": {
+    "name": "sarvam",
+    "role": "model_provider",
+    "region": "IN"
+  }
+}

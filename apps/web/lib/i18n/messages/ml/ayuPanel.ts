@@ -46,4 +46,11 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "ayu.panel.stopSpeaking": { text: "സംസാരം നിർത്തുക", reviewed: true },
   "ayu.panel.playResponse": { text: "മറുപടി പ്ലേ ചെയ്യുക", reviewed: true },
   "ayu.panel.speak": { text: "സംസാരിക്കുക", reviewed: true },
+  "ayu.panel.startOver": { text: "വീണ്ടും തുടങ്ങുക", reviewed: false },
+  "ayu.panel.yesterday": { text: "ഇന്നലെ", reviewed: false },
+  "ayu.panel.tomorrow": { text: "നാളെ", reviewed: false },
+  "ayu.panel.routed.place": { text: "പുറത്തുള്ള സേവനദാതാവ്: {names}", reviewed: false },
+  "ayu.panel.routed.failed": { text: "പുറത്തുള്ള സേവനം മറുപടി നൽകിയില്ല. ഒന്നും മാറ്റിയിട്ടില്ല. വീണ്ടും ചോദിക്കാം, അല്ലെങ്കിൽ അതില്ലാതെ Sva മറുപടി നൽകട്ടെ.", reviewed: false },
+  "ayu.panel.routed.retry": { text: "വീണ്ടും ചോദിക്കുക", reviewed: false },
+  "ayu.panel.routed.local": { text: "അതില്ലാതെ Sva ഉപയോഗിക്കുക", reviewed: false },
 };

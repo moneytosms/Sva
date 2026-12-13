@@ -82,7 +82,9 @@ import { en as dataControlsEn } from "./en/dataControls";
 import type { settings } from "./settings";
 import { en as settingsEn } from "./en/settings";
 import type { sos } from "./sos";
+import type { firstAid } from "./firstAid";
 import { en as sosEn } from "./en/sos";
+import { en as firstAidEn } from "./en/firstAid";
 import type { telegram } from "./telegram";
 import { en as telegramEn } from "./en/telegram";
 import type { notifications } from "./notifications";
@@ -98,6 +100,29 @@ import type { showcase } from "./showcase";
 import type { walkthrough } from "./walkthrough";
 import { en as showcaseEn } from "./en/showcase";
 import { en as walkthroughEn } from "./en/walkthrough";
+
+import type { processing } from "./processing";
+import { en as processingEn } from "./en/processing";
+import type { ayuPlan } from "./ayuPlan";
+import { en as ayuPlanEn } from "./en/ayuPlan";
+import type { ayuVisitPrep } from "./ayuVisitPrep";
+import { en as ayuVisitPrepEn } from "./en/ayuVisitPrep";
+import type { ayuSnooze } from "./ayuSnooze";
+import { en as ayuSnoozeEn } from "./en/ayuSnooze";
+import type { ayuSelfReport } from "./ayuSelfReport";
+import { en as ayuSelfReportEn } from "./en/ayuSelfReport";
+import type { ayuCircle } from "./ayuCircle";
+import { en as ayuCircleEn } from "./en/ayuCircle";
+import type { placesPharmacy } from "./placesPharmacy";
+import { en as placesPharmacyEn } from "./en/placesPharmacy";
+import type { placesBlood } from "./placesBlood";
+import { en as placesBloodEn } from "./en/placesBlood";
+import type { placesLab } from "./placesLab";
+import { en as placesLabEn } from "./en/placesLab";
+import type { placesLive } from "./placesLive";
+import type { placesToilet } from "./placesToilet";
+import { en as placesLiveEn } from "./en/placesLive";
+import { en as placesToiletEn } from "./en/placesToilet";
 
 // Register each feature catalog here; feature keys are prefixed with the feature name so spreads never collide.
 type Catalogs = readonly [
@@ -144,12 +169,24 @@ type Catalogs = readonly [
   typeof settings,
   typeof uxPages,
   typeof sos,
+  typeof firstAid,
   typeof notifications,
   typeof telegram,
   typeof admin,
   typeof onboarding,
   typeof showcase,
   typeof walkthrough,
+  typeof processing,
+  typeof ayuPlan,
+  typeof ayuVisitPrep,
+  typeof ayuSnooze,
+  typeof ayuSelfReport,
+  typeof ayuCircle,
+  typeof placesPharmacy,
+  typeof placesBlood,
+  typeof placesLab,
+  typeof placesLive,
+  typeof placesToilet,
 ];
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
@@ -157,4 +194,4 @@ export type MessageKey = Keys<Catalogs[number]>;
 
 
 // Only English ships in the shell bundle; ml and hi load on demand (lib/i18n/locales.ts). The full three-locale MESSAGES lives in lib/i18n/all.ts for tests only.
-export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, civicEn, schemesEn, guidesAskEn, bloodEn, bloodComposeEn, bloodRequestEn, donorEn, sosEn, notificationsEn, telegramEn, adminEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn, showcaseEn, walkthroughEn);
+export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, civicEn, schemesEn, guidesAskEn, bloodEn, bloodComposeEn, bloodRequestEn, donorEn, sosEn, firstAidEn, notificationsEn, telegramEn, adminEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn, showcaseEn, walkthroughEn, processingEn, ayuPlanEn, ayuVisitPrepEn, ayuSnoozeEn, ayuSelfReportEn, ayuCircleEn, placesPharmacyEn, placesBloodEn, placesLabEn, placesLiveEn, placesToiletEn);

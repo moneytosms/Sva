@@ -1,5 +1,7 @@
+import type { Db } from "@sva/db";
+import type { Bot } from "grammy";
 import { describe, expect, it, vi } from "vitest";
-import { answerFromSummary, createQuickHelp, downloadVoice, PENDING_TTL_MS, type QuickHelpDeps, type QuickHelpIdentity } from "../src/telegram/quickhelp";
+import { registerQuickHelp, answerFromSummary, createQuickHelp, downloadVoice, PENDING_TTL_MS, type QuickHelpDeps, type QuickHelpIdentity } from "../src/telegram/quickhelp";
 
 import { VOICE_MAX_BYTES } from "../src/clients/speech";
 
@@ -18,6 +20,7 @@ function fixture(options: { linked?: boolean; choices?: typeof me[]; intent?: st
     summary: vi.fn(async () => null),
     enqueue: vi.fn(async () => true),
     download: vi.fn(async () => new Uint8Array([1, 2])),
+    guides: { answer: vi.fn<NonNullable<QuickHelpDeps["guides"]>["answer"]>().mockResolvedValue(null) },
     speech: { classify: vi.fn(async () => ({ intent: options.intent ?? "QUERY_TODAY" })), transcribe: vi.fn(async () => "Did Amma take her evening dose?") },
   } satisfies QuickHelpDeps;
   return { deps, reply, help: createQuickHelp(deps) };
@@ -197,5 +200,98 @@ describe("summary formatting", () => {
     const result = answerFromSummary(amma, { payload, publishedAt: "2026-12-10T12:00:00.000Z" }, identity.locale, now);
     expect(result).toContain("more than 24 hours old");
     expect(result).not.toContain("not reported yet");
+  });
+});
+
+it("sends 112 before classification even when the processor is down", async () => {
+  const { deps, help, reply } = fixture();
+  deps.speech.classify.mockRejectedValue(new Error("offline"));
+  await help.message(input, { text: "I think my father passed out" }, reply);
+  expect(reply).toHaveBeenCalledOnce();
+  expect(reply.mock.calls[0][0]).toMatch(/^This may be an emergency.*112/);
+  expect(deps.speech.classify).not.toHaveBeenCalled();
+  expect(deps.subjects).not.toHaveBeenCalled();
+  expect(deps.enqueue).not.toHaveBeenCalled();
+});
+
+it("keeps urgent intent as a second check", async () => {
+  const { deps, help, reply } = fixture({ intent: "URGENT_HELP" });
+  await help.message(input, { text: "other wording" }, reply);
+  expect(deps.speech.classify).toHaveBeenCalledOnce();
+  expect(reply.mock.calls[0][0]).toContain("112");
+});
+
+it("ignores groups, unlinked chats and duplicate text and voice updates", async () => {
+  const sendMessage = vi.fn().mockResolvedValue({});
+  const handlers = new Map<string, (ctx: unknown) => Promise<void>>();
+  const bot = { api: { sendMessage }, on: handlers.set.bind(handlers), callbackQuery: vi.fn() };
+  const limit = vi.fn().mockResolvedValueOnce([]).mockResolvedValue([{ ...identity, role: "user" }]);
+  const query = { from: vi.fn().mockReturnThis(), innerJoin: vi.fn().mockReturnThis(), where: vi.fn().mockReturnThis(), limit };
+  const db = { select: () => query };
+  const request = vi.fn();
+  registerQuickHelp(bot as unknown as Bot, db as unknown as Db, {
+    token: "fixture", apiInternalUrl: "https://processor.invalid", appOrigin: "https://sva.example",
+  }, request);
+  const ctx = { chat: { type: "private", id: 1 }, from: { id: 1, is_bot: false },
+    message: { text: "SOS" }, update: { update_id: 1 } };
+  const text = handlers.get("message:text")!;
+  await text({ ...ctx, chat: { type: "group", id: 1 }, update: { update_id: 0 } });
+  expect(limit).not.toHaveBeenCalled();
+  await text(ctx);
+  expect(sendMessage).not.toHaveBeenCalled();
+  const linked = { ...ctx, update: { update_id: 2 } };
+  await Promise.all([text(linked), text(linked)]);
+  expect(sendMessage).toHaveBeenCalledOnce();
+  expect(sendMessage.mock.calls[0][1]).toContain("112");
+  const voice = handlers.get("message:voice")!;
+  const long = { ...ctx, update: { update_id: 3 }, message: { voice: { duration: 9999, file_id: "fixture" } } };
+  await Promise.all([voice(long), voice(long)]);
+  expect(sendMessage).toHaveBeenCalledTimes(2);
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("checks for urgent phrases beyond the relay text limit", async () => {
+  const { deps, help, reply } = fixture();
+  await help.message(input, { text: "word ".repeat(110) + "passed out" }, reply);
+  expect(reply.mock.calls[0][0]).toContain("112");
+  expect(deps.speech.classify).not.toHaveBeenCalled();
+});
+
+describe("linked guide retrieval", () => {
+  const guide = {
+    guideId: "fixture", guideTitle: "Sample", sectionHeading: "Heading", blockId: "one",
+    text: "Exact passage.", caveat: "Fixture only.", lastVerified: "2026-01-01",
+    sources: [{ publisher: "Publisher", title: "Title", url: "https://example.org", accessed: "2026-01-01", kind: "primary" as const }],
+  };
+  it("quotes the passage and caveat with attribution", async () => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    deps.guides.answer.mockResolvedValue(guide);
+    await help.message(input, { text: "Sample?" }, reply);
+    expect(deps.guides.answer).toHaveBeenCalledWith("Sample?", "en-IN");
+    expect(reply).toHaveBeenCalledWith("Exact passage.\nFixture only.\nSource: Publisher, Title");
+  });
+  it("falls back for uncited or failed retrieval", async () => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    deps.guides.answer.mockResolvedValueOnce({ ...guide, sources: [] }).mockRejectedValueOnce(new Error());
+    for (let i = 0; i < 2; i++) {
+      await help.message(input, { text: "Sample?" }, reply);
+      expect(reply.mock.calls[i]?.[0]).toBe("Open Sva to do that.");
+    }
+  });
+  it.each(["please double my dose", "add a reminder", "mark as taken", "ഡോസ് കൂട്ട", "खुराक बढ़ा"])("offers only the app on a write request %#", async (text) => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    await help.message(input, { text }, reply);
+    expect(reply).toHaveBeenCalledWith("Open Sva to do that.", [[{ text: "Open Sva", url: "https://sva.example/" }]]);
+    expect(deps.guides.answer).not.toHaveBeenCalled();
+    expect(deps.enqueue).not.toHaveBeenCalled();
+  });
+  it("drops an answer if the account was unlinked during retrieval", async () => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    deps.guides.answer.mockImplementation(async () => {
+      deps.identity.mockResolvedValue(null);
+      return guide;
+    });
+    await help.message(input, { text: "Sample?" }, reply);
+    expect(reply).not.toHaveBeenCalled();
   });
 });

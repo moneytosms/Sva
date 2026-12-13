@@ -14,14 +14,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Come back after 10 days at 10 am at City Clinic.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "f992bf1d-6d20-4479-9db1-b67531ee7da6",
+   "requestId": "fcc9121e-82c3-4b3a-abec-904508529d97",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "dae77a2a-8257-4fa2-aa85-06b067ec8650",
+     "id": "21ce11f9-cc06-4735-9cf7-009f16ec330f",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -80,14 +97,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Please see me next Monday.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "22f435c9-0668-419b-8cbf-f1ed19c23cd3",
+   "requestId": "816fb2a9-b260-400f-b9ad-cd88b349713c",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "ce8a63c7-2491-4ad3-972e-dfcab9c23834",
+     "id": "bdb0d4dc-cf24-401e-9d99-af0097bbab5f",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -134,14 +168,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Review on 14 December 2026 at 4 pm in the OPD.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "f1149189-a059-4328-8daa-7c887c5a04d2",
+   "requestId": "404d65e1-85be-4f55-ae95-22cd68f260dc",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "ca21340b-8a77-4f8b-82f3-ddb83474f93e",
+     "id": "25746727-9a06-466b-893e-f997ba0fb962",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -200,14 +251,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "രണ്ടാഴ്ച കഴിഞ്ഞ് വീണ്ടും വരണം.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "f167f9bc-6326-495e-af41-e6fe457033a6",
+   "requestId": "0f3e236d-a9a6-4a3f-b26f-6b101b73366e",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "83652a59-5f21-4d82-974b-46c59818187a",
+     "id": "2fdd4277-4ac8-4852-869d-2ce3ebf806b7",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -254,14 +322,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "ഒരു മാസം കഴിഞ്ഞ് വീണ്ടും വരണം.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "093589c4-288b-424c-905f-4c33c0e58a3b",
+   "requestId": "7d96d816-0810-42b3-be1b-d2603396ed5f",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "9ed4d599-00d0-4405-abeb-2b77fb12e214",
+     "id": "8c4f75f8-369d-4a72-9258-72fcf5277067",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -308,14 +393,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "അടുത്ത തിങ്കളാഴ്ച രാവിലെ 10 മണിക്ക് ജനറൽ ആശുപത്രിയിൽ വരണം.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "4a5ae20b-5e33-486f-a6c7-dd3d16de43f2",
+   "requestId": "46f9a504-9ace-4a60-9332-81e7e07f46b4",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "6a74db6d-a141-44da-af1e-7d06d7371417",
+     "id": "7d9bfad9-8d6d-46c1-8dc4-26018efd5479",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -374,14 +476,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "ഡിസംബർ 14-ന് വീണ്ടും കാണിക്കണം.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "1dc1845f-dc30-4db7-b77f-2c2aa859891f",
+   "requestId": "0d1cc117-eac7-4094-a48b-da01014b29a0",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "b5fff3b6-a1a6-41b2-a9fb-7ec94b59bc80",
+     "id": "a1130d3b-7dec-4411-bfe6-60550ed8816f",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -428,14 +547,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "दो हफ़्ते बाद फिर से दिखाइए।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "ba76caa4-8a24-4f3d-beff-f19482da9a90",
+   "requestId": "41ce075e-da46-4702-938e-7848a976bb38",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "e3fc404e-acf3-45ca-8f6d-efe0cfe8b815",
+     "id": "f3ce0c9c-7bb0-44d1-9302-6d43b14abb86",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -482,14 +618,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "अगले सोमवार सुबह 10 बजे सिटी अस्पताल में दिखाइए।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "e306a483-3e3c-4969-a3d8-ab711268d17c",
+   "requestId": "9aa11d9f-fbaf-4ad1-be45-7dd71b73fc04",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "f8069495-db24-4fbe-9c27-286adcae6656",
+     "id": "ba2fd5c3-46be-448c-8d14-c0f353f30958",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -548,14 +701,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "10 दिन बाद फिर से आइए, शाम 5 बजे।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "280fc043-0eae-4fdb-b878-c2b8804d5cba",
+   "requestId": "12e54223-0c4e-4727-bba3-dbb51595d1c1",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "6834cf86-58ae-4620-8d0c-c07765be1b1f",
+     "id": "c59e4669-8d54-47c0-85af-33566d922fcd",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -608,14 +778,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "14 दिसंबर को दोबारा दिखाइए।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "8a2ff4fe-a2e5-406e-a2af-4b2620644371",
+   "requestId": "6e4d8590-230f-4864-836e-9a1d16d444dc",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "6184c2e9-cbd0-4af4-a3be-e24e4eae0ac8",
+     "id": "eb3a7da5-15bb-4ee0-9db1-31c7bd8a4a4f",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -662,14 +849,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "do hafte baad phir se dikhaiye.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "e83e3d5a-8a36-486c-a4d0-8c9ede0ec725",
+   "requestId": "8cee7e07-bba5-4f85-9c34-f4c58e7d0d8c",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "1a691a0c-a5d4-4675-9661-f0fd5a5d2bf3",
+     "id": "5eff4384-d663-41a1-bb5f-e84854594769",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {
@@ -716,14 +920,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "randaazhcha kazhinju veendum varanam.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "b45ce367-c710-4281-b076-b07f946c17ce",
+   "requestId": "c8f9ecc4-5529-4fd2-9a16-e5c4eb2bd935",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "b32b556a-a8f8-4eb5-9932-3dd35f939301",
+     "id": "d9fdf143-bdf1-4906-a610-e30285ce1a56",
      "uncertainty": [],
      "kind": "follow_up",
      "date": {

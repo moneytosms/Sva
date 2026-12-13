@@ -735,6 +735,140 @@ class IntentResponse(Strict):
     result: IntentResult
 
 
+# ---------------------------------------------------------------- routed processing
+# Sanitised catalogue and typed requests for external processing. Consent binds
+# one grant to one feature and one route version; results report the route used.
+
+ROUTE_ID_RE = r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+RouteId = Annotated[str, StringConstraints(pattern=ROUTE_ID_RE)]
+PosInt = Annotated[int, Field(ge=1, le=MAX_SAFE_INT)]
+ProcessingFeature = Literal["short_stt", "consultation_stt", "playback", "intent", "extraction", "ocr"]
+RouteLabel = Annotated[str, StringConstraints(min_length=1, max_length=60)]
+
+
+class RouteProcessor(Strict):
+    name: RouteLabel
+    role: Literal["model_provider", "upstream"]
+    region: Annotated[str, StringConstraints(min_length=1, max_length=40)] | None
+
+
+class CatalogueRoute(Strict):
+    routeId: RouteId
+    version: PosInt
+    capability: Literal["intent", "extraction", "stt_short", "stt_long", "tts"]
+    label: RouteLabel
+    processors: Annotated[list[RouteProcessor], Field(min_length=1, max_length=2)]
+    locales: Annotated[list[Locale], Field(min_length=1, max_length=3)]
+    maxPayloadBytes: PosInt
+    timeoutMs: Annotated[int, Field(ge=1000, le=60000)]
+    retention: Literal["none", "temporary", "provider_default", "unknown"]
+    training: Literal["no", "yes", "unknown"]
+    availability: Literal["available", "disabled", "budget_exhausted", "policy_blocked"]
+
+
+class ProviderCatalogue(Strict):
+    schemaVersion: Literal["1.0"]
+    catalogueVersion: PosInt
+    routes: Annotated[list[CatalogueRoute], Field(max_length=50)]
+
+
+class ConsentBinding(Strict):
+    grantId: Uuid
+    feature: ProcessingFeature
+    noticeVersion: PosInt
+    routeId: RouteId
+    routeVersion: PosInt
+
+
+class RoutedResultMeta(Strict):
+    routeId: RouteId
+    routeVersion: PosInt
+    processingPlace: Literal["external"]
+    processors: Annotated[list[RouteProcessor], Field(min_length=1, max_length=2)]
+
+
+class RoutedIntentRequest(Strict):
+    request: IntentRequest
+    binding: ConsentBinding
+
+    @model_validator(mode="after")
+    def _feature(self) -> RoutedIntentRequest:
+        if self.binding.feature != "intent":
+            raise ValueError("binding feature must be intent")
+        return self
+
+
+class LocalIntentMeta(Strict):
+    processingPlace: Literal["sva_server"]
+    processors: Annotated[list[RouteProcessor], Field(max_length=0)]
+
+
+class RoutedIntentResponse(Strict):
+    response: IntentResponse
+    meta: RoutedResultMeta | LocalIntentMeta
+
+    @model_validator(mode="after")
+    def _safety_only(self) -> RoutedIntentResponse:
+        result = self.response.result
+        if isinstance(self.meta, LocalIntentMeta):
+            if isinstance(result, UrgentHelp) and result.clarification is None:
+                return self
+            if isinstance(result, Unsupported) and (result.slots.reason, result.clarification) in (
+                ("dose_change", None), ("unrecognized", "REPHRASE"),
+            ):
+                return self
+            raise ValueError("local metadata requires a safety result")
+        return self
+
+
+class RoutedExtractRequest(Strict):
+    request: ExtractRequest
+    binding: ConsentBinding
+
+    @model_validator(mode="after")
+    def _feature(self) -> RoutedExtractRequest:
+        if self.binding.feature != "extraction":
+            raise ValueError("binding feature must be extraction")
+        return self
+
+
+class RoutedExtractResponse(Strict):
+    response: ExtractResponse
+    meta: RoutedResultMeta
+
+    @model_validator(mode="after")
+    def _llm(self) -> RoutedExtractResponse:
+        if self.response.mode != "llm":
+            raise ValueError("routed extraction must report llm mode")
+        return self
+
+
+class TranscribeTurn(Strict):
+    segmentId: Uuid
+    turn: Annotated[int, Field(ge=0, le=20)]
+
+
+class TranscribeJobCreated(Strict):
+    schemaVersion: Literal["1.0"]
+    jobHandle: Annotated[str, StringConstraints(min_length=16, max_length=512, pattern=r"^[A-Za-z0-9_.-]+$")]
+    expiresAt: Instant
+    meta: RoutedResultMeta
+
+
+class TranscribeJobStatus(Strict):
+    schemaVersion: Literal["1.0"]
+    state: Literal["queued", "running", "done", "failed", "cancelled"]
+    transcript: TranscribeResponse | None
+    turns: list[TranscribeTurn]
+    deletion: Literal["requested", "not_supported", "unknown"]
+
+    @model_validator(mode="after")
+    def _transcript_iff_done(self) -> TranscribeJobStatus:
+        if (self.transcript is not None) != (self.state == "done"):
+            raise ValueError("transcript is required exactly when state is done")
+        return self
+
+
 SCHEMAS: dict[str, type[BaseModel]] = {
     m.__name__: m
     for m in (
@@ -742,5 +876,8 @@ SCHEMAS: dict[str, type[BaseModel]] = {
         SpeakRequest, TranscriptRevision, Evidence, ExtractRequest, ExtractResponse,
         QuestionMatchesRequest, QuestionMatchesResponse,
         CandidateRecord, ConsultationReview, IntentRequest, IntentResponse,
+        RouteProcessor, CatalogueRoute, ProviderCatalogue, ConsentBinding, RoutedResultMeta,
+        RoutedIntentRequest, RoutedIntentResponse, RoutedExtractRequest, RoutedExtractResponse,
+        TranscribeJobCreated, TranscribeJobStatus,
     )
 }

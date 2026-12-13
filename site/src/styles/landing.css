@@ -2020,3 +2020,19 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Demo Video                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.demo-video {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: #0c1826;
+  box-shadow: 0 18px 48px rgb(12 24 38 / 18%);
+}

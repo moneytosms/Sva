@@ -8,7 +8,8 @@ const EXPECTED_TABLES = [
   "account", "audit_log", "blood_request_matches", "blood_requests", "care_links",
   "consent_events", "donation_logs", "donor_profiles", "dose_events", "dose_schedules",
   "emergency_cards", "feature_flags", "inbox_relay", "invites", "jwks",
-  "notification_outbox", "push_subscriptions", "session", "shared_summaries", "sos_events",
+  "notification_outbox", "provider_credentials", "provider_route_versions", "provider_routes",
+  "push_subscriptions", "session", "shared_summaries", "sos_events",
   "subjects", "telegram_link_tokens", "telegram_links", "user", "verification",
 ].sort();
 

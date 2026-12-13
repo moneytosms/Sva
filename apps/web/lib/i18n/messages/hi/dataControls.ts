@@ -17,6 +17,8 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "settings.export.label.symptoms": { text: "आपके दर्ज किए लक्षण", reviewed: true },
   "settings.export.label.documents": { text: "आपके वॉलेट के दस्तावेज़ (केवल विवरण और पाठ)", reviewed: true },
   "settings.export.label.documentBlobs": { text: "दस्तावेज़ फ़ाइलें (इसी उपकरण पर रहती हैं)", reviewed: true },
+  "settings.export.label.visitRecordings": { text: "परामर्श रिकॉर्डिंग (केवल विवरण)", reviewed: false },
+  "settings.export.label.visitAudioChunks": { text: "परामर्श का ऑडियो (इसी उपकरण पर रहता है)", reviewed: false },
   "settings.export.label.inbox": { text: "वॉइस नोट और संदेश इनबॉक्स", reviewed: true },
   "settings.export.label.sharing": { text: "परिवार साझाकरण सेटिंग्स", reviewed: true },
   "settings.export.label.refills": { text: "हाथ में मौजूद गोलियाँ", reviewed: true },

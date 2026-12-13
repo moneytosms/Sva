@@ -339,13 +339,16 @@ describe("emergency card UI components", () => {
     expect(cardHtml).toContain("Open full emergency card");
   });
 
-  it("includes the emergency card shortcut in the web manifest", () => {
-    expect(manifest().shortcuts).toEqual([
-      {
-        name: "Emergency card",
-        short_name: "Emergency card",
-        url: "/#emergency",
-      },
-    ]);
+  it("keeps the emergency card and exposes four separate web shortcuts", () => {
+    const shortcuts = manifest().shortcuts ?? [];
+    expect(shortcuts).toHaveLength(4);
+    expect(new Set(shortcuts.map((shortcut) => shortcut.url))).toEqual(
+      new Set(["/#emergency", "/#talk", "/consultation/", "/#sos"]),
+    );
+    expect(shortcuts).toContainEqual({
+      name: "Emergency card",
+      short_name: "Emergency card",
+      url: "/#emergency",
+    });
   });
 });

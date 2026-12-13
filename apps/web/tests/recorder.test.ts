@@ -1,6 +1,7 @@
 import { TranscribeMetadata } from "@sva/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cloudAvailable, writeSarvamKey } from "../lib/voice/cloudSpeech";
+import { type Grant, grant, revoke, revokeAll, stillValid } from "../lib/consent/grants";
+import { cloudAvailable, cloudGrant } from "../lib/voice/cloudSpeech";
 import { SessionManager } from "../lib/session/session";
 import {
   attachLifecycle,
@@ -67,7 +68,7 @@ function setup(opts: {
   mime?: string;
   current?: () => boolean;
   mode?: Mode;
-  cloud?: () => boolean;
+  cloud?: () => Grant | null;
   createVad?: Deps["createVad"];
   vadOptions?: Deps["vadOptions"];
 } = {}) {
@@ -121,6 +122,12 @@ function setup(opts: {
 }
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
+
+// A consent in force until revoked.
+function granted(): () => Grant | null {
+  const g = grant({ profileId: "a", feature: "short_stt", route: "sarvam", noticeVersion: 1 });
+  return () => (stillValid(g) ? g : null);
+}
 
 describe("ConsultationRecorder", () => {
   it("never requests the microphone before the all-participants attestation", async () => {
@@ -235,10 +242,10 @@ describe("ConsultationRecorder", () => {
   });
 
   it("keeps a recording local when cloud is enabled after capture starts", async () => {
-    let cloud = false;
-    const { rec, fetchMock, recording } = setup({ cloud: () => cloud });
+    let cloud: () => Grant | null = () => null;
+    const { rec, fetchMock, recording } = setup({ cloud: () => cloud() });
     await recording();
-    cloud = true;
+    cloud = granted();
     rec.stop();
     const form = fetchMock.mock.calls[0][1]?.body as FormData;
     expect(TranscribeMetadata.parse(JSON.parse(form.get("metadata") as string))).toMatchObject({
@@ -250,7 +257,7 @@ describe("ConsultationRecorder", () => {
     const metaOf = (f: ReturnType<typeof setup>["fetchMock"]) =>
       TranscribeMetadata.parse(JSON.parse((f.mock.calls[0][1]?.body as FormData).get("metadata") as string));
 
-    const local = setup({ cloud: () => false });
+    const local = setup();
     await local.recording();
     local.rec.stop();
     expect(metaOf(local.fetchMock)).toMatchObject({ processing: "local", externalProcessingConsent: false });
@@ -258,7 +265,7 @@ describe("ConsultationRecorder", () => {
     await flush();
     expect(local.rec.snapshot().failure).toBe("invalid_reply");
 
-    const cloud = setup({ cloud: () => true });
+    const cloud = setup({ cloud: granted() });
     await cloud.recording();
     cloud.rec.stop();
     expect(metaOf(cloud.fetchMock)).toMatchObject({ processing: "cloud", externalProcessingConsent: true });
@@ -675,58 +682,91 @@ describe("ConsultationRecorder with Silero VAD (#121)", () => {
   });
 });
 
-const capsFetcher = (userKeysAllowed: boolean) =>
-  (async () =>
-    Response.json({
-      schemaVersion: "1.0",
-      stt: { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] },
-      tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] },
-      extraction: { provider: "rules", mode: "local", state: "ready" },
-      fixturesAvailable: true,
-      externalProvidersAllowed: true,
-      cloud: { provider: "sarvam", userKeysAllowed },
-      limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
-    })) as unknown as typeof fetch;
+const capsFetcher = (async () =>
+  Response.json({
+    schemaVersion: "1.0",
+    stt: { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] },
+    tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] },
+    extraction: { provider: "rules", mode: "local", state: "ready" },
+    fixturesAvailable: true,
+    externalProvidersAllowed: true,
+    cloud: { provider: "sarvam", userKeysAllowed: true },
+    limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
+  })) as unknown as typeof fetch;
 
-describe("cloud key and local fallback", () => {
+describe("cloud grants", () => {
   afterEach(async () => {
-    writeSarvamKey("");
+    revokeAll();
     await cloudAvailable((async () => Response.json({ nope: true })) as unknown as typeof fetch);
   });
 
-  it("sends the user's key only when cloud is on and the server allows user keys", async () => {
-    await cloudAvailable(capsFetcher(true));
-    writeSarvamKey("sk-test-key");
-    const off = setup({ cloud: () => false });
-    await off.recording();
-    off.rec.stop();
-    expect(off.fetchMock.mock.calls[0][1]?.headers).toEqual({});
-    off.replies[0].resolve(Response.json(transcript));
-    await flush();
+  async function sending() {
+    await cloudAvailable(capsFetcher);
+    grant({ profileId: "a", feature: "short_stt", route: "sarvam", noticeVersion: 1 });
+    const t = setup({ cloud: () => cloudGrant("a", "short_stt") });
+    await t.recording();
+    return t;
+  }
 
-    const on = setup({ cloud: () => true });
-    await on.recording();
-    on.rec.stop();
-    expect(on.fetchMock.mock.calls[0][1]?.headers).toEqual({ "X-Sarvam-Key": "sk-test-key" });
-    on.replies[0].resolve(Response.json(transcript));
-    await flush();
+  it("sends no request header, so no user key can travel", async () => {
+    const t = await sending();
+    t.rec.stop();
+    expect(t.fetchMock.mock.calls[0][1]?.headers).toBeUndefined();
+  });
 
-    await cloudAvailable(capsFetcher(false));
-    const serverOnly = setup({ cloud: () => true });
-    await serverOnly.recording();
-    serverOnly.rec.stop();
-    expect(serverOnly.fetchMock.mock.calls[0][1]?.headers).toEqual({});
+  it("discards a reply that arrives after revoke and reports cancelled", async () => {
+    const t = await sending();
+    t.rec.stop();
+    revoke("a", "short_stt");
+    t.replies[0].resolve(Response.json({ ...transcript, source: "cloud" }));
+    await flush();
+    expect(t.rec.snapshot()).toMatchObject({ phase: "cancelled", result: null });
+  });
+
+  it("reports cancelled, not a failure, when the request fails after revoke", async () => {
+    const t = await sending();
+    t.rec.stop();
+    revoke("a", "short_stt");
+    t.replies[0].reject(new TypeError("down"));
+    await flush();
+    expect(t.rec.snapshot()).toMatchObject({ phase: "cancelled", canRetry: false });
+  });
+
+  it("sends nothing, not even to local, when revoked during capture or before a retry", async () => {
+    const early = await sending();
+    revoke("a", "short_stt");
+    early.rec.stop();
+    expect(early.fetchMock).not.toHaveBeenCalled();
+    expect(early.rec.snapshot().phase).toBe("cancelled");
+
+    const retry = await sending();
+    retry.rec.stop();
+    retry.replies[0].reject(new TypeError("down"));
+    await flush();
+    revoke("a", "short_stt");
+    retry.rec.retry();
+    expect(retry.fetchMock).toHaveBeenCalledTimes(1);
+    expect(retry.rec.snapshot().phase).toBe("cancelled");
+  });
+
+  it("discards a reply that arrives after a profile switch", async () => {
+    const t = await sending();
+    t.rec.stop();
+    t.m.switchTo("b");
+    t.replies[0].resolve(Response.json({ ...transcript, source: "cloud" }));
+    await flush();
+    expect(t.rec.snapshot()).toMatchObject({ phase: "cancelled", result: null });
   });
 
   it("accepts a local reply when cloud was requested, but a local request must get local", async () => {
-    const fallback = setup({ cloud: () => true });
+    const fallback = setup({ cloud: granted() });
     await fallback.recording();
     fallback.rec.stop();
     fallback.replies[0].resolve(Response.json({ ...transcript, source: "local" }));
     await flush();
     expect(fallback.rec.snapshot().phase).toBe("done");
 
-    const local = setup({ cloud: () => false });
+    const local = setup();
     await local.recording();
     local.rec.stop();
     local.replies[0].resolve(Response.json({ ...transcript, source: "cloud" }));

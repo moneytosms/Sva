@@ -53,3 +53,6 @@ Stopping `web` instead (or setting the browser to Offline in DevTools) shows the
 - Internal network check (Option 2) with the branch's web image and `sva-api:issue11-smoke`: outbound connections failed in both containers (`EAI_AGAIN`, `OSError`), while `/api/health` was 200 ready, `/api/speak` returned 96 KB of `audio/wav`, `/api/transcribe` transcribed that clip locally and `/api/intent` answered `QUERY_TODAY`. Stopping the API made `/api/health` return `PROVIDER_UNAVAILABLE` 503.
 - Host run (`next start` on 127.0.0.1:3794, API on 127.0.0.1:8803): ready, then `docker stop` gave `PROVIDER_UNAVAILABLE` on `/api/health` and `/api/intent` while `/` still served, which the model maps to `api_unreachable`; after a restart it mapped back to ready with `Voice is back.`
 - Not yet run: Option 1 with a real browser and microphone on a disconnected host, and steps B2 to B6 clicked through in a browser.
+
+- Manual check: record 60 minutes in Chrome desktop with the tab in front, confirm it stops by itself, then Play every part.
+- Full offline journey on real phones (visit, review, reminder, restart, 112): follow [docs/qa/m6-offline-journey.md](qa/m6-offline-journey.md).

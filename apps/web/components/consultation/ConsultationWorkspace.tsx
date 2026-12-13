@@ -12,12 +12,17 @@ import { useLocale, useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
 import { DeleteAction, DeletedNotice } from "../DeleteData";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { CloudTranscribePanel } from "./CloudTranscribePanel";
 import { ConsultationJourney } from "./ConsultationJourney";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel } from "./labels";
 import { NewTranscriptForm } from "./NewTranscriptForm";
 import { RecordConsultation } from "./RecordConsultation";
+import { RecoverVisit } from "./RecoverVisit";
+import { RemoteExtractPreview } from "./RemoteExtractPreview";
+import { RecordVisit } from "./RecordVisit";
 import { TranscriptEditor } from "./TranscriptEditor";
 import { PrepareQuestions } from "./VisitQuestions";
+import { VisitRecordings } from "./VisitRecordings";
 
 export function ConsultationWorkspace() {
   const { status, active, consultations, session: manager, changePreparedQuestions } = useProfiles();
@@ -75,6 +80,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const uiLocale = useLocale();
   const [preparing, setPreparing] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [liveVisitId, setLiveVisitId] = useState<string | null>(null);
   const [captureActive, setCaptureActive] = useState(false);
   const syncedUrl = useRef(false);
 
@@ -154,6 +160,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   return (
     <>
       {error && <ErrorState onRetry={refresh} />}
+      <RecoverVisit profileId={profileId} profileName={profileName} session={session} liveVisitId={liveVisitId}
+        onLiveChange={setLiveVisitId} disabled={captureActive} />
       <ConsultationJourney at={current ? 2 : preparing ? 0 : 1} />
       <DeletedNotice />
       {current ? (
@@ -177,6 +185,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
               }}
             />
           </div>
+          <RemoteExtractPreview store={storeFor(current)} draft={current} profileId={profileId} session={session} isCurrent={isCurrent} />
+          <CloudTranscribePanel store={storeFor(current)} draft={current} profileId={profileId} session={session} isCurrent={isCurrent} onImported={refresh} />
         </>
       ) : preparing ? (
         <PrepareQuestions key={locale} questions={questions} onChangeQuestions={onChangeQuestions} locale={locale}
@@ -197,6 +207,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 onPrepareQuestions={() => setPreparing(true)}
                 onCaptureChange={setCaptureActive}
               />
+              <RecordVisit onLiveChange={setLiveVisitId} profileId={profileId} profileName={profileName} locale={locale} session={session} isCurrent={isCurrent} disabled={captureActive} />
               <section className="card glass-strong consultation-option consultation-option-manual" aria-labelledby="manual-entry-heading">
                 <div className="consultation-option-heading">
                   <span className="consultation-option-icon"><Keyboard size={23} strokeWidth={1.75} aria-hidden="true" /></span>
@@ -249,6 +260,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 </ul>
               )}
             </section>
+            <VisitRecordings profileId={profileId} session={session} isCurrent={isCurrent} />
           </div>
         </>
       )}

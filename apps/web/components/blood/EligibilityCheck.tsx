@@ -302,7 +302,7 @@ function DateField({ label, value, max, onChange }: { label: string; value: stri
 
 export function EligibilityCheck({ onExit }: { onExit?: () => void }) {
   const { t, locale } = useI18n();
-  const { active } = useProfiles();
+  const { active, session: manager } = useProfiles();
   const session = useSession();
   const tz = active?.timezone ?? "Asia/Kolkata";
   const [today] = useState(() => localDateIn(new Date(), tz));
@@ -320,7 +320,7 @@ export function EligibilityCheck({ onExit }: { onExit?: () => void }) {
         createUrl: (b) => URL.createObjectURL(b),
         revokeUrl: (u) => URL.revokeObjectURL(u),
         onState: (state, message) => setVoice({ state, message: message ?? "" }),
-        speechHeaders: cloudSpeechHeaders,
+        speechHeaders: () => cloudSpeechHeaders(manager.current().profileId),
         preferDeviceVoice: true,
       }),
   );

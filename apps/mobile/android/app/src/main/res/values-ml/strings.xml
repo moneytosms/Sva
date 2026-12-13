@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- needs native review -->
+    <string name="widget_talk">ആയുവോട് സംസാരിക്കുക</string>
+    <string name="widget_record">സന്ദർശനം റെക്കോർഡ് ചെയ്യുക</string>
+    <string name="widget_sos">SOS</string>
+    <string name="widget_description">ആയുവോട് സംസാരിക്കാനോ സന്ദർശനം റെക്കോർഡ് ചെയ്യാനോ SOS കാണാനോ Sva തുറക്കുക.</string>
+</resources>

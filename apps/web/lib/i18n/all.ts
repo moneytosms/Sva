@@ -15,6 +15,7 @@ import { circleView } from "./messages/circleView";
 import { consultationFlow } from "./messages/consultation-flow";
 import { dosesNudge } from "./messages/dosesNudge";
 import { voice } from "./messages/voice";
+import { processing } from "./messages/processing";
 import { ayuHelp } from "./messages/ayu-help";
 import { refills } from "./messages/refills";
 import { cloudSpeech } from "./messages/cloudSpeech";
@@ -32,6 +33,7 @@ import { civic } from "./messages/civic";
 import { places } from "./messages/places";
 import { uxPages } from "./messages/ux-pages";
 import { sos } from "./messages/sos";
+import { firstAid } from "./messages/firstAid";
 import { notifications } from "./messages/notifications";
 import { telegram } from "./messages/telegram";
 import { blood } from "./messages/blood";
@@ -50,7 +52,17 @@ import { onboarding } from "./messages/onboarding";
 import { admin } from "./messages/admin";
 import { showcase } from "./messages/showcase";
 import { walkthrough } from "./messages/walkthrough";
-const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough] as const;
+import { ayuPlan } from "./messages/ayuPlan";
+import { ayuVisitPrep } from "./messages/ayuVisitPrep";
+import { ayuSnooze } from "./messages/ayuSnooze";
+import { ayuSelfReport } from "./messages/ayuSelfReport";
+import { ayuCircle } from "./messages/ayuCircle";
+import { placesPharmacy } from "./messages/placesPharmacy";
+import { placesBlood } from "./messages/placesBlood";
+import { placesLab } from "./messages/placesLab";
+import { placesLive } from "./messages/placesLive";
+import { placesToilet } from "./messages/placesToilet";
+const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, firstAid, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough, processing, ayuPlan, ayuVisitPrep, ayuSnooze, ayuSelfReport, ayuCircle, placesPharmacy, placesBlood, placesLab, placesLive, placesToilet] as const;
 
 // Every locale at once, for tests and tooling. Client code must not import this: it would put
 // ml and hi back into the shell bundle (see locales.ts).

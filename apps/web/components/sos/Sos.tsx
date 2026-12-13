@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import { CardScreen } from "@/components/emergency/CardScreen";
 import { Sheet } from "@/components/ui/Sheet";
 import { useT } from "@/lib/i18n/context";
+import { RecipientPreview } from "./RecipientPreview";
 import { SosButton } from "./SosButton";
 import { SosScreen } from "./SosScreen";
 import { useSos } from "./useSos";
 
 // One SOS control. `variant="open"` is a plain button that opens the confirm step (for the urgent-help panel).
 // `hash` also reacts to `#sos` (confirm step) and `#emergency` (plain card); a visit alone never starts an alert.
-export function Sos({ variant = "hold", hash = false }: { variant?: "hold" | "open"; hash?: boolean }) {
+// `bystander` hides the active profile's card in the SOS screen until an explicit press (urgent help about someone else).
+export function Sos({ variant = "hold", hash = false, bystander = false }: { variant?: "hold" | "open"; hash?: boolean; bystander?: boolean }) {
   const t = useT();
   const sos = useSos();
   const [plainCard, setPlainCard] = useState(false);
@@ -40,10 +42,14 @@ export function Sos({ variant = "hold", hash = false }: { variant?: "hold" | "op
           {t("sos.open")}
         </button>
       ) : (
-        <SosButton sos={sos} />
+        <>
+          <RecipientPreview bystander={bystander} />
+          <SosButton sos={sos} />
+        </>
       )}
       {state.phase === "confirming" && (
         <Sheet title={t("sos.confirm.title")} onClose={() => dispatch({ type: "close" })}>
+          <RecipientPreview bystander={bystander} expanded />
           <div className="actions">
             <button type="button" className="button button-danger button-large" onClick={() => dispatch({ type: "confirm" })}>
               {t("sos.confirm.start")}
@@ -54,7 +60,7 @@ export function Sos({ variant = "hold", hash = false }: { variant?: "hold" | "op
           </div>
         </Sheet>
       )}
-      {state.phase === "active" && <SosScreen sos={sos} />}
+      {state.phase === "active" && <SosScreen sos={sos} bystander={bystander} />}
       {plainCard && (
         <Sheet title={t("visit.emergency.heading")} onClose={() => setPlainCard(false)}>
           <CardScreen />

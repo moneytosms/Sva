@@ -1,0 +1,38 @@
+{
+  "schema": "ProviderRouteActionRequest",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid enable action",
+      "data": {
+        "action": "enable",
+        "toVersion": null
+      }
+    },
+    {
+      "valid": true,
+      "why": "valid rollback action",
+      "data": {
+        "action": "rollback",
+        "toVersion": 2
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "action": "disable",
+        "toVersion": null,
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "toVersion 0 is rejected",
+      "data": {
+        "action": "rollback",
+        "toVersion": 0
+      }
+    }
+  ]
+}

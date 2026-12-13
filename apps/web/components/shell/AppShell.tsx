@@ -5,19 +5,23 @@ import { AudioLines, CalendarDays, CircleHelp, FolderHeart, House, Info, Mic, Pi
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
+import type { AyuNavigation } from "@/lib/ayu/navigation";
 import { LocaleProvider, useLocaleState, useT } from "@/lib/i18n/context";
 import { useCapability } from "@/lib/status/useCapability";
 import { useCanSwitchProfiles, useProfiles, useSession } from "../ProfileProvider";
 import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
+import { ProcessingModeLoader } from "@/components/processing/ProcessingModeLoader";
+import { QuickActionHandler } from "./QuickActionHandler";
 
 const AskAyu = dynamic(() => import("../ayu/AskAyu").then((m) => m.AskAyu), { ssr: false });
 const VisitWalkthroughSheet = dynamic(
   () => import("../ayu/VisitWalkthrough").then((m) => m.VisitWalkthroughSheet),
   { ssr: false },
 );
+const ReportLinkSheet = dynamic(() => import("../ayu/ReportLinkSheet").then((m) => m.ReportLinkSheet), { ssr: false });
 const ProfileSwitcherSheet = dynamic(
   () => import("./ProfileSwitcherSheet").then((m) => m.ProfileSwitcherSheet),
   { ssr: false },
@@ -85,7 +89,11 @@ function Wordmark() {
   );
 }
 
-function AyuButton({ className }: { className: string }) {
+export function AyuButton({ className, children, disabled = false }: {
+  className: string;
+  children?: React.ReactNode;
+  disabled?: boolean;
+}) {
   const { active } = useProfiles();
   const t = useT();
   const { ayuOpen, setAyuOpen } = useShellOverlays();
@@ -93,14 +101,22 @@ function AyuButton({ className }: { className: string }) {
     <button
       type="button"
       className={className}
-      disabled={!active}
+      disabled={disabled || !active}
       aria-label={t("shell.ayu.talk")}
       aria-expanded={ayuOpen}
+      aria-haspopup="dialog"
       aria-controls="ayu-sheet"
-      onClick={() => setAyuOpen((o) => !o)}
+      onClick={(event) => {
+        event.currentTarget.focus();
+        setAyuOpen((open) => !open);
+      }}
     >
-      <AudioLines size={18} strokeWidth={1.75} aria-hidden="true" />
-      <span>{t("shell.ayu.talk")}</span>
+      {children ?? (
+        <>
+          <AudioLines size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>{t("shell.ayu.talk")}</span>
+        </>
+      )}
     </button>
   );
 }
@@ -138,11 +154,15 @@ function ShellOverlays() {
   const { ayuOpen, setAyuOpen, profileOpen, setProfileOpen } = useShellOverlays();
   const canSwitch = useCanSwitchProfiles();
   const [walkthroughSession, setWalkthroughSession] = useState<string | null>(null);
+  const [report, setReport] = useState<{ sessionId: string; request: Extract<AyuNavigation, { kind: "reportLink" }>["request"] } | null>(null);
+  const ayuDialog = useRef<HTMLDivElement>(null);
   const walkthroughOpen = !!active && walkthroughSession === session.id;
-  useReturnFocus((ayuOpen && !!active) || walkthroughOpen);
+  const reportOpen = !!active && report?.sessionId === session.id;
+  useReturnFocus((ayuOpen && !!active) || walkthroughOpen || reportOpen);
 
   useEffect(() => {
     if (!ayuOpen) return;
+    ayuDialog.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAyuOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -150,9 +170,10 @@ function ShellOverlays() {
 
   return (
     <>
+      <QuickActionHandler onTalk={() => setAyuOpen(true)} />
       {ayuOpen && active && (
         <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setAyuOpen(false)}>
-          <div id="ayu-sheet" className="sheet glass-strong" role="dialog" aria-modal="true" aria-label={t("shell.ayu.sheetAria")}>
+          <div id="ayu-sheet" ref={ayuDialog} tabIndex={-1} className="sheet glass-strong" role="dialog" aria-modal="true" aria-label={t("shell.ayu.sheetAria")}>
             {/* Keyed by session and language: a profile switch remounts the panel, which stops capture, requests and speech. */}
             <AskAyu
               key={`${session.id}:${active.locale}:${voiceLocale}`}
@@ -162,13 +183,15 @@ function ShellOverlays() {
               onNavigate={(navigation) => {
                 setAyuOpen(false);
                 if (navigation.kind === "visitTasks") setWalkthroughSession(session.id);
-                else router.push(navigation.href === "/" ? "/" : `${navigation.href}/`);
+                else if (navigation.kind === "reportLink") setReport({ sessionId: session.id, request: navigation.request });
+                else router.push(navigation.href.endsWith("/") || navigation.href.includes("?") ? navigation.href : `${navigation.href}/`);
               }}
             />
           </div>
         </div>
       )}
       {walkthroughOpen && <VisitWalkthroughSheet readOnOpen onClose={() => setWalkthroughSession(null)} />}
+      {reportOpen && <ReportLinkSheet request={report.request} onClose={() => setReport(null)} />}
       {profileOpen && canSwitch && <ProfileSwitcherSheet onClose={() => setProfileOpen(false)} />}
     </>
   );
@@ -241,6 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <main className="content" id="main" tabIndex={-1}>
             {children}
           </main>
+          <ProcessingModeLoader />
           <SharingSync />
           <ReminderSync />
           <DoseActionSheet />

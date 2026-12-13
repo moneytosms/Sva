@@ -48,4 +48,16 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ BETTER_AUTH_SECRET: SECRET, DATABASE_URL: "postgres://a/b", NODE_ENV: "staging" })).toThrow(/NODE_ENV/);
     expect(() => loadEnv({ BETTER_AUTH_SECRET: SECRET, DATABASE_URL: "postgres://a/b", SVA_KEYLESS_DEV: "yes" })).toThrow(/SVA_KEYLESS_DEV/);
   });
+
+  it("takes an optional approved provider host list", () => {
+    const base = { BETTER_AUTH_SECRET: SECRET, DATABASE_URL: "postgres://a/b" };
+    expect(loadEnv(base).SVA_PROVIDER_HOSTS).toBeUndefined();
+    expect(loadEnv({ ...base, SVA_PROVIDER_HOSTS: "api.example.test/v1" }).SVA_PROVIDER_HOSTS).toBe("api.example.test/v1");
+  });
+
+  it("takes an optional provider key-encryption key", () => {
+    const base = { BETTER_AUTH_SECRET: SECRET, DATABASE_URL: "postgres://a/b" };
+    expect(loadEnv(base).SVA_PROVIDER_KEK).toBeUndefined();
+    expect(loadEnv({ ...base, SVA_PROVIDER_KEK: "synthetic" }).SVA_PROVIDER_KEK).toBe("synthetic");
+  });
 });

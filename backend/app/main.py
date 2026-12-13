@@ -30,15 +30,17 @@ from .extract import add_extract_route
 from .guides import add_guides_route
 from .intent import IntentFailure, read_intent_request, respond
 from .ocr import add_ocr_route
+from .probe import add_probe_route
 from .providers.answer_ranker import AnswerRanker
-from .providers.cloud import active_provider, build_cloud, user_keys_allowed
+from .providers.cloud import active_provider, build_cloud
 from .providers.espeak import LocalEspeak, SpeakFailure
 from .providers.indic import LocalIndic
 from .providers.piper import LocalSpeech
 from .providers.registry import Provider, resolve, status
-from .providers.sarvam import KEY_HEADER
 from .providers.whisper import LocalWhisper, SpeechFailure, busy, timed_out
 from .question_matches import RankerSlot, add_question_matches_route
+from .routed_extract import add_routed_extract
+from .routed_intent import add_routed_intent
 from .speak import read_speak_request
 from .transcribe import (
     MAX_COMMAND_SECONDS,
@@ -47,6 +49,7 @@ from .transcribe import (
     REQUEST_TIMEOUT_SECONDS,
     read_upload,
 )
+from .transcribe_jobs import add_transcribe_jobs
 
 LOCALES: list[Locale] = ["en-IN", "ml-IN", "hi-IN"]
 INDIC_LOCALES = ("ml-IN", "hi-IN")
@@ -82,7 +85,7 @@ def build_capabilities(health: Health, s: config.Settings) -> Capabilities:
         extraction=ext,
         fixturesAvailable=False,
         externalProvidersAllowed=s.allow_external,
-        cloud=CloudCapability(provider=active_provider(s), userKeysAllowed=user_keys_allowed(s)),
+        cloud=CloudCapability(provider=active_provider(s), userKeysAllowed=False),
         limits=LIMITS,
     )
 
@@ -155,7 +158,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
             if upload_slot.locked() or indic.is_busy() or (isinstance(stt, LocalWhisper) and stt.is_busy()):
                 raise busy()
             async with upload_slot, asyncio.timeout(REQUEST_TIMEOUT_SECONDS):
-                cloud = build_cloud(s, request.headers.get(KEY_HEADER, ""))
+                cloud = build_cloud(s)
                 metadata, media_type, audio = await read_upload(request)
                 max_seconds = MAX_COMMAND_SECONDS if metadata.purpose == "command" else MAX_CONSULTATION_SECONDS
                 result = None
@@ -184,7 +187,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     async def speak(request: Request) -> Response:
         try:
             req = await read_speak_request(request)
-            cloud = build_cloud(s, request.headers.get(KEY_HEADER, ""))
+            cloud = build_cloud(s)
             # Cloud voice needs this request's consent header. An outage falls back to local speech and
             # X-Sva-Voice then names the local engine that spoke; other failures are returned.
             if request.headers.get(CONSENT_HEADER) == "true" and cloud is not None:
@@ -218,6 +221,10 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     add_question_matches_route(app, ranker, ranker_slot, error)
     add_guides_route(app, s, ranker, ranker_slot, error)
     add_ocr_route(app, s, error)
+    add_probe_route(app, s, error)
+    add_transcribe_jobs(app, s, error)
+    add_routed_intent(app, s, error)
+    add_routed_extract(app, s, error)
     return app
 
 

@@ -14,18 +14,26 @@ import {
   type Consult,
   consultationAnswer,
   consultationsOf,
+  dayAnswer,
+  isKal,
   loadRecords,
   type PendingChoice,
   type Records,
   resolveChoice,
   SUPPORTED,
 } from "@/lib/ayu/answer";
-import { cloudAvailable, cloudSpeechActive, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
+import { addDays, type AyuContext, dayFollowUp, liveContext, remember, startContext } from "@/lib/ayu/context";
+import { localDateIn } from "@/lib/plan/dates";
+import { cloudAvailable, cloudGrant, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { askAyuWithGuides } from "@/lib/ayu/guides";
+import { askRouted } from "@/lib/ayu/routedAsk";
+import { activeGrant } from "@/lib/consent/grants";
 import { ayuNavigation, type AyuNavigation } from "@/lib/ayu/navigation";
+import { type AyuTask, detectTask } from "@/lib/ayu/tasks";
 import type { LocaleCode } from "@/lib/i18n/types";
 import { isUrgent } from "@/lib/plan/urgent";
+import { type UrgentSubject, urgentSubject } from "@/lib/emergency/subject";
 import { isSosCommand } from "@/lib/sos/phrases";
 import { prerenderedFor } from "@/lib/voice/phrases";
 import { type PlayerState, SpeechPlayer, VOICE_LABEL, type Voice } from "@/lib/voice/player";
@@ -42,6 +50,7 @@ import { AyuCoachMarks } from "./CoachMarks";
 import { AyuHelpSheet } from "./HelpSheet";
 import { Suggestions, useSuggestionChips } from "./Suggestions";
 import { Sos } from "@/components/sos/Sos";
+import { AyuTaskView } from "./tasks/AyuTaskView";
 import { UrgentHelp } from "./UrgentHelp";
 import styles from "./AskAyuEnhancements.module.css";
 
@@ -56,13 +65,20 @@ type Props = {
 type TurnHistory = { id: string; question: string; caption: string; locale: LocaleCode };
 type TurnAnswer = Exclude<Answer, { kind: "urgent" }> | {
   kind: "guide"; caption: string; spoken: string; guide: GuideAnswerMatch;
+} | {
+  // "kal" after a day: yesterday or tomorrow of `date`, chosen by a button press.
+  kind: "dayChoice"; caption: string; spoken: string; date: string;
 };
 
 type Step =
   | { kind: "ready" }
   | { kind: "thinking"; question: string }
-  | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean }
-  | { kind: "urgent" }
+  // `external` names the outside processors that answered (#364); null when Sva answered itself.
+  | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean; external: string[] | null }
+  // The approved outside service did not answer. Ayu never falls back on its own; the person chooses.
+  | { kind: "routedFailed"; question: string; asked: string }
+  | { kind: "task"; turnId: number; task: AyuTask }
+  | { kind: "urgent"; subject: UrgentSubject }
   | { kind: "error"; message: string };
 
 const MIC_FAILURE: Record<Failure, MessageKey> = {
@@ -102,6 +118,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
   const [text, setText] = useState(initialQuestion ?? "");
   // Ayu's "which consultation?" waits here, tied to this session and profile.
   const [pending, setPending] = useState<PendingChoice | null>(null);
+  // The last day Ayu answered, so "what about tomorrow?" can follow it. Dropped with the session.
+  const [ctx, setCtx] = useState<AyuContext | null>(null);
   const [playing, setPlaying] = useState<{ state: PlayerState; message: string }>({ state: "idle", message: "" });
   const [voice, setVoice] = useState<Voice | null>(null);
   const cap = useCapability();
@@ -151,7 +169,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
   const [rec] = useState(() => {
     const base = browserDeps();
     const deps = base && { ...base, vadOptions: () => ({ endSilenceMs: settingsRef.current.endSilenceMs }) };
-    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), voiceLocale, deps, COMMAND, cloudSpeechActive) : null;
+    return deps ? new ConsultationRecorder(session, (s) => manager.isCurrent(s), voiceLocale, deps, COMMAND, () => cloudGrant(session.profileId, "short_stt")) : null;
   });
   useEffect(() => {
     const ac = new AbortController();
@@ -173,7 +191,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
         lookup: prerenderedFor,
         // Only a real element can feed the meter; the device voice reports null, so Ayu holds the static pose.
         onAudioElement: (el) => setAudioEl(typeof HTMLAudioElement !== "undefined" && el instanceof HTMLAudioElement ? el : null),
-        speechHeaders: cloudSpeechHeaders,
+        speechHeaders: () => cloudSpeechHeaders(session.profileId),
         preferDeviceVoice: true,
         onVoice: setVoice,
       }),
@@ -194,6 +212,12 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     },
     [player],
   );
+  // A profile switch or session end drops the day context with the rest of this session's work.
+  useEffect(() => {
+    const drop = () => setCtx(null);
+    session.signal.addEventListener("abort", drop);
+    return () => session.signal.removeEventListener("abort", drop);
+  }, [session]);
 
   const listening = snap?.phase === "listening";
   const micOk = !!rec && sttReady;
@@ -258,17 +282,29 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     return () => window.clearInterval(id);
   }, [listening]);
 
-  // Urgent help stops everything: capture, any request and any speech.
-  const interrupt = () => {
+  // Urgent help stops everything: capture, any request and any speech. Without the words the subject is
+  // unknown, which hides the active card like a bystander.
+  const interrupt = (question?: string) => {
     barge.current?.disarm();
     rec?.cancel();
     stopSpeech();
     ctl.current?.abort();
     ctl.current = null;
     setPending(null);
+    setCtx(null);
     lastAnsweredRef.current = null;
     setHistory([]);
-    setStep({ kind: "urgent" });
+    setStep({ kind: "urgent", subject: question ? urgentSubject(question) : "unknown" });
+  };
+
+  // Start over: stops speech and any request, then forgets the day, the pending choice and the chat so far.
+  const startOver = () => {
+    begin();
+    setCtx(null);
+    setPending(null);
+    lastAnsweredRef.current = null;
+    setHistory([]);
+    setStep({ kind: "ready" });
   };
 
   // Stops capture, speech and any earlier request, and returns a check that this turn is still the current one.
@@ -286,7 +322,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     return { live, signal: AbortSignal.any([session.signal, mine.signal]) };
   };
 
-  const present = (question: string, offline: boolean, a: TurnAnswer) => {
+  const present = (question: string, offline: boolean, a: TurnAnswer, external: string[] | null = null) => {
     if (!active) return;
     ctl.current = null;
     setPending(a.kind === "choose" ? { sessionId: session.id, profileId: active.id, options: a.options } : null);
@@ -299,21 +335,23 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
       caption: ttsReady ? a.spoken : a.caption,
       locale: answerLocale,
     };
-    setStep({ kind: "answered", question, answer: a, offline });
+    setStep({ kind: "answered", question, answer: a, offline, external });
     setVoice(null);
     if (ttsReady) void player.speak(a.spoken, a.kind === "guide" ? "en-IN" : voiceLocale, session.signal);
     else pulseHappy();
   };
 
   // Reads this profile's records (read-only) and shows the answer built from them.
-  const show = async (question: string, offline: boolean, live: () => boolean, make: (r: Records) => Answer) => {
+  const show = async (
+    question: string, offline: boolean, live: () => boolean, make: (r: Records) => Answer, external: string[] | null = null,
+  ) => {
     if (!active || !plans || !doses) return;
     try {
       const records = await loadRecords(active.id, plans, doses, consultations);
       if (!live()) return;
       const a = make(records);
-      if (a.kind === "urgent") return interrupt();
-      present(question, offline, a);
+      if (a.kind === "urgent") return interrupt(question);
+      present(question, offline, a, external);
     } catch {
       if (live()) setStep({ kind: "error", message: askCopy(locale).readFailed });
     }
@@ -330,14 +368,36 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     });
   };
 
+  // The doses of one day, read from this profile's records. No request is made.
+  const dayAt = (question: string, date: string) => {
+    if (!active) return;
+    const { live } = begin();
+    setStep({ kind: "thinking", question });
+    void show(question, false, live, (r) => dayAnswer(r, active.displayName, date, new Date(), active.timezone, locale));
+  };
+
+  // Set only by "Use Sva without it": the person's own choice to answer one question without the outside service.
+  const localNext = useRef(false);
   const run = async (question: string) => {
+    const localOnce = localNext.current;
+    localNext.current = false;
     if (!active || !manager.isCurrent(session)) return;
-    // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert.
+    // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert. It names no one, so the
+    // subject is unknown and the card stays hidden until a press.
     if (isSosCommand(question)) return interrupt();
     const checked = checkQuestion(question);
-    if (checked.ok && (locale === "en-IN" || voiceLocale === "en-IN") && onNavigate && !isUrgent(checked.text)) {
+    if (checked.ok && isUrgent(checked.text)) return interrupt(checked.text);
+    const task = checked.ok ? detectTask(checked.text) : null;
+    if (task) {
+      begin();
+      // Consecutive typed tasks can share a component type, but never a draft or selection.
+      setStep({ kind: "task", turnId: ++turnIdRef.current, task });
+      return;
+    }
+    if (checked.ok && onNavigate && !isUrgent(checked.text)) {
       const navigation = ayuNavigation(checked.text);
-      if (navigation) {
+      const places = navigation?.kind === "page" && navigation.href.startsWith("/help/places/?");
+      if (navigation && (places || locale === "en-IN" || voiceLocale === "en-IN")) {
         begin();
         onNavigate(navigation);
         return;
@@ -349,12 +409,39 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
       const picked = resolveChoice(waiting, { id: session.id, profileId: active.id }, checked.text);
       if (picked) return select(picked, checked.text);
     }
+    // "What about tomorrow?" follows the day Ayu last answered, with no request. Urgent text is never a follow-up.
+    if (checked.ok && !isUrgent(checked.text)) {
+      const day = dayFollowUp(checked.text);
+      if (day || isKal(checked.text)) {
+        const current = liveContext(ctx, { sessionId: session.id, profileId: active.id }, Date.now());
+        if (!current || current.topic !== "today" || !current.date) {
+          setCtx(null);
+          begin();
+          return present(checked.text, false, { kind: "clarify", caption: askCopy(locale).whichDay, spoken: askCopy(locale).whichDay });
+        }
+        if (day) return dayAt(checked.text, addDays(current.date, day.offsetDays));
+        begin();
+        const { yesterdayOrTomorrow } = askCopy(locale);
+        return present(checked.text, false, { kind: "dayChoice", caption: yesterdayOrTomorrow, spoken: yesterdayOrTomorrow, date: current.date });
+      }
+    }
     // A typed question while the mic is on replaces the spoken one; the audio is discarded.
     const { live, signal } = begin();
     if (checked.ok) setStep({ kind: "thinking", question: checked.text });
-    const asked = await askAyuWithGuides(question, locale, session.id, signal, { fetch: (...a) => fetch(...a) }, !waiting);
+    // With an intent grant the approved outside service answers (#364). The urgent check above and inside
+    // askRouted runs first, and a failure is shown with a choice instead of a silent local answer.
+    const intentGrant = localOnce ? null : activeGrant(active.id, "intent");
+    const routed = intentGrant ? await askRouted(question, locale, session.id, intentGrant, signal) : null;
+    if (routed?.kind === "external_failed") {
+      if (live()) setStep({ kind: "routedFailed", question: checked.ok ? checked.text : question, asked: question });
+      return;
+    }
+    const external = routed?.kind === "result" ? routed.processors : null;
+    const asked = routed && routed.kind !== "no_grant"
+      ? (routed.kind === "result" ? { kind: "result" as const, result: routed.result, offline: false } : routed)
+      : await askAyuWithGuides(question, locale, session.id, signal, { fetch: (...a) => fetch(...a) }, !waiting);
     if (asked.kind === "urgent") {
-      if (manager.isCurrent(session)) interrupt();
+      if (manager.isCurrent(session)) interrupt(question);
       return;
     }
     if (!live()) return;
@@ -373,8 +460,16 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     }
     // An unclear reply to "which one?" asks again instead of dropping the question.
     const unclear = asked.result.intent === "UNSUPPORTED" && asked.result.slots.reason === "unrecognized";
-    if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, locale, true));
-    await show(q, asked.offline, live, (r) => answer(asked.result, r, active.displayName, new Date(), active.timezone, locale, q));
+    if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, locale, true), external);
+    const at = Date.now();
+    await show(q, asked.offline, live, (r) => {
+      const a = answer(asked.result, r, active.displayName, new Date(), active.timezone, locale, q);
+      // Only an answer for today remembers the day; a failed read never reaches this line.
+      if (asked.result.intent === "QUERY_TODAY") {
+        setCtx(remember(startContext(session.id, active.id, at), { topic: "today", date: localDateIn(new Date(at), active.timezone) }, at));
+      }
+      return a;
+    }, external);
   };
 
   // A finished command transcript is asked once, then the recorder goes back to idle.
@@ -416,6 +511,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
               ? { label: t("ayu.panel.speaking.label"), hint: t("ayu.panel.speaking.hint") }
               : step.kind === "error"
                 ? { label: t("ayu.panel.error.label"), hint: step.message }
+                : step.kind === "routedFailed"
+                  ? { label: t("ayu.panel.error.label"), hint: t("ayu.panel.routed.failed") }
                 : phase === "error" && snap?.failure
                   ? { label: t("ayu.panel.failure.label"), hint: t(MIC_FAILURE[snap.failure]) }
                   : { label: t("ayu.panel.ready.label"), hint: micReady ? t("ayu.panel.ready.hint") : t("ayu.panel.ready.hintNoSpeech") };
@@ -432,6 +529,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
   });
 
   const showInput = typing || !micReady;
+  // The day the yesterday/tomorrow buttons step from; null unless the current answer is that choice.
+  const dayDate = step.kind === "answered" && step.answer.kind === "dayChoice" ? step.answer.date : null;
 
   return (
     <section id="ask-ayu" className="section ayu-panel" aria-labelledby="ask-ayu-heading">
@@ -465,7 +564,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
 
       {step.kind === "urgent" ? (
         <div className="ayu-body ayu-body-urgent">
-          <UrgentHelp onBack={() => setStep({ kind: "ready" })} />
+          <UrgentHelp subject={step.subject} onBack={() => setStep({ kind: "ready" })} />
           <AyuAvatar state="concerned" size={64} />
         </div>
       ) : (
@@ -504,6 +603,12 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
               </div>
             )}
 
+            {(ctx !== null || pending !== null || history.length > 0) && (
+              <button type="button" className="link-button" onClick={startOver}>
+                {t("ayu.panel.startOver")}
+              </button>
+            )}
+
             {history.length > 0 && (
               <details className={styles.history}>
                 <summary className={styles.historySummary}>{t("ayu.panel.history", { count: history.length })}</summary>
@@ -518,6 +623,10 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                   ))}
                 </ul>
               </details>
+            )}
+
+            {step.kind === "task" && (
+              <AyuTaskView key={step.turnId} task={step.task} onDone={() => setStep({ kind: "ready" })} />
             )}
 
             {(step.kind === "thinking" || step.kind === "answered") && (
@@ -542,6 +651,11 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                         </button>
                       )}
                     </div>
+                    {step.external && step.external.length > 0 && (
+                      <p className="row-meta">
+                        <span className="state state-pending">{t("ayu.panel.routed.place", { names: step.external.join(", ") })}</span>
+                      </p>
+                    )}
                     <p className="ayu-caption" lang={step.answer.kind === "guide" ? "en-IN" : locale} aria-live="polite">
                       {ttsReady ? step.answer.spoken : step.answer.caption}
                     </p>
@@ -572,6 +686,16 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                           {q}
                         </blockquote>
                       ))}
+                    {dayDate !== null && (
+                      <div className="inline">
+                        <button type="button" className="button" onClick={() => dayAt(step.question, addDays(dayDate, -1))}>
+                          {t("ayu.panel.yesterday")}
+                        </button>
+                        <button type="button" className="button" onClick={() => dayAt(step.question, addDays(dayDate, 1))}>
+                          {t("ayu.panel.tomorrow")}
+                        </button>
+                      </div>
+                    )}
                     {step.answer.kind === "choose" && (
                       <ul className="rows">
                         {step.answer.options.map((o, i) => (
@@ -646,9 +770,31 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                 )}
               </div>
             )}
+            {step.kind === "routedFailed" && (
+              <div className="ayu-turn-area">
+                <div className="ayu-you">
+                  <span className="ayu-you-label">{t("ayu.panel.you")}</span>
+                  <p className="segment-text">{step.question}</p>
+                </div>
+                <div className="ayu-turn ayu-response" role="region" aria-label={t("ayu.panel.responseLabel")}>
+                  <p className="notice" role="status">{t("ayu.panel.routed.failed")}</p>
+                  <div className="inline">
+                    <button type="button" className="button button-primary" onClick={() => void run(step.asked)}>
+                      {t("ayu.panel.routed.retry")}
+                    </button>
+                    <button type="button" className="button" onClick={() => {
+                        localNext.current = true;
+                        void run(step.asked);
+                      }}>
+                      {t("ayu.panel.routed.local")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           {onNavigate && locale === "en-IN" && (
-            <p className="hint">{t("walkthrough.navigationHint")}</p>
+            <p className="hint">{t("walkthrough.navigationHint")} {t("walkthrough.reportLinkHint")}</p>
           )}
 
           <div className="ayu-dock">

@@ -90,9 +90,9 @@ describe("deviceId", () => {
 describe("store registry", () => {
   it("lists every object store with its keyPath and index", async () => {
     const db = await openDb(new IDBFactory());
-    expect(DB_VERSION).toBe(8);
+    expect(DB_VERSION).toBe(9);
     const names = Array.from(db.objectStoreNames).sort();
-    expect(names).toHaveLength(22);
+    expect(names).toHaveLength(24);
     expect(Object.keys(STORE_REGISTRY).sort()).toEqual(names);
     const t = db.transaction(names, "readonly");
     for (const n of names as StoreName[]) {
@@ -167,8 +167,8 @@ describe("v7 to v8 migration", () => {
     old.close();
 
     const db = await openDb(f);
-    expect(db.version).toBe(8);
-    expect(db.objectStoreNames.length).toBe(22);
+    expect(db.version).toBe(9);
+    expect(db.objectStoreNames.length).toBe(24);
     const rows = await transact(db, stores, "readonly", async (t) => {
       const out: Partial<Record<StoreName, unknown[]>> = {};
       for (const s of stores) out[s] = await request(t.objectStore(s).getAll());

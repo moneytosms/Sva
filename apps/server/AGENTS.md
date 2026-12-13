@@ -16,7 +16,7 @@ The Sva account server: one Node 24 Hono process serving `/api/v1/*` (and `/api/
 | `initDb` / `getDb` / `closeDb` | `src/db.ts` | The one Drizzle client per process. Routes receive it through `AppDeps`. |
 | `AppError(code, message, opts)` | `src/errors.ts` | Throw from routes; `onError` turns it into the `ErrorEnvelope` with the mapped status. Unknown errors become a generic `INTERNAL_ERROR` and never expose their message. |
 | `rateLimit({ keyPrefix, max, windowMs, keyFn? })` | `src/ratelimit.ts` | In-memory fixed window per process; 429 `RATE_LIMITED` with `Retry-After`. |
-| `logger`, `createLogger(sink, level)`, `ipHash` | `src/log.ts` | One-line JSON. Keys matching `authorization|cookie|token|secret|password|email|phone|body|text|transcript|payload|notes|medicine` are redacted at any depth. Store `ipHash(ip, secret)`, never a raw IP. |
+| `logger`, `createLogger(sink, level)`, `ipHash` | `src/log.ts` | One-line JSON. Keys matching `authorization|cookie|token|secret|password|email|phone|body|text|transcript|payload|notes|medicine|kek` are redacted at any depth. Store `ipHash(ip, secret)`, never a raw IP. |
 | `mountRoutes(app, deps)` | `src/routes/index.ts` | Append one `app.route(...)` line per feature. |
 | `createAuth(db, env, mailer, logger)` | `src/auth/betterAuth.ts` | Better Auth: email OTP (6 digits, 10 min, hashed), bearer tokens, EdDSA JWKS at `/api/auth/jwks`, admin plugin, ids from `newId()`. |
 | `requireAuth`, `requireAdmin`, `c.get("user")` | `src/auth/middleware.ts` | `user` is an `AuthUser` or `null`; banned or erased accounts are signed out on the next request. |

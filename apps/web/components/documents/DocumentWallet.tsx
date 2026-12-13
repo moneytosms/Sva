@@ -2,6 +2,7 @@
 
 import { FolderOpen, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ReportLinkSheet } from "@/components/ayu/ReportLinkSheet";
 import { ChecklistLink } from "@/components/checklists/ChecklistView";
 import { useProfiles } from "@/components/ProfileProvider";
 import { PageHeader } from "@/components/shell/AppShell";
@@ -17,7 +18,8 @@ import styles from "./DocumentsOverhaul.module.css";
 import styles2 from "./DocumentsWallet.module.css";
 import { TYPE_KEY } from "./labels";
 
-type Open = { kind: "closed" } | { kind: "add"; session: Session } | { kind: "view"; id: string; session: Session };
+type Open = { kind: "closed" } | { kind: "add"; session: Session } | { kind: "view"; id: string; session: Session } |
+  { kind: "link"; doc: StoredDocument; session: Session };
 type Notice = { profileId: string; text: string };
 
 export function DocumentsHeader() {
@@ -136,7 +138,10 @@ export function DocumentWallet() {
           <BillTotals key={active.id} refreshKey={rev} />
         </aside>
       </div>
-      {open.kind === "add" && <AddDocumentSheet session={open.session} onClose={() => setOpen({ kind: "closed" })} onSaved={() => done(t("documents.saved"))} />}
+      {open.kind === "add" && <AddDocumentSheet session={open.session} onClose={() => setOpen({ kind: "closed" })} onSaved={(doc) => {
+        done(t("documents.saved"));
+        if (doc.type === "lab_report") setOpen({ kind: "view", id: doc.id, session: open.session });
+      }} />}
       {open.kind === "view" && opened && (
         <DocumentView
           key={opened.id}
@@ -146,7 +151,11 @@ export function DocumentWallet() {
           onChanged={() => done(t("documents.updated"))}
           onDeleted={(type) => done(t("documents.deleted", { type }))}
           onBillConfirmed={() => setRev((r) => r + 1)}
+          onLinkReport={(doc) => setOpen({ kind: "link", doc, session: open.session })}
         />
+      )}
+      {open.kind === "link" && manager.isCurrent(open.session) && (
+        <ReportLinkSheet initialReport={open.doc} onClose={() => setOpen({ kind: "view", id: open.doc.id, session: open.session })} />
       )}
     </>
   );

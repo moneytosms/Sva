@@ -38,6 +38,14 @@ const Raw = z.object({
     .optional(),
   TELEGRAM_WEBHOOK_SECRET: z.string().min(16).max(256).optional(),
   TELEGRAM_MODE: z.enum(["webhook", "polling"]).optional(),
+  // Unset approves no provider host and stores no credential; parsed where used.
+  SVA_PROVIDER_HOSTS: z.string().optional(),
+  SVA_PROVIDER_KEK: z.string().optional(),
+  // Shared with the processing service; unset hides /internal/v1 and disables route probes.
+  SVA_INTERNAL_TOKEN: z.string().optional(),
+  // Optional Google Places API (New) proxy settings; unset disables live place search.
+  GOOGLE_PLACES_API_KEY: z.string().min(20).optional(),
+  PLACES_DAILY_CAP: z.coerce.number().int().min(1).max(100000).default(300),
 });
 
 // Meta's test number reaches at most 5 verified recipients (ADR 0010).

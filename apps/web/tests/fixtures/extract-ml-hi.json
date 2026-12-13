@@ -13,14 +13,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "മെറ്റ്ഫോർമിൻ 500 മില്ലിഗ്രാം ഗുളിക ദിവസവും രാവിലെ ഭക്ഷണത്തിനു ശേഷം ഒന്ന് കഴിക്കണം.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "c0111749-2ac8-4f1d-8103-47d0872f5ed1",
+   "requestId": "5fa7e356-ad00-4a99-b58f-af257188138e",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "77f09b3a-0616-4d73-aa96-4349a9e6c6e0",
+     "id": "33f3a3ec-2b70-4ee0-b432-c46d8629e520",
      "uncertainty": [],
      "kind": "medication",
      "name": {
@@ -131,14 +148,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "मेटफॉर्मिन 500 मिलीग्राम की एक गोली रोज़ नाश्ते के बाद लेनी है।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "e0aefeed-2160-448d-a1a3-4e7da29da788",
+   "requestId": "edc966f3-ca58-4d1c-9fc1-c4835902557d",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "61c6e583-7592-4698-90cb-76d664969cca",
+     "id": "1e2837ef-780c-4489-b209-f9ed88cd7844",
      "uncertainty": [],
      "kind": "medication",
      "name": {
@@ -249,14 +283,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Metformin 500 mg roz breakfast ke baad ek tablet lena hai.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "49bda541-0989-49c7-8429-62c373bef7f2",
+   "requestId": "0f6e83ed-f482-4e04-be2f-23d59c3cbec9",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "737a1b3d-1274-4e55-b1a4-7850a390e2a6",
+     "id": "15b082c0-f300-408b-b9ba-cc44f12db964",
      "uncertainty": [],
      "kind": "medication",
      "name": {
@@ -367,14 +418,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Metformin 500 mg gulika divasavum raavile bhakshanathinu shesham onnu kazhikkanam.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "12cb268f-89c9-4427-8376-4f6d59edd188",
+   "requestId": "75bc6c94-c858-48f1-aa9a-cc478ef9eb31",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "79f6c8cf-b608-412f-a546-352d83fed37d",
+     "id": "c3719b38-7c76-41a4-a4f6-2235fae6a169",
      "uncertainty": [],
      "kind": "medication",
      "name": {
@@ -485,14 +553,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "ml-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "മെറ്റ്ഫോര്‍മിന്‍ ൫൦൦ മി.ഗ്രാം ഗുളിക ദിവസവും രാവിലെ ഭക്ഷണത്തിനു ശേഷം ഒന്ന് കഴിക്കണം.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "8b591600-16e9-43cd-8252-e60d4a1d2af4",
+   "requestId": "028788a2-11c9-4d96-8f6b-9651b0fbda1b",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "ff15eb11-b493-4f2e-8fda-2ac810ae45c8",
+     "id": "4a97a980-06a9-4eb6-98c2-3feedb7f1385",
      "uncertainty": [],
      "kind": "medication",
      "name": {
@@ -603,14 +688,31 @@
     "attributionSource": "user_labeled"
    }
   ],
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "hi-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "मेटफॉर्मिन ५०० मि.ग्रा. की एक गोली रोज नाश्ते के बाद लेनी है।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "doctor",
+     "attributionSource": "user_labeled"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
   "response": {
    "schemaVersion": "1.0",
-   "requestId": "1a4144df-e7e6-4025-8196-96e017df39d5",
+   "requestId": "cf0de32b-fdf1-499e-aff6-42b3d4d85891",
    "revision": 1,
    "mode": "rules",
    "candidates": [
     {
-     "id": "6ffe10f9-a878-4b76-89fe-bf36f9d8e7bd",
+     "id": "44984141-a895-4159-aefc-e9cd71e12644",
      "uncertainty": [],
      "kind": "medication",
      "name": {

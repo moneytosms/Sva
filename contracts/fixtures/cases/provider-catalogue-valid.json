@@ -1,0 +1,77 @@
+{
+  "schema": "ProviderCatalogue",
+  "valid": true,
+  "why": "three routes, sanitised fields only",
+  "data": {
+    "schemaVersion": "1.0",
+    "catalogueVersion": 3,
+    "routes": [
+      {
+        "routeId": "00000100-0000-7000-8000-000000000001",
+        "version": 1,
+        "capability": "intent",
+        "label": "Command intent (cloud)",
+        "processors": [
+          {
+            "name": "sarvam",
+            "role": "model_provider",
+            "region": "IN"
+          }
+        ],
+        "locales": [
+          "en-IN",
+          "ml-IN",
+          "hi-IN"
+        ],
+        "maxPayloadBytes": 4096,
+        "timeoutMs": 8000,
+        "retention": "none",
+        "training": "no",
+        "availability": "available"
+      },
+      {
+        "routeId": "00000101-0000-7000-8000-000000000002",
+        "version": 2,
+        "capability": "extraction",
+        "label": "Consultation extraction (cloud)",
+        "processors": [
+          {
+            "name": "llm-host",
+            "role": "upstream",
+            "region": null
+          }
+        ],
+        "locales": [
+          "en-IN"
+        ],
+        "maxPayloadBytes": 65536,
+        "timeoutMs": 30000,
+        "retention": "temporary",
+        "training": "no",
+        "availability": "available"
+      },
+      {
+        "routeId": "00000102-0000-7000-8000-000000000003",
+        "version": 1,
+        "capability": "stt_long",
+        "label": "Consultation transcription",
+        "processors": [
+          {
+            "name": "sarvam",
+            "role": "model_provider",
+            "region": "IN"
+          }
+        ],
+        "locales": [
+          "en-IN",
+          "ml-IN"
+        ],
+        "maxPayloadBytes": 20971520,
+        "timeoutMs": 60000,
+        "retention": "provider_default",
+        "training": "unknown",
+        "availability": "available"
+      }
+    ]
+  }
+}

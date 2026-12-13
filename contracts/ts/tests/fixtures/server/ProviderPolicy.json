@@ -1,0 +1,66 @@
+{
+  "schema": "ProviderPolicy",
+  "cases": [
+    {
+      "valid": true,
+      "why": "valid reviewed policy",
+      "data": {
+        "retention": "none",
+        "retentionDays": 0,
+        "training": "no",
+        "region": "in-south-1",
+        "audienceCleared": true,
+        "reviewedOn": "2026-12-10"
+      }
+    },
+    {
+      "valid": true,
+      "why": "valid policy with nullables",
+      "data": {
+        "retention": "unknown",
+        "retentionDays": null,
+        "training": "unknown",
+        "region": null,
+        "audienceCleared": false,
+        "reviewedOn": null
+      }
+    },
+    {
+      "valid": false,
+      "why": "unknown key is rejected",
+      "data": {
+        "retention": "none",
+        "retentionDays": 0,
+        "training": "no",
+        "region": "in-south-1",
+        "audienceCleared": true,
+        "reviewedOn": "2026-12-10",
+        "extra": 1
+      }
+    },
+    {
+      "valid": false,
+      "why": "retentionDays above 365 is rejected",
+      "data": {
+        "retention": "temporary",
+        "retentionDays": 366,
+        "training": "no",
+        "region": null,
+        "audienceCleared": false,
+        "reviewedOn": null
+      }
+    },
+    {
+      "valid": false,
+      "why": "invalid reviewedOn calendar date is rejected",
+      "data": {
+        "retention": "none",
+        "retentionDays": 0,
+        "training": "no",
+        "region": null,
+        "audienceCleared": true,
+        "reviewedOn": "2026-02-30"
+      }
+    }
+  ]
+}

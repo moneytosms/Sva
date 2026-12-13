@@ -4,7 +4,7 @@ import { Copy, Minus, Plus, Share2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BLOOD_COMPONENTS, BLOOD_GROUPS, type BloodComponent, type BloodGroup, type DistrictCode, KERALA_DISTRICTS } from "@/lib/blood/constants";
-import { composeBloodRequest, shareLinks } from "@/lib/blood/compose";
+import { composeBloodRequest, isPastDate, localToday, missingFields, shareLinks } from "@/lib/blood/compose";
 import { useI18n, useLocaleLoad } from "@/lib/i18n/context";
 import { toShort } from "@/lib/i18n/t";
 import type { ShortLocale } from "@/lib/i18n/types";
@@ -51,9 +51,13 @@ export function Composer() {
   const [announce, setAnnounce] = useState("");
   const pre = useRef<HTMLPreElement>(null);
   const loaded = useLocaleLoad(LANGS.find((l) => l.code === msgLocale)!.full);
+  // Read once per render so the picker's lower bound follows the calendar day.
+  const today = localToday();
+  const missing = missingFields({ group, component, hospital, district, date });
+  const past = isPastDate(date, today);
 
   const text = useMemo(() => {
-    if (!group || !component || !district || !date || !hospital.trim()) return "";
+    if (!group || !component || !district || !date || !hospital.trim() || isPastDate(date, localToday())) return "";
     return composeBloodRequest(
       { group, component, units, hospital, district, neededByDate: date, neededByTime: time || null, contactName: name.trim() || null, contactPhone: phone.trim() || null },
       msgLocale,
@@ -118,7 +122,20 @@ export function Composer() {
           </label>
           <label className="field">
             <span className="field-label">{t("bloodCompose.field.date")}</span>
-            <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input
+              className="input"
+              type="date"
+              min={today}
+              value={date}
+              aria-invalid={past || undefined}
+              aria-describedby={past ? "blood-compose-past" : undefined}
+              onChange={(e) => setDate(e.target.value)}
+            />
+            {past && (
+              <span className="hint" id="blood-compose-past">
+                {t("bloodCompose.pastDate")}
+              </span>
+            )}
           </label>
           <details className={styles.more}>
             <summary>{t("bloodCompose.contactToggle")}</summary>
@@ -169,7 +186,9 @@ export function Composer() {
             {text}
           </pre>
         ) : (
-          <p className="hint">{t("bloodCompose.incomplete")}</p>
+          <p className="hint">
+            {missing.length > 0 ? t("bloodCompose.missing", { fields: missing.map((f) => t(`bloodCompose.field.${f}`)).join(", ") }) : t("bloodCompose.pastDate")}
+          </p>
         )}
         {links && (
           <div className={styles.send}>
