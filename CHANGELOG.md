@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Run a visit from voice mode: confirmed recording (two minutes on the Sva server), transcript and unverified suggestions, a labelled sample consultation, and a resume card so a draft survives back and reload (#455).
 - Client agent loop and local tool registry for voice mode: offline fast path, on-device tools, confirmed dose logging (#453).
 - Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
 - Define the voice-mode agent turn and tool contracts in TypeScript and Python, with per-tool argument checks and size limits (#451).

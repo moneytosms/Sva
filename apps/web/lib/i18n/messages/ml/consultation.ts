@@ -764,7 +764,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "consultation.voice.sampleNote": { text: "This is a sample, not your visit.", reviewed: false },
   "consultation.resume.title": { text: "You have a visit to review", reviewed: false },
   "consultation.resume.open": { text: "Review visit", reviewed: false },
-  "consultation.resume.done": { text: "Mark as reviewed", reviewed: false },
+  "consultation.resume.later": { text: "Not now", reviewed: false },
   "consultation.sample.use": { text: "Use a sample consultation", reviewed: false },
   "consultation.sample.failed": { text: "The sample could not be opened. Try again.", reviewed: false },
 };

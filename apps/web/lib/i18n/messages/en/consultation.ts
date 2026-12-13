@@ -17,7 +17,7 @@ export const en = {
   "consultation.voice.sampleNote": "This is a sample, not your visit.",
   "consultation.resume.title": "You have a visit to review",
   "consultation.resume.open": "Review visit",
-  "consultation.resume.done": "Mark as reviewed",
+  "consultation.resume.later": "Not now",
   "consultation.sample.use": "Use a sample consultation",
   "consultation.sample.failed": "The sample could not be opened. Try again.",
   "consultation.answer.checking": "Checking…",

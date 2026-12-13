@@ -114,7 +114,7 @@ export async function createSampleDraft(
       if (clip.ok) {
         const audio = new Blob([await clip.arrayBuffer()], { type: "audio/ogg" });
         hash = await sha256(audio);
-        const cached = await latestVisit(env, (d) => d.source === "fixture" && d.audioSha256 === hash);
+        const cached = await latestVisit(env, (d) => d.source === "fixture" && d.sourceSha256 === hash);
         if (cached) return env.signal.aborted ? null : cached;
         segments = await transcribeSync(audio, { ...env, locale }, deps.fetcher);
       }
@@ -136,7 +136,7 @@ export async function createSampleDraft(
   const fixtureId = hash ? SAMPLE_ID : FIXTURES.find((f) => f.locale === locale)!.id;
   const rows = segments;
   const { draft } = await env.commit((profileId) =>
-    env.drafts.create({ profileId, source: "fixture", fixtureId, locale, voice: true, audioSha256: hash, segments: rows }));
+    env.drafts.create({ profileId, source: "fixture", fixtureId, locale, voice: true, sourceSha256: hash, segments: rows }));
   return draft;
 }
 
@@ -285,7 +285,7 @@ export function createConsultationTools(deps: VisitDeps = browserVisitDeps) {
     const job = stopped;
     if (!job || job.signal !== env.signal || env.signal.aborted) return { forModel: { error: "not_recording" } };
     const hash = await sha256(job.audio);
-    let draft = await latestVisit(env, (d) => d.audioSha256 === hash);
+    let draft = await latestVisit(env, (d) => d.sourceSha256 === hash);
     if (!draft) {
       const segments = job.route ? await transcribeBatch(env, job.audio, job.route) : await transcribeSync(job.audio, env, deps.fetcher);
       if (env.signal.aborted) return { forModel: { error: "profile_changed" } };
@@ -293,7 +293,7 @@ export function createConsultationTools(deps: VisitDeps = browserVisitDeps) {
         return { forModel: { error: "transcription_failed", fallback: "sample" }, say: createT(env.locale)("consultation.voice.failed") };
       }
       draft = await env.commit(async (profileId) => (await env.drafts.create({
-        profileId, source: job.route ? "cloud" : "local", fixtureId: null, locale: env.locale, voice: true, audioSha256: hash, segments,
+        profileId, source: job.route ? "cloud" : "local", fixtureId: null, locale: env.locale, voice: true, sourceSha256: hash, segments,
       })).draft);
     }
     if (env.signal.aborted) return { forModel: { error: "profile_changed" } };

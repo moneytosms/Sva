@@ -28,7 +28,7 @@ export const ConsultationDraft = z.strictObject({
   // Set for drafts from voice mode or the sample button, which get a resume card until reviewed.
   voice: z.boolean().optional(),
   // Lets a retry of the same recording reuse its transcript.
-  audioSha256: z.string().optional(),
+  sourceSha256: z.string().optional(),
 });
 export type ConsultationDraft = z.infer<typeof ConsultationDraft>;
 
@@ -56,7 +56,7 @@ export type NewDraft = {
   segments: TranscriptSegment[];
   questions?: PreparedQuestion[];
   voice?: boolean;
-  audioSha256?: string;
+  sourceSha256?: string;
 };
 
 export class DraftConflict extends Error {
@@ -98,7 +98,7 @@ export function buildDraft(input: NewDraft, retained: boolean, consentId: string
     updatedAt: now,
     latestRevision: 1,
     voice: input.voice,
-    audioSha256: input.audioSha256,
+    sourceSha256: input.sourceSha256,
     questions: input.questions?.map(({ id, text, locale }) => ({ id, text, locale, answerSegmentId: null })),
   });
 }
