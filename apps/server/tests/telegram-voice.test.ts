@@ -134,6 +134,26 @@ describe("spoken Telegram replies", () => {
     expect(reply).not.toHaveBeenCalled();
   });
 
+  it("is off by default: a linked user without consent gets text only", async () => {
+    const { help, deps, reply } = fixture();
+    await help.message(sender, question, reply);
+    expect(reply).toHaveBeenCalledExactlyOnceWith("Open Sva to do that.", expect.any(Array));
+    expect(deps.speech.speak).not.toHaveBeenCalled();
+    expect(deps.sendVoice).not.toHaveBeenCalled();
+  });
+
+  it("sends urgent text first, then the same words as an optional voice note", async () => {
+    const { help, deps, reply } = fixture(true);
+    await help.message(sender, { text: "SOS" }, reply);
+    expect(reply).toHaveBeenCalledOnce();
+    const urgentText = String(reply.mock.calls[0]?.[0]);
+    expect(urgentText).toContain("112");
+    expect(reply).toHaveBeenCalledBefore(deps.speech.speak);
+    expect(deps.speech.speak).toHaveBeenCalledExactlyOnceWith(urgentText, "en-IN");
+    expect(deps.sendVoice).toHaveBeenCalledExactlyOnceWith(sender, audio, urgentText, expect.any(Array));
+    expect(reply).toHaveBeenCalledBefore(deps.sendVoice);
+  });
+
   it("delivers urgent text before synthesis and never repeats it on voice failure", async () => {
     const { help, deps, reply } = fixture(true);
     deps.speech.speak.mockRejectedValueOnce(new Error());

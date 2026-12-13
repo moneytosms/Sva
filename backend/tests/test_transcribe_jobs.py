@@ -1,4 +1,6 @@
+import base64
 import json
+import logging
 from dataclasses import replace
 
 import httpx
@@ -32,7 +34,7 @@ CATALOGUE = {
 
 
 class World:
-    def __init__(self, resolver=True):
+    def __init__(self, resolver=True, token="synthetic-token"):
         self.grant = Grant("profile", SESSION, BINDING, True)
         self.now = 1800000000
         self.sent = []
@@ -41,7 +43,7 @@ class World:
         self.state = "Completed"
         app = FastAPI()
         settings = replace(config.load(), allow_external=True, account_origin="http://account.test",
-                           internal_token="synthetic-token")
+                           internal_token=token)
         add_transcribe_jobs(app, settings, error, transport=httpx.MockTransport(self.handle),
                             resolve=self.resolve if resolver else None, clock=lambda: self.now)
         self.client = TestClient(app)
@@ -174,3 +176,56 @@ def test_unsigned_storage_destination():
     w.blob = "https://other.test/upload"
     assert w.post().status_code == 503
     assert all(r.method != "PUT" for r in w.sent)
+
+
+def test_nothing_sensitive_logged_at_any_level(caplog):
+    caplog.set_level(logging.DEBUG)
+    w = World()
+    path = w.create()
+    w.client.get(path)
+    w.client.delete(path)
+    for secret in (AUDIO.decode(), "sig=synthetic", "synthetic-key", "synthetic-token", "example"):
+        assert secret not in caplog.text
+
+
+def test_handle_is_stateless_and_bound_to_the_signing_key():
+    w = World()
+    path = w.create()
+    # A fresh process with the same internal token accepts the handle: nothing is kept server side.
+    other = World()
+    assert other.client.get(path).json()["state"] == "done"
+    rotated = World(token="another-synthetic-token")
+    assert rotated.client.get(path).status_code == 404
+    assert not rotated.sent
+
+
+def test_payload_tampering_without_resigning_is_rejected():
+    w = World()
+    path = w.create()
+    payload, _, signature = path.rsplit("/", 1)[1].partition(".")
+    body = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    for change in ({"providerJobId": "job_2"}, {"exp": body["exp"] + 86400}):
+        forged = base64.urlsafe_b64encode(json.dumps({**body, **change}).encode()).rstrip(b"=").decode()
+        w.sent.clear()
+        assert w.client.get(PATH + "/" + forged + "." + signature).status_code == 404
+        assert not w.sent
+
+
+def test_cancel_unsupported_still_requests_deletion(monkeypatch):
+    w = World()
+    path = w.create()
+    calls = []
+
+    async def cancel(self, job):
+        calls.append("cancel")
+        return False
+
+    async def delete(self, job):
+        calls.append("delete")
+        return True
+
+    monkeypatch.setattr(BATCH["sarvam_batch"], "cancel", cancel)
+    monkeypatch.setattr(BATCH["sarvam_batch"], "delete", delete)
+    response = w.client.delete(path)
+    assert response.status_code == 202 and response.json() == {"deletion": "requested"}
+    assert calls == ["cancel", "delete"]
