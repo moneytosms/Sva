@@ -5,6 +5,7 @@ import {
   IndianRupee,
   MapPin,
   MessageCircleHeart,
+  PhoneIncoming,
 } from "lucide-react";
 import { GlassCard } from "./GlassCard";
 
@@ -39,11 +40,18 @@ const TOOL_ITEMS: readonly ToolItem[] = [
     icon: ClipboardList,
   },
   {
-    id: "chat",
-    tag: "When signed in",
-    title: "WhatsApp & Telegram",
-    body: "Parents stay on their own routine while family gets gentle chat check-ins.",
+    id: "voice",
+    tag: "Hands-free",
+    title: "Talk with Ayu",
+    body: "A live voice conversation with captions. Common questions are answered on the phone.",
     icon: MessageCircleHeart,
+  },
+  {
+    id: "calls",
+    tag: "Dose reminders",
+    title: "Ayu calls you",
+    body: "A dose reminder can ring like a call, so it is hard to miss.",
+    icon: PhoneIncoming,
   },
   {
     id: "donors",
@@ -55,8 +63,8 @@ const TOOL_ITEMS: readonly ToolItem[] = [
   {
     id: "civic",
     tag: "Local directory",
-    title: "Hospitals & 1930 help",
-    body: "Trusted local care centres, generic pharmacies, and calm scam protection.",
+    title: "Nearby care & 1930 help",
+    body: "Kerala care centres with sourced access details, generic pharmacies, and calm scam protection.",
     icon: MapPin,
   },
 ];

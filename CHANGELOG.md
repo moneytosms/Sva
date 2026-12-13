@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- The landing site matches main: Ayu voice mode and dose reminder calls are listed, nearby care shows sourced access details, and it no longer says family check-ins arrive on WhatsApp and Telegram, which are switched off.
 - Sign-in codes work from the iOS and Android apps: the account server trusts the native app origins (it answered 403 before), and the per-IP code limits are 20 sends and 30 checks per 15 minutes.
 - "Near me" place searches use the phone's location, when allowed, to sort listed places by distance and show the km; the apps now declare location permission.
 - The demo profile's SOS contact Arjun now receives the SOS text (opted in) at the lead-approved demo number.
@@ -29,6 +30,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 
+- A ten-slide pitch at `/pitch/` on the project site (story, problem, audience, solution, care receipt, Ayu, family and safety, architecture, status) with a numbered top nav, arrow keys and a Pitch link in the landing nav.
 - With consent and operator opt-in, long visit recordings are transcribed with speaker turns by Sarvam, and sarvam-105b suggests medicines, follow-ups, tests, quoted advice and questions; every item quotes the transcript and still needs review (#455).
 - A three-screen welcome guide with one big button each (language and Start, sample data first or your own name, microphone), and a Nearby care button on Today so phones reach care finding in one tap (#483).
 - Answer CORS on `/api/*` for the origins in `SVA_EXTRA_ORIGINS`, so the iOS and Android apps can call the API once production lists `capacitor://localhost https://localhost` (ADR 0017).

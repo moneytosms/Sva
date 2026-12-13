@@ -1977,6 +1977,7 @@ button {
 
 @media (max-width: 720px) {
   .glass-dock__links,
+  .glass-dock__pitch,
   .glass-cta--nav {
     display: none;
   }
