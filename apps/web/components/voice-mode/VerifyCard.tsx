@@ -128,9 +128,13 @@ function Question({ controller, onDone }: { controller: VoiceVerify; onDone?: ()
     return <section className="card glass-strong stack" aria-live="polite">
       <h2 className="section-heading">{words.title}</h2>
       <p>{words.question}</p>
+      {voice.caption && <p className="hint ayu-caption" lang={voice.caption.locale}>{voice.caption.text}</p>}
     </section>;
   }
-  return <Ask view={view} words={words} controller={controller} tap={tap} onUrgent={(text) => { voice.stopSpeaking(); setUrgent(urgentSubject(text)); }} />;
+  return <>
+    {voice.caption && <p className="row-title ayu-caption" role="status" lang={voice.caption.locale}>{voice.caption.text}</p>}
+    <Ask view={view} words={words} controller={controller} tap={tap} onUrgent={(text) => { voice.stopSpeaking(); setUrgent(urgentSubject(text)); }} />
+  </>;
 }
 
 type AskProps = {
@@ -148,7 +152,7 @@ function Ask({ view, words, controller, tap, onUrgent }: AskProps) {
     <p className="hint">{t("consultation.voiceVerify.progress", { index: view.index, total: view.total })}</p>
     {view.quote && <div>
       <span className="chip">{t(view.speaker === "doctor" ? "consultation.speaker.doctor" : view.speaker === "patient" ? "consultation.speaker.patient" : "consultation.speaker.unknown")}</span>
-      <p><q className="evidence-quote">{view.quote}</q></p>
+      <p lang={controller.locale}><q className="evidence-quote">{view.quote}</q></p>
     </div>}
     <div aria-live="polite">
       <h2 className="section-heading">{words.title}</h2>

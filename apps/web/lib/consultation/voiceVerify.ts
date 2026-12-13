@@ -113,6 +113,9 @@ export class VoiceVerify {
     this.snapshot = this.compute();
   }
 
+  /** Language of the quoted words. */
+  get locale() { return this.transcript.locale; }
+
   view = (): VerifyView => this.snapshot;
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
