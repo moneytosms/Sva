@@ -117,7 +117,10 @@ test("golden demo (steps 1-11): onboarding, voice mode, sample consultation, ver
   await expect(voice).toBeVisible();
 
   const ask = async (words: string) => {
-    await voice.getByRole("textbox", { name: "Or type your question" }).fill(words);
+    // Typing is collapsed behind the keyboard button.
+    const box = voice.getByRole("textbox", { name: "Or type your question" });
+    if (!(await box.isVisible())) await voice.getByRole("button", { name: "Type instead" }).click();
+    await box.fill(words);
     await voice.getByRole("button", { name: "Send" }).click();
   };
 

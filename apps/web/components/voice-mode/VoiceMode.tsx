@@ -30,10 +30,7 @@ import { useProfiles, useSession } from "../ProfileProvider";
 import { AgentCardView } from "./AgentCardView";
 import { DeviceOnlyNotice } from "./DeviceOnlyNotice";
 import { ModeSwitch } from "./ModeSwitch";
-import { saveProcessingMode } from "@/components/processing/apply";
-import { openDb } from "@/lib/db/idb";
 import { currentMode, pendingProcessingMode } from "@/lib/processing/mode";
-import { processingModeChanged } from "@/lib/status/useCapability";
 import styles from "./VoiceMode.module.css";
 
 const MIC_FAILURE: Record<Failure, MessageKey> = {
@@ -442,23 +439,6 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
     end.current?.scrollIntoView({ block: "end" });
   }, [turns, confirm]);
 
-  const connectServer = async () => {
-    try {
-      const db = await openDb();
-      try {
-        await saveProcessingMode(db, "connected");
-      } finally {
-        db.close();
-      }
-    } catch {
-      return;
-    }
-    processingModeChanged();
-    silent.current = 0;
-    setDeviceOnly(false);
-    setTyping(false);
-    setPaused(false);
-  };
   const resume = () => {
     silent.current = 0;
     setPaused(false);
@@ -499,10 +479,12 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
           ? t("ayu.panel.speaking.label")
           : phase === "error" && snap?.failure && snap.failure !== "no_speech"
             ? t(MIC_FAILURE[snap.failure])
-            : micReady && paused
-              ? t("voiceMode.tapToTalk")
-              : t("ayu.panel.ready.label");
-  const showInput = typing || (cap.state !== "checking" && !cap.stt);
+            : !micReady
+              ? ""
+              : handsFree
+                ? t("voice.listening.label")
+                : t("voiceMode.tapToTalk");
+  const showInput = typing;
   const phaseName = listening ? "listening" : busy ? "thinking" : speaking ? "speaking" : "idle";
 
   return (
@@ -518,7 +500,7 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
             <span className="ayu-profile-pill">{active.displayName}</span>
           </header>
 
-          <div className={styles.stage} data-compact={turns.length > 0 || deviceOnly || undefined}>
+          <div className={styles.stage} data-compact={turns.length > 0 || undefined}>
             <button
               type="button"
               className={styles.orb}
@@ -528,11 +510,21 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
               onClick={tapOrb}
             >
               <svg ref={ring} className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
-                <circle className={styles.aura} cx="50" cy="50" r="50" />
+                <defs>
+                  <radialGradient id="voice-aura">
+                    <stop offset="55%" className={styles.glow} />
+                    <stop offset="100%" className={styles.glow} stopOpacity="0" />
+                  </radialGradient>
+                  <radialGradient id="voice-halo">
+                    <stop offset="70%" className={styles.glow} />
+                    <stop offset="100%" className={styles.tint} stopOpacity="0.4" />
+                  </radialGradient>
+                </defs>
+                <circle className={styles.aura} cx="50" cy="50" r="62" />
                 <circle className={styles.halo} cx="50" cy="50" r="45" />
                 <circle className={styles.edge} cx="50" cy="50" r="41" />
               </svg>
-              <AyuAvatar state={mood} size={turns.length || deviceOnly ? 84 : 168} avatarRef={avatar} liveLevel={Boolean(source)} />
+              <AyuAvatar state={mood} size={turns.length ? 84 : 168} avatarRef={avatar} liveLevel={Boolean(source)} />
             </button>
             <p className={styles.status} role="status">{status}</p>
           </div>
@@ -591,8 +583,8 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
           </div>
 
           <div className={styles.dock}>
-            {deviceOnly && <DeviceOnlyNotice onUse={() => void connectServer()} />}
-            <div className={styles.chips} data-row={turns.length > 0 || deviceOnly || undefined}>
+            {deviceOnly && <DeviceOnlyNotice onSettings={() => onExit("/settings/processing")} />}
+            <div className={styles.chips} data-row={turns.length > 0 || undefined}>
               {recording && (
                 <button type="button" className={`button button-primary ${styles.chip}`} onClick={() => void run("we're done", t("voiceMode.chip.done"))}>
                   {t("voiceMode.chip.done")}
@@ -621,9 +613,8 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
                 type="button"
                 className={styles.mic}
                 data-live={listening || undefined}
-                disabled={!micReady}
                 aria-label={capturing ? t("voiceMode.tapToStop") : t("voiceMode.tapToTalk")}
-                onClick={tapOrb}
+                onClick={() => (micReady ? tapOrb() : setTyping(true))}
               >
                 {capturing ? <Square size={24} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
               </button>
