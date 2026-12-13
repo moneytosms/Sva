@@ -31,6 +31,7 @@ export const en = {
   "donor.channel.telegram": "Telegram",
   "donor.channel.more": "About alerts",
   "donor.channel.note": "Phone alerts and Telegram work only after you link them in Settings.",
+  "donor.channel.inApp": "Requests that match you also show in Sva under Donor requests, even without alerts.",
   "donor.quiet.toggle": "Quiet hours (optional)",
   "donor.quiet.from": "From",
   "donor.quiet.to": "Until",

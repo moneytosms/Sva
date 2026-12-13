@@ -7,7 +7,7 @@ import type { AuthUser } from "../src/auth/middleware";
 import { inQuietHours, runBloodMatchTick, selectDonors, type Candidate } from "../src/jobs/bloodMatch";
 import { renderTemplate, TEMPLATES } from "../src/notify/templates/index";
 import { LOCALES } from "../src/notify/types";
-import { close, createRequest, eraseRequesterData, respond, viewFor } from "../src/services/blood";
+import { close, createRequest, eraseRequesterData, listForDonor, respond, viewFor } from "../src/services/blood";
 import { withdrawDonor } from "../src/services/donor";
 import { eraseAccount } from "../src/services/erasure";
 import { BASE_URL, createTestCtx, createTestUser, signInTestUser, type TestCtx } from "./helpers/auth";
@@ -55,12 +55,24 @@ describe("matching rules (pure)", () => {
     expect(pick([cand({ sex: "female", lastDonationDate: null })])).toEqual(["u1"]);
   });
 
-  it("quiet hours, no channel and the 3 per 24 h cap exclude", () => {
+  it("quiet hours and the 3 per 24 h cap exclude; no linked channel does not (in-app only, #446)", () => {
     expect(pick([cand({ quietStart: "11:00", quietEnd: "13:00" })])).toEqual([]);
     expect(pick([cand({ quietStart: "22:00", quietEnd: "06:00" })])).toEqual(["u1"]);
-    expect(pick([cand({ channels: [] })])).toEqual([]);
+    expect(pick([cand({ channels: [] })])).toEqual(["u1"]);
+    expect(pick([cand({ channels: [], quietStart: "11:00", quietEnd: "13:00" })])).toEqual([]);
+    expect(pick([cand({ channels: [], last24h: 3 })])).toEqual([]);
     expect(pick([cand({ last24h: 3 })])).toEqual([]);
     expect(pick([cand({ last24h: 2 })])).toEqual(["u1"]);
+  });
+
+  it("order: within a group rank, donors who can get an alert come first (#446)", () => {
+    const cs = [
+      cand({ userId: "a", channels: [], last7d: 0 }),
+      cand({ userId: "b", channels: ["telegram"], last7d: 5 }),
+      cand({ userId: "m", bloodGroup: "O-", channels: ["push"], last7d: 0 }),
+    ];
+    expect(pick(cs)).toEqual(["b", "a", "m"]);
+    expect(selectDonors({ bloodGroup: "O+", component: "whole_blood" }, cs, NOW, 1).map((x) => x.userId)).toEqual(["b"]);
   });
 
   it("order: exact group, then narrower, then fewest in 7 days, then id; deterministic", () => {
@@ -211,8 +223,8 @@ describe.skipIf(!BASE_URL)("blood request matching and contact reveal", () => {
         elsewhere: await mkDonor("palakkad", { group: "A+" }),
         cooldown: await mkDonor(d, { group: "A+", sex: "male", last: "2026-10-15" }),
         quiet: await mkDonor(d, { group: "A+", quiet: ["11:00", "13:00"] }),
-        flagNotLinked: await mkDonor(d, { group: "A+", flags: ["telegram"] }),
-        noLink: await mkDonor(d, { group: "A+", link: false }),
+        flagNotLinked: await mkDonor(d, { group: "A+", flags: ["telegram"] }), // in-app only, see below
+        noLink: await mkDonor(d, { group: "A+", link: false }), // in-app only, see below
         self: await mkDonor(d, { group: "A+", user: requester }),
         capped: await mkDonor(d, { group: "A+" }),
         erased: await mkDonor(d, { group: "A+" }),
@@ -231,9 +243,27 @@ describe.skipIf(!BASE_URL)("blood request matching and contact reveal", () => {
       }
       const r = await create(requester, { bloodGroup: "A+", district: d, units: 4 });
       const res = await tick(NOW);
-      expect(res.notified).toBe(2);
-      expect((await matches(r.id)).map((m) => m.donorUserId).sort()).toEqual([good.id, good2.id].sort());
-      expect((await audits("blood_request.match")).find((x) => x.resourceId === r.id)?.meta).toEqual({ count: 2, batch: 1 });
+      expect(res.notified).toBe(4);
+      // Donors with no linked channel are matched for the in-app list but get no alert (#446).
+      expect((await matches(r.id)).map((m) => m.donorUserId).sort()).toEqual([good.id, good2.id, bad.flagNotLinked.id, bad.noLink.id].sort());
+      expect((await outbox(r.id)).map((o) => o.recipientUserId).sort()).toEqual([good.id, good2.id].sort());
+      expect((await audits("blood_request.match")).find((x) => x.resourceId === r.id)?.meta).toEqual({ count: 4, batch: 1 });
+    });
+
+    it("a donor with no linked channel sees the match in the app and gets no alert (#446)", async () => {
+      const requester = await mkUser();
+      const district = "kasaragod";
+      const donor = await mkDonor(district, { link: false });
+      const r = await create(requester, { district });
+      expect((await tick(NOW)).notified).toBe(1);
+      expect(await outbox(r.id)).toEqual([]);
+      const listed = BloodRequestListResponse.parse(await run((tx) => listForDonor(tx, actor(donor), NOW)));
+      expect(listed.requests.map((x) => x.id)).toEqual([r.id]);
+      // Contact stays hidden until the donor accepts, exactly as after an alert.
+      expect(JSON.stringify(listed)).not.toMatch(PHONE);
+      // Leave Kasaragod clean for the later cases that use it.
+      await run((tx) => close(tx, actor(requester), r.id, false, NOW));
+      await t.db.update(donorProfiles).set({ withdrawnAt: NOW }).where(eq(donorProfiles.userId, donor.id));
     });
 
     it("a donor skipped for quiet hours is picked up by a later tick while the request is open", async () => {
