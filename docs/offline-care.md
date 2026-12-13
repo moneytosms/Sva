@@ -55,3 +55,4 @@ Stopping `web` instead (or setting the browser to Offline in DevTools) shows the
 - Not yet run: Option 1 with a real browser and microphone on a disconnected host, and steps B2 to B6 clicked through in a browser.
 
 - Manual check: record 60 minutes in Chrome desktop with the tab in front, confirm it stops by itself, then Play every part.
+- Full offline journey on real phones (visit, review, reminder, restart, 112): follow [docs/qa/m6-offline-journey.md](qa/m6-offline-journey.md).

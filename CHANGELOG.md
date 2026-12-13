@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Script the offline visit-to-112 journey as a Chromium spec with zero `/api/` requests, plus a real-phone checklist for every candidate device (#324).
 - Compare a recorded visit with a saved prescription during review, choosing per differing field with nothing preselected; choices only prefill the receipt and are dropped when either source changes (#323).
 - Prepare guarded Android and browser interfaces for offline speech and a cache-only desktop timing probe; ADR 0018 still keeps engines and model packs disabled (#292, #299).
 - Review visit suggestions one at a time with exact local evidence and separate field confirmation; add Android speech asset verification, Sarvam structured chat, and opt-in Telegram voice replies without enabling external providers (#293, #320, #377, #383).
@@ -77,6 +78,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Fill the M6 story matrix with evidence from main: landing merge, tests and CI run for each ticket, open gaps, and issues whose state differs from main; no story marked passed (#405).
 - Add optional quote offset recovery and reasoning-effort selection to the local LLM evaluation harness.
 - Cloud speech needs a per-feature, per-profile consent, is blocked in device-only mode, drops replies after consent is withdrawn, and no longer accepts a user Sarvam key (#346).
 - Places split into per-category modules with optional evidence fields for accessibility, emergency care, accreditation and cleanliness (#384).
