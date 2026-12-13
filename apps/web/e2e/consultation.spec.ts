@@ -41,7 +41,8 @@ test("typed prescription stays a proposal until every field is verified", async 
   const plan = await page.context().newPage();
   const listed = async () => {
     await plan.goto("/medicines");
-    await plan.waitForLoadState("networkidle");
+    // Count only once the stored list is on screen.
+    await expect(plan.getByText("Amlodipine").first()).toBeVisible();
     return plan.getByText("Metformin").count();
   };
 

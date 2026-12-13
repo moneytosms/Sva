@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { enableConnected } from "./helpers/processing";
+import { enableConnected, enableDeviceOnly } from "./helpers/processing";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
 
@@ -118,6 +118,8 @@ test("replaces an unconfirmed symptom draft on the next typed Ayu request", asyn
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  // Device only shows the sheet's text box without the "Type instead" step.
+  await enableDeviceOnly(page);
   // The older Ayu sheet opens from the consultation mascot; the shell buttons open voice mode.
   await page.goto("/consultation/");
   await page.getByRole("region", { name: "Record consultation", exact: true }).getByRole("button", { name: "Talk to Ayu" }).click();

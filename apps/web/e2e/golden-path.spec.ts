@@ -117,6 +117,11 @@ test("golden demo (steps 1-11): onboarding, voice mode, sample consultation, ver
   await expect(voice).toBeVisible();
 
   const ask = async (words: string) => {
+    // On the Sva server the screen listens hands-free; the text box sits behind "Type instead".
+    const box = voice.getByRole("textbox", { name: "Or type your question" });
+    const keyboard = voice.getByRole("button", { name: "Type instead" });
+    await expect(box.or(keyboard).first()).toBeVisible();
+    if (!(await box.isVisible())) await keyboard.click();
     await voice.getByRole("textbox", { name: "Or type your question" }).fill(words);
     await voice.getByRole("button", { name: "Send" }).click();
   };
