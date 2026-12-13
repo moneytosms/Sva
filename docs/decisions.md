@@ -493,3 +493,7 @@ The lead chose (on #224, Finding 6) that an opted-in donor sees matched requests
 Separate voice notes and free-form appointments have no matching domain writer or creation screen. The tools say they cannot save those items and point to a future consultation; they do not write or pretend a screen was opened. Single-unit readings show the unit for confirmation, and readings with multiple possible units require a choice.
 
 Language requests open language settings because the existing setter is not session-bound. Sharing requests open sharing settings without sending, because the existing publisher does not support the requested choice of content.
+
+## 2026-12-13: Agent provider consent (#452)
+
+Agent turns use the existing external-consent header until the routed resolver ships. Compatible endpoints are loopback-only for development; CLIProxyAPI may send health text through a personal OAuth account.

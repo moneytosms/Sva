@@ -36,6 +36,11 @@ class Settings:
     # Internal origin of the account server, which serves the routed-provider catalogue.
     account_origin: str = ""
     internal_token: str = field(default="", repr=False)
+    # Ayu agent model: sarvam, smallest or compatible (AGENT_BASE_URL, dev only).
+    agent_provider: str = "sarvam"
+    agent_model: str = "sarvam-105b"
+    agent_base_url: str = ""
+    smallest_api_key: str = field(default="", repr=False)
 
 
 def load() -> Settings:
@@ -57,4 +62,8 @@ def load() -> Settings:
         azure_speech_region=os.environ.get("AZURE_SPEECH_REGION", "").strip().lower(),
         account_origin=os.environ.get("ACCOUNT_ORIGIN", "").strip(),
         internal_token=os.environ.get("SVA_INTERNAL_TOKEN", "").strip(),
+        agent_provider=os.environ.get("AGENT_PROVIDER", "").strip().lower() or "sarvam",
+        agent_model=os.environ.get("AGENT_MODEL", "").strip() or "sarvam-105b",
+        agent_base_url=os.environ.get("AGENT_BASE_URL", "").strip(),
+        smallest_api_key=os.environ.get("SMALLEST_API_KEY", "").strip(),
     )

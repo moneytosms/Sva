@@ -652,3 +652,4 @@ export * from "./server/donorLog";
 export * from "./server/bloodRequestViews";
 export * from "./blood/compatibility";
 export * from "./ocr";
+export * from "./agent";
