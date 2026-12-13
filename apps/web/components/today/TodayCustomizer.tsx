@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n/context";
 import type { TodayLayoutState } from "@/lib/today/layout";
 import styles from "./TodayCustomizer.module.css";
 import { Switch } from "@/components/ui/Switch";
+import { AreaHelpInline } from "@/components/ux/AreaHelp";
 
 export function TodayCustomizer({ layout }: { layout: TodayLayoutState }) {
   const t = useT();
@@ -60,6 +61,7 @@ export function TodayCustomizer({ layout }: { layout: TodayLayoutState }) {
           <button type="button" className={`button button-glass ${styles.reset}`} onClick={layout.reset}>
             {t("today.customize.reset")}
           </button>
+          <AreaHelpInline area="today" />
         </Sheet>
       )}
     </>

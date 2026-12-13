@@ -44,3 +44,26 @@ export function AreaHelp({ area }: { area: Area }) {
     </>
   );
 }
+
+// The same copy expanded in place, for a sheet that already holds the focus trap.
+export function AreaHelpInline({ area }: { area: Area }) {
+  const t = useT();
+  const copy = COPY[area];
+  return (
+    <details>
+      <summary>{t(copy.title)}</summary>
+      <ul className="help-sheet-list">
+        {copy.items.map((k) => (
+          <li key={k} className="help-sheet-item">
+            <span>{t(k)}</span>
+          </li>
+        ))}
+      </ul>
+      {copy.meaning && (
+        <MeaningExplainer>
+          <p className="hint">{t(copy.meaning)}</p>
+        </MeaningExplainer>
+      )}
+    </details>
+  );
+}

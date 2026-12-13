@@ -42,14 +42,11 @@ export function Sos({ variant = "hold", hash = false, bystander = false }: { var
           {t("sos.open")}
         </button>
       ) : (
-        <>
-          <RecipientPreview bystander={bystander} />
-          <SosButton sos={sos} />
-        </>
+        <SosButton sos={sos} />
       )}
       {state.phase === "confirming" && (
         <Sheet title={t("sos.confirm.title")} onClose={() => dispatch({ type: "close" })}>
-          <RecipientPreview bystander={bystander} expanded />
+          <RecipientPreview bystander={bystander} />
           <div className="actions">
             <button type="button" className="button button-danger button-large" onClick={() => dispatch({ type: "confirm" })}>
               {t("sos.confirm.start")}
