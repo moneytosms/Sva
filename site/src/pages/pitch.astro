@@ -242,22 +242,24 @@ const home = withBase("/");
           <defs>
             <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c3d1df" /></marker>
           </defs>
-          <g class="box box--hi"><rect x="10" y="40" width="250" height="220" rx="18" /><text x="30" y="76" class="bt">Phone</text>
+          <g class="box box--hi"><rect x="10" y="40" width="300" height="220" rx="18" /><text x="30" y="76" class="bt">Phone</text>
             <text x="30" y="106" class="bs">PWA · Android · iPhone</text>
             <text x="30" y="146" class="bl">Health records in IndexedDB</text>
             <text x="30" y="176" class="bl">On-device VAD and OCR</text>
-            <text x="30" y="206" class="bl">Ayu's fast answers + urgent check</text>
+            <text x="30" y="206" class="bl">Fast answers + urgent check</text>
             <text x="30" y="236" class="bl">Field-by-field verification</text></g>
-          <g class="box"><rect x="350" y="110" width="160" height="80" rx="16" /><text x="372" y="146" class="bt">Caddy</text><text x="372" y="172" class="bs">TLS · headers · no-store</text></g>
-          <g class="box"><rect x="600" y="10" width="350" height="120" rx="16" /><text x="620" y="44" class="bt">Account server</text>
-            <text x="620" y="72" class="bs">Hono · Better Auth · Drizzle · Postgres 18</text>
-            <text x="620" y="100" class="bs">Links, summaries, SOS, push · never full records</text></g>
-          <g class="box"><rect x="600" y="170" width="350" height="120" rx="16" /><text x="620" y="204" class="bt">Speech service</text>
-            <text x="620" y="232" class="bs">FastAPI · faster-whisper · IndicConformer · Piper</text>
-            <text x="620" y="260" class="bs">Stateless: audio used once, never stored</text></g>
-          <path class="arr" d="M262 150 H346" marker-end="url(#ah)" />
-          <path class="arr" d="M512 140 C555 140 560 70 596 70" marker-end="url(#ah)" />
-          <path class="arr" d="M512 160 C555 160 560 230 596 230" marker-end="url(#ah)" />
+          <g class="box"><rect x="372" y="110" width="200" height="80" rx="16" /><text x="392" y="146" class="bt">Caddy</text><text x="392" y="172" class="bs">TLS · headers · no-store</text></g>
+          <g class="box"><rect x="630" y="4" width="326" height="136" rx="16" /><text x="650" y="38" class="bt">Account server</text>
+            <text x="650" y="68" class="bs">Hono · Better Auth · Drizzle</text>
+            <text x="650" y="94" class="bs">PostgreSQL 18</text>
+            <text x="650" y="122" class="bs">Links, SOS, push · no full records</text></g>
+          <g class="box"><rect x="630" y="160" width="326" height="136" rx="16" /><text x="650" y="194" class="bt">Speech service</text>
+            <text x="650" y="224" class="bs">FastAPI · faster-whisper</text>
+            <text x="650" y="250" class="bs">IndicConformer · Piper</text>
+            <text x="650" y="278" class="bs">Stateless: audio used once</text></g>
+          <path class="arr" d="M312 150 H368" marker-end="url(#ah)" />
+          <path class="arr" d="M574 140 C605 140 600 72 626 72" marker-end="url(#ah)" />
+          <path class="arr" d="M574 160 C605 160 600 228 626 228" marker-end="url(#ah)" />
         </svg>
         <p class="foot foot--light">Optional providers (Sarvam, Azure Speech) run only after a separate consent, with the processing place always shown. No analytics, no third-party fonts or CDNs.</p>
       </div>
