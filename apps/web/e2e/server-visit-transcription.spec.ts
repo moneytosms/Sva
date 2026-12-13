@@ -8,12 +8,11 @@ const words = "Come back in two weeks.";
 test("a saved visit opens ordinary consultation review after explicit server consent", async ({ page }) => {
   await page.goto("/");
   const t = createT("en-IN", MESSAGES);
-  await page.getByRole("button", { name: t("onboarding.start"), exact: true }).click();
   await page.getByRole("radio", { name: "English" }).check();
-  await page.getByRole("button", { name: t("onboarding.next"), exact: true }).click();
+  await page.getByRole("button", { name: t("onboarding.start"), exact: true }).click();
   await page.getByRole("textbox", { name: t("onboarding.who.name"), exact: true }).fill("Demo Patient");
-  await page.getByRole("button", { name: t("onboarding.next"), exact: true }).click();
-  await page.getByRole("button", { name: t("onboarding.skip"), exact: true }).click();
+  await page.getByRole("button", { name: t("onboarding.start.ownGo"), exact: true }).click();
+  await page.getByRole("button", { name: t("onboarding.mic.skip"), exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
   await enableConnected(page);
 

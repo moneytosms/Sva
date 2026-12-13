@@ -8,6 +8,14 @@ export const en = {
   "onboarding.skipDemo": "Skip, try the demo",
   "onboarding.welcome.play": "Hear Ayu",
   "onboarding.welcome.stop": "Stop",
+  "onboarding.welcome.note": "Sva is not a doctor and gives no medical advice. The sample people are fictional.",
+  "onboarding.start.q": "How do you want to start?",
+  "onboarding.start.demo": "Explore with sample data",
+  "onboarding.start.demoBusy": "Opening the sample...",
+  "onboarding.start.demoHint": "Opens Meera, a fictional person with medicines, readings and a doctor visit already added. You can delete the sample later in Settings.",
+  "onboarding.start.own": "Or set it up for yourself",
+  "onboarding.start.ownGo": "Continue with my name",
+  "onboarding.start.ready": "You are all set up.",
   "onboarding.language.q": "Choose your language",
   "onboarding.name.q": "What should Ayu call you?",
   "onboarding.who.name": "Name",
@@ -17,12 +25,8 @@ export const en = {
   "onboarding.mic.allowed": "Microphone is ready",
   "onboarding.mic.blocked": "Microphone is off. You can type instead.",
   "onboarding.mic.skip": "I will type instead",
-  "onboarding.try.q": "Try asking Ayu",
-  "onboarding.try.thinking": "Ayu is thinking...",
-  "onboarding.try.failed": "Ayu could not answer just now. You can ask later.",
-  "onboarding.try.go": "Go to Today",
+  "onboarding.done": "Go to Today",
   "onboarding.replay": "Show the welcome guide again",
-  "onboarding.signIn": "Sign in to connect family",
 } as const;
 
 export type K = keyof typeof en;

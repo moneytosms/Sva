@@ -33,6 +33,25 @@ describe("name step", () => {
     expect(d.step).toBe(STEPS.length - 1);
   });
 
+  it("has three steps: welcome, how to start, microphone", () => {
+    expect(STEPS).toEqual(["welcome", "start", "mic"]);
+  });
+
+  it("records how this run started, so going back does not offer the choice again", () => {
+    expect(initialDraft.started).toBeNull();
+    expect(reduce(initialDraft, { type: "started", how: "demo" }).started).toBe("demo");
+    const own = reduce(initialDraft, { type: "created", id: "p1" });
+    expect(own).toMatchObject({ createdId: "p1", started: "own" });
+  });
+
+  it("offers the sample data as the first-run primary button and never asks for a sign-in", () => {
+    const start = source("StartStep.tsx");
+    expect(start).toMatch(/button-primary[^\n]*onClick=\{onDemo\}/);
+    // The own-name button on that screen is the quiet second way.
+    expect(start).toMatch(/className=\{`button \$\{styles\.wide\}`\}[^\n]*onClick=\{onOwn\}/);
+    for (const f of readdirSync(DIR).filter((x) => /\.tsx$/.test(x))) expect(source(f)).not.toMatch(/\/account|askAyu|signIn/);
+  });
+
   it("has no who step and starts empty", () => {
     expect(STEPS).not.toContain("who");
     expect(initialDraft.name).toBe("");
