@@ -244,7 +244,7 @@ class UrgentResponse(AgentModel):
 
 class UnavailableResponse(AgentModel):
     kind: Literal["unavailable"]
-    reason: Literal["consent", "provider", "timeout"]
+    reason: Literal["consent", "provider", "timeout", "credits"]
 
 
 AgentTurnResponse = Annotated[

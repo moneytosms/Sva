@@ -9,12 +9,15 @@ import { DEFAULT_REMINDER, localTimeIn, occurrenceId, slotsFor } from "@/lib/pla
 import { draftSymptom } from "@/lib/plan/symptom";
 import type { EmergencyCardRecord } from "@/lib/plan/visitPreparation";
 import type { z } from "zod";
+import { StoredDocument } from "./documents";
 import { StoredReport } from "./doses";
 import { getDeviceId, newId, request, stamp, type StoreName, transact } from "./idb";
+import { InboxItem } from "./inbox";
 import { Observation } from "./observations";
 import { FollowUp, MeasurementTask, MedicationPlan, planIdFor } from "./plans";
 import { DEMO_PROFILES, Profile } from "./profiles";
 import { RefillRecord } from "./refills";
+import { SharingRecord } from "./sharing";
 import { StoredSymptom } from "./symptoms";
 
 const SEED_KEY = "demoSamplesSeeded";
@@ -34,6 +37,10 @@ const SEED_STORES: StoreName[] = [
   "observations",
   "symptoms",
   "refills",
+  "documents",
+  "documentBlobs",
+  "inbox",
+  "sharing",
 ];
 
 type EmergencyCard = z.infer<typeof EmergencyCardRecord>;
@@ -355,7 +362,70 @@ async function seedConsultation(
   return { consultationId: rev.consultationId, profileId: rev.profileId, revision: rev.revision, source: rev.source, locale: rev.locale, segments: rev.segments };
 }
 
+async function seedPendingMedication(
+  t: IDBTransaction,
+  transcript: TranscriptRevision,
+  spec: Omit<MedSpec, "refillCount">,
+): Promise<void> {
+  const seg = transcript.segments[0];
+  const evidence = Object.fromEntries(
+    Object.entries(spec.quotes).map(([k, phrase]) => [k, quoteIn(seg.id, seg.text, transcript.revision, phrase!)]),
+  ) as Partial<Record<MedField, Evidence>>;
+  const built = buildProposal(spec.candidateId, spec.form, evidence);
+  if (!built.success) throw built.error;
+  const candidate = CandidateRecord.parse(candidateRecord(transcript, built.data, 1, null));
+  await request(t.objectStore("candidates").put(candidate));
+}
+
+async function seedDocument(
+  t: IDBTransaction,
+  profileId: string,
+  now: Date,
+  deviceId: string,
+  spec: {
+    id: string;
+    type: StoredDocument["type"];
+    docDate: string;
+    facility: string;
+    notes: string;
+    lines: string[];
+  },
+): Promise<void> {
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+  const blob = new Blob([jpeg], { type: "image/jpeg" });
+  const s = stamp(null, { now, deviceId });
+  const ocrLines = spec.lines.map((text, idx) => ({
+    id: `${spec.id.slice(0, 14)}4${spec.id.slice(15, 34)}${String(idx + 1).padStart(2, "0")}`,
+    text,
+    box: { x: 0.05, y: 0.1 + idx * 0.15, w: 0.9, h: 0.1 },
+  }));
+  const doc = StoredDocument.parse({
+    ...s,
+    id: spec.id,
+    profileId,
+    type: spec.type,
+    docDate: spec.docDate,
+    facility: spec.facility,
+    notes: spec.notes,
+    mime: "image/jpeg",
+    byteSize: jpeg.byteLength,
+    width: 1,
+    height: 1,
+    ocr: {
+      engine: "tesseract.js",
+      engineVersion: "5.0.0",
+      processingPlace: "device",
+      languages: ["eng"],
+      createdAt: now.toISOString(),
+      lines: ocrLines,
+    },
+  });
+  await request(t.objectStore("documentBlobs").put({ ...s, id: spec.id, profileId, mime: "image/jpeg", byteSize: jpeg.byteLength, blob }));
+  await request(t.objectStore("documents").put(doc));
+}
+
 async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceId: string): Promise<void> {
+  const prefix = profile.id === MEERA_ID ? "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9" : "6f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9";
   const tz = profile.timezone;
   const today = localDateIn(now, tz);
   const consultAt = new Date(now.getTime() - 7 * 86_400_000);
@@ -363,6 +433,7 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
   const transcriptText =
     "Continue Amlodipine 5 mg, 1 tablet daily after breakfast. " +
     "Take Atorvastatin 10 mg, 1 tablet daily after dinner. " +
+    "Consider Metformin 500 mg, 1 tablet daily after lunch. " +
     "Check Blood pressure daily in the morning. " +
     "Follow up at Cardiology clinic in 17 days.";
   const transcript = await seedConsultation(
@@ -371,25 +442,30 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
     consultAt,
     deviceId,
     {
-      consultationId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9101",
-      consentId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9102",
-      segmentId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9103",
+      consultationId: `${prefix}101`,
+      consentId: `${prefix}102`,
+      segmentId: `${prefix}103`,
       fixtureId: "sample-meera",
     },
     transcriptText,
   );
 
   const amlodipine = await seedMedication(t, transcript, consultAt, now, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9111",
+    candidateId: `${prefix}111`,
     form: { ...EMPTY_FORM, name: "Amlodipine", strengthValue: "5", strengthUnit: "mg", doseValue: "1", doseUnit: "tablet", frequency: "daily", mealRelation: "after", meal: "breakfast" },
     quotes: { name: "Amlodipine", strength: "5 mg", dose: "1 tablet", frequency: "daily", mealTiming: "after breakfast" },
     refillCount: 14,
   });
   const atorvastatin = await seedMedication(t, transcript, consultAt, now, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9112",
+    candidateId: `${prefix}112`,
     form: { ...EMPTY_FORM, name: "Atorvastatin", strengthValue: "10", strengthUnit: "mg", doseValue: "1", doseUnit: "tablet", frequency: "daily", mealRelation: "after", meal: "dinner" },
     quotes: { name: "Atorvastatin", strength: "10 mg", dose: "1 tablet", frequency: "daily", mealTiming: "after dinner" },
     refillCount: 4,
+  });
+  await seedPendingMedication(t, transcript, {
+    candidateId: `${prefix}115`,
+    form: { ...EMPTY_FORM, name: "Metformin", strengthValue: "500", strengthUnit: "mg", doseValue: "1", doseUnit: "tablet", frequency: "daily", mealRelation: "after", meal: "lunch" },
+    quotes: { name: "Metformin", strength: "500 mg", dose: "1 tablet", frequency: "daily", mealTiming: "after lunch" },
   });
 
   for (const offset of [-3, -2, -1]) {
@@ -403,14 +479,14 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
     await addDoseReport(t, profile.id, amlodipine, today, slotsFor(amlodipine)[0].slot, new Date(now.getTime() - 1000), deviceId);
 
   await seedFollowUp(t, transcript, consultAt, consultDate, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9113",
+    candidateId: `${prefix}113`,
     daysFromConsult: 17,
     datePhrase: "in 17 days",
     facility: "Cardiology clinic",
   });
 
   const bpTask = await seedMeasurementTask(t, transcript, consultAt, deviceId, {
-    candidateId: "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9114",
+    candidateId: `${prefix}114`,
     metric: "Blood pressure",
     timing: "Morning",
     timingPhrase: "in the morning",
@@ -482,6 +558,48 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
     cardLocale: "ml-IN",
   };
   await request(t.objectStore("profiles").put(Profile.parse({ ...profile, emergencyCard, ...stamp(profile, { now, deviceId }) })));
+
+  await seedDocument(t, profile.id, consultAt, deviceId, {
+    id: `${prefix}201`,
+    type: "prescription",
+    docDate: consultDate,
+    facility: "Lakeshore Clinic",
+    notes: "Follow-up prescription for blood pressure",
+    lines: ["Amlodipine 5 mg once daily after breakfast", "Atorvastatin 10 mg once daily after dinner"],
+  });
+  await seedDocument(t, profile.id, new Date(now.getTime() - 2 * 86_400_000), deviceId, {
+    id: `${prefix}202`,
+    type: "lab_report",
+    docDate: addDays(today, -2),
+    facility: "Kochi Diagnostics",
+    notes: "Fasting blood sugar and lipid check",
+    lines: ["Fasting blood sugar: 106 mg/dL", "Total cholesterol: 188 mg/dL"],
+  });
+
+  const sharing = SharingRecord.parse({
+    ...stamp(null, { now: consultAt, deviceId }),
+    profileId: profile.id,
+    shareReadings: true,
+    lastPublishedAt: consultAt.toISOString(),
+    lastPayloadHash: null,
+    lastError: null,
+  });
+  await request(t.objectStore("sharing").put(sharing));
+
+  const inbox = InboxItem.parse({
+    ...stamp(null, { now: symAt, deviceId }),
+    id: `${prefix}301`,
+    profileId: profile.id,
+    source: "text",
+    status: "ready",
+    text: "Arjun asked how your morning blood pressure reading was today.",
+    locale: "en-IN",
+    processingPlace: "device",
+    receivedAt: symAt.toISOString(),
+    routedTo: null,
+    externalRef: null,
+  });
+  await request(t.objectStore("inbox").put(inbox));
 }
 
 async function hasExistingRecords(t: IDBTransaction, profileId: string): Promise<boolean> {
@@ -492,19 +610,24 @@ async function hasExistingRecords(t: IDBTransaction, profileId: string): Promise
   return plans.length > 0 || obs.length > 0;
 }
 
-// Populates realistic synthetic sample records for Meera once per database
-// (or after a reset). Never overwrites profiles that already have medications or readings.
-export async function seedDemoSamples(db: IDBDatabase, now: Date = new Date()): Promise<void> {
+// Populates realistic synthetic sample records for a demo profile once per profile.
+// Never overwrites profiles that already have medications or readings.
+export async function seedDemoSamples(db: IDBDatabase, now: Date = new Date(), targetProfileId: string = MEERA_ID): Promise<void> {
   await transact(db, SEED_STORES, "readwrite", async (t) => {
-    const flag = (await request(t.objectStore("meta").get(SEED_KEY))) as { value?: unknown } | undefined;
-    if (flag?.value === SEED_VERSION) return;
-
-    const deviceId = await getDeviceId(t);
-    const meera = Profile.safeParse(await request(t.objectStore("profiles").get(MEERA_ID)));
-    if (meera.success && !(await hasExistingRecords(t, MEERA_ID))) {
-      await seedMeera(t, meera.data, now, deviceId);
+    const isMeera = targetProfileId === MEERA_ID;
+    if (isMeera) {
+      const flag = (await request(t.objectStore("meta").get(SEED_KEY))) as { value?: unknown } | undefined;
+      if (flag?.value === SEED_VERSION) return;
     }
 
-    await request(t.objectStore("meta").put({ key: SEED_KEY, value: SEED_VERSION }));
+    const deviceId = await getDeviceId(t);
+    const target = Profile.safeParse(await request(t.objectStore("profiles").get(targetProfileId)));
+    if (target.success && !(await hasExistingRecords(t, targetProfileId))) {
+      await seedMeera(t, target.data, now, deviceId);
+    }
+
+    if (isMeera) {
+      await request(t.objectStore("meta").put({ key: SEED_KEY, value: SEED_VERSION }));
+    }
   });
 }
