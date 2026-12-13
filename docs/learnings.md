@@ -188,6 +188,10 @@ Guard late writes with the credential's `rotatedAt` as well as the version.
 
 `PlanRepository.applyMedication` accepts a medication whose present field has no evidence; only `blockers()` in the receipt asks for words. Prefill code that clears a field's evidence must rely on the receipt blocking, and domain tests should not expect the repository to refuse it.
 
+## Do not count microtask ticks in tests
+
+`Response.blob()` resolves in a different number of microtask ticks on Node 22 and 24, so a `flush()` of N `Promise.resolve()` calls can stop before playback starts. Drain with `await new Promise((r) => setTimeout(r, 0))` instead (not under fake timers).
+
 ## eSpeak Indic clips cannot rank STT models
 
 Every model up to Omnilingual 1B scores about 0.93 CER on the eSpeak ml and hi fixture clips, but 0.05 to 0.15 on the MMS renderings of the same scripts. Split results by voice before calling a model failing; pooled ml and hi CER mostly measures the corpus.
