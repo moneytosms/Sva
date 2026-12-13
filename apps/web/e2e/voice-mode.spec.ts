@@ -81,7 +81,7 @@ test("voice mode: a visit that cannot be recorded offers the labelled sample", a
   await expect(voice.locator('[data-kind="transcript"]')).toContainText("metformin");
 });
 
-test("voice mode on a device-only install: no consent sheet, offers the processing setting", async ({ page }) => {
+test("voice mode on a device-only install: no consent sheet, offers the Sva server", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
@@ -89,12 +89,18 @@ test("voice mode on a device-only install: no consent sheet, offers the processi
   await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
-  await voice.getByRole("textbox", { name: "Or type your question" }).fill("tell me something about my day");
+  await expect(voice.getByText("On-device voice is coming soon.")).toBeVisible();
+  // Typed chat stays usable underneath the card.
+  await voice.getByRole("textbox", { name: "Or type your question" }).fill("what are my medicines");
   await voice.getByRole("button", { name: "Send" }).click();
-  await expect(voice.getByText("Ayu needs the Sva server to answer this.")).toBeVisible();
+  await expect(voice.locator('[data-kind="medicines"]')).toBeVisible();
   await expect(page.getByRole("button", { name: "Allow" })).toBeHidden();
   await voice.getByRole("button", { name: "Use the Sva server" }).click();
+  await expect(voice.getByText("On-device voice is coming soon.")).toBeHidden();
+
+  // The header switch goes back to the app and returns to voice.
+  await voice.getByRole("button", { name: "Switch to app" }).click();
   await expect(voice).toBeHidden();
-  await expect(page).toHaveURL(/\/settings\/processing\/$/);
-  await expect(page.getByRole("heading", { name: "Where processing happens" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Voice", exact: true }).click();
+  await expect(voice).toBeVisible();
 });

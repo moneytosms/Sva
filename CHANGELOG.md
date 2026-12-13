@@ -7,6 +7,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ### Changed
 - Processing settings say on-device voice is coming soon when "On this device only" is selected.
 - New installs start with the Sva server for speech and Ayu instead of device-only, because no on-device voice models ship yet; device-only stays a choice in Settings.
+- An App | Voice switch in the header slides into the live screen, and on a device-only install one card offers the Sva server without leaving voice mode (#454).
 - Voice mode is a hands-free live conversation: it listens on entry and after each reply, you can talk over Ayu, a live orb shows listening, thinking and speaking, turns stay as a transcript and four chips run common actions (#454).
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
