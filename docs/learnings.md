@@ -195,3 +195,7 @@ Guard late writes with the credential's `rotatedAt` as well as the version.
 ## eSpeak Indic clips cannot rank STT models
 
 Every model up to Omnilingual 1B scores about 0.93 CER on the eSpeak ml and hi fixture clips, but 0.05 to 0.15 on the MMS renderings of the same scripts. Split results by voice before calling a model failing; pooled ml and hi CER mostly measures the corpus.
+
+## Routed endpoints have no Caddy route yet
+
+`/api/intent/routed`, `/api/extract/routed` and `/api/transcribe/jobs` are called by the web clients, and the backend serves `/v1/intent/routed`, `/v1/extract/routed` and `/v1/transcribe/jobs`, but `deploy/Caddyfile` only rewrites exact paths such as `/api/intent`, so these return the 404 "Unknown API path" in a deployed stack. The clients show their failure states. Adding the routes (and a body limit for audio on the jobs path) is deploy work.

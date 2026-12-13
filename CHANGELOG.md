@@ -7,6 +7,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ### Added
 - Let a person choose an approved intent route for Ayu in Settings, label every outside answer with its provider, and offer Ask again or Use Sva without it on failure, never a silent fallback (#364).
 - Let a person preview the exact visit text, send it to their approved extraction route, and compare its unverified suggestions beside the device's, with any suggestion whose quote does not match the visit text left out (#366).
+- Let a person preview the recipient, storage and deletion support, send a recorded visit to their approved batch transcription route, follow or cancel it, and add the result as a new transcript version with speakers unknown and one paragraph per turn (#380).
 - Add audit tests for live Places failures and revoke, quick-action side effects, the consent Not now button, batch transcription handles and logs, and urgent Telegram voice order; correct the speech bench README digest note (#288, #340, #347, #379, #383, #390).
 - Bench ten larger and Indic-capable offline STT models on desktop and record a per-language shortlist for the phone runs; ADR 0018 stays a provisional no-go (#288).
 - Script the offline visit-to-112 journey as a Chromium spec with zero `/api/` requests, plus a real-phone checklist for every candidate device (#324).

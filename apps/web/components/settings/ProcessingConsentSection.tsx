@@ -8,6 +8,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { activeGrant, grant, revoke, subscribe, type Grant } from "@/lib/consent/grants";
 import { useT } from "@/lib/i18n/context";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { fetchCatalogue, intentRouteKey } from "@/lib/ayu/routedIntent";
 import { fetchOcrStatus } from "@/lib/ocr/external";
 import { currentMode } from "@/lib/processing/mode";
@@ -17,8 +18,9 @@ import styles from "./ProcessingConsentSection.module.css";
 
 type Route = z.infer<typeof CatalogueRoute>;
 // Features answered by a server catalogue route; the grant names that route and version.
-type RoutedFeature = "intent" | "extraction";
-const ROUTED: Record<RoutedFeature, Route["capability"]> = { intent: "intent", extraction: "extraction" };
+// consultation_stt here is the visit-recording job (#380); the live recorder's grant names a provider instead.
+type RoutedFeature = "intent" | "extraction" | "consultation_stt";
+const ROUTED: Record<RoutedFeature, Route["capability"]> = { intent: "intent", extraction: "extraction", consultation_stt: "stt_long" };
 
 type Choice =
   | { feature: SttFeature | "playback"; route: NonNullable<CloudProvider> }
@@ -29,6 +31,7 @@ const routedChoice = (feature: RoutedFeature, catalogue: Route): Choice => ({ fe
 
 function useTitle(choice: Choice) {
   const t = useT();
+  if (choice.feature === "consultation_stt" && "catalogue" in choice) return t("cloudSpeech.visitBatch", { label: choice.catalogue.label });
   switch (choice.feature) {
     case "intent": return t("cloudSpeech.intent", { label: choice.catalogue.label });
     case "extraction": return t("cloudSpeech.extraction", { label: choice.catalogue.label });
@@ -39,6 +42,13 @@ function useTitle(choice: Choice) {
   }
 }
 
+const PURPOSE = {
+  intent: "cloudSpeech.intentPurpose", extraction: "cloudSpeech.extractionPurpose", consultation_stt: "cloudSpeech.visitBatchPurpose",
+} as const satisfies Record<RoutedFeature, MessageKey>;
+const SENT = {
+  intent: "cloudSpeech.question", extraction: "cloudSpeech.visitText", consultation_stt: "cloudSpeech.visitAudio",
+} as const satisfies Record<RoutedFeature, MessageKey>;
+
 // What a catalogue route does with the data, as its own catalogue entry declares it.
 function RoutedFacts({ feature, catalogue }: { feature: RoutedFeature; catalogue: Route }) {
   const t = useT();
@@ -48,10 +58,11 @@ function RoutedFacts({ feature, catalogue }: { feature: RoutedFeature; catalogue
       <dt>{t("cloudSpeech.where")}</dt><dd>{t("cloudSpeech.outside")}</dd>
       <dt>{t("cloudSpeech.recipient")}</dt><dd>{names}</dd>
       <dt>{t("cloudSpeech.purpose")}</dt>
-      <dd>{feature === "intent" ? t("cloudSpeech.intentPurpose") : t("cloudSpeech.extractionPurpose")}</dd>
+      <dd>{t(PURPOSE[feature])}</dd>
       <dt>{t("cloudSpeech.sent")}</dt>
-      <dd>{feature === "intent" ? t("cloudSpeech.question") : t("cloudSpeech.visitText")}</dd>
+      <dd>{t(SENT[feature])}</dd>
       <dt>{t("cloudSpeech.retention")}</dt><dd>{t(`cloudSpeech.retain.${catalogue.retention}`)}</dd>
+      {feature === "consultation_stt" && <><dt>{t("cloudSpeech.deleting")}</dt><dd>{t("cloudSpeech.batchDeletion")}</dd></>}
       <dt>{t("cloudSpeech.training")}</dt><dd>{t(`cloudSpeech.train.${catalogue.training}`)}</dd>
     </dl>
   );
