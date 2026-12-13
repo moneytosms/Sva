@@ -103,12 +103,11 @@ test("golden demo (steps 1-11): onboarding, voice mode, sample consultation, ver
 
   // Step 1: Create Lakshmi Amma's fresh profile, enable connected mode, open Today and Voice mode.
   await page.goto("/");
-  await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("radio", { name: /English/i }).check();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("Lakshmi Amma");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await page.getByRole("button", { name: "Continue with my name" }).click();
+  await page.getByRole("button", { name: "I will type instead" }).click();
   await enableConnected(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();

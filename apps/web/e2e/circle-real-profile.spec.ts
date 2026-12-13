@@ -13,12 +13,10 @@ const CARER = `carer-${RUN}@example.test`;
 async function createOwnProfile(page: Page, name: string) {
   await page.goto("/");
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Name", { exact: true }).fill(name);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  // Saving the profile is asynchronous. Wait for the next step rather than sampling the previous one again.
+  await page.getByRole("button", { name: "Continue with my name", exact: true }).click();
+  // Saving the profile is asynchronous. Wait for the microphone step rather than sampling the previous one again.
   await page.getByRole("button", { name: "I will type instead", exact: true }).click();
-  await page.getByRole("button", { name: "Go to Today", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 }
 

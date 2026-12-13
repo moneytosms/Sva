@@ -79,7 +79,7 @@ describe("AgentCardView places", () => {
               id: "hosp-1",
               name: "General Hospital Kottayam",
               address: "Kottayam",
-              phone: "+91 481 256 3611",
+              phone: "+91 90000 00011",
               hours: "24 hours",
               mapUrl: "https://www.google.com/maps/dir/?api=1&destination=9.5916,76.5222",
             },
@@ -89,7 +89,7 @@ describe("AgentCardView places", () => {
     );
     expect(html).toContain("General Hospital Kottayam");
     expect(html).toContain("places.preview.open");
-    expect(html).toContain("tel:+914812563611");
+    expect(html).toContain("tel:+919000000011");
   });
 });
 
