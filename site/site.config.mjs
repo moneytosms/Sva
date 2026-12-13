@@ -15,7 +15,7 @@ export default {
   // Apex builds pass SITE_BASE="" and SITE_URL="https://sva.example".
   site: process.env.SITE_URL ?? `https://${owner}.github.io`,
   base: process.env.SITE_BASE ?? `/${repoName}`,
-  appUrl: process.env.PUBLIC_APP_URL ?? `https://github.com/${owner}/${repoName}#quick-start`,
+  appUrl: process.env.PUBLIC_APP_URL ?? "https://sva.centralindia.cloudapp.azure.com/",
   apkUrl: process.env.PUBLIC_APK_URL ?? `https://github.com/${owner}/${repoName}/releases/latest`,
   footnote:
     "Early access with sample records shown. Sva is not a medical device, does not give medical advice, and does not replace calling 112.",
