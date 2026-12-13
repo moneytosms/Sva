@@ -261,14 +261,20 @@ Source key: **#272** means the value was drafted with the fixtures in #272 (M6-A
 
 **Devices (lead)**
 
+Phones the team holds, as the lead reported on 2026-12-13: a Nothing Phone (2a) and an iPhone 17 Pro. Neither is a minimum-class phone, so they are recorded on the typical rows (`android-typ-8gb`, `ios-typ-6gb`). The four minimum rows are marked `"availability": "not_held"`. **Results from the held phones say nothing about the 4 GB floor**: a pass on them is not evidence that Sva works on a low-end phone, and issue #270 does not allow silently narrowing the supported list.
+
+Manufacturer facts used, nothing else assumed:
+
+- Nothing Phone (2a): MediaTek Dimensity 7200 Pro, sold with 8 GB or 12 GB RAM, listed as "Nothing OS 3.0 Powered by Android 15" ([Nothing product page](https://checkout.nothing.tech/pages/phone-2a), stored copy dated 2026-12-07).
+- iPhone 17 Pro: A19 Pro chip; Apple's tech specs give no RAM size and name iOS 26 in a storage footnote ([Apple tech specs](https://support.apple.com/en-us/125090), read 2026-12-13).
+
 | ID | Decision | Current draft | Note |
 | --- | --- | --- | --- |
-| D1 | Which Android phone is the minimum, and who holds it? | Moto G34 5G or equivalent, 4 GB, Android 13 | Write the phone you own. The draft OS was not checked against the retail model. |
-| D2 | Which Android phone is typical? | Galaxy A35 5G or equivalent, 8 GB, Android 14 | The test needs two Android rows. |
-| D3 | Which iPhone is the minimum, on which iOS? | iPhone SE 3rd gen or iPhone 12, 4 GB, iOS 17 | Record the iOS version actually installed. |
-| D4 | Keep, replace or drop the typical iPhone row? | iPhone 15, 6 GB, iOS 18 | Optional for the test (one iOS row is enough). |
-| D5 | Keep the native iOS rows at all? | Both iOS rows are native installs | ADR 0003 makes the Home Screen web app the iPhone route and free Xcode signing a fallback; #270 still asks native iOS to bundle speech. Native rows need a Mac with Xcode (#296, #343). |
-| D6 | Run the web rows on the same physical phones as the native minimum rows? | Separate rows, same hardware class | Same unit is fine if both are recorded. |
+| D1 | Minimum phones: borrow or buy a 4 GB Android 13 class phone and a 4 GB class iPhone, or explicitly narrow the supported floor to the phones held? | Minimum rows not held | Narrowing is a product decision to record in an ADR. The fixture test also needs two Android rows, so dropping `android-min-4gb` needs a test change. Resource limits (T6, T7) were drafted for 4 GB phones. |
+| D2 | Which Nothing Phone (2a) RAM variant, and which OS version is installed? | 8 GB or 12 GB; installed OS unknown | Settings, About phone. |
+| D3 | Which iOS version is installed on the iPhone 17 Pro? | Unknown | Settings, General, About. |
+| D4 | Keep the native iOS row at all? | Native and Home Screen web rows | ADR 0003 makes the Home Screen web app the iPhone route and free Xcode signing a fallback; native runs need a Mac with Xcode (#296, #343). |
+| D5 | Record web runs on the held phones as typical web rows? | Both web rows are minimum class and not held | The held phones can run Android Chrome and the iPhone Home Screen web app, but as typical hardware. |
 
 **Thresholds (lead)**
 
@@ -319,7 +325,7 @@ Only if A1 is yes. Record after native review, so speakers read the reviewed scr
 
 ### 10.4 Sign-off checklist
 
-- [ ] D1 to D6: devices chosen, `physicalModel`, `os` and `heldBy` filled, unused rows removed (lead)
+- [ ] D1 to D5: minimum-phone plan recorded, held phones' RAM and OS filled, unused rows removed or marked (lead)
 - [ ] T1 to T8: thresholds confirmed or changed, with any change and its reason in `docs/decisions.md` (lead)
 - [ ] R1: clinical wording set on every visit, safety case and threshold file (named reviewer)
 - [ ] R2: fluent English review on every en item

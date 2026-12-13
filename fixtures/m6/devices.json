@@ -4,7 +4,9 @@
     "platform": "android",
     "model": "Moto G34 5G (or equivalent 4 GB Android 13 class)",
     "physicalModel": null,
+    "physicalSource": null,
     "heldBy": null,
+    "availability": "not_held",
     "os": "Android 13",
     "ramGb": 4,
     "role": "minimum",
@@ -16,14 +18,17 @@
       "deviceFreeze": "pending",
       "reviewer": null,
       "reviewedAt": null
-    }
+    },
+    "gap": "No phone of this class is held by the team. Runs on the held phones do not show this floor."
   },
   {
     "id": "android-typ-8gb",
     "platform": "android",
     "model": "Samsung Galaxy A35 5G (or equivalent 8 GB Android 14 class)",
-    "physicalModel": null,
-    "heldBy": null,
+    "physicalModel": "Nothing Phone (2a), MediaTek Dimensity 7200 Pro; RAM variant (8 GB or 12 GB) and installed OS to confirm",
+    "physicalSource": "https://checkout.nothing.tech/pages/phone-2a",
+    "heldBy": "moneytosms",
+    "availability": "held",
     "os": "Android 14",
     "ramGb": 8,
     "role": "typical",
@@ -42,7 +47,9 @@
     "platform": "ios",
     "model": "iPhone SE 3rd gen / iPhone 12 (4 GB iOS 17 class)",
     "physicalModel": null,
+    "physicalSource": null,
     "heldBy": null,
+    "availability": "not_held",
     "os": "iOS 17",
     "ramGb": 4,
     "role": "minimum",
@@ -54,14 +61,17 @@
       "deviceFreeze": "pending",
       "reviewer": null,
       "reviewedAt": null
-    }
+    },
+    "gap": "No phone of this class is held by the team. Runs on the held phones do not show this floor."
   },
   {
     "id": "ios-typ-6gb",
     "platform": "ios",
     "model": "iPhone 15 (6 GB iOS 18 class)",
-    "physicalModel": null,
-    "heldBy": null,
+    "physicalModel": "iPhone 17 Pro, Apple A19 Pro; Apple does not publish RAM; installed iOS version to confirm",
+    "physicalSource": "https://support.apple.com/en-us/125090",
+    "heldBy": "moneytosms",
+    "availability": "held",
     "os": "iOS 18",
     "ramGb": 6,
     "role": "typical",
@@ -80,7 +90,9 @@
     "platform": "web",
     "model": "Android Chrome installed PWA (4 GB Android 13 class)",
     "physicalModel": null,
+    "physicalSource": null,
     "heldBy": null,
+    "availability": "not_held",
     "os": "Android 13 / Chrome",
     "ramGb": 4,
     "role": "minimum",
@@ -92,14 +104,17 @@
       "deviceFreeze": "pending",
       "reviewer": null,
       "reviewedAt": null
-    }
+    },
+    "gap": "No phone of this class is held by the team. Runs on the held phones do not show this floor."
   },
   {
     "id": "web-iphone-homescreen-min",
     "platform": "web",
     "model": "iPhone Home Screen Web App (Safari WebKit, 4 GB iOS 17 class)",
     "physicalModel": null,
+    "physicalSource": null,
     "heldBy": null,
+    "availability": "not_held",
     "os": "iOS 17 / Safari Home Screen",
     "ramGb": 4,
     "role": "minimum",
@@ -111,6 +126,7 @@
       "deviceFreeze": "pending",
       "reviewer": null,
       "reviewedAt": null
-    }
+    },
+    "gap": "No phone of this class is held by the team. Runs on the held phones do not show this floor."
   }
 ]

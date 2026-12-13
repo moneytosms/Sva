@@ -464,4 +464,4 @@ The pure helpers treat observations dated within 30 Kerala calendar days as rece
 
 ## 2026-12-13: Device matrix freeze fields (#273)
 
-Each `fixtures/m6/devices.json` row gains `physicalModel`, `heldBy` and `frozenAt`, all `null` until the lead freezes it. `model` stays the candidate class so the draft and the phone the team actually holds can be compared. `thresholds.json` points to the freeze record in `docs/research/m6-benchmark.md` section 10. No value was chosen or frozen.
+Each `fixtures/m6/devices.json` row gains `physicalModel`, `heldBy` and `frozenAt`, all `null` until the lead freezes it. `model` stays the candidate class so the draft and the phone the team actually holds can be compared. The lead reported holding a Nothing Phone (2a) and an iPhone 17 Pro and no minimum-class phone, so those two fill the typical rows with `physicalSource` links, and the minimum rows carry `availability: "not_held"` and a `gap` note instead of being deleted. `thresholds.json` points to the freeze record in `docs/research/m6-benchmark.md` section 10. No value was chosen or frozen.
