@@ -19,9 +19,9 @@ it("shows only explicitly checked facts and never adds the saved card to bystand
   expect(read("LocationChoice.tsx")).toContain("onClick={requestLocation}");
 });
 
-it("previews before hold and confirmation, never including revoked, other-profile or unscoped links", () => {
+it("previews on the confirm step only, never including revoked, other-profile or unscoped links", () => {
   const src = read("Sos.tsx");
-  expect(src).toMatch(/<RecipientPreview[^>]*\/>\s*<SosButton/);
+  expect(src.match(/<RecipientPreview/g)).toHaveLength(1);
   expect(src).toMatch(/<RecipientPreview[^>]*\/>[\s\S]*type: "confirm"/);
   const link = { status:"active", subjectId:"a", scopes:["receive_sos"], revokedAt:null } as const;
   expect(eligible(link, "a")).toBe(true);
