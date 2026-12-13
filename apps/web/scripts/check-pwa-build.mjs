@@ -161,7 +161,7 @@ check(
   /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\*\s*\{\s*transition: none !important;\s*animation: none !important;/.test(globals),
 );
 
-for (const row of rows) console.log(`${row.ok ? "PASS" : "FAIL"}  ${row.name}${row.detail ? `  (${row.detail})` : ""}`);
+for (const row of rows) process.stdout.write(`${row.ok ? "PASS" : "FAIL"}  ${row.name}${row.detail ? `  (${row.detail})` : ""}\n`);
 const failed = rows.filter((row) => !row.ok).length;
-console.log(`\n${rows.length - failed} passed, ${failed} failed. Local static build only, not a device result.`);
+process.stdout.write(`\n${rows.length - failed} passed, ${failed} failed. Local static build only, not a device result.\n`);
 process.exit(failed ? 1 : 0);
