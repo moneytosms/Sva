@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
 - Define the voice-mode agent turn and tool contracts in TypeScript and Python, with per-tool argument checks and size limits (#451).
 - Add a dev-only OpenAI-compatible agy proxy and smoke script for local Ayu agent testing (#462).
 - Show signed-out people on /blood one short hint that signing in lets them ask for blood or join the donor circle, with a button to sign in (#445).

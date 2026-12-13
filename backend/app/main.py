@@ -26,6 +26,7 @@ from sva_contracts import (
 )
 
 from . import config
+from .agent import add_agent
 from .extract import add_extract_route
 from .guides import add_guides_route
 from .intent import IntentFailure, read_intent_request, respond
@@ -223,6 +224,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     add_ocr_route(app, s, error)
     add_probe_route(app, s, error)
     add_transcribe_jobs(app, s, error)
+    add_agent(app, s)
     add_routed_intent(app, s, error)
     add_routed_extract(app, s, error)
     return app
