@@ -100,6 +100,7 @@ describe("captions for spoken output (static)", () => {
       "components/consultation/VisitVerification.tsx",
       "components/onboarding/WelcomeStep.tsx",
       "components/receipt/ReadAloud.tsx",
+      "components/voice-mode/VerifyCard.tsx",
     ]);
   });
 
