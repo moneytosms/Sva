@@ -1,0 +1,13 @@
+.step { display: grid; gap: 16px; min-width: 0; }
+.step h2 { scroll-margin-top: 80px; }
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.voice fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.role { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--sva-control-border); border-radius: var(--sva-radius); cursor: pointer; }
+.role:has(input:checked) { border-color: var(--sva-primary); background: var(--sva-primary-soft); font-weight: 600; }
+.line { border-bottom: 1px solid var(--sva-hairline); padding-bottom: 8px; }
+.offTopic .text { color: var(--sva-muted); opacity: 0.6; }
+.text { line-height: 2.2; overflow-wrap: anywhere; user-select: none; -webkit-touch-callout: none; }
+.word { font: inherit; color: inherit; background: none; border: 0; border-radius: 4px; padding: 6px 1px; cursor: pointer; }
+.black { background: var(--sva-ink); color: var(--sva-surface); border-radius: 4px; padding: 4px 6px; }
+.footer { display: grid; gap: 8px; justify-items: stretch; }

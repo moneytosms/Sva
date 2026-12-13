@@ -1,5 +1,6 @@
 import { ml as callLocale } from "../messages/ml/call";
 import { ml as agentExtraLocale } from "../messages/ml/agentExtra";
+import { ml as speakersMl } from "../messages/ml/speakers";
 // One import per feature catalog, as in lib/i18n/all.ts; tests/i18n.test.ts checks nothing is missed.
 import type { MessageKey } from "../messages";
 import type { FeatureCatalog } from "../types";
@@ -68,4 +69,4 @@ import { ml as placesLiveMl } from "../messages/ml/placesLive";
 import { ml as placesToiletMl } from "../messages/ml/placesToilet";
 import { ml as agentMl } from "../messages/ml/agent";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, callLocale, agentExtraLocale, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, firstAidMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl, placesPharmacyMl, placesBloodMl, placesLabMl, placesLiveMl, placesToiletMl, agentMl, voiceModeMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, callLocale, agentExtraLocale, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, firstAidMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl, placesPharmacyMl, placesBloodMl, placesLabMl, placesLiveMl, placesToiletMl, agentMl, voiceModeMl, speakersMl);

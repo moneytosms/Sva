@@ -7,6 +7,7 @@ import {
   DraftNotFound,
   type DraftStore,
   type NewDraft,
+  scrubRevision,
   type StoredRevision,
 } from "./model";
 import { clearQuestionAnswers, type QuestionAnswer, updateQuestionAnswer } from "./questions";
@@ -44,11 +45,12 @@ export class MemoryDraftStore implements DraftStore {
     return [...this.owned(profileId, id).revs];
   }
 
-  async addRevision(profileId: string, id: string, expected: number, segments: TranscriptSegment[]) {
+  async addRevision(profileId: string, id: string, expected: number, segments: TranscriptSegment[], scrub: readonly string[] = []) {
     const e = this.owned(profileId, id);
     if (e.draft.latestRevision !== expected) throw new DraftConflict();
     const ts = this.now().toISOString();
     const rev = buildRevision(e.draft, expected + 1, segments, ts);
+    if (scrub.length) e.revs = e.revs.map((old) => scrubRevision(old, rev, scrub));
     e.revs.push(rev);
     e.draft = {
       ...e.draft,
