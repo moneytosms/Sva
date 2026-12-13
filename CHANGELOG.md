@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- The demo profile's SOS contact Arjun now receives the SOS text (opted in) at the lead-approved demo number.
 - The voice-mode card test uses a reserved fixture phone number, so the privacy check passes on main again (#483).
 - Pages no longer jump when moving through the tabs on iPhone: iOS skips the page transition animation.
 - Overlapping speech requests now wait up to 15 s for the local voice instead of failing with BUSY, so several phones can hear Ayu at once.

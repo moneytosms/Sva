@@ -551,7 +551,8 @@ async function seedMeera(t: IDBTransaction, profile: Profile, now: Date, deviceI
     conditions: "Hypertension",
     preferredHospital: "Lakeshore Clinic",
     notes: "Carries printed medicine list",
-    contacts: [{ name: "Arjun", relation: "Son", phone: "+91 90000 00001" }],
+    // Real demo number, approved by the lead for the live SOS demo (2026-12-13).
+    contacts: [{ name: "Arjun", relation: "Son", phone: "85900 64993", sosMessage: true }],
     show: { age: true, bloodGroup: true, allergies: true, conditions: true, contacts: true, preferredHospital: true, notes: true, medicines: true },
     medicationIds: [amlodipine.id, atorvastatin.id],
     reviewedAt: now.toISOString(),
