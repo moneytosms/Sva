@@ -1,0 +1,21 @@
+export const en = {
+  "call.confirmTitle": "Set a test reminder?",
+  "call.confirmReadback": "Ayu will remind you in {seconds} seconds. Is that okay?",
+  "call.confirmDelay": "Reminder delay",
+  "call.confirmDelayValue": "{seconds} seconds",
+  "call.scheduled": "Your reminder is set.",
+  "call.calling": "Ayu is calling",
+  "call.answer": "Answer",
+  "call.decline": "Not now",
+  "call.taken": "Taken",
+  "call.snooze": "Remind me in 15 minutes",
+  "call.notReported": "Not reported",
+  "call.line": "It's {time}. Time for {medicine}.",
+  "call.profile": "For {name}",
+  "call.loading": "Checking this reminder.",
+  "call.unavailable": "This reminder is unavailable for the current profile.",
+  "call.error": "Could not save this. Please try again.",
+  "call.back": "Back to Today",
+  "call.noSnooze": "This reminder cannot be snoozed past midnight.",
+} as const;
+export type K = keyof typeof en;

@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Ayu incoming calls for dose reminders and a demo test reminder (#457).
 - Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
 - Add golden-path Playwright e2e spec (`apps/web/e2e/golden-path.spec.ts`) covering voice-mode onboarding, sample consultation, verification, persistence, Today, Places and 112 urgent flow, and update `docs/demo.md` step 10 (#459).
 - Add voice tools for readings, symptoms, documents and care navigation, with confirmed local writes (#461).
