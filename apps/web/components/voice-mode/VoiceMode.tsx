@@ -2,7 +2,7 @@
 
 import "./extra";
 import { ArrowLeft, Mic, SendHorizontal, Square } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AyuAvatar } from "@/components/ayu/AyuAvatar";
 import { mapVoiceToAyuState } from "@/components/ayu/AyuState";
 import { UrgentHelp } from "@/components/ayu/UrgentHelp";
@@ -12,6 +12,7 @@ import {
 } from "@/lib/agent";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, voiceQuestion } from "@/lib/ayu/ask";
+import { consultationTools, onVisitNotice } from "@/lib/consultation/agentTools";
 import { type UrgentSubject, urgentSubject } from "@/lib/emergency/subject";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -147,6 +148,40 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
     else if (playing === "idle" && pending.spoke) openPending();
     else if (playing === "error" || playing === "blocked") pending.timer ??= window.setTimeout(openPending, READ_MS);
   });
+
+  // Recording time warnings arrive between turns, from the consultation tools.
+  useEffect(
+    () => onVisitNotice((say) => {
+      setSaid(say);
+      if (cap.tts) void player.speak(say, voiceLocale, session.signal);
+    }),
+    [cap.tts, player, voiceLocale, session],
+  );
+
+  // The labelled fallback when a visit cannot be recorded or transcribed.
+  const openSample = async () => {
+    const drafts = profiles.consultations;
+    if (!active || !drafts || !manager.isCurrent(session)) return;
+    player.stop();
+    setBusy(true);
+    try {
+      const out = await consultationTools.sample({
+        profileId: active.id, locale: active.locale, timezone: active.timezone, signal: session.signal, drafts,
+        commit: (write) => manager.commit(session, write),
+      });
+      if (!manager.isCurrent(session)) return;
+      const card = out.card;
+      setCards((c) => [...c.filter((x) => x.kind !== "sample_offer" && x.kind !== "transcript"), ...(card ? [card] : [])]);
+      if (out.say) {
+        setSaid(out.say);
+        if (cap.tts) void player.speak(out.say, voiceLocale, session.signal);
+      }
+    } catch {
+      if (manager.isCurrent(session)) setNotice(t("consultation.sample.failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const phase = snap?.phase ?? "idle";
   const listening = phase === "listening";
@@ -326,7 +361,17 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
                 </div>
               </>
             )}
-            {cards.map((card, i) => <AgentCardView key={card.kind === "proposal" ? "proposal" : i} card={card} />)}
+            {cards.map((card, i) =>
+              card.kind === "sample_offer" ? (
+                <button key={i} type="button" className="button button-glass" disabled={busy} onClick={() => void openSample()}>
+                  {t("consultation.sample.use")}
+                </button>
+              ) : (
+                <Fragment key={card.kind === "proposal" ? "proposal" : i}>
+                  {card.sample === true && <p className="state state-pending">{t("consultation.source.fixture")}</p>}
+                  <AgentCardView card={card} />
+                </Fragment>
+              ))}
           </div>
 
           <div className={styles.dock}>
