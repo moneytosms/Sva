@@ -62,12 +62,21 @@ function runAgy(prompt) {
   });
 }
 
+// After a tool result the model sometimes nests its whole JSON answer inside content.
+function unwrap(content) {
+  try {
+    const inner = JSON.parse(content);
+    if (inner && inner.type === "reply" && typeof inner.content === "string") return inner.content;
+  } catch {}
+  return content;
+}
+
 function toCompletion(out) {
   const message =
     out.type === "tool_call" && out.name
       ? { role: "assistant", content: null, tool_calls: [{ id: `call_${randomUUID()}`, type: "function",
           function: { name: out.name, arguments: JSON.stringify(out.arguments ?? {}) } }] }
-      : { role: "assistant", content: out.content ?? "" };
+      : { role: "assistant", content: unwrap(out.content ?? "") };
   return {
     id: `chatcmpl-${randomUUID()}`,
     object: "chat.completion",
