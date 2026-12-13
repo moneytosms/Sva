@@ -24,7 +24,7 @@ ollama pull gemma4:e2b
 .venv/bin/python ../scripts/llm-eval/run_eval.py --endpoint http://127.0.0.1:11434/v1 --model gemma4:e2b
 ```
 
-Record the model digest (`ollama show gemma4:e2b`), quantization, CPU/GPU, and peak RSS of the model server (`grep VmHWM /proc/$(pgrep -f 'ollama runner')/status` after the run). The harness adds the response envelope and candidate ids only; every field, status and evidence span must come from the model. Any failed call is scored as invalid output.
+Record the model digest (`ollama show gemma4:e2b`), quantization, CPU/GPU, and peak RSS of the model server. The harness adds the response envelope and candidate ids. By default, fields and evidence spans come from the model. With `--locate-quotes`, it also locates each model-provided quote in the request and recomputes its offsets; results record whether this was enabled. `--reasoning-effort` passes the selected value to the model endpoint. Any failed call is scored as invalid output.
 
 ## Caveat
 

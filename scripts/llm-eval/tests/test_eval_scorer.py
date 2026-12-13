@@ -102,3 +102,24 @@ def test_datasets_load_read_only_and_prompts_build():
     assert len(i) == 137 and {c["lang"] for c in e} >= {"en", "ml", "hi", "romanized"}
     assert sum(c["injection"] for c in i) >= 5
     assert "candidates" in prompts.extract_schema()["properties"] and prompts.intent_schema()
+
+
+def test_extract_schema_refs_resolve_from_root():
+    s = prompts.extract_schema()
+    refs = [r.split("/")[-1] for r in json.dumps(s).split('"$ref": "')[1:] for r in [r.split('"')[0]]]
+    assert refs and all(r in s["$defs"] for r in refs)
+
+
+def test_locate_quotes_fixes_offsets_and_keeps_unmatched():
+    import run_eval  # noqa: E402
+    other = "00000002-0000-4000-8000-000000000002"
+    req = {"revision": 3, "segments": [{"id": SEG, "text": TEXT}, {"id": other, "text": "after food"}]}
+    c = med(dose={"status": "present", "origin": "extraction", "value": 1,
+                  "evidence": {"segmentId": SEG, "revision": 1, "startChar": 0, "endChar": 99, "quote": "food"}},
+            frequency={"status": "present", "origin": "extraction", "value": "daily",
+                       "evidence": {"segmentId": SEG, "revision": 1, "startChar": 5, "endChar": 9, "quote": "nope"}})
+    run_eval.locate_quotes([c], req)
+    assert c["dose"]["evidence"] == {"segmentId": other, "revision": 3, "startChar": 6, "endChar": 10, "quote": "food"}
+    assert c["frequency"]["evidence"]["startChar"] == 5
+    name = c["name"]["evidence"]
+    assert TEXT[name["startChar"]:name["endChar"]] == name["quote"]

@@ -40,8 +40,11 @@ INTENT_SYSTEM = (
 
 
 def extract_schema() -> dict:
+    items = TypeAdapter(list[Candidate]).json_schema()
+    # $refs point at #/$defs, so the defs must sit at the document root, not under candidates
+    defs = items.pop("$defs", {})
     return {"type": "object", "additionalProperties": False, "required": ["candidates"],
-            "properties": {"candidates": TypeAdapter(list[Candidate]).json_schema()}}
+            "properties": {"candidates": items}, "$defs": defs}
 
 
 def intent_schema() -> dict:

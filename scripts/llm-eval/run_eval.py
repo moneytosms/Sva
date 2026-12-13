@@ -42,21 +42,45 @@ def tier0_intent(text: str) -> str:
     return json.dumps(classify(text), ensure_ascii=False)
 
 
-def chat(endpoint: str, model: str, system: str, user: str, schema: dict, seed: int, timeout: float) -> str:
+def chat(endpoint: str, model: str, system: str, user: str, schema: dict, seed: int, timeout: float,
+         reasoning_effort: str | None = None) -> str:
     body = {"model": model, "temperature": 0, "seed": seed, "messages": [
         {"role": "system", "content": system}, {"role": "user", "content": user}],
         "response_format": {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}}
+    if reasoning_effort:
+        body["reasoning_effort"] = reasoning_effort
     r = urllib.request.Request(endpoint.rstrip("/") + "/chat/completions", json.dumps(body).encode(), {"content-type": "application/json"})
     with urllib.request.urlopen(r, timeout=timeout) as f:
         return json.load(f)["choices"][0]["message"]["content"]
 
 
-def wrap(raw: str, req: dict) -> str:
+def locate_quotes(cands: list, req: dict) -> None:
+    """Recompute evidence offsets from the quote: small models cannot count code points.
+
+    The quote must still occur verbatim in a segment; an unmatched quote is left as the model gave it.
+    """
+    segs = {s["id"]: s["text"] for s in req["segments"]}
+    for c in cands:
+        for f in c.values() if isinstance(c, dict) else ():
+            ev = f.get("evidence") if isinstance(f, dict) else None
+            if not isinstance(ev, dict) or not isinstance(ev.get("quote"), str) or not ev["quote"]:
+                continue
+            order = [ev.get("segmentId")] + [k for k in segs if k != ev.get("segmentId")]
+            for sid in order:
+                i = segs.get(sid, "").find(ev["quote"])
+                if i >= 0:
+                    ev.update(segmentId=sid, revision=req["revision"], startChar=i, endChar=i + len(ev["quote"]))
+                    break
+
+
+def wrap(raw: str, req: dict, locate: bool = False) -> str:
     try:
         d = json.loads(raw)
         cands = [{**c, "id": str(uuid.uuid4())} for c in d["candidates"]]
     except (json.JSONDecodeError, KeyError, TypeError):
         return raw
+    if locate:
+        locate_quotes(cands, req)
     return json.dumps({"schemaVersion": "1.0", "requestId": str(uuid.uuid4()), "revision": req["revision"],
                        "mode": "llm", "candidates": cands, "warnings": []}, ensure_ascii=False)
 
@@ -99,6 +123,8 @@ def args() -> argparse.Namespace:
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--out", type=Path, default=None)
+    p.add_argument("--locate-quotes", action="store_true", help="recompute evidence offsets from the quoted text")
+    p.add_argument("--reasoning-effort", default=None, help="e.g. none to turn off model thinking")
     return p.parse_args()
 
 
@@ -112,13 +138,14 @@ def main() -> None:
     tiers = [run_tier("tier0-rules", tier0_extract, tier0_intent, ecases, icases)]
     tiers[0]["peak_rss_mb"] = peak_rss_mb()
     if not a.baseline_only:
-        ex = lambda req: wrap(timed_chat(a, prompts.EXTRACT_SYSTEM, prompts.extract_user(req), prompts.extract_schema()), req)  # noqa: E731
+        ex = lambda req: wrap(timed_chat(a, prompts.EXTRACT_SYSTEM, prompts.extract_user(req), prompts.extract_schema()), req, a.locate_quotes)  # noqa: E731
         it = lambda t: timed_chat(a, prompts.INTENT_SYSTEM, prompts.intent_user(t), prompts.intent_schema())  # noqa: E731
         tiers.append(run_tier(f"tier1-{a.model}", ex, it, ecases, icases))
         tiers[-1]["peak_rss_mb"] = "measure the model server process (see README)"
     ts = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
     report = {"timestamp": ts, "seed": a.seed, "host": {"python": platform.python_version(), "machine": platform.machine(),
-              "system": platform.platform()}, "endpoint": None if a.baseline_only else a.endpoint, "tiers": tiers}
+              "system": platform.platform()}, "endpoint": None if a.baseline_only else a.endpoint,
+              "reasoning_effort": a.reasoning_effort, "locate_quotes": a.locate_quotes, "tiers": tiers}
     out = a.out or HERE / "results" / f"{ts}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
@@ -127,7 +154,7 @@ def main() -> None:
 
 
 def timed_chat(a: argparse.Namespace, system: str, user: str, schema: dict) -> str:
-    return chat(a.endpoint, a.model, system, user, schema, a.seed, a.timeout)
+    return chat(a.endpoint, a.model, system, user, schema, a.seed, a.timeout, a.reasoning_effort)
 
 
 if __name__ == "__main__":
