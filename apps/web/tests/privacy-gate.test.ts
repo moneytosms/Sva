@@ -138,6 +138,17 @@ const PLACES_SOURCE_URLS = new Set([
   "https://gmctcr.kerala.gov.in/content?cid=31",
 ]);
 
+// Exact reviewed official handoff buttons for the directory categories
+// (lib/civic/categories/{bloodCentre,pharmacy,diagnosticLab}.ts). They are
+// string constants rendered only as user-pressed anchors with
+// rel="noopener noreferrer" on the directory route; nothing is fetched or embedded.
+const PLACES_HANDOFF_URLS = new Set([
+  "https://eraktkosh.mohfw.gov.in/",
+  "https://ksacs.kerala.gov.in/en/blood-transfusion-services/",
+  "https://janaushadhi.gov.in/locate-kendra",
+  "https://nabl-india.org/lab-accreditation-rds/",
+]);
+
 // Exact reviewed destinations for the blood hub pointer cards (lib/blood/pointers.ts).
 // Only the blood route can use these in anchors, and opening one requires a user action.
 const BLOOD_POINTER_URLS = new Set([
@@ -212,7 +223,7 @@ const OUT = join(WEB, "out");
 const STATIC = join(OUT, "_next/static");
 const CITATIONS_BY_PAGE = new Map([
   [join(OUT, "checklists", "index.html"), CITATION_URLS],
-  [join(OUT, "help", "places", "index.html"), PLACES_SOURCE_URLS],
+  [join(OUT, "help", "places", "index.html"), new Set([...PLACES_SOURCE_URLS, ...PLACES_HANDOFF_URLS])],
   [join(OUT, "help", "schemes", "index.html"), SCHEME_SOURCE_URLS],
   [join(OUT, "help", "scam", "index.html"), SCAM_SOURCE_URLS],
   [join(OUT, "help", "1930", "index.html"), REPORT_SOURCE_URLS],
