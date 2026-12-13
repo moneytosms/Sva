@@ -3,6 +3,8 @@ import { collectErrors } from "./helpers/errors";
 
 test("the sample consultation goes through who was speaking and hiding private details", async ({ page }) => {
   const errors = collectErrors(page);
+  // Without the sample recording the app opens its two-line sample script, on any server.
+  await page.route("**/samples/sample-consultation.ogg", (route) => route.fulfill({ status: 404 }));
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();

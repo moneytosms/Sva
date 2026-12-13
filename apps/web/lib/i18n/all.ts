@@ -67,6 +67,7 @@ import { placesLive } from "./messages/placesLive";
 import { placesToilet } from "./messages/placesToilet";
 import { agent } from "./messages/agent";
 import { speakers } from "./messages/speakers";
+import { autofillReview } from "./messages/autofillReview";
 const CATALOGS = [call, agentExtra, shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, firstAid, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough, processing, ayuPlan, ayuVisitPrep, ayuSnooze, ayuSelfReport, ayuCircle, placesPharmacy, placesBlood, placesLab, placesLive, placesToilet, agent, voiceMode, speakers, autofillReview] as const;
 
 // Every locale at once, for tests and tooling. Client code must not import this: it would put
