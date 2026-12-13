@@ -7,6 +7,7 @@ import {
   DraftNotFound,
   type DraftStore,
   type NewDraft,
+  scrubRevision,
   RETENTION_POLICY_VERSION,
   RetentionConsent,
   StoredRevision,
@@ -84,7 +85,7 @@ export class ConsultationRepository implements DraftStore {
     });
   }
 
-  async addRevision(profileId: string, id: string, expected: number, segments: TranscriptSegment[]) {
+  async addRevision(profileId: string, id: string, expected: number, segments: TranscriptSegment[], scrub: readonly string[] = []) {
     const now = this.now();
     const ts = now.toISOString();
     return transact(this.db, ["consultations", "transcriptRevisions", "meta"], "readwrite", async (t) => {
@@ -92,6 +93,13 @@ export class ConsultationRepository implements DraftStore {
       if (!(await isActive(t, profileId))) throw new Error(NOT_ACTIVE);
       if (d.latestRevision !== expected) throw new DraftConflict();
       const rev = buildRevision(d, expected + 1, segments, ts);
+      if (scrub.length) {
+        const store = t.objectStore("transcriptRevisions");
+        for (const row of (await request(store.index("consultationId").getAll(id))) as unknown[]) {
+          const old = StoredRevision.safeParse(row);
+          if (old.success) await request(store.put(scrubRevision(old.data, rev, scrub)));
+        }
+      }
       await request(t.objectStore("transcriptRevisions").add(rev));
       const questions = clearQuestionAnswers(d.questions);
       await request(t.objectStore("consultations").put(ConsultationDraft.parse({ ...d, questions, latestRevision: rev.revision, ...stamp(d, { now, deviceId: await getDeviceId(t) }) })));

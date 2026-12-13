@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Fixed
 - Ayu's voice screen shows the text box at once when it cannot listen (device only, no speech service, or no recording in the browser); typing stays behind the keyboard button only while Ayu can listen (part of #505).
+- The demo profile's SOS contact Arjun now receives the SOS text (opted in) at the lead-approved demo number.
 - The voice-mode card test uses a reserved fixture phone number, so the privacy check passes on main again (#483).
 - Pages no longer jump when moving through the tabs on iPhone: iOS skips the page transition animation.
 - Overlapping speech requests now wait up to 15 s for the local voice instead of failing with BUSY, so several phones can hear Ayu at once.
@@ -15,6 +16,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Ayu's model route allows 30 uncached model calls per client every 10 minutes, so an open route cannot run up provider spend.
 
 ### Changed
+- After a transcript arrives, one guided step names each voice (Doctor, Me, Caregiver, Someone else) and hides private words or lines; identifiers written in digits are masked before any transcript is saved or sent (#455).
 - Voice mode offers Sarvam speech with one consent card when the server has it, so no trip to Settings is needed (#454).
 - Processing settings say on-device voice is coming soon when "On this device only" is selected.
 - New installs start with the Sva server for speech and Ayu instead of device-only, because no on-device voice models ship yet; device-only stays a choice in Settings.

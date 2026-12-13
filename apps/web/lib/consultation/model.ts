@@ -2,6 +2,7 @@ import { TranscriptRevision, type TranscriptSegment } from "@sva/contracts";
 import { z } from "zod";
 import { StampFields } from "@/lib/db/idb";
 import type { LocaleCode } from "@/lib/db/profiles";
+import { maskSegments } from "./redact";
 import { type PreparedQuestion, type QuestionAnswer, VisitQuestions } from "./questions";
 
 // Allow 60 one-minute segments plus shorter segments at pauses and part boundaries.
@@ -73,13 +74,25 @@ export class DraftNotFound extends Error {
   }
 }
 
+// An earlier revision without the old wording of the scrubbed lines.
+export function scrubRevision(old: StoredRevision, next: StoredRevision, scrub: readonly string[]): StoredRevision {
+  const texts = new Map(next.segments.map((s) => [s.id, s.text]));
+  const segments = old.segments.flatMap((s) => {
+    if (!scrub.includes(s.id)) return [s];
+    const text = texts.get(s.id);
+    return text === undefined ? [] : [{ ...s, text }];
+  });
+  return { ...old, segments: segments.length ? segments : next.segments };
+}
+
 // Same interface for retained (IndexedDB) and session-only (memory) drafts.
 export interface DraftStore {
   readonly retained: boolean;
   create(input: NewDraft): Promise<{ draft: ConsultationDraft; revision: StoredRevision }>;
   list(profileId: string): Promise<ConsultationDraft[]>;
   revisions(profileId: string, id: string): Promise<StoredRevision[]>;
-  addRevision(profileId: string, id: string, expected: number, segments: TranscriptSegment[]): Promise<StoredRevision>;
+  // `scrub` names lines the person blacked out or removed: earlier revisions lose that wording too.
+  addRevision(profileId: string, id: string, expected: number, segments: TranscriptSegment[], scrub?: readonly string[]): Promise<StoredRevision>;
   setQuestionAnswer(profileId: string, id: string, expected: number, questionId: string, answer: QuestionAnswer): Promise<ConsultationDraft>;
   discard(profileId: string, id: string): Promise<void>;
 }
@@ -111,7 +124,7 @@ export function buildRevision(d: ConsultationDraft, revision: number, segments: 
     revision,
     source: d.source,
     locale: d.locale,
-    segments,
+    segments: maskSegments(segments),
     savedAt: now,
   });
 }

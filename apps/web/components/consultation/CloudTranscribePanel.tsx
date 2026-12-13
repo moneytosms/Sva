@@ -9,7 +9,7 @@ import { fetchCatalogue } from "@/lib/ayu/routedIntent";
 import { activeGrant, type Grant, subscribe } from "@/lib/consent/grants";
 import {
   batchRouteKey, type BatchProgress, type Deletion, type FailReason, type ImportedTurns, importAsRevision,
-  transcribeRecording,
+  transcribeRecording, VOICES_PER_PART,
 } from "@/lib/consultation/batchTranscribe";
 import type { ConsultationDraft, DraftStore } from "@/lib/consultation/model";
 import type { VisitRecording } from "@/lib/db/visitAudio";
@@ -47,7 +47,7 @@ export const sourceRecording = (rows: VisitRecording[], draftId: string) =>
 
 type Props = {
   store: DraftStore; draft: ConsultationDraft; profileId: string; session: Session;
-  isCurrent: (s: Session) => boolean; onImported: () => void;
+  isCurrent: (s: Session) => boolean; onImported: (imported: ImportedTurns) => void;
 };
 
 // Optional cloud transcript of a recorded visit (#380). Shown only when visit recordings
@@ -119,7 +119,7 @@ export function CloudTranscribePanel({ store, draft, profileId, session, isCurre
     if (!isCurrent(session)) return;
     if (outcome === "imported") {
       setState({ kind: "imported", deletion: result.deletion });
-      onImported();
+      onImported(result.imported);
     } else {
       setState(outcome === "changed" ? { kind: "changed" } : outcome === "revoked" ? { kind: "stopped", deletion: null } : { kind: "failed", reason: "failed", deletion: null });
     }
@@ -162,7 +162,7 @@ export function CloudTranscribePanel({ store, draft, profileId, session, isCurre
             {shown.imported.segments.map((s, i) => (
               <li key={s.id} className="row">
                 {shown.imported.turns[i] !== null && (
-                  <span className="row-meta">{t("consultation.cloud.turn", { n: (shown.imported.turns[i] ?? 0) + 1 })}</span>
+                  <span className="row-meta">{t("consultation.cloud.turn", { n: ((shown.imported.turns[i] ?? 0) % VOICES_PER_PART) + 1 })}</span>
                 )}
                 <p className="segment-text" lang={lang}>{s.text}</p>
               </li>

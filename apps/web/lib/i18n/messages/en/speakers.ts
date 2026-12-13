@@ -1,0 +1,26 @@
+export const en = {
+  "speakers.open": "Check who spoke and hide private details",
+  "speakers.title": "Who was speaking?",
+  "speakers.intro": "Choose a person for each voice. You can change any line later.",
+  "speakers.voice": "Voice {n}",
+  "speakers.line": "Line {n}",
+  "speakers.play": "Play this part",
+  "speakers.role.doctor": "Doctor",
+  "speakers.role.me": "Me",
+  "speakers.role.caregiver": "Caregiver",
+  "speakers.role.other": "Someone else",
+  "speakers.privacy.title": "Hide anything private",
+  "speakers.privacy.intro": "Phone, ID, card and account numbers written in digits are already hidden. Tap a word to black it out. Press and hold a line to black out all of it.",
+  "speakers.offTopic": "This line may not be about the visit. Keep it or remove it.",
+  "speakers.removed": "This line will be removed.",
+  "speakers.remove": "Remove line {n}",
+  "speakers.hideLine": "Black out line {n}",
+  "speakers.keep": "Keep line {n}",
+  "speakers.undo": "Undo line {n}",
+  "speakers.continue": "These are right, continue",
+  "speakers.later": "Not now",
+  "speakers.failed": "Could not save. Try again.",
+  "speakers.empty": "Keep at least one line.",
+} as const;
+
+export type K = keyof typeof en;

@@ -140,6 +140,9 @@ export async function cancelJob(handle: string, fetcher: typeof fetch = fetch): 
   return { stopped: false, deletion: "unknown" };
 }
 
+// Above the contract's highest turn number.
+export const VOICES_PER_PART = 100;
+
 export type ImportedTurns = { segments: TranscriptSegment[]; turns: (number | null)[] };
 
 // Each imported paragraph is one speaker turn: consecutive provider segments of the same
@@ -241,7 +244,8 @@ export async function transcribeRecording(a: {
       deletion = status.deletion;
       const got = toImported(status, part.offsetMs);
       segments.push(...got.segments);
-      turns.push(...got.turns);
+      // The service numbers voices per upload, so a later part's voices are kept separate.
+      turns.push(...got.turns.map((t) => (t === null ? null : i * VOICES_PER_PART + t)));
       break;
     }
   }
