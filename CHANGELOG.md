@@ -92,6 +92,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Run the built-client privacy gate in CI after the static export, and list the four reviewed civic finder links it had never been checked against (#432).
 - Make the speech player chunk test drain pending work instead of counting microtask ticks, so it passes on Node 22 as well as 24 (#422).
 - Recognize more spoken Malayalam and Hindi place searches and apply the named district filter (#388).
 - Keep account, speech, health, and OCR startup on the device until the saved processing mode is known; storage errors stay device-only (#412).

@@ -186,6 +186,17 @@ const BUNDLED_GUIDE_URLS = new Set([
   "https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/eraktkoshfaq.cnt",
 ]);
 
+// Exact official finder pages from lib/civic/categories/*.ts `handoffs`. They are
+// rendered only as user-pressed anchors (target _blank, rel noopener noreferrer)
+// in components/civic/places/*Details.tsx; nothing fetches or embeds them. Another
+// page on the same host still fails the check.
+const CIVIC_HANDOFF_URLS = new Set([
+  "https://eraktkosh.mohfw.gov.in/",
+  "https://ksacs.kerala.gov.in/en/blood-transfusion-services/",
+  "https://nabl-india.org/lab-accreditation-rds/",
+  "https://janaushadhi.gov.in/locate-kendra",
+]);
+
 const citationUrl = (url: string) => url.replaceAll("&amp;", "&");
 
 const disregardCitationAnchors = (html: string, allowed: ReadonlySet<string>) => html.replace(/<a\s[^<>]*>/gi, (tag) => {
@@ -219,7 +230,7 @@ const CITATIONS_BY_PAGE = new Map([
   [join(OUT, "blood", "index.html"), BLOOD_POINTER_URLS],
   [join(OUT, "blood", "ask", "index.html"), BLOOD_POINTER_URLS],
 ]);
-const CITATION_LITERALS = new Set([...CITATIONS_BY_PAGE.values()].flatMap((urls) => [...urls]).concat([...BUNDLED_GUIDE_URLS]));
+const CITATION_LITERALS = new Set([...CITATIONS_BY_PAGE.values()].flatMap((urls) => [...urls]).concat([...BUNDLED_GUIDE_URLS, ...CIVIC_HANDOFF_URLS]));
 
 it("permits a scheme citation with HTML-encoded query parameters on the scheme page only", () => {
   const url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116209&amp;reg=1&amp;lang=1";
@@ -236,7 +247,9 @@ it("permits a scheme citation with HTML-encoded query parameters on the scheme p
 });
 
 // Skipped with a visible title until `npm run build` has produced apps/web/out.
-describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; skipped when out/ is missing)", () => {
+// CI sets SVA_PRIVACY_REQUIRE_OUT=1 after its build so a missing export fails instead of skipping.
+const REQUIRE_OUT = process.env.SVA_PRIVACY_REQUIRE_OUT === "1";
+describe.skipIf(!existsSync(OUT) && !REQUIRE_OUT)("built client (static export in apps/web/out; skipped when out/ is missing)", () => {
   // skipIf still runs this body to collect tests, so guard the scan for runs before a build (CI tests before it builds).
   const built = existsSync(OUT) ? [...files(STATIC, /\.(js|css)$/), ...files(OUT, /\.html$/)] : [];
 
