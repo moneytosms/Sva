@@ -3,9 +3,11 @@
 import { z } from "zod";
 import { placesHref } from "@/lib/ayu/placeIntent";
 import { moduleFor } from "@/lib/civic/categories/registry";
+import { placesGrant, roundNear, searchLive } from "@/lib/civic/live";
 import { searchUrl } from "@/lib/civic/maps";
 import { District, PlaceCategory } from "@/lib/civic/placeSchema";
-import { filterPlaces } from "@/lib/civic/places";
+import { type Coordinates, filterPlaces, haversineKm } from "@/lib/civic/places";
+import { currentMode } from "@/lib/processing/mode";
 import type { MedicationPlan } from "@/lib/db/plans";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { createT, type TFunction } from "@/lib/i18n/t";
@@ -120,6 +122,38 @@ registerTool("log_dose", async (args, ctx) => {
 
 const FindPlaces = z.strictObject({ category: PlaceCategory, district: District.optional(), accessible: z.boolean().optional() });
 
+const DISTRICT_CENTRES: Record<z.infer<typeof District>, Coordinates> = {
+  thiruvananthapuram: { lat: 8.5241, lng: 76.9366 },
+  kollam: { lat: 8.8932, lng: 76.6141 },
+  pathanamthitta: { lat: 9.2648, lng: 76.7870 },
+  alappuzha: { lat: 9.4981, lng: 76.3388 },
+  kottayam: { lat: 9.5916, lng: 76.5222 },
+  idukki: { lat: 9.9189, lng: 77.1025 },
+  ernakulam: { lat: 9.9816, lng: 76.2999 },
+  thrissur: { lat: 10.5276, lng: 76.2144 },
+  palakkad: { lat: 10.7867, lng: 76.6548 },
+  malappuram: { lat: 11.0510, lng: 76.0711 },
+  kozhikode: { lat: 11.2588, lng: 75.7804 },
+  wayanad: { lat: 11.6854, lng: 76.1320 },
+  kannur: { lat: 11.8745, lng: 75.3704 },
+  kasaragod: { lat: 12.4996, lng: 74.9869 },
+};
+
+function browserNear(): Promise<Coordinates | null> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => resolve(roundNear(coords.latitude, coords.longitude)),
+        () => resolve(null),
+        { maximumAge: 60_000, timeout: 4000, enableHighAccuracy: false },
+      );
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
 registerTool("find_places", async (args, ctx) => {
   const t = tr(ctx);
   const a = FindPlaces.parse(args);
@@ -135,29 +169,79 @@ registerTool("find_places", async (args, ctx) => {
       ? searchUrl("public toilet", a.district)
       : rawHandoff.url
     : null;
-  const card: PlacesCard = {
+
+  const liveCategory = a.category === "blood_centre"
+    ? null
+    : a.category === "jan_aushadhi" || a.category === "pharmacy_24x7"
+      ? ("pharmacy" as const)
+      : a.category;
+  const shouldLive = Boolean(liveCategory) && (!found.length || a.category === "public_toilet" || a.category === "diagnostic_lab" || Boolean(a.accessible));
+  const hasGrant = Boolean(placesGrant(ctx.profileId));
+  let liveResults: (Record<string, unknown> & { km?: string })[] = [];
+  let liveError: string | null = null;
+  const needsLiveConsent = shouldLive && !hasGrant;
+
+  if (shouldLive && liveCategory && hasGrant) {
+    if (currentMode() !== "connected") {
+      liveError = "offline";
+    } else {
+      const geo = await browserNear();
+      const near = geo ?? (a.district ? roundNear(DISTRICT_CENTRES[a.district].lat, DISTRICT_CENTRES[a.district].lng) : null);
+      const reply = await ctx.guard(searchLive({ category: liveCategory, near, locality: near ? null : (a.district ?? null) }, ctx.signal, ctx.profileId));
+      if (reply.ok) {
+        liveResults = reply.data.results.slice(0, MAX_PLACES).map((p) =>
+          near && p.lat !== null && p.lng !== null
+            ? { ...p, km: haversineKm(near, { lat: p.lat, lng: p.lng }).toFixed(1) }
+            : { ...p },
+        );
+      } else {
+        liveError = reply.reason;
+      }
+    }
+  }
+
+  const totalCount = found.length + liveResults.length;
+  const hasLiveAccessEvidence = liveResults.some((r) => {
+    const acc = r.accessibility as { toilet?: string; entrance?: string } | null | undefined;
+    return acc?.toilet === "yes" || acc?.entrance === "yes";
+  });
+  const anyAccessEvidence = accessibleMatched === true || hasLiveAccessEvidence;
+
+  const card: PlacesCard & Record<string, unknown> = {
     kind: "places",
     category: a.category,
     district: a.district ?? null,
     href: placesHref({ category: a.category, district: a.district }),
     accessibleMatched,
     ...(handoffUrl ? { handoffUrl } : {}),
-    items: found.map(({ id, name, address, phone, hours, mapUrl }) => ({ id, name, address, phone, hours, mapUrl })),
+    ...(needsLiveConsent ? { needsLiveConsent: true } : {}),
+    ...(liveResults.length ? { liveResults } : {}),
+    ...(liveError ? { liveError } : {}),
+    items: found.map(({ id, name, address, phone, hours, mapUrl, lat, lng, accessibility, cleanliness }) => ({
+      id, name, address, phone, hours, mapUrl, lat, lng, accessibility, cleanliness,
+    })),
   };
-  const say = !found.length
+
+  const say = !totalCount
     ? [
         t("agent.places.none"),
         handoffUrl ? t("agent.places.handoff") : "",
         handoffUrl && a.accessible ? t("agent.places.handoffAccessUnknown") : "",
       ].filter(Boolean).join(" ")
-    : [t("agent.places.say", { count: found.length }), accessibleMatched === false ? t("agent.places.accessUnknown") : ""]
+    : [t("agent.places.say", { count: totalCount }), a.accessible && !anyAccessEvidence ? t("agent.places.accessUnknown") : ""]
         .filter(Boolean).join(" ");
+
   return {
     forModel: {
-      count: found.length,
-      wheelchairAccessRecorded: accessibleMatched,
+      count: totalCount,
+      liveCount: liveResults.length,
+      wheelchairAccessRecorded: a.accessible ? anyAccessEvidence : null,
       handoffOffered: Boolean(handoffUrl),
-      places: found.map((p) => ({ name: p.name, district: p.district })),
+      needsLiveConsent,
+      places: [
+        ...found.map((p) => ({ name: p.name, district: p.district })),
+        ...liveResults.map((p) => ({ name: p.name, km: p.km ?? null })),
+      ],
     },
     card,
     say,
