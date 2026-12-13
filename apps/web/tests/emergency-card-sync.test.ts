@@ -15,6 +15,7 @@ vi.mock("@/lib/account/token", () => ({
 
 const LINK_ID = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02";
 const GRANTEE = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c03";
+const OWNER = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c0a";
 let counter = 0;
 const nextId = () => `5f0c1c55-6a1e-4c1b-9e1a-${String(++counter).padStart(12, "0")}`;
 
@@ -81,13 +82,14 @@ const profileIdFromUrl = (url: string) => url.split("/subjects/")[1].split("/")[
 const puts = (f: ReturnType<typeof route>) => f.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "PUT");
 
 // Runs the debounced sync to completion under fake timers.
-async function run(profile: Profile, opts: { session?: SessionManager } = {}) {
+async function run(profile: Profile, opts: { session?: SessionManager; userId?: string } = {}) {
   const manager = opts.session ?? new SessionManager(profile.id);
   const p = syncEmergencyCard({
     manager,
     session: manager.current(),
     profile,
     medicines: MEDS,
+    userId: opts.userId ?? OWNER,
   });
   await vi.advanceTimersByTimeAsync(1000);
   return p;
@@ -166,6 +168,12 @@ describe("syncEmergencyCard", () => {
     expect(puts(f)).toHaveLength(1);
     const [url] = puts(f)[0] as unknown as [string];
     expect(url.endsWith(`/api/v1/subjects/${profile.id}/emergency-card`)).toBe(true);
+  });
+  it("sends nothing when the only active link is granted to this account", async () => {
+    vi.useFakeTimers();
+    const f = route("active");
+    expect(await run(profileWith(CARD), { userId: GRANTEE })).toBe("skipped");
+    expect(puts(f)).toHaveLength(0);
   });
   it("offline sends nothing", async () => {
     vi.useFakeTimers();

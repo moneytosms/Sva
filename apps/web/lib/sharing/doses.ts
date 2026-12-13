@@ -1,4 +1,5 @@
 import { ListLinksResponse, PostDoseEventsRequest, PutDoseScheduleRequest } from "@sva/contracts";
+import { ownsActiveLink } from "./owner";
 import { z } from "zod";
 import { accountFetch } from "@/lib/account/client";
 import type { MedicationPlan } from "@/lib/db/plans";
@@ -96,7 +97,7 @@ async function checkLink(ctx: SyncContext): Promise<PublishResult | null> {
     if (links.code === "NOT_FOUND") return skipped("no_active_link");
     return failed(links.code, links.retryable);
   }
-  return links.data.links.some((l) => l.status === "active") ? null : skipped("no_active_link");
+  return ownsActiveLink(links.data.links, ctx.userId) ? null : skipped("no_active_link");
 }
 
 // Mutes come from the server once per profile; a sync that cannot read them must not PUT, or it

@@ -17,6 +17,7 @@ import { seedTwo } from "./helpers/twoProfiles";
 
 const LINK_ID = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02";
 const GRANTEE = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c03";
+const OWNER = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c0a";
 const CAND = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c04";
 const OTHER = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c05";
 
@@ -48,7 +49,7 @@ const seed = async () => {
     sharing: new SharingRepository(db),
   };
   const manager = new SessionManager(meera.id);
-  const ctx = (signedIn = true): SyncContext => ({ manager, session: manager.current(), profile: meera, repos, signedIn });
+  const ctx = (signedIn = true, userId = OWNER): SyncContext => ({ manager, session: manager.current(), profile: meera, repos, signedIn, userId });
   return { manager, meera, arjun, ctx };
 };
 
@@ -190,6 +191,16 @@ describe("syncDoses", () => {
     expect(String(url)).toContain(`/api/v1/subjects/${meera.id}/dose-schedule`);
     const body = JSON.parse(String((init as RequestInit).body));
     expect(PutDoseScheduleRequest.parse(body).items.every((i) => i.planKey !== CAND || i.muted)).toBe(true);
+  });
+
+  it("sends nothing when the only active link is granted to this account", async () => {
+    const { ctx, meera } = await seedWithDose();
+    await setToken("bearer-1");
+    route(meera.id);
+    expect(await syncDoses(ctx(true, GRANTEE), { now: NOW })).toEqual({ status: "skipped", reason: "no_active_link" });
+    expect(sentScheduleGets()).toHaveLength(0);
+    expect(sentPuts()).toHaveLength(0);
+    expect(sentPosts()).toHaveLength(0);
   });
 
   it("clears cached mutes, hash, and sent-event memory on clearDoseSyncState so next sign-in re-syncs cleanly", async () => {

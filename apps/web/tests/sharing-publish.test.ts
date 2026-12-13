@@ -17,6 +17,7 @@ const NOW = new Date("2026-12-10T06:00:00Z");
 const AT = new Date("2026-12-10T06:01:00Z");
 const LINK_ID = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c02";
 const GRANTEE = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c03";
+const OWNER = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c0a";
 
 let idb: IDBFactory;
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -46,7 +47,7 @@ const seed = async () => {
   };
   const manager = new SessionManager(meera.id);
   // The session is taken when the sync tick starts, as SharingSync does.
-  const ctx = (signedIn = true): SyncContext => ({ manager, session: manager.current(), profile: meera, repos, signedIn });
+  const ctx = (signedIn = true, userId = OWNER): SyncContext => ({ manager, session: manager.current(), profile: meera, repos, signedIn, userId });
   return { profiles, repos, manager, meera, arjun, ctx };
 };
 
@@ -85,6 +86,16 @@ describe("publishSummary", () => {
     await setToken("bearer-1");
     route([link(meera.id, "revoked")]);
     const result = await publishSummary(ctx(), meera.id, { now: NOW });
+    expect(result).toEqual({ status: "skipped", reason: "no_active_link" });
+    expect(sentPuts()).toHaveLength(0);
+  });
+
+  // A caregiver's device can hold a profile with the same id as the one it looks after; its own grantee link is not ours to push.
+  it("is skipped when the only active link is granted to this account", async () => {
+    const { ctx, meera } = await seed();
+    await setToken("bearer-1");
+    route([link(meera.id, "active")]);
+    const result = await publishSummary(ctx(true, GRANTEE), meera.id, { now: NOW });
     expect(result).toEqual({ status: "skipped", reason: "no_active_link" });
     expect(sentPuts()).toHaveLength(0);
   });

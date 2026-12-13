@@ -40,7 +40,8 @@ export function SosScreen({ sos, bystander = false }: { sos: SosController; byst
   const t = useT();
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
-  const { status: account } = useAccount();
+  const { status: account, user } = useAccount();
+  const userId = user?.id ?? null;
   const readAloud = useReadAloud();
   const root = useRef<HTMLDivElement>(null);
   const cardSynced = useRef<string | null>(null);
@@ -74,16 +75,16 @@ export function SosScreen({ sos, bystander = false }: { sos: SosController; byst
 
   // Keep the family's copy of the card current once per profile when SOS opens. Skips itself when offline, signed out or unlinked.
   useEffect(() => {
-    if (!plans || !active || cardSynced.current === active.id) return;
+    if (!plans || !active || !userId || cardSynced.current === active.id) return;
     cardSynced.current = active.id;
     const profile = active;
     void plans.listActive(profile.id).then(
       (medicines) => {
-        if (!session.signal.aborted) void syncEmergencyCard({ manager, session, profile, medicines }, session.signal);
+        if (!session.signal.aborted) void syncEmergencyCard({ manager, session, profile, medicines, userId }, session.signal);
       },
       () => {},
     );
-  }, [plans, active, manager, session]);
+  }, [plans, active, userId, manager, session]);
 
   // Focus Cancel in the window, otherwise the screen itself, so focus is never lost when Cancel disappears.
   useEffect(() => {

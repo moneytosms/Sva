@@ -49,7 +49,7 @@ export function WhatFamilySees() {
   const locale = useLocale();
   const { active, plans, doses, observations, sharing, session } = useProfiles();
   const current = useSession();
-  const { status } = useAccount();
+  const { status, user } = useAccount();
   const [shown, setShown] = useState<Shown | null>(null);
   const [failedFor, setFailedFor] = useState<string | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
@@ -80,8 +80,8 @@ export function WhatFamilySees() {
       setFailedFor(null);
       setReloadCount((n) => n + 1);
       // Sends the change now so an opt-out does not wait for the next foreground sync; the result is only recorded.
-      if (active && plans && doses && observations) {
-        publishSummary({ manager: session, session: session.current(), profile: active, repos: { plans, doses, observations, sharing }, signedIn: status === "signed_in" }, active.id).catch(() => undefined);
+      if (active && plans && doses && observations && user) {
+        publishSummary({ manager: session, session: session.current(), profile: active, repos: { plans, doses, observations, sharing }, signedIn: status === "signed_in", userId: user.id }, active.id).catch(() => undefined);
       }
     } catch (e) {
       if (e instanceof StaleSessionError) return;
