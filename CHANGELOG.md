@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Voice verification of medicines: Ayu asks each field with the quoted words, takes yes, no or the person's own value (spoken or tapped), asks how the details were checked, and only then adds the medicine to the care plan (#456).
 - Client agent loop and local tool registry for voice mode: offline fast path, on-device tools, confirmed dose logging (#453).
 - Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
 - Define the voice-mode agent turn and tool contracts in TypeScript and Python, with per-tool argument checks and size limits (#451).
@@ -91,6 +92,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 - Polish document proposal quote cards to remove side-tab accent borders (#467).
+- Polish readings, customizer, and settings tap targets, chart label size, and reminder permission error recovery (#466).
 - Polish emergency card, blood, and civic guidance tap targets, form controls, and borders (#467).
 - Polish Today and onboarding tap targets, heading order, and readings error recovery (#466).
 - Polish shared shell, global CSS contrast, tap targets, and side-border styling for launch (#467).
