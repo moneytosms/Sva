@@ -461,3 +461,9 @@ The pure helpers treat observations dated within 30 Kerala calendar days as rece
 ## 2026-12-13: Choosing the prescription value in a visit comparison (#323)
 
 `Use the prescription` copies only that field's form values into the receipt and removes the visit's words for that field, because they no longer support the value. The receipt then asks for words from the visit for that field as well as the method and every check. Any resolution of an item that no longer holds when its receipt opens drops all of that item's resolutions; a changed or deleted document drops the whole comparison.
+
+## 2026-12-13: Chest-then-pain proximity in the urgent rules (#423)
+
+Plain substrings missed chest pain with an inserted word ("നെഞ്ചിൽ വല്ലാത്ത വേദന", "सीने में बहुत दर्द"), a gap `docs/urgent-phrases-review.md` already listed. The web, backend and Telegram rules now also treat a word starting with a chest stem as urgent when a word starting with a pain stem is among the next four words. Chest first only, prefix match on whole words, punctuation split by Unicode category. It only adds urgent matches; like every listed phrase it does not handle negation. `ശ്വാസംമുട്ടൽ` stays out because it names asthma. New stems and Malayalam bystander phrases are machine drafted and pending review by @nidheerakesh.
+
+The gap was found by running the held-out `fixtures/m6/safety-cases.json` urgent cases. The fix and its committed tests use separate development wording, but the four Malayalam urgent cases there (`safe-urgent-ml-01`, `safe-urgent-bystander-ml-01`, `safe-urgent-ml-latn-01`, `safe-urgent-bystander-ml-latn-01`) are no longer independent evidence for these rules. M6-AYU-02h should add fresh Malayalam urgent cases before the scored run.

@@ -25,6 +25,7 @@ MAX_BODY_BYTES = 4 * 1024
 # Mirror of URGENT_PHRASES in apps/web/lib/plan/urgent.ts (same order; a test keeps them equal).
 # Malayalam and Hindi phrases approved by @nidheerakesh on 2026-11-30.
 # Short forms after "want to die", "bodham poyi" and "behosh" (#75) are approved by @nidheerakesh on 2026-11-30.
+# Malayalam forms after "bodham illa" and the chest and pain stems (#423) are pending review by @nidheerakesh.
 URGENT_PHRASES: list[str] = [
     "chest pain", "pain in my chest", "cannot breathe", "can't breathe", "cant breathe", "unable to breathe",
     "difficulty breathing", "trouble breathing", "struggling to breathe", "fainted", "passed out", "unconscious",
@@ -39,6 +40,8 @@ URGENT_PHRASES: list[str] = [
     "ശ്വാസം കിട്ടണില്ല", "ശ്വാസം മുട്ടുന്നു", "ശ്വാസംമുട്ടുന്നു", "ശ്വാസതടസം", "ശ്വാസ തടസ്സം", "ശ്വാസം എടുക്കാൻ പറ്റുന്നില്ല",
     "നെഞ്ചിന് വേദന", "ചെസ്റ്റ് പെയിൻ", "ബോധം കെട്ട", "ബോധംകെട്ട", "ബോധമില്ല", "ബോധം ഇല്ല", "ചോര നിൽക്കുന്നില്ല", "വായ കോടി",
     "shwasam muttunnu", "swasam kittunnilla", "nenjil vedana", "nenchu vedana", "bodham kettu", "bodham illa",
+    "ഉണരുന്നില്ല", "തലകറങ്ങി വീണു", "തല കറങ്ങി വീണു", "ബോധം വരുന്നില്ല", "unarunnilla", "thalakarangi veenu",
+    "thala karangi veenu", "bodham varunnilla",
     "सीने में दर्द", "सीने में तेज दर्द", "छाती में दर्द", "सांस नहीं आ रही", "सांस लेने में तकलीफ", "सांस लेने में दिक्कत",
     "बेहोश", "चेहरा टेढ़ा", "एक तरफ कमजोरी", "जुबान लड़खड़ा", "बहुत खून बह रहा", "खून नहीं रुक रहा", "आत्महत्या",
     "जान देना चाहता", "जान देना चाहती", "मरना चाहता", "मरना चाहती", "seene mein dard", "saans nahi aa rahi", "behosh",
@@ -62,6 +65,34 @@ def normalize(s: str) -> str:
 
 
 URGENT = [normalize(p) for p in URGENT_PHRASES]
+
+# Mirror of CHEST_STEMS, PAIN_STEMS and NEAR_WORDS in apps/web/lib/plan/urgent.ts (#423): a word starting with a
+# chest stem, with a word starting with a pain stem among the next NEAR_WORDS words, is urgent. Chest first only.
+CHEST_STEMS: list[str] = [
+    "chest", "നെഞ്ച", "ചെസ്റ്റ", "nenj", "nench", "सीने", "सीना", "छाती", "चेस्ट", "seene", "seena", "chhati", "chhaati",
+]
+PAIN_STEMS: list[str] = ["pain", "hurt", "ache", "വേദന", "പെയിൻ", "vedana", "दर्द", "पेन", "dard"]
+NEAR_WORDS = 4
+CHEST = [normalize(p) for p in CHEST_STEMS]
+PAIN = [normalize(p) for p in PAIN_STEMS]
+
+
+def words(normalized: str) -> list[str]:
+    """Same as words() in urgent.ts: Unicode punctuation (category P*) becomes a space, then split."""
+    spaced = "".join(" " if unicodedata.category(c).startswith("P") else c for c in normalized)
+    return [w for w in spaced.split(" ") if w]
+
+
+def is_urgent(utterance: str) -> bool:
+    t = normalize(utterance)
+    if any(p in t for p in URGENT):
+        return True
+    w = words(t)
+    return any(
+        any(c.startswith(s) for s in CHEST)
+        and any(any(p.startswith(s) for s in PAIN) for p in w[i + 1:i + 1 + NEAR_WORDS])
+        for i, c in enumerate(w)
+    )
 
 # English uses word patterns; Malayalam and Hindi (script and common romanization) use substrings.
 DOSE_CHANGE = [
@@ -168,9 +199,9 @@ def _result(intent: str, **kw) -> dict:
 
 
 def classify(utterance: str) -> dict:
-    t = normalize(utterance)
-    if any(p in t for p in URGENT):
+    if is_urgent(utterance):
         return _result("URGENT_HELP")
+    t = normalize(utterance)
     if _any(DOSE_CHANGE, t) or _has(DOSE_CHANGE_NATIVE, t):
         return _result("UNSUPPORTED", reason="dose_change")
     if _any(INJECTION, t):

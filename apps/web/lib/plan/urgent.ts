@@ -1,5 +1,6 @@
 // Malayalam and Hindi phrases approved by @nidheerakesh on 2026-11-30 (not reviewed by a native clinician).
 // Short forms after "want to die", "bodham poyi" and "behosh" (#75) are approved by @nidheerakesh on 2026-11-30.
+// Malayalam forms after "bodham illa" and the chest and pain stems (#423) are pending review by @nidheerakesh.
 //
 // A small fixed list of explicit urgent statements (SPEC 4.5, R10). Matching is a
 // normalized, case-insensitive substring check. It is not comprehensive and is not
@@ -85,6 +86,14 @@ const PHRASES: Record<"en" | "ml" | "hi", string[]> = {
     "nenchu vedana",
     "bodham kettu",
     "bodham illa",
+    "ഉണരുന്നില്ല",
+    "തലകറങ്ങി വീണു",
+    "തല കറങ്ങി വീണു",
+    "ബോധം വരുന്നില്ല",
+    "unarunnilla",
+    "thalakarangi veenu",
+    "thala karangi veenu",
+    "bodham varunnilla",
   ],
   hi: [
     "सीने में दर्द",
@@ -157,7 +166,43 @@ export function normalize(s: string): string {
 export const URGENT_PHRASES: readonly string[] = Object.values(PHRASES).flat();
 const NORMALIZED = URGENT_PHRASES.map(normalize);
 
+// Chest pain with words in between ("നെഞ്ചിൽ വല്ലാത്ത വേദന", "सीने में बहुत तेज दर्द"): one fixed phrase per
+// intensifier does not scale (#423). A word starting with a chest stem, with a word starting with a pain stem among
+// the next NEAR_WORDS words, counts as urgent. Chest first only, so "knee pain ... chest of drawers" stays out.
+export const CHEST_STEMS: readonly string[] = [
+  "chest",
+  "നെഞ്ച",
+  "ചെസ്റ്റ",
+  "nenj",
+  "nench",
+  "सीने",
+  "सीना",
+  "छाती",
+  "चेस्ट",
+  "seene",
+  "seena",
+  "chhati",
+  "chhaati",
+];
+export const PAIN_STEMS: readonly string[] = ["pain", "hurt", "ache", "വേദന", "പെയിൻ", "vedana", "दर्द", "पेन", "dard"];
+export const NEAR_WORDS = 4;
+
+const CHEST = CHEST_STEMS.map(normalize);
+const PAIN = PAIN_STEMS.map(normalize);
+
+// Punctuation (any Unicode P category) becomes a space, so "നെഞ്ചിൽ, വേദന" still splits into two words.
+export const words = (normalized: string): string[] => normalized.replace(/\p{P}/gu, " ").split(" ").filter(Boolean);
+
+function chestThenPain(normalized: string): boolean {
+  const w = words(normalized);
+  return w.some(
+    (c, i) =>
+      CHEST.some((s) => c.startsWith(s)) &&
+      w.slice(i + 1, i + 1 + NEAR_WORDS).some((p) => PAIN.some((s) => p.startsWith(s))),
+  );
+}
+
 export const isUrgent = (text: string): boolean => {
   const t = normalize(text);
-  return NORMALIZED.some((p) => t.includes(p));
+  return NORMALIZED.some((p) => t.includes(p)) || chestThenPain(t);
 };
