@@ -119,6 +119,27 @@ ssh sva@<ip> 'sudo install -d -m 700 /etc/sva && sudo tee /etc/sva/.env >/dev/nu
 
 ## 5. Day-to-day operations
 
+### Ayu model access
+
+The production overlay passes the agent model settings to the speech `api` service.
+Keep `ALLOW_EXTERNAL_PROVIDERS=false` while validating the route. Before any live
+model use, obtain the lead's approval for external processing and set a usage
+limit on the Sarvam demo account or key. In the VM's private environment file,
+set `AGENT_PROVIDER=sarvam`, `AGENT_MODEL=sarvam-105b`, and `SARVAM_API_KEY`.
+Only set `ALLOW_EXTERNAL_PROVIDERS=true` once approved. It is a shared switch for
+the API's external-provider routes.
+
+`SVA_AGENT_ALLOWED_IPS` is a space-separated list of exact peer IP addresses or
+CIDRs for the demo. It defaults to IPv4 and IPv6 loopback. Use narrowly scoped
+addresses for the demo network and keep Caddy directly exposed so the peer address
+is meaningful. Forwarded headers do not grant access. The browser still asks
+for consent before using the outside model.
+
+Use a synthetic profile to verify. Check that a non-allowed client gets 403 and
+that an allowed client without consent gets `unavailable` with reason `consent`.
+After enabling the model, run one synthetic model turn from an allowed client
+and verify that Ayu requests the expected read-only tool.
+
 ```bash
 az vm start -g rg-sva -n vm-sva                      # before demos; allow 3 minutes for models to load
 az vm deallocate -g rg-sva -n vm-sva                 # stop compute billing
