@@ -488,6 +488,12 @@ The lead chose (on #224, Finding 4) to tell signed-out people that signing in le
 
 The lead chose (on #224, Finding 6) that an opted-in donor sees matched requests in the app without push, so donors on phones without notifications can still respond. This changes ADR 0013's "notifications allowed" matching rule: a donor with no linked push or Telegram channel is now matched and gets a match row, which `/blood/respond` already lists, but nothing is put in the notification outbox for them. Every other rule stays (group, district, cooldown, availability, quiet hours, the 3 per 24 hours cap, batch size and gap, the 50 cap), and an in-app match counts toward those caps like an alert. Within a group rank, donors who can get an alert are picked first so alerts still go out first. The donor sees the same summary they would see after opening an alert; contact stays hidden until they accept. The ml and hi strings are marked unreviewed for native review.
 
+## 2026-12-13: Voice agent client (#453)
+
+- Agent consent is its own memory-only, per-profile flag in `apps/web/lib/agent/consent.ts`, not an `intent` grant: an intent grant is bound to a catalogue route that the Ask Ayu path would then call. Settings does not list it yet; a reload drops it.
+- `log_dose` needs the person's yes (tap or spoken) before the write, because a dose report cannot be changed afterwards.
+- A request to change a dose is refused on the device and is not sent to the model.
+
 ## 2026-12-13: Agent provider consent (#452)
 
 Agent turns use the existing external-consent header until the routed resolver ships. Compatible endpoints are loopback-only for development; CLIProxyAPI may send health text through a personal OAuth account.
