@@ -17,6 +17,7 @@ import { hi as circleViewHi } from "../messages/hi/circleView";
 import { hi as consultationFlowHi } from "../messages/hi/consultation-flow";
 import { hi as dosesNudgeHi } from "../messages/hi/dosesNudge";
 import { hi as voiceHi } from "../messages/hi/voice";
+import { hi as voiceModeHi } from "../messages/hi/voiceMode";
 import { hi as processingHi } from "../messages/hi/processing";
 import { hi as ayuHelpHi } from "../messages/hi/ayu-help";
 import { hi as refillsHi } from "../messages/hi/refills";
@@ -64,4 +65,4 @@ import { hi as placesLabHi } from "../messages/hi/placesLab";
 import { hi as placesLiveHi } from "../messages/hi/placesLive";
 import { hi as placesToiletHi } from "../messages/hi/placesToilet";
 
-export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, firstAidHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale, processingHi, ayuPlanHi, ayuVisitPrepHi, ayuSnoozeHi, ayuSelfReportHi, ayuCircleHi, placesPharmacyHi, placesBloodHi, placesLabHi, placesLiveHi, placesToiletHi);
+export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, firstAidHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale, processingHi, ayuPlanHi, ayuVisitPrepHi, ayuSnoozeHi, ayuSelfReportHi, ayuCircleHi, placesPharmacyHi, placesBloodHi, placesLabHi, placesLiveHi, placesToiletHi, voiceModeHi);

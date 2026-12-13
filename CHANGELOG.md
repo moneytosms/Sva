@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Voice mode (#454): a full-screen Ayu screen (header button or `?voice=1`) with tap to talk, typed fallback, captions, result cards and the fixed 112 message. It runs on a local stand-in for the agent loop until #453 is wired in.
 - Show signed-out people on /blood one short hint that signing in lets them ask for blood or join the donor circle, with a button to sign in (#445).
 - Match opted-in donors who have no linked alert channel too, so they see matching requests under Donor requests in the app; only linked donors get an alert, and they are picked first (#446).
 - Let a person choose an approved intent route for Ayu in Settings, label every outside answer with its provider, and offer Ask again or Use Sva without it on failure, never a silent fallback (#364).

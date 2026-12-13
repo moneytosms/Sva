@@ -15,6 +15,7 @@ import { circleView } from "./messages/circleView";
 import { consultationFlow } from "./messages/consultation-flow";
 import { dosesNudge } from "./messages/dosesNudge";
 import { voice } from "./messages/voice";
+import { voiceMode } from "./messages/voiceMode";
 import { processing } from "./messages/processing";
 import { ayuHelp } from "./messages/ayu-help";
 import { refills } from "./messages/refills";
@@ -62,7 +63,7 @@ import { placesBlood } from "./messages/placesBlood";
 import { placesLab } from "./messages/placesLab";
 import { placesLive } from "./messages/placesLive";
 import { placesToilet } from "./messages/placesToilet";
-const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, firstAid, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough, processing, ayuPlan, ayuVisitPrep, ayuSnooze, ayuSelfReport, ayuCircle, placesPharmacy, placesBlood, placesLab, placesLive, placesToilet] as const;
+const CATALOGS = [shell, language, account, consultation, receipt, today, visit, readings, adherence, ux, circle, sharing, circleView, consultationFlow, dosesNudge, voice, ayuHelp, refills, cloudSpeech, reminders, inbox, documents, bills, docProposals, ocr, ocrExternal, checklists, places, civic, schemes, guidesAsk, blood, bloodCompose, bloodRequest, donor, sos, firstAid, notifications, telegram, admin, ayu, ayuAnswer, ayuPanel, summary, dataControls, settings, uxPages, onboarding, showcase, walkthrough, processing, ayuPlan, ayuVisitPrep, ayuSnooze, ayuSelfReport, ayuCircle, placesPharmacy, placesBlood, placesLab, placesLive, placesToilet, voiceMode] as const;
 
 // Every locale at once, for tests and tooling. Client code must not import this: it would put
 // ml and hi back into the shell bundle (see locales.ts).
