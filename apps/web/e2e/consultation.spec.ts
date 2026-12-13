@@ -2,6 +2,34 @@ import { expect, test } from "@playwright/test";
 import { enableConnected } from "./helpers/processing";
 import { collectErrors } from "./helpers/errors";
 
+test("the Consultation mascot opens Talk to Ayu by click or keyboard", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      document.documentElement.dataset.micRequested = "true";
+      throw new DOMException("Unexpected microphone request", "NotAllowedError");
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.goto("/consultation/");
+
+  const avatar = page.getByRole("region", { name: "Record consultation", exact: true })
+    .getByRole("button", { name: "Talk to Ayu" });
+  const ayu = page.getByRole("dialog", { name: "Talk to Ayu" });
+  await avatar.click();
+  await expect(ayu).toBeFocused();
+  await ayu.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(avatar).toBeFocused();
+
+  await avatar.press("Enter");
+  await expect(ayu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(ayu).toBeHidden();
+  await expect(avatar).toBeFocused();
+  await expect(page.locator("html")).not.toHaveAttribute("data-mic-requested", "true");
+});
+
 test("typed prescription stays a proposal until every field is verified", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
