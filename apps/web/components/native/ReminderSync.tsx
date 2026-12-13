@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { registerTool } from "@/lib/agent";
 import { useProfiles } from "@/components/ProfileProvider";
 import { useT } from "@/lib/i18n/context";
-import { formatTime } from "@/lib/i18n/t";
+import { createT, formatTime } from "@/lib/i18n/t";
 import { onAppResume } from "@/lib/platform/lifecycle";
 import { maxReminderEntries, reminderScheduler } from "@/lib/platform/reminders";
 import { isNative } from "@/lib/platform/runtime";
@@ -58,6 +59,20 @@ export function ReminderSync() {
       return { occurrenceId: occurrence.id, at };
     };
     setTestReminderScheduler(scheduleTest);
+    registerTool("schedule_test_reminder", async (args, ctx) => {
+      const seconds = args.inSeconds;
+      if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 1 || seconds > 86400) throw new Error("Invalid reminder delay");
+      if (ctx.profileId !== s.profileId || !manager.isCurrent(s)) throw new Error("Reminder session ended");
+      const say = createT(ctx.locale);
+      const confirmed = await ctx.confirm({ kind: "confirm", title: say("call.confirmTitle"), readback: say("call.confirmReadback", { seconds }), fields: [{ label: say("call.confirmDelay"), value: say("call.confirmDelayValue", { seconds }) }] });
+      if (!confirmed) return { forModel: { scheduled: false }, say: say("agent.notSaved") };
+      if (!manager.isCurrent(s)) throw new Error("Reminder session ended");
+      await ctx.commit(async (profileId) => {
+        if (profileId !== s.profileId) throw new Error("Reminder session ended");
+        await scheduleTest(seconds);
+      });
+      return { forModel: { scheduled: true }, say: say("call.scheduled") };
+    }, { write: true });
     const once = async () => {
       const result = active
         ? await manager.guard(s, Promise.all([plans.listActive(active.id), doses.reports(active.id), doses.reminderPrefs(active.id), doses.snoozes(active.id)]).then(([p, reports, reminderPrefs, snoozes]) => ({

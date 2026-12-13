@@ -1,4 +1,9 @@
 export const en = {
+  "call.confirmTitle": "Set a test reminder?",
+  "call.confirmReadback": "Ayu will remind you in {seconds} seconds. Is that okay?",
+  "call.confirmDelay": "Reminder delay",
+  "call.confirmDelayValue": "{seconds} seconds",
+  "call.scheduled": "Your reminder is set.",
   "call.calling": "Ayu is calling",
   "call.answer": "Answer",
   "call.decline": "Not now",

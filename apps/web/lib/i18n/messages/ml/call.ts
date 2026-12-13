@@ -3,6 +3,11 @@ import type { K } from "../en/call";
 
 // pending native review: empty text uses the English fallback.
 export const ml: FeatureCatalog<K>["ml"] = {
+  "call.confirmTitle": { text: "", reviewed: false },
+  "call.confirmReadback": { text: "", reviewed: false },
+  "call.confirmDelay": { text: "", reviewed: false },
+  "call.confirmDelayValue": { text: "", reviewed: false },
+  "call.scheduled": { text: "", reviewed: false },
   "call.calling": { text: "", reviewed: false },
   "call.answer": { text: "", reviewed: false },
   "call.decline": { text: "", reviewed: false },
