@@ -14,6 +14,7 @@ import { onAppResume } from "@/lib/platform/lifecycle";
 import { reminderScheduler } from "@/lib/platform/reminders";
 import { isNative } from "@/lib/platform/runtime";
 import { LANGUAGES } from "./LanguageSection";
+import { LoadDemoSection } from "./LoadDemoSection";
 import { MovedNotice } from "./MovedNotice";
 import { SettingsGroup, SettingsRow } from "./SettingsUI";
 import styles from "./SettingsScreen.module.css";
@@ -108,6 +109,8 @@ export function SettingsScreen() {
         <SettingsRow href="/help" icon={LifeBuoy} label={t("civic.hub.title")} />
         <SettingsRow href="/settings/about" icon={Info} label={t("settings.row.about")} />
       </SettingsGroup>
+
+      <LoadDemoSection />
     </div>
   );
 }
