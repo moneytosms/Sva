@@ -1,3 +1,4 @@
+import { placeIntent, placesHref } from "./placeIntent";
 import { normalizeCommand } from "./visitWalkthrough";
 import { reportLinkRequest } from "./reportLink";
 
@@ -34,7 +35,7 @@ const destinations = [
 
 type Destination = (typeof destinations)[number][0];
 
-export type AyuNavigation = { kind: "page"; href: Destination } | { kind: "visitTasks" } |
+export type AyuNavigation = { kind: "page"; href: Destination | ReturnType<typeof placesHref> } | { kind: "visitTasks" } |
   { kind: "reportLink"; request: NonNullable<ReturnType<typeof reportLinkRequest>> };
 
 const taskQuestions = [
@@ -51,6 +52,9 @@ export function ayuNavigation(utterance: string): AyuNavigation | null {
   if (report) return { kind: "reportLink", request: report };
   const command = normalizeCommand(utterance).replace(/^please /u, "").replace(/ please$/u, "");
   if (taskQuestions.includes(command)) return { kind: "visitTasks" };
+  const place = placeIntent(utterance);
+  if (place) return { kind: "page", href: placesHref(place) };
+  if (command === "hospital checklist" || command === "open hospital checklist") return { kind: "page", href: "/checklists" };
   const name = /^(?:open|show(?: me)?|go to|take me to) (?:the )?(.+?)(?: page| screen)?$/u.exec(command)?.[1];
   if (!name) return null;
   if (["visit tasks", "my visit tasks", "tasks before my next visit"].includes(name)) return { kind: "visitTasks" };

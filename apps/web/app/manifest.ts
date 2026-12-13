@@ -19,6 +19,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Talk to Ayu", short_name: "Talk to Ayu", url: "/#talk" },
+      { name: "Record consultation", short_name: "Record consultation", url: "/consultation/" },
+      { name: "SOS", short_name: "SOS", url: "/#sos" },
       {
         name: "Emergency card",
         short_name: "Emergency card",

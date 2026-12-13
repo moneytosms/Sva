@@ -1,19 +1,22 @@
-"""Stub until the adapter is implemented."""
+"""Groq strict JSON schema (not best effort). Checked 2026-12-13:
+https://console.groq.com/docs/openai
+https://console.groq.com/docs/structured-outputs
+"""
 
 from __future__ import annotations
 
-import httpx
-
 from ..types import RoutedFailure, RouteSecret
+from .compatible import CompatibleChat
+
+_STRICT_MODELS = frozenset({"openai/gpt-oss-20b", "openai/gpt-oss-120b"})
 
 
-class GroqChat:
-    stub = True
-
-    def __init__(self, transport: httpx.AsyncBaseTransport | None = None):
-        self._transport = transport
-
+class GroqChat(CompatibleChat):
     async def complete_json(
         self, route: RouteSecret, system: str, user: str, schema: dict[str, object], timeout_s: float
     ) -> dict[str, object]:
-        raise RoutedFailure("ROUTE_UNAVAILABLE")
+        if route.kind != "groq":
+            raise RoutedFailure("POLICY_BLOCKED")
+        if route.model not in _STRICT_MODELS:
+            raise RoutedFailure("SCHEMA_INVALID")
+        return await super().complete_json(route, system, user, schema, timeout_s)

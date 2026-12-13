@@ -39,6 +39,7 @@ from .providers.piper import LocalSpeech
 from .providers.registry import Provider, resolve, status
 from .providers.whisper import LocalWhisper, SpeechFailure, busy, timed_out
 from .question_matches import RankerSlot, add_question_matches_route
+from .routed_intent import add_routed_intent
 from .speak import read_speak_request
 from .transcribe import (
     MAX_COMMAND_SECONDS,
@@ -47,6 +48,7 @@ from .transcribe import (
     REQUEST_TIMEOUT_SECONDS,
     read_upload,
 )
+from .transcribe_jobs import add_transcribe_jobs
 
 LOCALES: list[Locale] = ["en-IN", "ml-IN", "hi-IN"]
 INDIC_LOCALES = ("ml-IN", "hi-IN")
@@ -219,6 +221,8 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     add_guides_route(app, s, ranker, ranker_slot, error)
     add_ocr_route(app, s, error)
     add_probe_route(app, s, error)
+    add_transcribe_jobs(app, s, error)
+    add_routed_intent(app, s, error)
     return app
 
 

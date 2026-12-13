@@ -8,6 +8,8 @@ import { can } from "../authz/can";
 import { createSpeechClient, SpeechUnavailable, VOICE_MAX_BYTES, VOICE_MAX_SECONDS, type SpeechLocale } from "../clients/speech";
 import { toLocale } from "../notify/types";
 import { getLatestSummaryForSubject, STALE_MS, type Summary } from "../services/summary";
+import { createUpdateDedupe } from "./dedupe";
+import { isUrgentText } from "./urgent";
 
 type Keyboard = InlineKeyboardButton[][];
 type Reply = (text: string, keyboard?: Keyboard) => Promise<void>;
@@ -264,17 +266,18 @@ export function createQuickHelp(deps: QuickHelpDeps) {
       } else {
         text = message.text;
       }
-      text = [...text.trim()].slice(0, MAX_TEXT).join("");
+      text = text.trim();
       if (!text) {
         if ("voice" in message) await reply(t.unsupportedVoice);
         return;
       }
 
-      if (/\bsos\b/iu.test(text)) {
+      if (/\bsos\b/iu.test(text) || isUrgentText(text)) {
         await urgent(identity, reply);
         return;
       }
 
+      text = [...text].slice(0, MAX_TEXT).join("");
       const note: RelayBody = { body: text, kind: "voice" in message ? "voice_transcript" : "text", locale: identity.locale };
       const intent = await deps.speech.classify(text, identity.locale).catch(() => ({ intent: "UNAVAILABLE" }));
       if (intent.intent === "URGENT_HELP") {
@@ -479,11 +482,14 @@ export function registerQuickHelp(bot: Bot, db: Db, config: Wiring, request: typ
     }).catch(() => {});
   };
 
+  const dedupe = createUpdateDedupe({ max: 1000, ttlMs: 10 * 60_000 });
   bot.on("message:text", async (ctx) => {
+    if (dedupe.seen(ctx.update.update_id)) return;
     const sender = senderOf(ctx.chat, ctx.from);
     if (sender && !ctx.message.text.startsWith("/")) await help.message(sender, { text: ctx.message.text }, send(sender.chatId));
   });
   bot.on("message:voice", async (ctx) => {
+    if (dedupe.seen(ctx.update.update_id)) return;
     const sender = senderOf(ctx.chat, ctx.from);
     if (sender) {
       const { file_id: fileId, duration, file_size: bytes } = ctx.message.voice;

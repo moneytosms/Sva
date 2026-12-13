@@ -89,6 +89,18 @@ const m: Record<K, Plain> = {
   // Pending native review (#284).
   "sos.script.relation": { text: "ഈ വ്യക്തി എന്റെ {value} ആണ്.", reviewed: false },
   "sos.script.bystanderAge": { text: "ഇവർക്ക് ഏകദേശം {value} വയസ്സുണ്ട്.", reviewed: false },
+  "sos.fact.relation": {"text": "ബന്ധം", "reviewed": false},
+  "sos.fact.age": {"text": "വയസ്സ്", "reviewed": false},
+  "sos.fact.include": {"text": "വായിക്കാനുള്ള കുറിപ്പിൽ ഉൾപ്പെടുത്തുക", "reviewed": false},
+  "sos.preview.title": {"text": "ഈ അറിയിപ്പ് ആർക്കൊക്കെ ലഭിക്കും", "reviewed": false},
+  "sos.preview.signedOut": {"text": "സൈൻ ഇൻ ചെയ്തിട്ടില്ല. പരിചരണ വലയത്തിലേക്ക് അറിയിപ്പുകൾ അയയ്ക്കില്ല.", "reviewed": false},
+  "sos.preview.member": {"text": "പരിചരണ വലയത്തിലെ അംഗം", "reviewed": false},
+  "sos.preview.loading": {"text": "പരിചരണ വലയം പരിശോധിക്കുന്നു…", "reviewed": false},
+  "sos.preview.unavailable": {"text": "പരിചരണ വലയം പരിശോധിക്കാനായില്ല.", "reviewed": false},
+  "sos.preview.reveal": {"text": "എസ്എംഎസ് ബന്ധങ്ങൾ കാണിക്കുക", "reviewed": false},
+  "sos.status.queued": {"text": "ഇതുവരെ അയച്ചിട്ടില്ല. ഈ സ്ക്രീൻ തുറന്നിരിക്കുമ്പോൾ 15 മിനിറ്റ് നേരം Sva വീണ്ടും ശ്രമിക്കും.", "reviewed": false},
+  "sos.status.failed": {"text": "അയച്ചിട്ടില്ല.", "reviewed": false},
+  "sos.status.sent": {"one": "{count} പേർക്ക് അറിയിപ്പ് അയച്ചു. ആരെങ്കിലും കണ്ടു എന്നർത്ഥമില്ല.", "other": "{count} പേർക്ക് അറിയിപ്പ് അയച്ചു. ആരെങ്കിലും കണ്ടു എന്നർത്ഥമില്ല.", "reviewed": false},
 };
 
 export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

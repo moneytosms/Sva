@@ -89,6 +89,18 @@ const m: Record<K, Plain> = {
   // Pending native review (#284).
   "sos.script.relation": { text: "यह व्यक्ति मेरे {value} हैं।", reviewed: false },
   "sos.script.bystanderAge": { text: "इनकी उम्र लगभग {value} साल है।", reviewed: false },
+  "sos.fact.relation": {"text": "रिश्ता", "reviewed": false},
+  "sos.fact.age": {"text": "उम्र", "reviewed": false},
+  "sos.fact.include": {"text": "पढ़ने के लिए शामिल करें", "reviewed": false},
+  "sos.preview.title": {"text": "यह अलर्ट किसे मिलेगा", "reviewed": false},
+  "sos.preview.signedOut": {"text": "साइन इन नहीं है। देखभाल समूह के अलर्ट बंद हैं।", "reviewed": false},
+  "sos.preview.member": {"text": "देखभाल समूह का सदस्य", "reviewed": false},
+  "sos.preview.loading": {"text": "देखभाल समूह की जाँच हो रही है…", "reviewed": false},
+  "sos.preview.unavailable": {"text": "देखभाल समूह की जाँच नहीं हो पाई।", "reviewed": false},
+  "sos.preview.reveal": {"text": "SMS संपर्क दिखाएँ", "reviewed": false},
+  "sos.status.queued": {"text": "अभी नहीं भेजा गया। यह स्क्रीन खुली रहने पर Sva 15 मिनट तक फिर कोशिश करेगा।", "reviewed": false},
+  "sos.status.failed": {"text": "नहीं भेजा गया।", "reviewed": false},
+  "sos.status.sent": {"one": "{count} व्यक्ति को अलर्ट भेजा। इसका मतलब यह नहीं कि किसी ने इसे देख लिया है।", "other": "{count} लोगों को अलर्ट भेजा। इसका मतलब यह नहीं कि किसी ने इसे देख लिया है।", "reviewed": false},
 };
 
 export const hi: FeatureCatalog<K>["hi"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : "reviewed" in v ? v : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;

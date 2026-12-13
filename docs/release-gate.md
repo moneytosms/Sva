@@ -82,3 +82,4 @@ One world is seeded through the real repositories for two demo profiles: retaine
 4. Closed in #70. `@page` moved out of `@media print` to the top level (it only applies when printing). On 30 Nov 2026 neither a clean `next build` nor `next dev` of the old CSS printed the warning on this machine, and the old built CSS kept the nested rule; after the change the build has no warnings, the built CSS has a top-level `@page{size:A4;margin:16mm}` and the printed summary is A4.
 5. Closed in #70: `Skip to main content` is the first focusable element and moves focus to `main`.
 6. Closed in #70: Noto Sans Malayalam 2.104 and Noto Sans Devanagari 2.007 (OFL) are bundled as woff2 fallbacks after the installed fonts, limited to each script, and kept in the offline shell.
+> For M6, use the [story matrix, candidate checks and lead decision](m6-release-readiness.md).

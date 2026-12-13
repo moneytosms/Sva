@@ -453,3 +453,7 @@ Processing origin reuses `API_INTERNAL_URL`. A route is exhausted when this UTC 
 ## 2026-12-13: Places search proxy (#389)
 
 The stateless Google Places proxy lives in `apps/server`, which already holds external clients and rate limiting. Text Search uses `pageSize: 10`; all four categories use supported Places types.
+
+## 2026-12-13: Dated cleanliness evidence (#397)
+
+The pure helpers treat observations dated within 30 Kerala calendar days as recent, including day 30. This is a proposed default pending lead approval in M6-AYU-43h; a recent observation is not a cleanliness rating or certification. Missing, future or older observations remain unknown.

@@ -1,5 +1,7 @@
+import type { Db } from "@sva/db";
+import type { Bot } from "grammy";
 import { describe, expect, it, vi } from "vitest";
-import { answerFromSummary, createQuickHelp, downloadVoice, PENDING_TTL_MS, type QuickHelpDeps, type QuickHelpIdentity } from "../src/telegram/quickhelp";
+import { registerQuickHelp, answerFromSummary, createQuickHelp, downloadVoice, PENDING_TTL_MS, type QuickHelpDeps, type QuickHelpIdentity } from "../src/telegram/quickhelp";
 
 import { VOICE_MAX_BYTES } from "../src/clients/speech";
 
@@ -198,4 +200,58 @@ describe("summary formatting", () => {
     expect(result).toContain("more than 24 hours old");
     expect(result).not.toContain("not reported yet");
   });
+});
+
+it("sends 112 before classification even when the processor is down", async () => {
+  const { deps, help, reply } = fixture();
+  deps.speech.classify.mockRejectedValue(new Error("offline"));
+  await help.message(input, { text: "I think my father passed out" }, reply);
+  expect(reply).toHaveBeenCalledOnce();
+  expect(reply.mock.calls[0][0]).toMatch(/^This may be an emergency.*112/);
+  expect(deps.speech.classify).not.toHaveBeenCalled();
+  expect(deps.subjects).not.toHaveBeenCalled();
+  expect(deps.enqueue).not.toHaveBeenCalled();
+});
+
+it("keeps urgent intent as a second check", async () => {
+  const { deps, help, reply } = fixture({ intent: "URGENT_HELP" });
+  await help.message(input, { text: "other wording" }, reply);
+  expect(deps.speech.classify).toHaveBeenCalledOnce();
+  expect(reply.mock.calls[0][0]).toContain("112");
+});
+
+it("ignores groups, unlinked chats and duplicate text and voice updates", async () => {
+  const sendMessage = vi.fn().mockResolvedValue({});
+  const handlers = new Map<string, (ctx: unknown) => Promise<void>>();
+  const bot = { api: { sendMessage }, on: handlers.set.bind(handlers), callbackQuery: vi.fn() };
+  const limit = vi.fn().mockResolvedValueOnce([]).mockResolvedValue([{ ...identity, role: "user" }]);
+  const query = { from: vi.fn().mockReturnThis(), innerJoin: vi.fn().mockReturnThis(), where: vi.fn().mockReturnThis(), limit };
+  const db = { select: () => query };
+  const request = vi.fn();
+  registerQuickHelp(bot as unknown as Bot, db as unknown as Db, {
+    token: "fixture", apiInternalUrl: "https://processor.invalid", appOrigin: "https://sva.example",
+  }, request);
+  const ctx = { chat: { type: "private", id: 1 }, from: { id: 1, is_bot: false },
+    message: { text: "SOS" }, update: { update_id: 1 } };
+  const text = handlers.get("message:text")!;
+  await text({ ...ctx, chat: { type: "group", id: 1 }, update: { update_id: 0 } });
+  expect(limit).not.toHaveBeenCalled();
+  await text(ctx);
+  expect(sendMessage).not.toHaveBeenCalled();
+  const linked = { ...ctx, update: { update_id: 2 } };
+  await Promise.all([text(linked), text(linked)]);
+  expect(sendMessage).toHaveBeenCalledOnce();
+  expect(sendMessage.mock.calls[0][1]).toContain("112");
+  const voice = handlers.get("message:voice")!;
+  const long = { ...ctx, update: { update_id: 3 }, message: { voice: { duration: 9999, file_id: "fixture" } } };
+  await Promise.all([voice(long), voice(long)]);
+  expect(sendMessage).toHaveBeenCalledTimes(2);
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("checks for urgent phrases beyond the relay text limit", async () => {
+  const { deps, help, reply } = fixture();
+  await help.message(input, { text: "word ".repeat(110) + "passed out" }, reply);
+  expect(reply.mock.calls[0][0]).toContain("112");
+  expect(deps.speech.classify).not.toHaveBeenCalled();
 });

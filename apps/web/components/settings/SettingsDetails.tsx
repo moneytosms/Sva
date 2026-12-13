@@ -9,7 +9,7 @@ import { ExportProfile } from "@/components/ExportProfile";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { ProfileSection } from "@/components/ProfileControls";
 import { ServiceStatus } from "@/components/ServiceStatus";
-import { CloudSpeechSection } from "@/app/settings/CloudSpeechSection";
+import { ProcessingConsentSection } from "./ProcessingConsentSection";
 import { useAccount } from "@/lib/account/useAccount";
 import { useT } from "@/lib/i18n/context";
 import { LanguageSection } from "./LanguageSection";
@@ -67,7 +67,7 @@ export function VoiceDetail() {
       <SettingsCard>
         <AyuWelcome />
       </SettingsCard>
-      <CloudSpeechSection />
+      <ProcessingConsentSection />
     </SettingsDetail>
   );
 }

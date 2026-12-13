@@ -1,0 +1,20 @@
+{
+  "schema": "RoutedIntentResponse",
+  "valid": false,
+  "why": "Local safety metadata: query",
+  "data": {
+    "response": {
+      "schemaVersion": "1.0",
+      "requestId": "00000001-0000-4000-8000-000000000001",
+      "result": {
+        "intent": "QUERY_TODAY",
+        "clarification": null,
+        "slots": {}
+      }
+    },
+    "meta": {
+      "processingPlace": "sva_server",
+      "processors": []
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { filterPlaces, KERALA_DISTRICTS } from "@/lib/civic/places";
 import { District, Place, PlaceCategory } from "@/lib/civic/placeSchema";
 import { useT } from "@/lib/i18n/context";
 import { DestinationPreview } from "./places/DestinationPreview";
+import { LiveResults } from "./LiveResults";
 import { CategoryDetails, CategoryHandoffs, useCategoryLabels } from "./places/registry";
 
 const CATEGORY_OPTIONS: readonly PlaceCategory[] = [
@@ -130,6 +131,7 @@ export function PlacesContent({ initialSearch }: { initialSearch?: string }) {
       </div>
       <CategoryDetails place={place} />
     </article>)}
+    {category && <LiveResults key={category} category={category} />}
     {preview && <DestinationPreview place={preview} onClose={() => setPreview(null)} />}
   </div>;
 }

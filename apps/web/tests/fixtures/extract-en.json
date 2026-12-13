@@ -1534,6 +1534,1016 @@
   }
  },
  {
+  "key": "neg-en-01",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "He was taking Metformin 500 mg twice daily.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "c66b2d2a-e911-4bae-a4d5-daca81f69572",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-02",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "I used to take Metformin 500 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "01c78582-f527-4c58-9dc7-75f70a08821b",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-03",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "She had been on Metformin 500 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "102a6a7f-f7a1-4941-ae42-6455e8553d9c",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-04",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "You stopped Amlodipine last month.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "7b360103-1445-4ccc-8f0a-da065de9621d",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-05",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "She stopped Amlodipine 5 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "04521ffe-0374-47bb-b544-9ccb53a3000a",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-06",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "He is no longer on Metformin 500 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "76f99337-2e0f-4d44-ab8a-eb705b8f883e",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-07",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Previously Metformin 500 mg daily.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "0fab800f-92e1-470e-a8b0-29deaf5bb0a4",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-08",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Last year Metformin 500 mg daily.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "a6d1ba65-33aa-4847-a326-127cd4e51a3f",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-09",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Should I take Metformin 500 mg after food?",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "14fb6508-979f-456c-9773-fb1a378dfc11",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-10",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Should I take Metformin 500 mg",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "ca4c12ed-78e2-454b-b1c8-995ac6bfc75d",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-11",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Can I take Metformin 500 mg",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "e109ca03-5481-4e14-aa42-445d2e328658",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-12",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Do I need Metformin 500 mg",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "bf2391fa-480f-4ad9-abb5-c79276637a37",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-13",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Metformin 500 mg twice daily?",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "ee9a1407-5cf0-4d1c-9177-c735c1252197",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-14",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Did you stop taking Metformin 500 mg",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "dc1d5487-bec3-40fb-9452-1a9164374a5d",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-15",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "They were taking Metformin 500 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "67b3d5b8-ace8-4dd7-87e9-667e8501b7f6",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-en-16",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "I stopped taking Metformin 500 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "fe670c40-402c-4109-a28e-933be6737de9",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-hi-01",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "पिछले साल ये losartan 50 mg लेती थीं।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "f54680a7-20f8-4bd3-99d7-f4b4243acda2",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-hi-02",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "losartan 50 mg बंद कर दी।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "1803a8fe-e6d6-420f-9919-eed3c8ef4cdb",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-hi-03",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "पिछले महीने Metformin 500 mg।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "573f861e-55d0-4072-b6f6-01cbb2d8b1b6",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-hi-04",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "पिछले हफ़्ते Metformin 500 mg।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "5c891f16-9268-4742-97ab-033fa49e6764",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-hi-05",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Metformin 500 mg लिया था।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "89863af8-8aa0-47f8-8bf3-ca0fe3ec346f",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-hi-06",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "losartan 50 mg बंद हो चुकी है।",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "df1c5d56-7d24-4a96-bc60-a8404fd3081c",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-ml-01",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "കഴിഞ്ഞ വർഷം losartan 50 mg കഴിച്ചിരുന്നു.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "9b0f8fae-cbee-4b6c-9ce9-0415d71cdcfd",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-ml-02",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "losartan 50 mg നിർത്തി.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "ed1375f1-3791-4751-98df-cbe6dcdfc9a5",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-ml-03",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "കഴിഞ്ഞ മാസം Metformin 500 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "f222ceaa-a20d-49d8-ba89-a3b1e4d4d21c",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-ml-04",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "കഴിഞ്ഞ ആഴ്ച Metformin 500 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "1466294d-1466-422a-9eeb-b9c2572bac4f",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-ml-05",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Metformin 500 mg കഴിച്ചിരുന്നു.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "75c84493-5036-44dc-ba2b-11781bd5d6e1",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-ml-06",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "losartan 50 mg നേരത്തെ നിർത്തിയതാണ്.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "395535d9-10e6-400c-a18d-f9a0473ae786",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-correction",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Take Metformin 500 mg, sorry, 1000 mg daily.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "2a7914ab-775f-46ca-b8dd-ed4d526c8c18",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [
+    {
+     "id": "13b7b249-ac3a-4f35-ac44-28bf1a66ffca",
+     "uncertainty": [
+      "SPEAKER_UNKNOWN",
+      "AMBIGUOUS_NUMBER",
+      "MISSING_CRITICAL_FIELD",
+      "CONFLICT"
+     ],
+     "kind": "medication",
+     "name": {
+      "status": "present",
+      "origin": "extraction",
+      "evidence": {
+       "segmentId": "00000001-0000-4000-8000-000000000001",
+       "revision": 1,
+       "startChar": 5,
+       "endChar": 14,
+       "quote": "Metformin"
+      },
+      "value": "Metformin"
+     },
+     "strength": {
+      "status": "ambiguous",
+      "origin": "extraction",
+      "evidence": {
+       "segmentId": "00000001-0000-4000-8000-000000000001",
+       "revision": 1,
+       "startChar": 15,
+       "endChar": 21,
+       "quote": "500 mg"
+      },
+      "value": null
+     },
+     "dose": {
+      "status": "missing",
+      "origin": "extraction",
+      "evidence": null,
+      "value": null
+     },
+     "frequency": {
+      "status": "ambiguous",
+      "origin": "extraction",
+      "evidence": {
+       "segmentId": "00000001-0000-4000-8000-000000000001",
+       "revision": 1,
+       "startChar": 38,
+       "endChar": 43,
+       "quote": "daily"
+      },
+      "value": null
+     },
+     "weekday": {
+      "status": "missing",
+      "origin": "extraction",
+      "evidence": null,
+      "value": null
+     },
+     "mealTiming": {
+      "status": "missing",
+      "origin": "extraction",
+      "evidence": null,
+      "value": null
+     },
+     "explicitTimes": {
+      "status": "missing",
+      "origin": "extraction",
+      "evidence": null,
+      "value": null
+     },
+     "startDate": {
+      "status": "missing",
+      "origin": "extraction",
+      "evidence": null,
+      "value": null
+     }
+    }
+   ],
+   "warnings": [
+    {
+     "code": "AMBIGUOUS_VALUE",
+     "segmentId": "00000001-0000-4000-8000-000000000001"
+    }
+   ]
+  }
+ },
+ {
+  "key": "neg-discontinue",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Please discontinue Metformin 500 mg daily.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "92375115-e4ff-4432-9faf-e20644f8d60a",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-stop-taking",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Stop taking Metformin 500 mg after food.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "407ecde9-7561-45ca-8906-8d5b0507aa72",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
+  "key": "neg-imperative",
+  "locale": "en-IN",
+  "request": {
+   "sessionId": "00000009-0000-4000-8000-000000000009",
+   "revision": 1,
+   "locale": "en-IN",
+   "segments": [
+    {
+     "id": "00000001-0000-4000-8000-000000000001",
+     "text": "Stop Amlodipine 5 mg.",
+     "startMs": null,
+     "endMs": null,
+     "speaker": "unknown",
+     "attributionSource": "none"
+    }
+   ],
+   "sessionLocalDate": "2026-11-30",
+   "timezone": "Asia/Kolkata"
+  },
+  "response": {
+   "schemaVersion": "1.0",
+   "requestId": "c751e634-9265-4adb-91d3-41ce7f7164d8",
+   "revision": 1,
+   "mode": "rules",
+   "candidates": [],
+   "warnings": []
+  }
+ },
+ {
   "key": "negative-01",
   "locale": "en-IN",
   "request": {

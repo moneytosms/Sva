@@ -1,6 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ProcessingPreview } from "@/components/settings/ProcessingConsentSection";
+import { activeGrant, stillValid, subscribe } from "@/lib/consent/grants";
 import { useProfiles } from "@/components/ProfileProvider";
 import type { OcrLine, StoredDocument } from "@/lib/db/documents";
 import { useT } from "@/lib/i18n/context";
@@ -48,6 +50,8 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
   const task = useRef<AbortController | null>(null);
   const photo = useRef<HTMLDivElement | null>(null);
   const { id, profileId, width, height } = doc;
+  const permission = useSyncExternalStore(subscribe, () => activeGrant(profileId, "ocr"), () => null);
+  const authorized = permission?.route === "azure-document-intelligence" && permission.noticeVersion === 1;
   const ocr = saved?.ocr;
   const isPhoto = width !== null && height !== null;
   const azureReady = externalStatus?.external.state === "ready" && externalStatus.external.provider === "azure-document-intelligence";
@@ -107,6 +111,8 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
   }
 
   async function upload() {
+    if (!authorized || !stillValid(permission) || profileId !== session.profileId || !manager.isCurrent(session))
+      throw new ExternalOcrError(403);
     if (!documents || !saved || !externalStatus || !azureReady || !externalOpen || task.current || phase)
       throw new ExternalOcrError(503);
     const controller = new AbortController();
@@ -122,12 +128,15 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
       const { result, warnings } = await manager.guard(session, extractExternalOcr({
         blob: file.blob,
         sessionId: session.id,
-        externalProcessingConsent: true,
+        profileId,
+        grant: permission,
       }, signal));
       signal.throwIfAborted();
+      if (!stillValid(permission)) throw new ExternalOcrError(499);
       setPhase("saving");
       const updated = await manager.commit(session, (pid) => documents.attachOcr(pid, id, result));
       signal.throwIfAborted();
+      if (!stillValid(permission)) return;
       setSaved(updated);
       setSelected(null);
       onFocusBox?.(null);
@@ -215,7 +224,11 @@ export function OcrPanel({ doc, session, url, imageAlt, hideImage = false, activ
                 disabled={!url || !saved || phase !== null || externalOpen} onClick={() => setExternalOpen(true)}>
                 {t("ocrExternal.try")}
               </button>
-              {externalOpen && <ExternalOcrConsent status={externalStatus} onCancel={cancelExternal} onConfirm={upload} />}
+              {externalOpen && session.profileId === profileId && (authorized
+                ? <ExternalOcrConsent key={permission.id} status={externalStatus} onCancel={cancelExternal} onConfirm={upload} />
+                : !phase && <ProcessingPreview choice={{ feature: "ocr", route: "azure-document-intelligence" }}
+                    sessionId={session.id} onClose={cancelExternal} onAllow={() => setExternalOpen(true)} />
+              )}
             </div>
           )}
         </>

@@ -164,6 +164,30 @@
       "title": "IntentResponse",
       "type": "object"
     },
+    "LocalIntentMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "processingPlace": {
+          "const": "sva_server",
+          "title": "Processingplace",
+          "type": "string"
+        },
+        "processors": {
+          "items": {
+            "$ref": "#/$defs/RouteProcessor"
+          },
+          "maxItems": 0,
+          "title": "Processors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "processingPlace",
+        "processors"
+      ],
+      "title": "LocalIntentMeta",
+      "type": "object"
+    },
     "LogDose": {
       "additionalProperties": false,
       "properties": {
@@ -904,7 +928,15 @@
   "additionalProperties": false,
   "properties": {
     "meta": {
-      "$ref": "#/$defs/RoutedResultMeta"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RoutedResultMeta"
+        },
+        {
+          "$ref": "#/$defs/LocalIntentMeta"
+        }
+      ],
+      "title": "Meta"
     },
     "response": {
       "$ref": "#/$defs/IntentResponse"

@@ -152,3 +152,36 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.provider {
+  margin-block: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sva-hairline);
+  overflow-wrap: anywhere;
+}
+
+.provider summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}
+
+.providerFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+
+.providerActions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.provider :is(label, input, select, button) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}

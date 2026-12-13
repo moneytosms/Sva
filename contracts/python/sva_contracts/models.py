@@ -798,9 +798,27 @@ class RoutedIntentRequest(Strict):
         return self
 
 
+class LocalIntentMeta(Strict):
+    processingPlace: Literal["sva_server"]
+    processors: Annotated[list[RouteProcessor], Field(max_length=0)]
+
+
 class RoutedIntentResponse(Strict):
     response: IntentResponse
-    meta: RoutedResultMeta
+    meta: RoutedResultMeta | LocalIntentMeta
+
+    @model_validator(mode="after")
+    def _safety_only(self) -> RoutedIntentResponse:
+        result = self.response.result
+        if isinstance(self.meta, LocalIntentMeta):
+            if isinstance(result, UrgentHelp) and result.clarification is None:
+                return self
+            if isinstance(result, Unsupported) and (result.slots.reason, result.clarification) in (
+                ("dose_change", None), ("unrecognized", "REPHRASE"),
+            ):
+                return self
+            raise ValueError("local metadata requires a safety result")
+        return self
 
 
 class RoutedExtractRequest(Strict):

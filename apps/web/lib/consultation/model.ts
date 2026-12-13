@@ -4,7 +4,8 @@ import { StampFields } from "@/lib/db/idb";
 import type { LocaleCode } from "@/lib/db/profiles";
 import { type PreparedQuestion, type QuestionAnswer, VisitQuestions } from "./questions";
 
-export const MAX_SEGMENTS = 50;
+// Allow 60 one-minute segments plus shorter segments at pauses and part boundaries.
+export const MAX_SEGMENTS = 300;
 export const MAX_SEGMENT_CHARS = 5000;
 export const RETENTION_POLICY_VERSION = "draft-retention-1";
 

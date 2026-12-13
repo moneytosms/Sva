@@ -1,0 +1,181 @@
+[
+  {
+    "route": "tier0",
+    "model_version": "synthetic-v1",
+    "feature": "understanding",
+    "locale": "en",
+    "device": "fixture-device",
+    "status": "measured",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": 10,
+    "date": "2026-12-01",
+    "metrics": {
+      "field_f1": 0.6
+    },
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "tier0",
+    "model_version": "synthetic-v1",
+    "feature": "understanding",
+    "locale": "ml",
+    "device": "fixture-device",
+    "status": "measured",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": 10,
+    "date": "2026-12-01",
+    "metrics": {
+      "field_f1": 0.6
+    },
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "tier0",
+    "model_version": "synthetic-v1",
+    "feature": "understanding",
+    "locale": "hi",
+    "device": "fixture-device",
+    "status": "measured",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": 10,
+    "date": "2026-12-01",
+    "metrics": {
+      "field_f1": 0.6
+    },
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "synthetic-a",
+    "model_version": "synthetic-v1",
+    "feature": "understanding",
+    "locale": "en",
+    "device": "fixture-device",
+    "status": "measured",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": 10,
+    "date": "2026-12-01",
+    "metrics": {
+      "field_f1": 0.6,
+      "schema_validity": 0.98,
+      "evidence_validity_raw": 0.9,
+      "evidence_validity_accepted": 1.0,
+      "null_fidelity": 0.9,
+      "median_latency_s": 5.0
+    },
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "synthetic-a",
+    "model_version": "synthetic-v1",
+    "feature": "understanding",
+    "locale": "ml",
+    "device": "fixture-device",
+    "status": "measured",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": 10,
+    "date": "2026-12-01",
+    "metrics": {
+      "field_f1": 0.7,
+      "schema_validity": 0.98,
+      "evidence_validity_raw": 0.9,
+      "evidence_validity_accepted": 1.0,
+      "null_fidelity": 0.9,
+      "median_latency_s": 5.0
+    },
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "synthetic-a",
+    "model_version": "synthetic-v1",
+    "feature": "understanding",
+    "locale": "hi",
+    "device": "fixture-device",
+    "status": "measured",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": 10,
+    "date": "2026-12-01",
+    "metrics": {
+      "field_f1": 0.7,
+      "schema_validity": 0.98,
+      "evidence_validity_raw": 0.9,
+      "evidence_validity_accepted": 1.0,
+      "null_fidelity": 0.9,
+      "median_latency_s": 5.0
+    },
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "synthetic-b",
+    "model_version": "synthetic-v1",
+    "feature": "speech_in",
+    "locale": "en",
+    "device": "fixture-device",
+    "status": "unsupported",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": null,
+    "date": "2026-12-01",
+    "metrics": {},
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "synthetic-b",
+    "model_version": "synthetic-v1",
+    "feature": "speech_in",
+    "locale": "ml",
+    "device": "fixture-device",
+    "status": "prohibited",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": null,
+    "date": "2026-12-01",
+    "metrics": {},
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "synthetic-b",
+    "model_version": "synthetic-v1",
+    "feature": "speech_in",
+    "locale": "hi",
+    "device": "fixture-device",
+    "status": "untested",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": null,
+    "date": "2026-12-01",
+    "metrics": {},
+    "hard_failures": [],
+    "notes": "Synthetic example"
+  },
+  {
+    "route": "synthetic-b",
+    "model_version": "synthetic-v1",
+    "feature": "speech_in",
+    "locale": "romanized",
+    "device": "fixture-device",
+    "status": "failed",
+    "source": "fixture",
+    "corpus": "fixture-only",
+    "sample_size": null,
+    "date": "2026-12-01",
+    "metrics": {},
+    "hard_failures": [
+      "fixture error"
+    ],
+    "notes": "Synthetic example"
+  }
+]

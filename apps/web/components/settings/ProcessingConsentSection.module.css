@@ -1,0 +1,36 @@
+.row {
+  padding-block: 8px 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--sva-rule);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.facts dt {
+  color: var(--sva-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions button {
+  flex: 1 1 auto;
+  min-height: 48px;
+}

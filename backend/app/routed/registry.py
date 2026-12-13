@@ -12,6 +12,7 @@ from .adapters.gemini_audio import GeminiStt, GeminiTts
 from .adapters.groq import GroqChat
 from .adapters.groq_stt import GroqStt
 from .adapters.openrouter import OpenRouterChat
+from .adapters.sarvam_batch import SarvamBatch
 from .adapters.sarvam_chat import SarvamChat
 from .types import ChatAdapter, RouteKind, SttAdapter, TtsAdapter
 
@@ -31,3 +32,5 @@ STT: dict[RouteKind, Callable[[Transport], SttAdapter]] = {
 TTS: dict[RouteKind, Callable[[Transport], TtsAdapter]] = {
     "gemini": GeminiTts,
 }
+
+BATCH = {"sarvam_batch": SarvamBatch}

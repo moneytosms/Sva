@@ -78,6 +78,18 @@ export const en = {
   "sos.bystander.textsFailed": "Texts could not be sent. Show the card to text them yourself.",
   "sos.urgentAudio.play": "Play the message",
   "sos.urgentAudio.failed": "Audio could not play. Read the message above.",
+  "sos.fact.relation": "Relationship",
+  "sos.fact.age": "Age",
+  "sos.fact.include": "Include in script",
+  "sos.preview.title": "Who will get this alert",
+  "sos.preview.signedOut": "Not signed in. Care-circle alerts are off.",
+  "sos.preview.member": "Care-circle member",
+  "sos.preview.loading": "Checking care circle…",
+  "sos.preview.unavailable": "Could not check the care circle.",
+  "sos.preview.reveal": "Show SMS contacts",
+  "sos.status.queued": "Not sent yet. Sva will retry for 15 minutes while this screen is open.",
+  "sos.status.failed": "Not sent.",
+  "sos.status.sent": {"one": "Alert sent to {count} person. This does not mean anyone has seen it.", "other": "Alert sent to {count} people. This does not mean anyone has seen it."},
 } as const;
 
 export type K = keyof typeof en;

@@ -29,6 +29,13 @@
       "when": 1797115913000,
       "tag": "0003_provider_routes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797126711804,
+      "tag": "0004_telegram_spoken_replies",
+      "breakpoints": true
     }
   ]
 }

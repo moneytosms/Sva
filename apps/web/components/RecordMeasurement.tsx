@@ -47,8 +47,18 @@ const blank = (tz: string, now: Date): Form => ({
 });
 
 // Choosing a metric resets the reading and preselects the unit its devices show.
-const forMetric = (name: string): Partial<Form> => {
+const forMetric = (name: string, value?: string, unit?: string | null): Partial<Form> => {
   const k = metricKind(name);
+  if (value !== undefined) {
+    // Preserve the exact spoken unit, even when its casing differs from a preset.
+    const [sys, dia = ""] = value.split("/");
+    const listed = (k ? KIND_UNITS[k] : UNITS) as readonly string[];
+    const custom = !!unit && !listed.includes(unit);
+    return {
+      valueRaw: value, sys: k === "bp" ? sys : "", dia: k === "bp" ? dia : "",
+      unit: custom ? OTHER : unit ?? "", unitOther: custom ? unit : "",
+    };
+  }
   return { valueRaw: "", sys: "", dia: "", unit: k ? KIND_UNITS[k][0] : "", unitOther: "" };
 };
 
@@ -57,10 +67,14 @@ const fmtWhen = (o: { measuredAt: string; measuredLocalDate: string }, tz: strin
 export function RecordMeasurement({
   embeddedFormOnly = false,
   initialTaskId,
+  initialValue,
+  initialUnit,
   onDone,
 }: {
   embeddedFormOnly?: boolean;
   initialTaskId?: string;
+  initialValue?: string;
+  initialUnit?: string | null;
   onDone?: () => void;
 } = {}) {
   const { active, plans, observations, session: manager } = useProfiles();
@@ -100,7 +114,7 @@ export function RecordMeasurement({
         if (embeddedFormOnly && active && d.profileId === active.id) {
           const hasTask = Boolean(initialTaskId && d.tasks.some((x) => x.id === initialTaskId));
           const task = hasTask ? d.tasks.find((x) => x.id === initialTaskId) : undefined;
-          setForm((prev) => prev ?? { ...blank(active.timezone, new Date()), ...(task ? { what: task.id, ...forMetric(task.metric) } : {}) });
+          setForm((prev) => prev ?? { ...blank(active.timezone, new Date()), ...(task ? { what: task.id, ...forMetric(task.metric, initialValue, initialUnit) } : {}) });
           if (hasTask) setStep(2);
         }
       },
@@ -109,7 +123,7 @@ export function RecordMeasurement({
     return () => {
       live = false;
     };
-  }, [load, t, embeddedFormOnly, initialTaskId, active]);
+  }, [load, t, embeddedFormOnly, initialTaskId, active, initialValue, initialUnit]);
 
   if (!active || !observations || !data || data.profileId !== active.id) return null;
   const tz = active.timezone;
@@ -199,7 +213,7 @@ export function RecordMeasurement({
             aria-label={t("today.measure.whatMeasured")}
           >
             {data.tasks.map((x) => (
-              <button key={x.id} type="button" role="radio" aria-checked={form.what === x.id} className="option-tile" onClick={() => change({ what: x.id, ...forMetric(x.metric) })}>
+              <button key={x.id} type="button" role="radio" aria-checked={form.what === x.id} className="option-tile" onClick={() => change({ what: x.id, ...forMetric(x.metric, initialValue, initialUnit) })}>
                 {metricIcon(x.metric)}
                 <span>{x.metric}</span>
               </button>
@@ -211,7 +225,7 @@ export function RecordMeasurement({
                 role="radio"
                 aria-checked={form.what === OTHER && form.metricOther === m}
                 className="option-tile"
-                onClick={() => change({ what: OTHER, metricOther: m, ...forMetric(m) })}
+                onClick={() => change({ what: OTHER, metricOther: m, ...forMetric(m, initialValue, initialUnit) })}
               >
                 {metricIcon(m)}
                 <span>{t(PRESET_KEY[m])}</span>
@@ -222,7 +236,7 @@ export function RecordMeasurement({
               role="radio"
               aria-checked={form.what === OTHER && !PRESETS.includes(form.metricOther)}
               className="option-tile"
-              onClick={() => change({ what: OTHER, metricOther: "", ...forMetric("") })}
+              onClick={() => change({ what: OTHER, metricOther: "", ...forMetric("", initialValue, initialUnit) })}
             >
               <PencilLine size={20} strokeWidth={1.75} aria-hidden="true" />
               <span>{t("today.measure.other")}</span>
@@ -279,7 +293,7 @@ export function RecordMeasurement({
             />
           )}
           {kind === "temp" && (form.unit === "°C" || form.unit === "°F") && <TempSlider form={form} change={change} label={t("today.measure.tempSlider")} />}
-          {kind && KIND_UNITS[kind].length === 1 ? (
+          {kind && KIND_UNITS[kind].length === 1 && initialValue === undefined ? (
             <p className={styles.unitFixed}>{form.unit}</p>
           ) : (
             <>
@@ -292,12 +306,12 @@ export function RecordMeasurement({
                     role="radio"
                     aria-checked={form.unit === u}
                     className="chip"
-                    onClick={() => change(kind === "temp" && form.unit !== u && (u === "°C" || u === "°F") ? { unit: u, valueRaw: convertTemp(form.valueRaw, u) } : { unit: u })}
+                    onClick={() => change(kind === "temp" && (form.unit === "°C" || form.unit === "°F") && form.unit !== u && (u === "°C" || u === "°F") ? { unit: u, valueRaw: convertTemp(form.valueRaw, u) } : { unit: u })}
                   >
                     {u}
                   </button>
                 ))}
-                {!kind && (
+                {(!kind || initialValue !== undefined) && (
                   <button type="button" role="radio" aria-checked={form.unit === OTHER} className="chip" onClick={() => change({ unit: OTHER })}>
                     {t("today.measure.unitOther")}
                   </button>
@@ -530,6 +544,16 @@ const KIND_ICON: Record<MetricKind, typeof Activity> = { bp: HeartPulse, sugar: 
 
 function metricIcon(name: string) {
   const k = metricKind(name);
+  if (value !== undefined) {
+    // Preserve the exact spoken unit, even when its casing differs from a preset.
+    const [sys, dia = ""] = value.split("/");
+    const listed = (k ? KIND_UNITS[k] : UNITS) as readonly string[];
+    const custom = !!unit && !listed.includes(unit);
+    return {
+      valueRaw: value, sys: k === "bp" ? sys : "", dia: k === "bp" ? dia : "",
+      unit: custom ? OTHER : unit ?? "", unitOther: custom ? unit : "",
+    };
+  }
   const Icon = k ? KIND_ICON[k] : Activity;
   return <Icon size={20} strokeWidth={1.75} aria-hidden="true" />;
 }

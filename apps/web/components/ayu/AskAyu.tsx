@@ -382,9 +382,10 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
       setStep({ kind: "task", task });
       return;
     }
-    if (checked.ok && (locale === "en-IN" || voiceLocale === "en-IN") && onNavigate && !isUrgent(checked.text)) {
+    if (checked.ok && onNavigate && !isUrgent(checked.text)) {
       const navigation = ayuNavigation(checked.text);
-      if (navigation) {
+      const places = navigation?.kind === "page" && navigation.href.startsWith("/help/places/?");
+      if (navigation && (places || locale === "en-IN" || voiceLocale === "en-IN")) {
         begin();
         onNavigate(navigation);
         return;

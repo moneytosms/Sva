@@ -564,7 +564,21 @@ export const RoutedIntentRequest = z
   .strictObject({ request: IntentRequest, binding: ConsentBinding })
   .refine((r) => r.binding.feature === "intent", "binding feature must be intent");
 
-export const RoutedIntentResponse = z.strictObject({ response: IntentResponse, meta: RoutedResultMeta });
+const LocalIntentMeta = z.strictObject({
+  processingPlace: z.literal("sva_server"),
+  processors: z.array(RouteProcessor).max(0),
+});
+
+export const RoutedIntentResponse = z.strictObject({
+  response: IntentResponse,
+  meta: z.union([RoutedResultMeta, LocalIntentMeta]),
+}).refine(({ response: { result }, meta }) =>
+  meta.processingPlace === "external" ||
+  (result.intent === "URGENT_HELP" && result.clarification === null) ||
+  (result.intent === "UNSUPPORTED" && (
+    (result.slots.reason === "dose_change" && result.clarification === null) ||
+    (result.slots.reason === "unrecognized" && result.clarification === "REPHRASE")
+  )), "local metadata requires a safety result");
 
 export const RoutedExtractRequest = z
   .strictObject({ request: ExtractRequest, binding: ConsentBinding })

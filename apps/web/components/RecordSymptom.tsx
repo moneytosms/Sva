@@ -36,16 +36,18 @@ const fmtOnset = (o: Onset, t: TFunction) =>
 // Records the user's own words and stated onset. No interpretation, no advice.
 export function RecordSymptom({
   embeddedFormOnly = false,
+  initialText,
   onDone,
 }: {
   embeddedFormOnly?: boolean;
+  initialText?: string;
   onDone?: () => void;
 } = {}) {
   const { active, symptoms, session: manager } = useProfiles();
   const t = useT();
   const [step, setStep] = useState<Step>(() => ({ kind: embeddedFormOnly ? "editing" : "closed" }));
   const [part, setPart] = useState<1 | 2>(1);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => initialText ?? "");
   const [onset, setOnset] = useState<OnsetKind | null>(null);
   const [days, setDays] = useState("");
   const [date, setDate] = useState("");

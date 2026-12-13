@@ -23,3 +23,8 @@ Run `cd backend && python -m pytest -q` with the pinned requirements. Use staged
 - Adapters never send `tools`, `functions` or `tool_choice`, never follow redirects and never log request or response bodies or keys. `routed/__init__.py` silences the httpx and httpcore loggers, which log URLs.
 - No fallback to another model, upstream, provider or local result.
 - Tests mock httpx (`tests/test_routed_catalogue.py`, `tests/test_routed_registry.py`).
+- OpenRouter (#367): disclose the router and pinned upstream. A missing or conflicting provider report blocks the result.
+- Groq chat (#369): only documented strict JSON schema models, no best-effort downgrade.
+- Groq speech (#370): direct multipart up to 25 MB only. Never attribute speakers, substitute URLs or switch routes.
+- Gemini (#373): no user traffic without a trusted per-version paid, audience and use review. Only the fixed synthetic probe can use the explicit probe flag.
+- Gemini audio (#375): same clearance gate, transcription only or exact approved text to a bounded mono WAV. Inline audio only, no streaming or Files API.
