@@ -66,7 +66,8 @@ for (const { locale, language, visit: visitId, urgent } of scenarios) {
 
     // First load is online, as on a phone that installed Sva. A new install starts device-only.
     await page.goto("/");
-    await page.getByRole("button", { name: t("onboarding.start"), exact: true }).click();
+    // The welcome step uses the browser's language; the screen switches once a language is picked.
+    await page.getByRole("button", { name: createT("en-IN", MESSAGES)("onboarding.start"), exact: true }).click();
     await page.getByRole("radio", { name: language }).check();
     await page.getByRole("button", { name: t("onboarding.next"), exact: true }).click();
     await page.getByRole("textbox", { name: t("onboarding.who.name"), exact: true }).fill(PROFILE);
