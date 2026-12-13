@@ -98,6 +98,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Make meal timing grammatical in Malayalam and Hindi, keep Malayalam medicine names and nav labels from overlapping at 360 px, and check plural placeholders per form (#441).
+- Remove the empty divider above Install Sva, re-read a second invite link on the join page, and drop a stray merge marker from this file (#440).
 - Run the built-client privacy gate in CI after the static export, and fail there when the export is missing instead of skipping (#432).
 - Ask for blood no longer offers or shares a past "Needed by" date, and its hint names only the fields still missing (#424).
 - Make the speech player chunk test drain pending work instead of counting microtask ticks, so it passes on Node 22 as well as 24 (#422).

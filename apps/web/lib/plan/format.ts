@@ -18,20 +18,31 @@ const DAYS = {
   sat: "today.day.sat",
   sun: "today.day.sun",
 } as const satisfies Record<string, MessageKey>;
-const MEAL = {
-  breakfast: "today.meal.breakfast",
-  lunch: "today.meal.lunch",
-  dinner: "today.meal.dinner",
-  food: "today.meal.food",
-} as const satisfies Record<string, MessageKey>;
-const RELATION = {
-  before: "today.meal.before",
-  after: "today.meal.after",
-  with: "today.meal.with",
-} as const satisfies Record<string, MessageKey>;
+// One key per relation and meal: case endings differ (hi "रात के खाने के बाद", ml "...ത്തിന് ശേഷം"),
+// so the meal word cannot be dropped into a shared "{meal}" template.
+const MEAL_TIMING = {
+  before: {
+    breakfast: "today.mealTiming.before.breakfast",
+    lunch: "today.mealTiming.before.lunch",
+    dinner: "today.mealTiming.before.dinner",
+    food: "today.mealTiming.before.food",
+  },
+  after: {
+    breakfast: "today.mealTiming.after.breakfast",
+    lunch: "today.mealTiming.after.lunch",
+    dinner: "today.mealTiming.after.dinner",
+    food: "today.mealTiming.after.food",
+  },
+  with: {
+    breakfast: "today.mealTiming.with.breakfast",
+    lunch: "today.mealTiming.with.lunch",
+    dinner: "today.mealTiming.with.dinner",
+    food: "today.mealTiming.with.food",
+  },
+} as const satisfies Record<string, Record<string, MessageKey>>;
 
 type Qty = { value: number; unit: string } | null;
-type Meal = { relation: keyof typeof RELATION; meal: keyof typeof MEAL } | null;
+type Meal = { relation: keyof typeof MEAL_TIMING; meal: keyof (typeof MEAL_TIMING)["before"] } | null;
 
 export const fmtQty = (q: Qty) => (q ? `${q.value} ${q.unit}` : null);
 export const fmtFreq = (
@@ -43,7 +54,7 @@ export const fmtDay = (
   t: TFunction = createT("en-IN"),
 ) => (d ? t(DAYS[d]) : null);
 export const fmtMeal = (m: Meal, t: TFunction = createT("en-IN")) =>
-  m ? t(RELATION[m.relation], { meal: t(MEAL[m.meal]) }) : null;
+  m ? t(MEAL_TIMING[m.relation][m.meal]) : null;
 export function fieldValue(p: MedicationProposal, k: MedField): string | null {
   switch (k) {
     case "name":
