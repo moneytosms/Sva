@@ -17,8 +17,8 @@ import styles from "./ProcessingConsentSection.module.css";
 
 type Route = z.infer<typeof CatalogueRoute>;
 // Features answered by a server catalogue route; the grant names that route and version.
-type RoutedFeature = "intent";
-const ROUTED: Record<RoutedFeature, Route["capability"]> = { intent: "intent" };
+type RoutedFeature = "intent" | "extraction";
+const ROUTED: Record<RoutedFeature, Route["capability"]> = { intent: "intent", extraction: "extraction" };
 
 type Choice =
   | { feature: SttFeature | "playback"; route: NonNullable<CloudProvider> }
@@ -31,6 +31,7 @@ function useTitle(choice: Choice) {
   const t = useT();
   switch (choice.feature) {
     case "intent": return t("cloudSpeech.intent", { label: choice.catalogue.label });
+    case "extraction": return t("cloudSpeech.extraction", { label: choice.catalogue.label });
     case "short_stt": return t("cloudSpeech.short");
     case "consultation_stt": return t("cloudSpeech.visit");
     case "playback": return t("cloudSpeech.playback");
@@ -39,15 +40,17 @@ function useTitle(choice: Choice) {
 }
 
 // What a catalogue route does with the data, as its own catalogue entry declares it.
-function RoutedFacts({ catalogue }: { catalogue: Route }) {
+function RoutedFacts({ feature, catalogue }: { feature: RoutedFeature; catalogue: Route }) {
   const t = useT();
   const names = catalogue.processors.map((p) => p.region ? `${p.name} (${p.region})` : p.name).join(", ");
   return (
     <dl className={styles.facts}>
       <dt>{t("cloudSpeech.where")}</dt><dd>{t("cloudSpeech.outside")}</dd>
       <dt>{t("cloudSpeech.recipient")}</dt><dd>{names}</dd>
-      <dt>{t("cloudSpeech.purpose")}</dt><dd>{t("cloudSpeech.intentPurpose")}</dd>
-      <dt>{t("cloudSpeech.sent")}</dt><dd>{t("cloudSpeech.question")}</dd>
+      <dt>{t("cloudSpeech.purpose")}</dt>
+      <dd>{feature === "intent" ? t("cloudSpeech.intentPurpose") : t("cloudSpeech.extractionPurpose")}</dd>
+      <dt>{t("cloudSpeech.sent")}</dt>
+      <dd>{feature === "intent" ? t("cloudSpeech.question") : t("cloudSpeech.visitText")}</dd>
       <dt>{t("cloudSpeech.retention")}</dt><dd>{t(`cloudSpeech.retain.${catalogue.retention}`)}</dd>
       <dt>{t("cloudSpeech.training")}</dt><dd>{t(`cloudSpeech.train.${catalogue.training}`)}</dd>
     </dl>
@@ -56,7 +59,7 @@ function RoutedFacts({ catalogue }: { catalogue: Route }) {
 
 function Facts({ choice }: { choice: Choice }) {
   const t = useT();
-  if ("catalogue" in choice) return <RoutedFacts catalogue={choice.catalogue} />;
+  if ("catalogue" in choice) return <RoutedFacts feature={choice.feature} catalogue={choice.catalogue} />;
   const photo = choice.feature === "ocr";
   const speech = choice.feature === "playback";
   return (
