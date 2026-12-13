@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 - Show signed-out people on /blood one short hint that signing in lets them ask for blood or join the donor circle, with a button to sign in (#445).
+- Match opted-in donors who have no linked alert channel too, so they see matching requests under Donor requests in the app; only linked donors get an alert, and they are picked first (#446).
 - Let a person choose an approved intent route for Ayu in Settings, label every outside answer with its provider, and offer Ask again or Use Sva without it on failure, never a silent fallback (#364).
 - Let a person preview the exact visit text, send it to their approved extraction route, and compare its unverified suggestions beside the device's, with any suggestion whose quote does not match the visit text left out (#366).
 - Let a person preview the recipient, storage and deletion support, send a recorded visit to their approved batch transcription route, follow or cancel it, and add the result as a new transcript version with speakers unknown and one paragraph per turn (#380).
