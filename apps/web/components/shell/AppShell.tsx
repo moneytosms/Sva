@@ -15,7 +15,7 @@ import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
 import { ProcessingModeLoader } from "@/components/processing/ProcessingModeLoader";
 import { QuickActionHandler } from "./QuickActionHandler";
-import { VoiceModeToggle } from "../voice-mode/VoiceModeToggle";
+import { openVoiceMode, VoiceModeHost } from "../voice-mode/VoiceModeToggle";
 
 const AskAyu = dynamic(() => import("../ayu/AskAyu").then((m) => m.AskAyu), { ssr: false });
 const VisitWalkthroughSheet = dynamic(
@@ -90,9 +90,10 @@ function Wordmark() {
   );
 }
 
+// The older Ayu sheet (report links, visit tasks by voice), opened from the consultation mascot.
 export function AyuButton({ className, children, disabled = false }: {
   className: string;
-  children?: React.ReactNode;
+  children: React.ReactNode;
   disabled?: boolean;
 }) {
   const { active } = useProfiles();
@@ -112,7 +113,30 @@ export function AyuButton({ className, children, disabled = false }: {
         setAyuOpen((open) => !open);
       }}
     >
-      {children ?? (
+      {children}
+    </button>
+  );
+}
+
+// The one way into voice mode from the shell: the header and sidebar pill, and the bottom bar's mic.
+function VoiceButton({ className, mic = false }: { className: string; mic?: boolean }) {
+  const { active } = useProfiles();
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className={className}
+      disabled={!active}
+      aria-label={t("shell.ayu.talk")}
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        event.currentTarget.focus();
+        openVoiceMode();
+      }}
+    >
+      {mic ? (
+        <Mic size={22} strokeWidth={1.75} aria-hidden="true" />
+      ) : (
         <>
           <AudioLines size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{t("shell.ayu.talk")}</span>
@@ -171,7 +195,7 @@ function ShellOverlays() {
 
   return (
     <>
-      <QuickActionHandler onTalk={() => setAyuOpen(true)} />
+      <QuickActionHandler onTalk={openVoiceMode} />
       {ayuOpen && active && (
         <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setAyuOpen(false)}>
           <div id="ayu-sheet" ref={ayuDialog} tabIndex={-1} className="sheet glass-strong" role="dialog" aria-modal="true" aria-label={t("shell.ayu.sheetAria")}>
@@ -231,7 +255,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Mic size={18} strokeWidth={1.75} aria-hidden="true" />
                 <span>{t("shell.nav.record")}</span>
               </Link>
-              <AyuButton className={`${styles.ayuPill} ${styles.ayuSide}`} />
+              <VoiceButton className={`${styles.ayuPill} ${styles.ayuSide}`} />
             </div>
             <div className="side-foot">
               <ProfileButton />
@@ -254,8 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <header className="mobile-bar glass">
             <Wordmark />
             <span className="spacer" />
-            <AyuButton className={styles.ayuPill} />
-            <VoiceModeToggle />
+            <VoiceButton className={styles.ayuPill} />
             <Link href="/settings" className="icon-button" aria-label={t("account.settings.title")}
               aria-current={isActive(path, "/settings") ? "page" : undefined}>
               <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -278,9 +301,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>{t(label)}</span>
               </Link>
             ))}
-            <Link href="/consultation" className="tab-record" aria-label={t("shell.nav.record")}>
-              <Mic size={22} strokeWidth={1.75} aria-hidden="true" />
-            </Link>
+            <VoiceButton className="tab-record" mic />
             {NAV.slice(2).map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href} transitionTypes={["nav-tab"]} className="tab" aria-current={isActive(path, href) ? "page" : undefined}>
                 <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -290,6 +311,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <ShellOverlays />
+          <VoiceModeHost />
         </div>
       </ShellOverlayProvider>
     </LocaleProvider>
