@@ -22,7 +22,7 @@ import { cloudAvailable, cloudGrant } from "../lib/voice/cloudSpeech";
 const ui = vi.hoisted(() => ({
   ocr: false, preview: undefined as unknown,
   switches: [] as Array<(selected: boolean) => void>,
-  cancel: () => {}, allow: () => {},
+  cancel: () => {}, notNow: () => {}, allow: () => {},
 }));
 vi.mock("@/components/ui/Switch", () => ({
   Switch: ({ children, onChange }: { children: ReactNode; onChange: (v: boolean) => void }) => {
@@ -34,6 +34,7 @@ vi.mock("@/components/ui/Sheet", () => ({
   Sheet: ({ children, onClose }: { children: ReactNode; onClose: () => void }) => {
     ui.cancel = onClose;
     const actions = (children as ReactElement[]).at(-1) as ReactElement<{ children: ReactElement<{ onClick: () => void }>[] }>;
+    ui.notNow = actions.props.children[0].props.onClick;
     ui.allow = actions.props.children[1].props.onClick;
     return children;
   },
@@ -93,6 +94,10 @@ describe("cloud speech section", () => {
     ui.switches[index](true);
     expect(html()).toContain("Not now");
     expect(activeGrant("a", feature)).toBeNull();
+    ui.notNow();
+    expect(html()).not.toContain("Not now");
+    expect(activeGrant("a", feature)).toBeNull();
+    ui.switches[index](true);
     ui.cancel();
     expect(html()).not.toContain("Not now");
     expect(activeGrant("a", feature)).toBeNull();
