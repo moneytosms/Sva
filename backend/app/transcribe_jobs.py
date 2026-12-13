@@ -132,9 +132,10 @@ def add_transcribe_jobs(
             return error("INVALID_INPUT", "Job not found.", 404)
         if resolve is None or not settings.allow_external or not settings.internal_token:
             raise RoutedFailure("CONSENT_REQUIRED")
+        verify_grant: Resolver = resolve
         meta, mime, audio = await _read(request) if handle is None else (None, "", b"")
         binding = meta.binding if meta else None
-        grant = await resolve(request, binding)
+        grant = await verify_grant(request, binding)
         if (grant is None or not grant.profile or not grant.session or grant.binding.feature != "consultation_stt"
                 or (not deleting and not grant.active)
                 or (meta and (meta.sessionId != grant.session or grant.binding != binding))):
@@ -146,7 +147,7 @@ def add_transcribe_jobs(
         async def guard() -> None:
             if await request.is_disconnected() or (handle and handle.exp <= clock()):
                 raise RoutedFailure("CONSENT_REQUIRED")
-            current = await resolve(request, grant.binding)
+            current = await verify_grant(request, grant.binding)
             if current is None or (not deleting and not current.active) or _scope(current, key) != scope:
                 raise RoutedFailure("CONSENT_REQUIRED")
 

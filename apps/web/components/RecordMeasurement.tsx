@@ -544,16 +544,6 @@ const KIND_ICON: Record<MetricKind, typeof Activity> = { bp: HeartPulse, sugar: 
 
 function metricIcon(name: string) {
   const k = metricKind(name);
-  if (value !== undefined) {
-    // Preserve the exact spoken unit, even when its casing differs from a preset.
-    const [sys, dia = ""] = value.split("/");
-    const listed = (k ? KIND_UNITS[k] : UNITS) as readonly string[];
-    const custom = !!unit && !listed.includes(unit);
-    return {
-      valueRaw: value, sys: k === "bp" ? sys : "", dia: k === "bp" ? dia : "",
-      unit: custom ? OTHER : unit ?? "", unitOther: custom ? unit : "",
-    };
-  }
   const Icon = k ? KIND_ICON[k] : Activity;
   return <Icon size={20} strokeWidth={1.75} aria-hidden="true" />;
 }
