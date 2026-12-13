@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Run a visit from voice mode: confirmed recording (two minutes on the Sva server), transcript and unverified suggestions, a labelled sample consultation, and a resume card so a draft survives back and reload (#455).
 - Voice verification of medicines: Ayu asks each field with the quoted words, takes yes, no or the person's own value (spoken or tapped), asks how the details were checked, and only then adds the medicine to the care plan (#456).
 - Client agent loop and local tool registry for voice mode: offline fast path, on-device tools, confirmed dose logging (#453).
 - Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
