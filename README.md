@@ -1,23 +1,58 @@
+<h1 align="center">Sva</h1>
+<p align="center"><strong>Your health, in your words.</strong><br>
+A voice-first care companion for Indian families<br>
+English · മലയാളം · हिन्दी</p>
+
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="Sva: your health, in your words. Illustration of the Care Receipt: the doctor's line 'Start ramipril 2.5 mg tablets. Take one tablet before breakfast every day' becomes medicine, strength, dose, frequency and timing, each shown beside the words it came from; the unstated start date stays empty; after checking, the medicine appears on Today.">
+  <a href="https://sva.centralindia.cloudapp.azure.com/"><b>Try Sva</b></a> ·
+  <a href="https://moneytosms.github.io/Sva/">Product tour</a> ·
+  <a href="docs/pitch/sva-pitch-deck.pdf">Pitch deck</a> ·
+  <a href="https://youtu.be/QilSAeDPArM">Earlier demo (3 min)</a> ·
+  <a href="#quick-start">Run locally</a>
 </p>
 
-Sva turns what a doctor said into a care plan the patient can check and follow. Every proposed instruction sits next to the exact words it came from, and nothing reaches the daily plan until the patient ticks each field. Ayu, the voice companion, reads the plan aloud and answers simple questions about it in English, Malayalam or Hindi. Sva is built for Indian families: an older parent's records on a phone at home, a son or daughter in another city who is allowed to see a small consented summary.
+**“Was it before breakfast? Did I already take it?”** Meera lives in Kerala. Her son lives in another city. A photo of the prescription can help them check the first question. For the second, they need a record of what Meera reported today.
+
+Sva helps families do both. **Ayu** turns a spoken consultation into a draft, shows the words behind each detail and helps the patient check it. Once verified, the plan appears on **Today**, where the patient can ask what’s due or report a dose.
+
+<p align="center">
+  <img src="assets/readme/voice.png" width="23%" alt="Ayu in full-screen Voice mode with microphone and typing controls">
+  <img src="assets/readme/review.png" width="23%" alt="Ayu asks the patient to check a proposed field against the sample consultation">
+  <img src="assets/readme/today.png" width="23%" alt="Today lists scheduled doses with Report and Snooze controls">
+  <img src="assets/readme/reminder.png" width="23%" alt="Ayu’s in-app reminder with Answer and Not now controls">
+</p>
+<p align="center"><b>Talk to Ayu &nbsp; · &nbsp; Check the source &nbsp; · &nbsp; See today’s plan &nbsp; · &nbsp; Answer a reminder</b></p>
+
+Built for **Scaler × Wispr Flow’s India Runs on Voice**. Meera is fictional. The screenshots show a separate fictional profile in a [scripted browser walkthrough](apps/web/e2e/golden-path.spec.ts) with simulated service responses.
 
 > [!IMPORTANT]
-> **Early access: do not rely on Sva for medical decisions. Use synthetic data only.** Sva is not a medical device and gives no medical advice. The sample profiles are fictional.
+> **Early access. Use fictional data only.** Sva does not diagnose, prescribe, interpret readings or monitor emergencies. Check medication instructions against a prescription or clinician confirmation.
 
-Built for **India Runs on Voice** (healthcare access, Kerala).
+## Try the demo
 
-<p align="center">
-  <a href="https://sva.centralindia.cloudapp.azure.com/"><b>Open Sva (early access, temporary Azure hostname)</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://moneytosms.github.io/Sva/"><b>Project site and guide</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/moneytosms/Sva/blob/main/docs/pitch/sva-pitch-deck.pdf"><b>Pitch deck (PDF)</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://youtu.be/QilSAeDPArM"><b>Hackathon build walkthrough (3 min, earlier version)</b></a>
-</p>
+1. [Open Sva](https://sva.centralindia.cloudapp.azure.com/) and choose **Skip, try the demo**. Meera’s sample profile opens with medicines, readings and a visit.
+2. Switch to **Voice** and ask **“What is due today?”** Follow the caption or choose **Type instead**. Switch back to **App** to compare the answer with **Today**.
+3. Open a scheduled dose and choose **Report this dose**. Check the medicine and time before confirming. Ask **“Did I take my medicines today?”** to see what the profile records as self-reported.
+
+The hosted demo uses a temporary Azure address. Local speech runs on the Sva server. The [keyless setup](#quick-start) supports the core review flow. Open-ended agent requests need a configured provider and separate consent.
+
+## From the visit to the next reminder
+
+| What you want to do | How Ayu helps |
+| --- | --- |
+| **Capture a visit** | Ask Ayu to listen. Recording requires everyone’s agreement. Pause or stop at any time, or type the conversation. Reopen an unfinished draft later. |
+| **Check what the doctor said** | Compare each proposed field with the transcript. Say yes, no or give a correction. Missing details stay open. One blanket confirmation cannot activate a medicine. |
+| **Keep track during the day** | Answer an in-app reminder and choose **Taken** or **Snooze**. Taken saves a self-report. Snooze moves the reminder. Background delivery depends on the device. |
+| **Prepare for follow-up** | Log a symptom or reading by voice, open documents and review past visits. Ayu asks before saving a report. |
+| **Coordinate care** | Give a caregiver access to a limited summary and revoke it later. Search the local directory for nearby care or opt in to live search when available. |
+
+### What happens after you speak?
+
+In hands-free mode Ayu can listen again after a reply. On supported devices you can interrupt playback. Captions, typing and touch remain available.
+
+The model can request an action. The [browser agent](apps/web/lib/agent/loop.ts) checks it against [typed tool contracts](contracts/ts/src/agent.ts) and runs only registered tools. A record change requires confirmation and a fresh check of the active profile. The model has no direct database access.
+
+The [agent endpoint](backend/app/agent.py) limits each client to 30 uncached model calls per 10 minutes and reports exhausted provider credit separately. See [validation results](docs/validation.md) for measured performance and test limits.
 
 ## Quick start
 
@@ -84,7 +119,7 @@ Requests reach the app only through Caddy, so the edge also owns the security he
 
 **Today** also shows readings, symptoms, notes and refill nudges. **History** holds past consultations, documents and checklists. **Medicines** lists verified plans with corrections. **Visits** holds follow-up reminders and visit preparation.
 
-Every record stays on this device. To start over, open **Settings** and use the delete and restore controls, which preview the exact records before anything is removed.
+The full care record stays in this browser. Optional sharing sends only the information covered by the permissions you grant. To start over, open **Settings** and use the delete and restore controls, which preview the exact records before anything is removed.
 
 ## Privacy and processing place
 
@@ -144,9 +179,9 @@ Before you open a pull request, read [AGENTS.md](AGENTS.md). It holds the file o
 
 ## Status
 
-Shipped and tested at M0 and beyond, all on synthetic data: the static UI behind Caddy, accounts with email-code sign-in, care links with scopes, shared summaries and the caregiver status view, emergency cards, SOS with a cancel window, Web Push, dose nudges, the blood donor circle with matching, measurements, symptoms, documents with OCR proposals, checklists, refills, the cited civic guides, export and deletion, the installable PWA and a sideloaded Android APK.
+The [Playwright walkthrough](apps/web/e2e/golden-path.spec.ts) exercises sample consultation review, corrections, persistence after reload, reminder calls and the fixed urgent response. It uses synthetic service responses. Real speech recognition, especially Malayalam mixed with English, still needs testing with fluent speakers.
 
-Not shipped yet, tracked in [ROADMAP.md](ROADMAP.md): the Telegram bot, on-device language models, the rebuilt landing page and Blender assets, and the e2e suite. Telegram and the other planned channels are not live, so nothing in the app claims they are.
+Phone-only speech remains under development. See the [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md) for ongoing work and shipped changes.
 
 Measured results are in [validation](docs/validation.md), the [release gate](docs/release-gate.md) and the [Indic fixture results](docs/indic-journey.md).
 
