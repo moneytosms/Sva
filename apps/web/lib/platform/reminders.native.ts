@@ -1,6 +1,7 @@
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { z } from "zod";
 import type { ReminderEntry } from "@/lib/plan/reminderSchedule";
+import { queueIncomingCall } from "@/lib/plan/testReminder";
 import type { DoseAction, PermissionState, ReminderCopy, ReminderPermissions, ReminderScheduler, SyncResult } from "./reminders";
 
 const ACTION_TYPE = "DOSE_DUE";
@@ -90,7 +91,7 @@ export function createNativeScheduler(): ReminderScheduler {
       let removeReceived: (() => void) | undefined;
       void LocalNotifications.addListener("localNotificationReceived", (notification) => {
         const extra = Received.safeParse(notification);
-        if (extra.success && typeof window !== "undefined" && document.visibilityState === "visible") window.location.assign(`/call/?occ=${encodeURIComponent(extra.data.extra.occurrenceId)}`);
+        if (extra.success && typeof document !== "undefined" && document.visibilityState === "visible") queueIncomingCall(extra.data.extra.occurrenceId);
       }).then((h) => {
         if (cancelled) void h.remove();
         else removeReceived = () => void h.remove();
@@ -98,7 +99,7 @@ export function createNativeScheduler(): ReminderScheduler {
       void LocalNotifications.addListener("localNotificationActionPerformed", (performed) => {
         const tap = Tap.safeParse(performed);
         if (tap.success) {
-          if (typeof window !== "undefined") window.location.assign(`/call/?occ=${encodeURIComponent(tap.data.notification.extra.occurrenceId)}`);
+          queueIncomingCall(tap.data.notification.extra.occurrenceId);
           return;
         }
         const p = Performed.safeParse(performed);

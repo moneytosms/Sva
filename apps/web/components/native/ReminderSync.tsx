@@ -12,7 +12,7 @@ import { isNative } from "@/lib/platform/runtime";
 import { notificationIdFor, reminderWindow, type ReminderEntry } from "@/lib/plan/reminderSchedule";
 import { todaysOccurrences } from "@/lib/plan/occurrences";
 import { fmtMeal, fmtQty } from "@/lib/plan/format";
-import { cacheReminderAudio, setTestReminderScheduler } from "@/lib/plan/testReminder";
+import { cacheReminderAudio, onIncomingCall, setTestReminderScheduler } from "@/lib/plan/testReminder";
 
 const INTERVAL_MS = 60_000;
 
@@ -52,7 +52,7 @@ export function ReminderSync() {
       const at = new Date(Date.now() + seconds * 1000).toISOString();
       testEntry = { occurrenceId: occurrence.id, profileId: active.id, notificationId: notificationIdFor(`test:${occurrence.id}`, new Set()), at };
       const medicine = [plan.nameRaw, fmtQty(plan.strength), fmtMeal(plan.mealTiming, t)].filter(Boolean).join(", ");
-      void cacheReminderAudio(occurrence.id, t("call.line", { medicine, time: formatTime(at, active.locale, active.timezone) }), active.voiceLocale ?? active.locale, s.signal);
+      void cacheReminderAudio(occurrence.id, t("call.line", { medicine, time: formatTime(at, active.locale, active.timezone) }), "en-IN", s.signal);
       const scheduled = queue.current.then(once);
       queue.current = scheduled.catch(() => undefined);
       await scheduled;
@@ -86,7 +86,7 @@ export function ReminderSync() {
       const plan = next && result.plans.find((p) => next.occurrenceId.startsWith(`${p.id}:`));
       if (next && plan && active && next.occurrenceId !== testEntry?.occurrenceId) {
         const medicine = [plan.nameRaw, fmtQty(plan.strength), fmtMeal(plan.mealTiming, t)].filter(Boolean).join(", ");
-        void cacheReminderAudio(next.occurrenceId, t("call.line", { medicine, time: formatTime(next.at, active.locale, active.timezone) }), active.voiceLocale ?? active.locale, s.signal);
+        void cacheReminderAudio(next.occurrenceId, t("call.line", { medicine, time: formatTime(next.at, active.locale, active.timezone) }), "en-IN", s.signal);
       }
       if (!isNative()) {
         for (const timer of timers) window.clearTimeout(timer);
@@ -110,6 +110,7 @@ export function ReminderSync() {
     const onVisible = () => document.visibilityState === "visible" && run();
     document.addEventListener("visibilitychange", onVisible);
     const offResume = onAppResume(() => run());
+    const offCall = onIncomingCall((id) => router.push(`/call?occ=${encodeURIComponent(id)}`));
     // Right after a write: the user may close Sva before the next tick.
     const offCommit = manager.onCommit(run);
     return () => {
@@ -119,6 +120,7 @@ export function ReminderSync() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       offResume();
+      offCall();
       offCommit();
     };
   }, [active, plans, doses, status, manager, title, body, takenLabel, snoozeLabel, t, router]);

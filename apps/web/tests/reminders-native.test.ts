@@ -36,6 +36,7 @@ import { MESSAGES } from "../lib/i18n/all";
 import { createNativeScheduler } from "../lib/platform/reminders.native";
 import type { DoseAction, ReminderCopy } from "../lib/platform/reminders";
 import { type ReminderEntry } from "../lib/plan/reminderSchedule";
+import { onIncomingCall } from "../lib/plan/testReminder";
 import { todaysOccurrences } from "../lib/plan/occurrences";
 import { SessionManager, StaleSessionError } from "../lib/session/session";
 import { confirmDoseAction, resolveDoseAction } from "../components/native/DoseActionSheet";
@@ -111,8 +112,8 @@ describe("native reminder scheduler (plugin mocked)", () => {
   });
 
   it("opens the call on a notification tap or foreground arrival", async () => {
-    const assign = vi.fn();
-    vi.stubGlobal("window", { location: { assign } });
+    const received = vi.fn();
+    const offCall = onIncomingCall(received);
     vi.stubGlobal("document", { visibilityState: "visible" });
     try {
       const off = createNativeScheduler().onAction(() => undefined);
@@ -120,14 +121,14 @@ describe("native reminder scheduler (plugin mocked)", () => {
       const extra = { occurrenceId: "plan:today:08:00", profileId: "profile" };
       plugin.state.listeners.localNotificationReceived({ extra });
       plugin.state.listeners.localNotificationActionPerformed({ actionId: "tap", notification: { extra } });
-      expect(assign).toHaveBeenCalledTimes(2);
-      expect(assign).toHaveBeenCalledWith(`/call/?occ=${encodeURIComponent(extra.occurrenceId)}`);
+      expect(received).toHaveBeenCalledTimes(2);
+      expect(received).toHaveBeenCalledWith(extra.occurrenceId);
       plugin.state.listeners.localNotificationReceived({ extra: { occurrenceId: "", profileId: "profile" } });
       plugin.state.listeners.localNotificationActionPerformed({ actionId: "tap", notification: {} });
       plugin.state.listeners.localNotificationActionPerformed({ actionId: "tap" });
-      expect(assign).toHaveBeenCalledTimes(2);
+      expect(received).toHaveBeenCalledTimes(2);
       off();
-    } finally { vi.unstubAllGlobals(); }
+    } finally { offCall(); vi.unstubAllGlobals(); }
   });
 
   it("onAction passes valid payloads and ignores malformed ones", () => {

@@ -13,6 +13,23 @@ export async function scheduleTestReminder(inSeconds: number): Promise<TestRemin
   return scheduler(inSeconds);
 }
 
+let pendingCall: string | null = null;
+const callListeners = new Set<(id: string) => void>();
+export function queueIncomingCall(id: string): void {
+  pendingCall = id;
+  for (const listener of callListeners) listener(id);
+  if (callListeners.size) pendingCall = null;
+}
+export function onIncomingCall(listener: (id: string) => void): () => void {
+  callListeners.add(listener);
+  if (pendingCall !== null) {
+    const id = pendingCall;
+    pendingCall = null;
+    listener(id);
+  }
+  return () => { callListeners.delete(listener); };
+}
+
 const audio = new Map<string, { text: string; blob: Blob }>();
 export async function cacheReminderAudio(id: string, text: string, locale: string, signal: AbortSignal): Promise<void> {
   try {

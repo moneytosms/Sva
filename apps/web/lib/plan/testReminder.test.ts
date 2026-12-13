@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { scheduleTestReminder, setTestReminderScheduler } from "./testReminder";
+import { onIncomingCall, queueIncomingCall, scheduleTestReminder, setTestReminderScheduler } from "./testReminder";
 
 afterEach(() => setTestReminderScheduler(null));
 describe("scheduleTestReminder", () => {
@@ -15,4 +15,17 @@ describe("scheduleTestReminder", () => {
     expect(schedule).toHaveBeenCalledWith(10);
     await expect(scheduleTestReminder(60)).rejects.toThrow("No eligible medication");
   });
+});
+
+it("keeps a native notification tap until the reminder service is ready", () => {
+  queueIncomingCall("dose:today");
+  const listener = vi.fn();
+  const off = onIncomingCall(listener);
+  expect(listener).toHaveBeenCalledOnce();
+  expect(listener).toHaveBeenCalledWith("dose:today");
+  off();
+  const next = vi.fn();
+  const offNext = onIncomingCall(next);
+  expect(next).not.toHaveBeenCalled();
+  offNext();
 });
