@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { collectCircleErrors } from "./helpers/circle-errors";
+import { collectCircleErrors, waitForFreshOwnerSync } from "./helpers/circle-errors";
 import { countCodes, latestCode } from "./helpers/otp";
 import { enableConnected } from "./helpers/processing";
 
@@ -29,7 +29,10 @@ async function signInOnAccountPage(page: Page, email: string) {
   const code = page.getByLabel("6-digit code");
   await expect(code).toBeVisible();
   await code.fill(await latestCode(email, seen));
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await Promise.all([
+    email === OWNER ? waitForFreshOwnerSync(page) : undefined,
+    page.getByRole("button", { name: "Sign in", exact: true }).click(),
+  ]);
   // The join screen has its own 6-digit field, so wait for the sign-in one only.
   await expect(page.locator('input[name="otp"]')).toBeHidden();
 }

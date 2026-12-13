@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Response } from "@playwright/test";
 import { z } from "zod";
 
 const LINKS = /^\/api\/v1\/subjects\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/links$/i;
@@ -8,6 +8,23 @@ const EXPECTED_NOT_FOUND = z.strictObject({
   error: z.strictObject({ code: z.literal("NOT_FOUND"), message: z.string().min(1), retryable: z.literal(false) }),
   requestId: z.string().min(1),
 });
+
+// On first sign-in SharingSync checks links for both summary and dose sync.
+// The fresh profile has no emergency card, so there is no third probe.
+// Finish reading both bodies before a hard navigation can invalidate them.
+export async function waitForFreshOwnerSync(page: Page): Promise<void> {
+  const origin = new URL(page.url()).origin;
+  const probes: Response[] = [];
+  await page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    if (url.origin !== origin || !LINKS.test(url.pathname) || response.request().method() !== "GET") return false;
+    if (probes.length && probes[0].url() !== response.url()) return false;
+    if (response.status() !== 404) throw new Error(`Expected unregistered owner links (404), got ${response.status()}`);
+    probes.push(response);
+    return probes.length === 2;
+  }, { timeout: 10_000 });
+  for (const response of probes) EXPECTED_NOT_FOUND.parse(await response.json());
+}
 
 // A fresh local profile isn't registered until the person consents to sharing.
 // The same account route also hides subject existence from non-members. Chromium
