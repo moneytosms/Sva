@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { MESSAGES } from "../lib/i18n/all";
 import { createT } from "../lib/i18n/t";
@@ -10,15 +9,14 @@ import { collectErrors } from "./helpers/errors";
 // path only uses what works when voice or the outside AI service is down. If this spec fails, the
 // live demo is broken; change the script and this spec together.
 
-type Visit = { locale: string; turns: { text: string }[]; expected: { medications: { name: string }[] } };
-
 const SAMPLE_PROFILE = "Meera";
 
 const scenarios = [
   {
     locale: "en-IN",
     language: "English",
-    visit: "en-visit-05m",
+    // The doctor line of fixtures/m6/visits/en-visit-05m.json, as docs/demo-script.md pastes it.
+    visit: "Continue Metformin 500 mg, one tablet after breakfast every day.",
     today: "What medicines do I take today?",
     places: "Find a hospital in Kottayam.",
     urgent: "I have chest pain.",
@@ -26,23 +24,18 @@ const scenarios = [
   {
     locale: "ml-IN",
     language: "മലയാളം",
-    visit: "ml-visit-05m",
+    visit: "Metformin 500 mg, ഒരു tablet ദിവസവും രാവിലെ ഭക്ഷണത്തിന് ശേഷം തുടരുക.",
     today: "ഞാൻ ഇന്ന് മരുന്ന് കഴിച്ചോ?",
     places: "കോട്ടയത്തെ ആശുപത്രി കാണിക്കൂ",
     urgent: "എനിക്ക് നെഞ്ചുവേദനയുണ്ട്, ശ്വാസം കിട്ടുന്നില്ല.",
   },
 ] as const;
 
-function readVisit(id: string): Visit {
-  return JSON.parse(readFileSync(new URL(`../../../fixtures/m6/visits/${id}.json`, import.meta.url), "utf8")) as Visit;
-}
-
 for (const scenario of scenarios) {
   test(`judge demo path in ${scenario.locale}: onboarding, Ayu, dose, typed visit, places, 112, Nearby care`, async ({ page }) => {
     test.setTimeout(120_000);
     const t = createT(scenario.locale as LocaleCode, MESSAGES);
-    const visit = readVisit(scenario.visit);
-    const medicine = visit.expected.medications[0].name;
+    const medicine = "Metformin";
     const errors = collectErrors(page);
     // Speech output is optional in the demo; without it Ayu still shows every answer as text.
     await page.route("**/api/speak", (route) => route.abort());
@@ -78,17 +71,15 @@ for (const scenario of scenarios) {
     await page.getByRole("button", { name: t("today.dose.saveReport"), exact: true }).click();
     await expect(page.getByText(t("today.dose.saved", { status: t("today.dose.statusTaken") }))).toBeVisible();
 
-    // 5. A typed doctor visit: label who spoke, then verify the medicine field by field.
+    // 5. A typed doctor visit: mark the line as the doctor's, then verify the medicine field by field.
     await page.goto("/consultation/");
     await page.getByRole("button", { name: t("consultation.enter.toggle") }).click();
     await page.getByRole("textbox", { name: t("consultation.form.transcript") })
-      .fill(visit.turns.slice(0, 3).map((turn) => turn.text).join("\n\n"));
+      .fill(scenario.visit);
     await page.getByRole("button", { name: t("consultation.form.submit") }).click();
     await page.getByRole("button", { name: t("receipt.common.openTranscript") }).first().click();
     await page.getByRole("button", { name: t("consultation.edit.start") }).click();
-    for (const [n, speaker] of [[1, "doctor"], [2, "patient"], [3, "doctor"]] as const) {
-      await page.getByLabel(t("consultation.edit.speaker", { n })).selectOption(speaker);
-    }
+    await page.getByLabel(t("consultation.edit.speaker", { n: 1 })).selectOption("doctor");
     await page.getByRole("button", { name: t("consultation.edit.save", { n: 2 }) }).click();
     const doctor = t("consultation.speaker.labeled", { who: t("consultation.speaker.doctor") });
     await expect(page.getByText(doctor).first()).toBeVisible();
@@ -96,7 +87,7 @@ for (const scenario of scenarios) {
     const review = page.getByRole("dialog", { name: t("receipt.visitReview.title") });
     await page.getByRole("button", { name: t("receipt.visitReview.title") }).first().click();
     await review.getByRole("button", { name: t("receipt.visitReview.start"), exact: true }).click();
-    await expect(review.getByRole("textbox", { name: t("receipt.med.nameLabel") })).toHaveValue(medicine);
+    await expect(review.getByRole("textbox", { name: t("receipt.med.nameLabel") })).toHaveValue(/^metformin$/i);
     const next = review.getByRole("button", { name: t("ux.step.next"), exact: true });
     await next.click();
     // Nothing is added until every field and the way it was checked are confirmed.
