@@ -27,6 +27,8 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "voiceMode.places": { text: "Places", reviewed: false },
   "voiceMode.placesNone": { text: "No places found.", reviewed: false },
   "voiceMode.map": { text: "Open map", reviewed: false },
+  "voiceMode.searchMap": { text: "Search the map", reviewed: false },
+  "voiceMode.mapAccessUnknown": { text: "The map may not show wheelchair access.", reviewed: false },
   "voiceMode.transcript": { text: "Transcript", reviewed: false },
   "voiceMode.doctor": { text: "Doctor", reviewed: false },
   "voiceMode.patient": { text: "Patient", reviewed: false },

@@ -16,10 +16,10 @@ for (let i = 0; i < runs; i++) {
     await page.getByRole("button", { name: "Skip, try the demo" }).waitFor({ timeout: 8000 });
   } catch {
     stuck++;
-    process.stdout.write(`run ${i} stuck; failed requests:\n  ${failed.join("\n  ") || "none"}\n`);
+    process.stdout.write(`run ${i} stuck; failed requests:\n  ${failed.join("\n  ") || "none"}` + "\n");
   }
   await context.close();
 }
 await browser.close();
-process.stdout.write(`stuck ${stuck}/${runs}\n`);
+process.stdout.write(`stuck ${stuck}/${runs}` + "\n");
 process.exit(stuck ? 1 : 0);
