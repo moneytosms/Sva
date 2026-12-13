@@ -33,6 +33,7 @@ export type QuickHelpDeps = {
   summary(identity: QuickHelpIdentity, subjectId: string, now: Date): Promise<Snapshot | null>;
   enqueue(sender: Sender, identity: QuickHelpIdentity, id: string, note: RelayBody, now: Date): Promise<boolean>;
   download(fileId: string): Promise<Uint8Array>;
+  guides?: ReturnType<typeof createGuidesClient>;
   speech: { classify(text: string, locale: SpeechLocale): Promise<{ intent: string }>; transcribe(bytes: Uint8Array, mime: string, locale: SpeechLocale): Promise<string> };
 };
 
