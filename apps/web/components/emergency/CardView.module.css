@@ -2,8 +2,9 @@
 .readIconBtn {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--sva-rule);
   border-radius: 9px;
