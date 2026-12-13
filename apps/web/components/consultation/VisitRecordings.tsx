@@ -9,6 +9,8 @@ import { VisitAudioRepository, type VisitRecording } from "@/lib/db/visitAudio";
 import { useLocale, useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
 import { formatTime } from "./labels";
+import { ServerVisitTranscript } from "./ServerVisitTranscript";
+import type { PreparedQuestion } from "@/lib/consultation/questions";
 
 type Props = { profileId: string; session: Session; isCurrent: (s: Session) => boolean };
 
@@ -123,7 +125,12 @@ function Confirm({ question, yes, onYes, onNo }: { question: string; yes: string
 
 export type RowAction = "play" | "audio" | "recording";
 
-export function VisitRow({ recording, onAction, children }: { recording: VisitRecording; onAction: (a: RowAction) => void; children?: React.ReactNode }) {
+export function VisitRow({ recording, onAction, children, transcriptAction }: {
+  recording: VisitRecording;
+  onAction: (a: RowAction) => void;
+  children?: React.ReactNode;
+  transcriptAction?: React.ReactNode;
+}) {
   const t = useT();
   const uiLocale = useLocale();
   const time = formatTime(recording.startedAt, uiLocale);
@@ -137,6 +144,7 @@ export function VisitRow({ recording, onAction, children }: { recording: VisitRe
         </span>
       </div>
       <div className="actions row-extra">
+        {transcriptAction}
         {!recording.audioDeleted && (
           <>
             <button type="button" className="button button-glass" onClick={() => onAction("play")}>{t("consultation.visit.play")}</button>
@@ -150,15 +158,31 @@ export function VisitRow({ recording, onAction, children }: { recording: VisitRe
   );
 }
 
-export function VisitRecordings({ profileId, session, isCurrent }: Props) {
+export function VisitRecordings({ profileId, session, isCurrent, questions = [], savedDraftIds = [],
+  transcribeVisitId, onClearTranscribe, onOpenTranscript }: Props & {
+  questions?: PreparedQuestion[];
+  savedDraftIds?: string[];
+  transcribeVisitId?: string | null;
+  onClearTranscribe?: () => void;
+  onOpenTranscript?: (id: string) => void;
+}) {
   const { session: manager } = useProfiles();
   const t = useT();
   const uiLocale = useLocale();
   const repo = useVisitRepo();
   const [rows, setRows] = useState<VisitRecording[]>([]);
   const [error, setError] = useState<"load" | "action" | null>(null);
-  const [open, setOpen] = useState<{ id: string; action: RowAction } | null>(null);
+  const [open, setOpen] = useState<{ id: string; action: RowAction | "transcribe" } | null>(null);
   const [version, setVersion] = useState(0);
+  const opened = transcribeVisitId ? { id: transcribeVisitId, action: "transcribe" } as const : open;
+  const close = () => {
+    setOpen(null);
+    onClearTranscribe?.();
+  };
+  const show = (id: string, action: RowAction | "transcribe") => {
+    onClearTranscribe?.();
+    setOpen({ id, action });
+  };
 
   useEffect(() => {
     const changed = () => setVersion((v) => v + 1);
@@ -187,7 +211,7 @@ export function VisitRecordings({ profileId, session, isCurrent }: Props) {
   if (!repo || (rows.length === 0 && !error)) return null;
 
   const run = (write: (pid: string) => Promise<unknown>) => {
-    setOpen(null);
+    close();
     setError(null);
     manager.commit(session, write).then(
       () => setVersion((v) => v + 1),
@@ -205,12 +229,25 @@ export function VisitRecordings({ profileId, session, isCurrent }: Props) {
       <ul className="rows">
         {rows.map((r) => {
           const time = formatTime(r.startedAt, uiLocale);
-          const close = () => setOpen(null);
+          const linkedId = r.transcript?.consultationId;
+          let transcriptAction;
+          if (onOpenTranscript && linkedId && savedDraftIds.includes(linkedId)) {
+            transcriptAction = <button type="button" className="button button-glass" onClick={() => onOpenTranscript(linkedId)}>
+              {t("consultationFlow.serverVisit.open")}
+            </button>;
+          } else if (onOpenTranscript && r.state === "stopped" && !r.audioDeleted && r.parts.some((part) => part.bytes > 0)) {
+            transcriptAction = <button type="button" className="button button-primary" onClick={() => show(r.id, "transcribe")}>
+              {t("consultationFlow.serverVisit.title")}
+            </button>;
+          }
           return (
-            <VisitRow key={r.id} recording={r} onAction={(action) => setOpen({ id: r.id, action })}>
-              {open?.id !== r.id ? null : open.action === "play" ? (
+            <VisitRow key={r.id} recording={r} transcriptAction={transcriptAction} onAction={(action) => show(r.id, action)}>
+              {opened?.id !== r.id ? null : opened.action === "transcribe" && onOpenTranscript ? (
+                <ServerVisitTranscript repo={repo} recording={r} session={session} questions={questions}
+                  onReady={(id) => { close(); onOpenTranscript(id); }} onClose={close} />
+              ) : opened.action === "play" ? (
                 <Player repo={repo} recording={r} profileId={profileId} session={session} isCurrent={isCurrent} onClose={close} />
-              ) : open.action === "audio" ? (
+              ) : opened.action === "audio" ? (
                 <Confirm
                   question={t("consultation.visit.confirmAudio", { time })}
                   yes={t("consultation.visit.deleteAudio")}

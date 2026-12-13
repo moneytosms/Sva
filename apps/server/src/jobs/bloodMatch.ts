@@ -6,7 +6,8 @@ import type { DbTx } from "../dbtx";
 import { enqueue } from "../notify/outbox";
 import { nextEligibleDate, todayIst } from "../services/donor";
 
-// Columns used: see services/blood.ts. Matching rules: SPEC 4.4 F-BLD-3, ADR 0013.
+// Columns used: see services/blood.ts. Matching rules: SPEC 4.4 F-BLD-3, ADR 0013. A donor with no linked
+// channel is still matched and sees the request in the app (Donor requests); only the alert is skipped (#446).
 export const BATCH_SIZE = 10;
 export const BATCH_GAP_MS = 15 * 60_000;
 export const MAX_NOTIFIED = 50;
@@ -40,8 +41,8 @@ export function inQuietHours(start: string | null, end: string | null, now: Date
   return s < e ? m >= s && m < e : m >= s || m < e;
 }
 
-// Pure selection: exact group first, then narrower compatible groups (table order), then fewest
-// notifications in the last 7 days, then donor id.
+// Pure selection: exact group first, then narrower compatible groups (table order), then donors who can get
+// an alert, then fewest notifications in the last 7 days, then donor id.
 export function selectDonors(req: { bloodGroup: string; component: string }, cands: readonly Candidate[], now: Date, limit: number): Candidate[] {
   const groups = donorGroupsFor(req.bloodGroup as AboRhGroup, req.component as TransfusionComponent);
   const today = todayIst(now);
@@ -51,12 +52,12 @@ export function selectDonors(req: { bloodGroup: string; component: string }, can
       const next = nextEligibleDate(c.lastDonationDate, c.sex === "male" || c.sex === "female" ? c.sex : "other");
       if (next && next > today) return false;
       if (inQuietHours(c.quietStart, c.quietEnd, now)) return false;
-      if (c.channels.length === 0) return false;
       return c.last24h < MAX_PER_DONOR_24H;
     })
     .sort(
       (x, y) =>
         groups.indexOf(x.bloodGroup as AboRhGroup) - groups.indexOf(y.bloodGroup as AboRhGroup) ||
+        Number(y.channels.length > 0) - Number(x.channels.length > 0) ||
         x.last7d - y.last7d ||
         (x.userId < y.userId ? -1 : x.userId > y.userId ? 1 : 0),
     )
@@ -139,6 +140,8 @@ async function notifyBatch(tx: DbTx, req: typeof bloodRequests.$inferSelect, now
   const batch = st!.batch + 1;
   for (const d of picked) {
     await tx.insert(bloodRequestMatches).values({ requestId: req.id, donorUserId: d.userId, status: "notified", batch, notifiedAt: now });
+    // In-app only: the match row is enough for Donor requests; there is nothing to send.
+    if (d.channels.length === 0) continue;
     // One channel per donor keeps the dedupe key exactly blood:<requestId>:<donorUserId>.
     await enqueue(
       tx,

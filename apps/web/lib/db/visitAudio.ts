@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ConsultationDraft, type NewDraft } from "@/lib/consultation/model";
+import { insertRetainedDraft } from "./consultations";
 import { getDeviceId, newId, request, StampFields, stamp, type StoreName, transact } from "./idb";
 import { isActive, type LocaleCode } from "./profiles";
 
@@ -231,6 +233,30 @@ export class VisitAudioRepository {
 
   async linkTranscript(profileId: string, id: string, consultationId: string, uncertainSegmentIds: string[]): Promise<VisitRecording> {
     return this.update(profileId, id, () => ({ transcript: { consultationId, uncertainSegmentIds } }));
+  }
+
+  async retainServerTranscript(
+    profileId: string, id: string, segments: NewDraft["segments"], questions: NewDraft["questions"], signal: AbortSignal,
+  ): Promise<ConsultationDraft> {
+    return transact(this.db, ["profiles", "meta", "visitRecordings", "consultations", "transcriptRevisions", "consents"], "readwrite", async (t) => {
+      const cancel = () => t.abort();
+      signal.throwIfAborted();
+      signal.addEventListener("abort", cancel, { once: true });
+      t.addEventListener("complete", () => signal.removeEventListener("abort", cancel), { once: true });
+      t.addEventListener("abort", () => signal.removeEventListener("abort", cancel), { once: true });
+      await requireActive(t, profileId);
+      const cur = await loadRecording(t, profileId, id);
+      if (cur.transcript) {
+        const existing = ConsultationDraft.safeParse(await request(t.objectStore("consultations").get(cur.transcript.consultationId)));
+        if (existing.success && existing.data.profileId === profileId) return existing.data;
+      }
+      if (cur.state !== "stopped") throw new VisitAudioRejected("bad_order");
+      if (cur.audioDeleted) throw new VisitAudioRejected("audio_deleted");
+      const { draft } = await insertRetainedDraft(t, { profileId, locale: cur.locale, segments, questions, source: "local", fixtureId: null },
+        new Date(), cur.startedAt);
+      await stampedPut(t, cur, { transcript: { consultationId: draft.id, uncertainSegmentIds: [] } });
+      return draft;
+    });
   }
 
   // Deletes the chunks and keeps the row, so the timeline and gaps survive.

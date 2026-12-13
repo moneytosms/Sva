@@ -1,0 +1,18 @@
+.call {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: auto;
+  min-height: 100dvh;
+  background: var(--sva-canvas);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.caption { max-width: 32rem; font-size: clamp(1.5rem, 6vw, 2rem); }
+.call button, .call a { min-height: 48px; max-width: 100%; }
+:global(.content):has(.call) { animation: none; }

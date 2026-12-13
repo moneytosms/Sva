@@ -169,12 +169,17 @@ printf 'PASS same HTTPS Origin reaches the upstream route\n'
 request 404 /api/unknown
 expect_error INVALID_INPUT
 printf 'PASS unknown API path returns a 404 JSON envelope\n'
+request 403 /api/agent/turn -H 'Content-Type: application/json' -H 'X-Forwarded-For: 127.0.0.1' --data-binary '{}'
+expect_error INVALID_INPUT
+printf 'PASS an unlisted Ayu caller cannot gain access through a forwarded address\n'
 check_logs
 docker rm -f -v "$container" >/dev/null
 container=
 
 host=edge-check.localhost
-start_edge "$host" -e 'SVA_EXTRA_ORIGINS=https://one.example https://two.example'
+agent_test_range=$(docker network inspect -f '{{(index .IPAM.Config 0).Subnet}}' "$network")
+start_edge "$host" -e 'SVA_EXTRA_ORIGINS=https://one.example https://two.example' \
+  -e "SVA_AGENT_ALLOWED_IPS=$agent_test_range"
 request 200 /
 expect_header Strict-Transport-Security 'max-age=31536000'
 printf 'PASS a non-localhost hostname gets HSTS in the isolated TLS test\n'
@@ -199,5 +204,8 @@ expect_no_header Access-Control-Allow-Origin
 request 200 / -H 'Origin: https://one.example'
 expect_no_header Access-Control-Allow-Origin
 printf 'PASS CORS answers allowlisted origins on API paths only\n'
+request 503 /api/agent/turn -H 'Content-Type: application/json' --data-binary '{}'
+expect_error PROVIDER_UNAVAILABLE true
+printf 'PASS an allowed Ayu caller reaches the speech upstream\n'
 check_logs
 printf 'PASS Caddy logs contain no request headers, query strings, or bodies\n'

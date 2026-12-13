@@ -1,13 +1,12 @@
 import { z } from "zod";
-import { ProfileRepository } from "@/lib/db/profiles";
 import { openDb, request, transact } from "@/lib/db/idb";
 
 // Device-wide processing mode (#274). Stored in the existing "meta" store, never per profile.
 // apiUrl() is synchronous, so the stored value is mirrored in memory; callers keep the mirror in sync.
 export type ProcessingMode = "device_only" | "connected";
 
-// Installs that predate M6 keep "connected";
-// new installs get "device_only" from initialMode().
+// New installs start connected: speech and Ayu's model run on the Sva server,
+// and no on-device voice models ship yet. People can still choose device-only.
 export const DEFAULT_PROCESSING_MODE: ProcessingMode = "connected";
 
 export class DeviceOnlyError extends Error {
@@ -21,11 +20,9 @@ const KEY = "processingMode";
 
 const Row = z.object({ key: z.literal(KEY), value: z.enum(["device_only", "connected"]) });
 
-// Nothing stored: an install with no profiles is new (device-only); one with profiles predates M6 (connected).
-// A stored value always wins.
-export function initialMode(stored: ProcessingMode | null, profileCount: number): ProcessingMode {
-  if (stored !== null) return stored;
-  return profileCount === 0 ? "device_only" : "connected";
+// Nothing stored: every install starts connected. A stored value always wins.
+export function initialMode(stored: ProcessingMode | null): ProcessingMode {
+  return stored ?? DEFAULT_PROCESSING_MODE;
 }
 
 // Only a missing row belongs to the pre-M6 migration. A damaged choice must
@@ -48,16 +45,15 @@ export function readProcessingMode(db: IDBDatabase): Promise<ProcessingMode> {
   return readStoredProcessingMode(db).then((m) => m ?? DEFAULT_PROCESSING_MODE);
 }
 
-// Settles the mode once per install: a stored value is kept, otherwise the start mode is computed and written.
-// countProfiles runs only when nothing is stored, so later demo or profile changes never flip a stored mode.
-export async function settleProcessingMode(db: IDBDatabase, countProfiles: () => Promise<number>): Promise<ProcessingMode> {
+// Settles the mode once per install: a stored value is kept, otherwise the default is written.
+export async function settleProcessingMode(db: IDBDatabase): Promise<ProcessingMode> {
   const stored = await readModeRow(db);
   if (stored !== null) {
     const selected = stored === "invalid" ? "device_only" : stored;
     setCurrentMode(selected);
     return selected;
   }
-  const mode = initialMode(null, await countProfiles());
+  const mode = initialMode(null);
   await writeProcessingMode(db, mode);
   setCurrentMode(mode);
   return mode;
@@ -78,7 +74,7 @@ async function initialize(): Promise<void> {
   try {
     const db = await openDb();
     try {
-      await settleProcessingMode(db, async () => (await new ProfileRepository(db).list()).length);
+      await settleProcessingMode(db);
     } finally {
       db.close();
     }

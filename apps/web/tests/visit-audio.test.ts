@@ -1,6 +1,7 @@
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
 import { DeletionRepository } from "../lib/db/deletion";
+import { ConsultationRepository } from "../lib/db/consultations";
 import { buildExport } from "../lib/db/export";
 import { DB_NAME, DB_VERSION, openDb, request, STORE_REGISTRY, type StoreName, transact } from "../lib/db/idb";
 import { DEMO_PROFILES, PROFILE_SCHEMA_VERSION, Profile, ProfileRepository } from "../lib/db/profiles";
@@ -43,6 +44,29 @@ async function openV8(f: IDBFactory): Promise<IDBDatabase> {
 }
 
 describe("visit audio storage (#304)", () => {
+  it("links a stopped visit to one retained consultation and keeps the recording date", async () => {
+    const { db, visits, meera } = await setup();
+    const drafts = new ConsultationRepository(db);
+    const rec = await visits.create(meera, "en-IN", CONSENT);
+    const part = await visits.startPart(meera, rec.id, PART_MIME, 0);
+    await visits.appendChunk(meera, rec.id, part, 0, clip("audio"), 5000);
+    await visits.setState(meera, rec.id, "stopped");
+    const segment = { id: crypto.randomUUID(), text: "Return in two weeks.", startMs: 0, endMs: 1200,
+      speaker: "unknown", attributionSource: "none" } as const;
+    const keep = (signal = new AbortController().signal) => visits.retainServerTranscript(meera, rec.id, [segment], [], signal);
+    const cancelled = new AbortController();
+    cancelled.abort();
+    await expect(keep(cancelled.signal)).rejects.toMatchObject({ name: "AbortError" });
+    expect(await drafts.list(meera)).toEqual([]);
+    expect((await visits.get(meera, rec.id))?.transcript).toBeNull();
+    const [one, two] = await Promise.all([keep(), keep()]);
+    expect(one.id).toBe(two.id);
+    expect(one.createdAt).toBe(rec.startedAt);
+    expect((await drafts.revisions(meera, one.id))[0].segments).toEqual([segment]);
+    expect((await visits.get(meera, rec.id))?.transcript?.consultationId).toBe(one.id);
+    expect(await drafts.list(meera)).toHaveLength(1);
+  });
+
   it("upgrades a v8 database to v9 and keeps its profile and plan rows", async () => {
     const f = new IDBFactory();
     const v8 = await openV8(f);

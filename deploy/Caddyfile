@@ -108,6 +108,22 @@
 				rewrite /v1/ocr/extract
 				import proxy api:8000
 			}
+			handle /api/agent/turn {
+				route {
+					@agentDenied not remote_ip {$SVA_AGENT_ALLOWED_IPS:127.0.0.1/32 ::1/128}
+					handle @agentDenied {
+						header Content-Type application/json
+						respond `{"error":{"code":"INVALID_INPUT","message":"Ayu model access is restricted.","retryable":false},"requestId":"{http.request.uuid}"}` 403
+					}
+					handle {
+						request_body {
+							max_size 262144
+						}
+						rewrite /v1/agent/turn
+						import proxy api:8000
+					}
+				}
+			}
 			handle {
 				request_body {
 					max_size 262144

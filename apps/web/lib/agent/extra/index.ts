@@ -1,0 +1,32 @@
+import { registerFastPath, registerTool } from "../registry";
+import { addAppointment, listAppointments } from "./appointments";
+import { askForBlood } from "./blood";
+import { openChecklist } from "./checklists";
+import { listDocuments, readDocument } from "./documents";
+import { showEmergencyCard } from "./emergency";
+import { extraFastPath } from "./fastpath";
+import { setLanguage } from "./language";
+import { addNote, logSymptom } from "./notes";
+import { recordReading } from "./readings";
+import { refillStatus } from "./refill";
+import { shareWithCircle } from "./sharing";
+import { prepareVisit } from "./visit";
+
+registerTool("record_reading", recordReading, { write: true });
+registerTool("log_symptom", logSymptom, { write: true });
+registerTool("add_note", addNote);
+registerTool("list_documents", listDocuments);
+registerTool("read_document", readDocument);
+registerTool("list_appointments", listAppointments);
+registerTool("add_appointment", addAppointment);
+registerTool("refill_status", refillStatus);
+registerTool("show_emergency_card", showEmergencyCard);
+registerTool("open_checklist", openChecklist);
+registerTool("share_with_circle", shareWithCircle);
+registerTool("ask_for_blood", askForBlood);
+registerTool("set_language", setLanguage);
+registerTool("prepare_visit", prepareVisit);
+registerFastPath((normalized, locale, original) => {
+  const call = extraFastPath(normalized, locale, original);
+  return call ? { id: crypto.randomUUID(), ...call } : null;
+});

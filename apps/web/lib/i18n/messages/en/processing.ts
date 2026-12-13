@@ -5,6 +5,7 @@ export const en = {
   "processing.legend": "Choose where speech and suggestions are processed",
   "processing.option.device": "On this device only",
   "processing.option.server": "Use the Sva server for speech and suggestions",
+  "processing.device.voiceSoon": "On-device voice is coming soon. Until then, voice and Ayu's answers need the Sva server.",
   "processing.device.heading": "Works on this device only",
   "processing.device.typed": "Typed questions",
   "processing.device.transcript": "Typing a transcript yourself",

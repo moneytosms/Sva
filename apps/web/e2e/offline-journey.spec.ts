@@ -64,7 +64,7 @@ for (const { locale, language, visit: visitId, urgent } of scenarios) {
       if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(`console: ${m.text()}`);
     });
 
-    // First load is online, as on a phone that installed Sva. A new install starts device-only.
+    // First load is online, as on a phone that installed Sva. Device only is chosen right after onboarding.
     await page.goto("/");
     // The welcome step uses the browser's language; the screen switches once a language is picked.
     await page.getByRole("button", { name: createT("en-IN", MESSAGES)("onboarding.start"), exact: true }).click();
@@ -75,6 +75,12 @@ for (const { locale, language, visit: visitId, urgent } of scenarios) {
     await page.getByRole("button", { name: t("onboarding.skip"), exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await page.waitForLoadState("networkidle");
+    await page.goto("/settings/processing/", { waitUntil: "networkidle" });
+    await page.getByRole("radio", { name: t("processing.option.device") }).click();
+    await expect(page.getByRole("status").filter({ hasText: t("processing.saved") })).toBeVisible();
+    // Only what happens after the choice must stay off the server.
+    requests.length = 0;
+    apiAttempts = 0;
     await context.setOffline(true);
 
     await open(page, context, "/settings/processing/");
@@ -128,20 +134,18 @@ for (const { locale, language, visit: visitId, urgent } of scenarios) {
     await expect(page.getByText(medicine).first()).toBeVisible();
 
     // Ask Ayu: an urgent phrase shows the fixed 112 message before anything else.
-    const ayu = page.getByRole("dialog", { name: t("shell.ayu.sheetAria") });
+    const ayu = page.getByRole("dialog", { name: t("voiceMode.title") });
     await fromHost(context, async () => {
-      await page.getByRole("button", { name: t("shell.ayu.talk"), exact: true }).click();
+      await page.getByRole("button", { name: t("shell.ayu.talk"), exact: true }).first().click();
       await expect(ayu).toBeVisible();
       await page.waitForLoadState("networkidle");
     });
-    const question = ayu.getByRole("textbox", { name: t("ayu.panel.typeQuestion") });
-    if (!(await question.isVisible())) await ayu.getByRole("button", { name: t("ayu.panel.typeInstead") }).click();
-    await question.fill(urgent);
-    await question.press("Enter");
+    await ayu.getByRole("textbox", { name: t("voiceMode.type") }).fill(urgent);
+    await ayu.getByRole("button", { name: t("voiceMode.send") }).click();
     const alert = ayu.getByRole("alert").first();
     await expect(alert).toContainText(t("today.urgent.message"));
     await expect(alert.getByRole("link", { name: t("today.urgent.call112") })).toHaveAttribute("href", "tel:112");
-    await page.keyboard.press("Escape");
+    await page.goBack();
     await expect(ayu).toBeHidden();
 
     await context.setOffline(false);

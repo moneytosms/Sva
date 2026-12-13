@@ -21,11 +21,32 @@
   min-width: 0;
 }
 
+/* The date takes its own line, so a long one cannot push the actions below "Today". */
+:global(.page-head):has(.headActions) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+:global(.page-head):has(.headActions) > div:first-child {
+  display: contents;
+}
+
+:global(.page-head):has(.headActions) > div:first-child > :not(h1) {
+  grid-column: 1 / -1;
+}
+
 /* One row of icon actions next to the title; SOS stays the largest target. */
 .headActions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+}
+
+.headActions > :global(.icon-button) {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
 }
 
 .widget:empty,
@@ -71,7 +92,7 @@
 
 .item .switchRow {
   flex: 1 1 200px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0;
 }
 
@@ -82,8 +103,8 @@
 }
 
 .controls button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
 }
 
 .column {
@@ -97,11 +118,15 @@
   }
 }
 
+.column button {
+  min-height: 48px;
+}
+
 .columnOn {
   font-weight: 600;
 }
 
 .reset {
   margin-top: 16px;
-  min-height: 44px;
+  min-height: 48px;
 }

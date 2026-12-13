@@ -12,6 +12,7 @@ Caddy is the entry point for the static web export and the account and speech se
 | `/api/health`, `/api/livez` | `api:8000/health`, `api:8000/livez` | 256 KiB |
 | `/api/capabilities`, `/api/extract`, `/api/intent`, `/api/question-matches`, `/api/speak` | Corresponding `/v1/<name>` path on `api:8000` | 256 KiB |
 | `/api/guides/answer` | `api:8000/v1/guides/answer` | 256 KiB |
+| `/api/agent/turn` | `api:8000/v1/agent/turn`, only for allowed peer IPs | 256 KiB |
 | Other `/api/*` | JSON 404 response | 256 KiB |
 | All other paths | Static export, including directory indexes and `/srv/404.html` for misses | n/a |
 

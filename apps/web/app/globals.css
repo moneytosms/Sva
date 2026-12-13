@@ -4,7 +4,7 @@
   --sva-canvas: #eef1f5;
   --sva-surface: #ffffff;
   --sva-ink: #172b40;
-  --sva-muted: #52667c;
+  --sva-muted: #43566b;
   --sva-primary: #2e4a67;
   --sva-primary-hover: #243b53;
   --sva-primary-soft: #e6ebf1;
@@ -293,6 +293,9 @@ textarea,
 .tab-record {
   display: grid;
   place-items: center;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   width: 56px;
   height: 56px;
   margin: 0 4px;
@@ -408,7 +411,11 @@ textarea,
 
 /* ---------- Brand ---------- */
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin: 0;
+  padding-inline: 4px;
   color: var(--sva-ink);
   font-size: 28px;
   line-height: 1;
@@ -782,6 +789,7 @@ h3.section-heading {
 .icon-button {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -986,7 +994,7 @@ h3.section-heading {
 .choice:has(> input[type="checkbox"]:checked) {
   border-color: var(--sva-ok-border);
   background: var(--sva-ok-soft);
-  box-shadow: inset 3px 0 var(--sva-ok);
+  box-shadow: 0 0 0 1px var(--sva-ok-border) inset;
 }
 
 .choice:has(> input:focus-visible) {
@@ -2822,8 +2830,8 @@ h3.section-heading {
 }
 
 .button-small {
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   font-size: 14px;
   border-radius: 10px;
 }
@@ -3364,7 +3372,7 @@ h3.section-heading {
 .visit-review .visit-follow-up-checks .choice:has(> input:checked) {
   border-color: var(--sva-ok-border);
   background: var(--sva-ok-soft);
-  box-shadow: inset 3px 0 var(--sva-ok);
+  box-shadow: 0 0 0 1px var(--sva-ok-border) inset;
 }
 
 .visit-task-complete .visits-history-marker {
@@ -3515,7 +3523,7 @@ h3.section-heading {
 }
 
 .nav-item-small {
-  min-height: 36px;
+  min-height: 44px;
   font-size: 14px;
 }
 
@@ -4207,6 +4215,20 @@ h3.section-heading {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* iOS WebKit snapshots the glass bars and the safe-area inset badly during view transitions,
+   so pages visibly jump. iOS swaps pages instantly; -webkit-touch-callout matches only iOS WebKit. */
+@supports (-webkit-touch-callout: none) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  #main.route-back {
+    animation: none;
   }
 }
 
