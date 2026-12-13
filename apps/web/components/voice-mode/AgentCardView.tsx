@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { createElement } from "react";
 import type { AgentCard } from "@/lib/agent/registry";
 import { useT } from "@/lib/i18n/context";
 import { cardViewFor } from "./cardViews";
+import { DoseCardView } from "./extra/DoseCardView";
+import { PlacesCardView } from "./extra/PlacesCardView";
 import { VerifyCard } from "./VerifyCard";
 import styles from "./VoiceMode.module.css";
 
@@ -13,7 +16,6 @@ const str = (v: unknown): string => (typeof v === "string" || typeof v === "numb
 const isRow = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isRow) : []);
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
-const httpsUrl = (v: unknown): string | null => (str(v).startsWith("https://") ? str(v) : null);
 
 export function AgentCardView({ card }: { card: AgentCard }) {
   const t = useT();
@@ -26,19 +28,6 @@ export function AgentCardView({ card }: { card: AgentCard }) {
       {body}
     </section>
   );
-  const items = (empty: string, entries: React.ReactNode[]) =>
-    entries.length ? <ul className="rows">{entries}</ul> : <p className="hint">{empty}</p>;
-  const row = (key: string, title: string, meta: string, extra?: React.ReactNode) => (
-    <li key={key} className="row">
-      <span className="row-title">{title}</span>
-      {meta && <span className="row-meta">{meta}</span>}
-      {extra}
-    </li>
-  );
-  const state = (v: unknown) =>
-    v === "upcoming" || v === "due" || v === "snoozed" || v === "not_reported" || v === "taken" || v === "skipped"
-      ? t(`ayu.answer.state.${v}`)
-      : str(v);
   const fields = (v: unknown) => (
     <dl className={styles.fields}>
       {rows(v).map((f, i) => (
@@ -52,48 +41,10 @@ export function AgentCardView({ card }: { card: AgentCard }) {
 
   switch (card.kind) {
     case "medicines":
-      return frame(
-        t("voiceMode.medicines"),
-        items(t("voiceMode.medicinesNone"), rows(card.items).map((m, i) =>
-          row(str(m.medicationId) || String(i), [str(m.name), str(m.strength)].filter(Boolean).join(" "),
-            [str(m.dose), list(m.times).join(", ")].filter(Boolean).join(" · ")))),
-      );
     case "today":
-      return frame(
-        t("voiceMode.today"),
-        items(t("voiceMode.todayNone"), rows(card.items).map((d, i) =>
-          row(str(d.occurrenceId) || String(i), str(d.name), [str(d.dose), str(d.time)].filter(Boolean).join(" · "),
-            <span className="state">{state(d.state)}</span>))),
-      );
-    case "places": {
-      const placeRows = rows(card.items);
-      const handoffUrl = httpsUrl(card.handoffUrl);
-      return frame(
-        t("voiceMode.places"),
-        placeRows.length ? (
-          items(t("voiceMode.placesNone"), placeRows.map((p, i) => {
-            const url = httpsUrl(p.mapUrl);
-            return row(str(p.id) || String(i), str(p.name), [str(p.address), str(p.hours), str(p.phone)].filter(Boolean).join(" · "), url && (
-              <a href={url} target="_blank" rel="noopener noreferrer">{t("voiceMode.map")}</a>
-            ));
-          }))
-        ) : (
-          <>
-            <p className="hint">{t("voiceMode.placesNone")}</p>
-            {handoffUrl && (
-              <>
-                <a className="button button-primary button-large button-block" href={handoffUrl} target="_blank" rel="noopener noreferrer">
-                  {t("voiceMode.searchMap")}
-                </a>
-                {card.accessibleMatched === false && (
-                  <p className="hint">{t("voiceMode.mapAccessUnknown")}</p>
-                )}
-              </>
-            )}
-          </>
-        ),
-      );
-    }
+      return <DoseCardView card={card as { kind: "today" | "medicines" } & Record<string, unknown>} className={styles.card} />;
+    case "places":
+      return <PlacesCardView card={card} className={styles.card} />;
     case "transcript":
       return frame(
         t("voiceMode.transcript"),
@@ -121,7 +72,7 @@ export function AgentCardView({ card }: { card: AgentCard }) {
       const summary = isRow(card.summary) ? card.summary : {};
       return frame(t("voiceMode.summary"), (
         <>
-          <p className="hint">{str(summary.rangeLabel)}</p>
+          <p style={{ fontSize: "1.125rem", fontWeight: 600 }}>{str(summary.rangeLabel)}</p>
           {rows(summary.sections).map((section, i) => (
             <div key={i}>
               <h3 className="field-label">{str(section.heading)}</h3>
@@ -134,6 +85,11 @@ export function AgentCardView({ card }: { card: AgentCard }) {
               ))}
             </div>
           ))}
+          <div style={{ marginTop: 8 }}>
+            <Link className="button button-primary button-large button-block" style={{ minHeight: 48 }} href="/summary">
+              {t("voiceMode.summary")}
+            </Link>
+          </div>
         </>
       ));
     }
