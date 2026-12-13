@@ -11,4 +11,4 @@ Full-screen voice surface for Ayu. `VoiceModeToggle` is mounted once in the shel
 - Card union is open: built-in views in `AgentCardView`, others through `registerCardView(kind, Component)` from `cardViews.ts`, registered in `extra/index.ts`. Read card fields defensively.
 
 ## Test
-`npm run build`, serve `out/`, then `E2E_BASE_URL=http://localhost:<port> npx playwright test e2e/voice-mode.spec.ts`.
+`npm run build`, `node scripts/serve-static.mjs <port>`, then `E2E_BASE_URL=http://localhost:<port> npx playwright test e2e/voice-mode.spec.ts`.
