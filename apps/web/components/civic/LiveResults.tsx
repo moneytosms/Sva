@@ -131,9 +131,10 @@ function Search({ category }: { category: LiveCategory }) {
           disabled={busy} onChange={(event) => setLocality(event.target.value)} />
       </label>
       <div className="actions">
-        <button className="button" type="button" disabled={!profileId || busy || locality.trim().length < 2}
+        {/* Keep the Sheet opener focusable during the request. start() rejects repeat activations. */}
+        <button className="button" type="button" disabled={!profileId || locality.trim().length < 2} aria-disabled={busy || undefined}
           onClick={() => start("typed")}>{t("placesLive.search")}</button>
-        <button className="button" type="button" disabled={!profileId || busy}
+        <button className="button" type="button" disabled={!profileId} aria-disabled={busy || undefined}
           onClick={() => start("location")}>{t("placesLive.locate")}</button>
         {permission && <button className="button" type="button" onClick={disable}>{t("placesLive.revoke")}</button>}
       </div>

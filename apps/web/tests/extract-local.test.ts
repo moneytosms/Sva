@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { extractRequest, ExtractUnavailable, requestExtractAt, suggestFollowUps, suggestMedications } from "../lib/consultation/extract";
 import * as rules from "../lib/consultation/rules";
 import { newSegment } from "../lib/consultation/segments";
+import { SessionManager, StaleSessionError } from "../lib/session/session";
 import * as mode from "../lib/processing/mode";
 
 const transcript: TranscriptRevision = {
@@ -101,4 +102,13 @@ it("respects cancellation instead of falling back", async () => {
   });
   await expect(requestExtractAt(transcript, { ...options, signal: controller.signal })).rejects.toMatchObject({ name: "AbortError" });
   expect(local).not.toHaveBeenCalled();
+});
+
+it("drops a device result if the profile changes before suggestion delivery", async () => {
+  mode.setCurrentMode("device_only");
+  const manager = new SessionManager(transcript.profileId);
+  const pending = suggestMedications(transcript, { ...options, signal: manager.current().signal });
+  manager.switchTo(null);
+  await expect(pending).rejects.toBeInstanceOf(StaleSessionError);
+  expect(network).not.toHaveBeenCalled();
 });

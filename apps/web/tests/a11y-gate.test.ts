@@ -89,6 +89,7 @@ describe("captions for spoken output (static)", () => {
       "components/ayu/ReportLinkSheet.tsx",
       "components/ayu/UrgentAudio.tsx",
       "components/ayu/VisitWalkthrough.tsx",
+      "components/ayu/tasks/PlanTask.tsx",
       "components/blood/EligibilityCheck.tsx",
       "components/civic/ReportCard.tsx",
       "components/civic/SchemeGuide.tsx",
@@ -178,7 +179,7 @@ describe("skip link and focus return (static, #70)", () => {
     for (const f of [...dialogs, "components/DeleteData.tsx", "components/ExportProfile.tsx"]) expect(SOURCES.find((s) => s.file === f)!.text, f).toMatch(/useReturnFocus\(/);
     // Every other sheet is the shared Sheet, which restores focus itself.
     const sheets = SOURCES.filter((s) => /<Sheet\b/.test(s.text));
-    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/TodayMeasurements.tsx", "components/ayu/ReportLinkSheet.tsx", "components/ayu/VisitWalkthrough.tsx", "components/circle/AddDependantSheet.tsx", "components/circle/InviteSheet.tsx", "components/civic/places/DestinationPreview.tsx", "components/consultation/ConsultationWorkspace.tsx", "components/consultation/RecordVisit.tsx", "components/customize/ScreenCustomizer.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/inbox/InboxView.tsx", "components/native/DoseActionSheet.tsx", "components/readings/ReadingsView.tsx", "components/shell/ProfileSwitcherSheet.tsx", "components/sos/Sos.tsx", "components/today/TodayCustomizer.tsx", "components/today/TodayQuickActions.tsx", "components/ui/HelpSheet.tsx"]);
+    expect(sheets.map((s) => s.file).sort()).toEqual(["components/RecordMeasurement.tsx", "components/RecordSymptom.tsx", "components/TodayDoses.tsx", "components/TodayMeasurements.tsx", "components/ayu/ReportLinkSheet.tsx", "components/ayu/VisitWalkthrough.tsx", "components/circle/AddDependantSheet.tsx", "components/circle/InviteSheet.tsx", "components/civic/LiveResults.tsx", "components/civic/places/DestinationPreview.tsx", "components/consultation/ConsultationWorkspace.tsx", "components/consultation/RecordVisit.tsx", "components/customize/ScreenCustomizer.tsx", "components/documents/AddDocumentSheet.tsx", "components/documents/DocumentView.tsx", "components/inbox/InboxView.tsx", "components/native/DoseActionSheet.tsx", "components/readings/ReadingsView.tsx", "components/settings/ProcessingConsentSection.tsx", "components/shell/ProfileSwitcherSheet.tsx", "components/sos/Sos.tsx", "components/today/TodayCustomizer.tsx", "components/today/TodayQuickActions.tsx", "components/ui/HelpSheet.tsx"]);
     for (const s of sheets) expect(s.text, s.file).toMatch(/import \{[^}]*\bSheet\b[^}]*\} from "(?:\.\/ui\/Sheet|\.\/Sheet|\.\.\/ui\/Sheet|@\/components\/ui\/Sheet)"/);
   });
 });

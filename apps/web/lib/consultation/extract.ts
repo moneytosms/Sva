@@ -9,6 +9,7 @@ import { emptyFuForm, type FollowUpProposal, type FuField, type FuForm } from "@
 import { EMPTY_FORM, type MedField, type MedForm, type MedicationProposal } from "@/lib/plan/medication";
 import { apiUrl } from "@/lib/platform/api";
 import { currentMode, DeviceOnlyError, pendingProcessingMode } from "@/lib/processing/mode";
+import { reasonOf, StaleSessionError } from "@/lib/session/session";
 import { extractLocal } from "./rules";
 
 export type ExtractPlace = "device" | "sva_server";
@@ -106,8 +107,18 @@ export function checkFollowUps(t: TranscriptRevision, json: unknown, consultatio
 
 export type ExtractOptions = { sessionId: string; consultationAt: string; timezone: string; signal: AbortSignal };
 
+// Session invalidation carries a string reason, unlike an ordinary fetch abort.
+// Reject late work with the same typed error as SessionManager.guard.
+function checkActive(signal: AbortSignal): void {
+  if (!signal.aborted) return;
+  const reason = reasonOf(signal);
+  if (reason !== "unknown") throw new StaleSessionError(reason);
+  signal.throwIfAborted();
+}
+
 export async function suggestMedications(t: TranscriptRevision, opts: ExtractOptions): Promise<Checked> {
   const { response, place } = await requestExtractAt(t, opts);
+  checkActive(opts.signal);
   const checked = { ...checkResponse(t, response), place };
   // Never transmit locally handled passages for an optional server ranking.
   if (place === "device" || checked.suggestions.length < 2) return checked;
@@ -134,8 +145,10 @@ export async function suggestMedications(t: TranscriptRevision, opts: ExtractOpt
       body: JSON.stringify(query.data),
       signal: AbortSignal.any([opts.signal, AbortSignal.timeout(3000)]),
     });
+    checkActive(opts.signal);
     if (!response.ok) return checked;
     const rank = QuestionMatchesResponse.safeParse(await response.json());
+    checkActive(opts.signal);
     if (!rank.success || rank.data.matches.length !== 1) return checked;
     const [index] = rank.data.matches;
     if (index === null || index <= 0 || index >= checked.suggestions.length) return checked;
@@ -144,12 +157,14 @@ export async function suggestMedications(t: TranscriptRevision, opts: ExtractOpt
       suggestions: [checked.suggestions[index], ...checked.suggestions.filter((_, i) => i !== index)],
     };
   } catch {
+    checkActive(opts.signal);
     return checked;
   }
 }
 
 export async function suggestFollowUps(t: TranscriptRevision, opts: ExtractOptions): Promise<FuChecked> {
   const { response, place } = await requestExtractAt(t, opts);
+  checkActive(opts.signal);
   return { ...checkFollowUps(t, response, localDateIn(opts.consultationAt, opts.timezone)), place };
 }
 
@@ -160,7 +175,7 @@ export async function requestExtract(t: TranscriptRevision, opts: ExtractOptions
 export async function requestExtractAt(t: TranscriptRevision, opts: ExtractOptions): Promise<{ response: unknown; place: ExtractPlace }> {
   const pending = pendingProcessingMode();
   if (pending) await pending;
-  opts.signal.throwIfAborted();
+  checkActive(opts.signal);
   let request: ReturnType<typeof extractRequest>;
   try {
     request = extractRequest(t, opts.sessionId, opts.consultationAt, opts.timezone);
@@ -181,12 +196,12 @@ export async function requestExtractAt(t: TranscriptRevision, opts: ExtractOptio
   } catch (error) {
     // Preserve fetch's AbortError even for a session carrying a string abort reason.
     if (opts.signal.aborted && error instanceof Error && error.name === "AbortError") throw error;
-    opts.signal.throwIfAborted();
+    checkActive(opts.signal);
     if (error instanceof TypeError || error instanceof DeviceOnlyError) return local();
     throw new ExtractUnavailable("Suggestions are unavailable right now.");
   }
   const response: unknown = await res.json().catch(() => null);
-  opts.signal.throwIfAborted();
+  checkActive(opts.signal);
   if (!res.ok) {
     const envelope = ErrorEnvelope.safeParse(response);
     if (envelope.success && ["PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT"].includes(envelope.data.error.code)) return local();

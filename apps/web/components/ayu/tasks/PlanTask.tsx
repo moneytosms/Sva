@@ -49,8 +49,9 @@ export function PlanTask({ onDone }: { task: Extract<AyuTask, { kind: "plan" }>;
       f.consultationDate ? t("ayuPlan.source", { date: f.consultationDate }) : t("ayuPlan.unknown"),
     ].filter(Boolean),
   }));
+  const caption = rows?.map(r => [r.name, ...r.lines].join(". ")).join(". ");
   const read = () => {
-    if (session.isCurrent(s) && rows) void player.speak(rows.map(r => [r.name, ...r.lines].join(". ")).join(". "), voiceLocale, s.signal);
+    if (session.isCurrent(s) && caption) void player.speak(caption, voiceLocale, s.signal);
   };
   const busy = state === "playing" || state === "loading";
   return (
@@ -66,6 +67,7 @@ export function PlanTask({ onDone }: { task: Extract<AyuTask, { kind: "plan" }>;
         <button type="button" className="button" onClick={busy ? () => player.stop() : read}>
           {t(busy ? "visit.emergency.stopAudio" : "visit.emergency.readAloud")}
         </button>
+        {busy && caption && <p className="caption" lang={voiceLocale}>{caption}</p>}
         {state === "error" && <p role="status">{t("ayu.readaloud.noVoice")}</p>}
       </>}
       <button type="button" className="button" onClick={onDone}>{t("today.sheet.close")}</button>
