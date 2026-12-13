@@ -183,3 +183,7 @@ The last chunk arrives after `stop()` returns: stamp it with the clock value cap
 ## Key rotation keeps the route version
 
 Guard late writes with the credential's `rotatedAt` as well as the version.
+
+## Missing evidence is caught only in the receipt UI
+
+`PlanRepository.applyMedication` accepts a medication whose present field has no evidence; only `blockers()` in the receipt asks for words. Prefill code that clears a field's evidence must rely on the receipt blocking, and domain tests should not expect the repository to refuse it.
