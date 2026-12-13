@@ -2,15 +2,21 @@
 
 import { useT } from "@/lib/i18n/context";
 
-// The mode changes only when the person presses this button.
-export function DeviceOnlyNotice({ onUse }: { onUse: () => void }) {
+// The mode is never switched from here: the link only opens the setting.
+export function DeviceOnlyNotice({ onSettings }: { onSettings: () => void }) {
   const t = useT();
   return (
-    <div className="card stack">
-      <p>{t("voiceMode.deviceOnly")}</p>
-      <button type="button" className="button button-primary" onClick={onUse}>
-        {t("voiceMode.useServer")}
-      </button>
-    </div>
+    <p className="hint">
+      {t("voiceMode.deviceOnly")}{" "}
+      <a
+        href="/settings/processing/"
+        onClick={(event) => {
+          event.preventDefault();
+          onSettings();
+        }}
+      >
+        {t("voiceMode.changeSettings")}
+      </a>
+    </p>
   );
 }
