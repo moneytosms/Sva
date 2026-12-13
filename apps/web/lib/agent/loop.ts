@@ -53,7 +53,8 @@ export type AgentDeps = {
 };
 
 const MAX_HOPS = 4;
-const TIMEOUT_MS = 15_000;
+// Prod caps the model at 12 s server side; the loopback dev proxy (agy) needs up to ~30 s.
+const TIMEOUT_MS = 35_000;
 
 const SHORT: Record<LocaleCode, AgentLocale> = { "en-IN": "en", "hi-IN": "hi", "ml-IN": "ml" };
 
