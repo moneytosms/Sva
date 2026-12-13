@@ -8,7 +8,7 @@ import { PlanRepository } from "@/lib/db/plans";
 import { ProfileRepository } from "@/lib/db/profiles";
 import { todaysOccurrences } from "@/lib/plan/occurrences";
 import { SessionManager } from "@/lib/session/session";
-import { type AgentDeps, type AgentEvent, type AgentRepos, answerConfirm, createAgentMemory, fastPath, grantAgentConsent, registerFastPath, registerTool, revokeAgentConsent, runAgentTurn } from ".";
+import { type AgentDeps, type AgentEvent, type AgentRepos, answerConfirm, createAgentMemory, fastPath, RECORDS_CHANGED, grantAgentConsent, registerFastPath, registerTool, revokeAgentConsent, runAgentTurn } from ".";
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -181,6 +181,18 @@ describe("log_dose", () => {
     const out = await ask((yes) => answerConfirm(deps.memory, yes), true);
     expect(out.find((e) => e.type === "card")).toMatchObject({ card: { kind: "dose_logged", created: true } });
     expect(await reported()).toBe(before + 1);
+  });
+
+  it("tells mounted screens to re-read, only after a write", async () => {
+    const page = new EventTarget();
+    const heard = vi.fn();
+    page.addEventListener(RECORDS_CHANGED, heard);
+    vi.stubGlobal("window", page);
+    await ask((yes) => answerConfirm(deps.memory, yes), false);
+    expect(heard).not.toHaveBeenCalled();
+    await ask((yes) => answerConfirm(deps.memory, yes), true);
+    expect(heard).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 
   it("writes nothing after no", async () => {
