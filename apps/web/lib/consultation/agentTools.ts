@@ -206,7 +206,7 @@ export function createConsultationTools(deps: VisitDeps = browserVisitDeps) {
     if (starting) return { forModel: { recording: false, error: "busy" } };
     starting = true;
     try {
-      if (!(await deps.connected())) return offerSample("device_only");
+      if (!(await deps.connected())) return { ...offerSample("device_only"), unavailable: "device_only" };
       const route = await deps.batchRoute(signal);
       const place = route ? t("consultation.voice.placeCloud") : t("consultation.voice.placeServer");
       const yes = await confirm({
@@ -290,7 +290,9 @@ export function createConsultationTools(deps: VisitDeps = browserVisitDeps) {
       const segments = job.route ? await transcribeBatch(env, job.audio, job.route) : await transcribeSync(job.audio, env, deps.fetcher);
       if (env.signal.aborted) return { forModel: { error: "profile_changed" } };
       if (!segments) {
+        const offline = !(await deps.connected());
         return {
+          ...(offline ? { unavailable: "device_only" as const } : {}),
           forModel: { error: "transcription_failed", fallback: "sample" }, say: createT(env.locale)("consultation.voice.failed"),
           card: { kind: "sample_offer" },
         };
