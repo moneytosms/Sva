@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- Ayu's voice screen shows the text box at once when it cannot listen (device only, no speech service, or no recording in the browser); typing stays behind the keyboard button only while Ayu can listen (part of #505).
 - The demo profile's SOS contact Arjun now receives the SOS text (opted in) at the lead-approved demo number.
 - The voice-mode card test uses a reserved fixture phone number, so the privacy check passes on main again (#483).
 - Pages no longer jump when moving through the tabs on iPhone: iOS skips the page transition animation.
