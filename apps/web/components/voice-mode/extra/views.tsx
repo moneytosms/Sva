@@ -37,7 +37,7 @@ function DocumentAudio({ text }: { text: string }) {
   }));
   useEffect(() => () => player.stop(), [player, session.id, text]);
   const busy = state === "loading" || state === "playing";
-  return <div><button type="button" className="button" onClick={() => busy ? player.stop() : state === "blocked" ? void player.resume() : void player.speak(text, voiceLocale, session.signal)}>{t(busy ? "visit.emergency.stopAudio" : state === "blocked" ? "receipt.read.play" : "visit.emergency.readAloud")}</button>{state === "error" && <p role="status">{t("agentExtra.speechUnavailable")}</p>}</div>;
+  return <div><button type="button" className="button" onClick={() => busy ? player.stop() : state === "blocked" ? void player.resume() : void player.speak(text, voiceLocale, session.signal)}>{t(busy ? "visit.emergency.stopAudio" : state === "blocked" ? "receipt.read.play" : "visit.emergency.readAloud")}</button>{busy && <p className="ayu-caption" lang={voiceLocale}>{text}</p>}{state === "error" && <p role="status">{t("agentExtra.speechUnavailable")}</p>}</div>;
 }
 
 export function DocumentView({ card }: Props) {
