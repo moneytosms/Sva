@@ -83,6 +83,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const [preparing, setPreparing] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [liveVisitId, setLiveVisitId] = useState<string | null>(null);
+  const [transcribeVisitId, setTranscribeVisitId] = useState<string | null>(null);
   const [captureActive, setCaptureActive] = useState(false);
   const [sampleFailed, setSampleFailed] = useState(false);
   const { active, session: manager } = useProfiles();
@@ -231,7 +232,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 {t("consultation.sample.use")}
               </button>
               {sampleFailed && <p className="notice" role="alert">{t("consultation.sample.failed")}</p>}
-              <RecordVisit onLiveChange={setLiveVisitId} profileId={profileId} profileName={profileName} locale={locale} session={session} isCurrent={isCurrent} disabled={captureActive} />
+              <RecordVisit onLiveChange={setLiveVisitId} onTranscribe={setTranscribeVisitId}
+                profileId={profileId} profileName={profileName} locale={locale} session={session} isCurrent={isCurrent} disabled={captureActive} />
               <section className="card glass-strong consultation-option consultation-option-manual" aria-labelledby="manual-entry-heading">
                 <div className="consultation-option-heading">
                   <span className="consultation-option-icon"><Keyboard size={23} strokeWidth={1.75} aria-hidden="true" /></span>
@@ -284,7 +286,10 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 </ul>
               )}
             </section>
-            <VisitRecordings profileId={profileId} session={session} isCurrent={isCurrent} />
+            <VisitRecordings profileId={profileId} session={session} isCurrent={isCurrent} questions={questions}
+              savedDraftIds={savedDrafts.map((draft) => draft.id)}
+              transcribeVisitId={transcribeVisitId} onClearTranscribe={() => setTranscribeVisitId(null)}
+              onOpenTranscript={(id) => { selectDraft(id); refresh(); }} />
           </div>
         </>
       )}
