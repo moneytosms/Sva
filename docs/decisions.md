@@ -457,3 +457,7 @@ The stateless Google Places proxy lives in `apps/server`, which already holds ex
 ## 2026-12-13: Dated cleanliness evidence (#397)
 
 The pure helpers treat observations dated within 30 Kerala calendar days as recent, including day 30. This is a proposed default pending lead approval in M6-AYU-43h; a recent observation is not a cleanliness rating or certification. Missing, future or older observations remain unknown.
+
+## 2026-12-13: Choosing the prescription value in a visit comparison (#323)
+
+`Use the prescription` copies only that field's form values into the receipt and removes the visit's words for that field, because they no longer support the value. The receipt then asks for words from the visit for that field as well as the method and every check. Any resolution of an item that no longer holds when its receipt opens drops all of that item's resolutions; a changed or deleted document drops the whole comparison.
