@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useProfiles } from "@/components/ProfileProvider";
 import { useT } from "@/lib/i18n/context";
+import { formatTime } from "@/lib/i18n/t";
 import { onAppResume } from "@/lib/platform/lifecycle";
 import { maxReminderEntries, reminderScheduler } from "@/lib/platform/reminders";
 import { isNative } from "@/lib/platform/runtime";
-import { reminderWindow } from "@/lib/plan/reminderSchedule";
+import { notificationIdFor, reminderWindow, type ReminderEntry } from "@/lib/plan/reminderSchedule";
+import { todaysOccurrences } from "@/lib/plan/occurrences";
+import { fmtMeal, fmtQty } from "@/lib/plan/format";
+import { cacheReminderAudio, setTestReminderScheduler } from "@/lib/plan/testReminder";
 
 const INTERVAL_MS = 60_000;
 
@@ -17,6 +22,7 @@ const INTERVAL_MS = 60_000;
 export function ReminderSync() {
   const { active, plans, doses, status, session: manager } = useProfiles();
   const t = useT();
+  const router = useRouter();
   const title = t("reminders.notify.title");
   const body = t("reminders.notify.body");
   const takenLabel = t("reminders.notify.taken");
@@ -28,33 +34,61 @@ export function ReminderSync() {
 
   useEffect(() => {
     // Until storage has loaded `active` is unknown, and an empty window would wrongly cancel real reminders.
-    if (!isNative() || status !== "ready" || !plans || !doses) return;
+    if (status !== "ready" || !plans || !doses) return;
     const scheduler = reminderScheduler();
     const copy = { title, body, takenLabel, snoozeLabel };
     // Bound to this effect's session, so a queued run from a previous profile is dropped by guard.
     const s = manager.current();
+    let testEntry: ReminderEntry | null = null;
+    let timers: number[] = [];
+    let live = true;
+    const scheduleTest = async (seconds: number) => {
+      if (!active) throw new Error("No active profile");
+      const [p, reports, prefs, snoozes] = await manager.guard(s, Promise.all([plans.listActive(active.id), doses.reports(active.id), doses.reminderPrefs(active.id), doses.snoozes(active.id)]));
+      const occurrence = todaysOccurrences(p, reports, prefs, new Date(), active.timezone, snoozes).find((o) => o.state !== "taken" && o.state !== "skipped");
+      const plan = occurrence && p.find((item) => item.id === occurrence.planId);
+      if (!occurrence || !plan) throw new Error("No eligible medication");
+      const at = new Date(Date.now() + seconds * 1000).toISOString();
+      testEntry = { occurrenceId: occurrence.id, profileId: active.id, notificationId: notificationIdFor(`test:${occurrence.id}`, new Set()), at };
+      const medicine = [plan.nameRaw, fmtQty(plan.strength), fmtMeal(plan.mealTiming, t)].filter(Boolean).join(", ");
+      void cacheReminderAudio(occurrence.id, t("call.line", { medicine, time: formatTime(at, active.locale, active.timezone) }), active.voiceLocale ?? active.locale, s.signal);
+      const scheduled = queue.current.then(once);
+      queue.current = scheduled.catch(() => undefined);
+      await scheduled;
+      return { occurrenceId: occurrence.id, at };
+    };
+    setTestReminderScheduler(scheduleTest);
     const once = async () => {
-      try {
-        const entries = active
-          ? await manager.guard(
-              s,
-              Promise.all([plans.listActive(active.id), doses.reports(active.id), doses.reminderPrefs(active.id), doses.snoozes(active.id)]).then(([p, reports, reminderPrefs, snoozes]) =>
-                reminderWindow({ plans: p, profileId: active.id, reports, reminderPrefs, snoozes, now: new Date(), timeZone: active.timezone, maxEntries: maxReminderEntries() }),
-              ),
-            )
-          : [];
-        // Permission state is part of the key: granting notifications or exact alarms later must resync now.
-        const perms = await scheduler.permissions().catch(() => null);
-        const key = JSON.stringify({ entries, copy, perms });
-        if (key === last.current) return;
-        await manager.guard(s, scheduler.sync(entries, copy));
-        last.current = key;
-      } catch {
-        // Stale session or a native failure: try again on the next tick, never surface a loop of errors.
+      const result = active
+        ? await manager.guard(s, Promise.all([plans.listActive(active.id), doses.reports(active.id), doses.reminderPrefs(active.id), doses.snoozes(active.id)]).then(([p, reports, reminderPrefs, snoozes]) => ({
+            plans: p,
+            entries: reminderWindow({ plans: p, profileId: active.id, reports, reminderPrefs, snoozes, now: new Date(), timeZone: active.timezone, maxEntries: maxReminderEntries() }),
+          })))
+        : { plans: [], entries: [] };
+      if (!live || !manager.isCurrent(s)) throw new Error("Reminder session ended");
+      const all = testEntry && Date.parse(testEntry.at) > Date.now() ? [...result.entries, testEntry] : result.entries;
+      const next = result.entries[0];
+      const plan = next && result.plans.find((p) => next.occurrenceId.startsWith(`${p.id}:`));
+      if (next && plan && active && next.occurrenceId !== testEntry?.occurrenceId) {
+        const medicine = [plan.nameRaw, fmtQty(plan.strength), fmtMeal(plan.mealTiming, t)].filter(Boolean).join(", ");
+        void cacheReminderAudio(next.occurrenceId, t("call.line", { medicine, time: formatTime(next.at, active.locale, active.timezone) }), active.voiceLocale ?? active.locale, s.signal);
       }
+      if (!isNative()) {
+        for (const timer of timers) window.clearTimeout(timer);
+        timers = all.map((entry) => window.setTimeout(() => {
+          if (live && manager.isCurrent(s) && document.visibilityState === "visible") router.push(`/call?occ=${encodeURIComponent(entry.occurrenceId)}`);
+        }, Math.max(0, Date.parse(entry.at) - Date.now())));
+        return;
+      }
+      const perms = await scheduler.permissions().catch(() => null);
+      const key = JSON.stringify({ entries: all, copy, perms });
+      if (key === last.current) return;
+      const synced = await manager.guard(s, scheduler.sync(all, copy));
+      if (all.length && (synced.mode === "none" || synced.scheduled < all.length)) throw new Error("Notifications unavailable");
+      last.current = key;
     };
     const run = () => {
-      queue.current = queue.current.then(once);
+      queue.current = queue.current.then(once).catch(() => undefined);
     };
     run();
     const timer = window.setInterval(() => document.visibilityState === "visible" && run(), INTERVAL_MS);
@@ -64,12 +98,15 @@ export function ReminderSync() {
     // Right after a write: the user may close Sva before the next tick.
     const offCommit = manager.onCommit(run);
     return () => {
+      live = false;
+      setTestReminderScheduler(null);
+      for (const pending of timers) window.clearTimeout(pending);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       offResume();
       offCommit();
     };
-  }, [active, plans, doses, status, manager, title, body, takenLabel, snoozeLabel]);
+  }, [active, plans, doses, status, manager, title, body, takenLabel, snoozeLabel, t, router]);
 
   return null;
 }

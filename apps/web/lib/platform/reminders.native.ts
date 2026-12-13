@@ -11,6 +11,10 @@ const Performed = z.object({
   notification: z.object({ extra: z.object({ occurrenceId: z.string().min(1), profileId: z.string().min(1) }) }),
 });
 
+const NotificationExtra = z.object({ occurrenceId: z.string().min(1), profileId: z.string().min(1) });
+const Tap = z.object({ actionId: z.literal("tap"), notification: z.object({ extra: NotificationExtra }) });
+const Received = z.object({ extra: NotificationExtra });
+
 const state = (s: string): PermissionState => (s === "granted" ? "granted" : s === "denied" ? "denied" : "prompt");
 
 async function exactAlarm(): Promise<PermissionState> {
@@ -83,7 +87,20 @@ export function createNativeScheduler(): ReminderScheduler {
     onAction(cb: (a: DoseAction) => void) {
       let cancelled = false;
       let remove: (() => void) | undefined;
+      let removeReceived: (() => void) | undefined;
+      void LocalNotifications.addListener("localNotificationReceived", (notification) => {
+        const extra = Received.safeParse(notification);
+        if (extra.success && typeof window !== "undefined" && document.visibilityState === "visible") window.location.assign(`/call/?occ=${encodeURIComponent(extra.data.extra.occurrenceId)}`);
+      }).then((h) => {
+        if (cancelled) void h.remove();
+        else removeReceived = () => void h.remove();
+      });
       void LocalNotifications.addListener("localNotificationActionPerformed", (performed) => {
+        const tap = Tap.safeParse(performed);
+        if (tap.success) {
+          if (typeof window !== "undefined") window.location.assign(`/call/?occ=${encodeURIComponent(tap.data.notification.extra.occurrenceId)}`);
+          return;
+        }
         const p = Performed.safeParse(performed);
         if (!p.success) return;
         cb({ action: p.data.actionId, ...p.data.notification.extra });
@@ -94,6 +111,7 @@ export function createNativeScheduler(): ReminderScheduler {
       return () => {
         cancelled = true;
         remove?.();
+        removeReceived?.();
       };
     },
   };
