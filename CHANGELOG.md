@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 - Voice mode (#454): a full-screen Ayu screen (header button or `?voice=1`) with tap to talk, typed fallback, captions, result cards and the fixed 112 message. Cards, consent, Yes/No confirmation and medicine verification run on the voice agent.
+- Run a visit from voice mode: confirmed recording (two minutes on the Sva server), transcript and unverified suggestions, a labelled sample consultation, and a resume card so a draft survives back and reload (#455).
 - Voice verification of medicines: Ayu asks each field with the quoted words, takes yes, no or the person's own value (spoken or tapped), asks how the details were checked, and only then adds the medicine to the care plan (#456).
 - Client agent loop and local tool registry for voice mode: offline fast path, on-device tools, confirmed dose logging (#453).
 - Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
@@ -92,6 +93,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Polish document proposal quote cards to remove side-tab accent borders (#467).
 - Polish readings, customizer, and settings tap targets, chart label size, and reminder permission error recovery (#466).
 - Polish emergency card, blood, and civic guidance tap targets, form controls, and borders (#467).
 - Polish Today and onboarding tap targets, heading order, and readings error recovery (#466).

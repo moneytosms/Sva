@@ -508,3 +508,8 @@ Agent turns use the existing external-consent header until the routed resolver s
 - Twice a day needs two clock times: the card offers the app default times (9:30 and 20:30), says the doctor did not give them, and stores them only after a yes or the person's own times.
 - Empty optional fields are confirmed together in one "Not said" question.
 - `confirm_field` reads only the words the person said or typed; arguments from the model are ignored.
+
+## Voice visit capture (#455)
+- Recording consent is the agent loop's confirm card, so a model's tool call alone never starts the microphone.
+- Sync `/api/transcribe` (120 s cap) is the default; Sarvam batch is used only when the catalogue lists an available `stt_long` route.
+- "Not now" on the resume card lasts until reload (no browser storage allowed); the card stops after 7 days.
