@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Script the offline visit-to-112 journey as a Chromium spec with zero `/api/` requests, plus a real-phone checklist for every candidate device (#324).
 - Review visit suggestions one at a time with exact local evidence and separate field confirmation; add Android speech asset verification, Sarvam structured chat, and opt-in Telegram voice replies without enabling external providers (#293, #320, #377, #383).
 - Record the provisional offline speech no-go without selecting or downloading model weights (#289).
 - Offer consent-gated recovery and confirmed local deletion for unfinished visit recordings (#308).
