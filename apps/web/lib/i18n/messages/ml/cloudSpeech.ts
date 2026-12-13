@@ -48,4 +48,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "cloudSpeech.train.no": { text: "മോഡലുകളെ പരിശീലിപ്പിക്കാൻ ഉപയോഗിക്കുന്നില്ല.", reviewed: false },
   "cloudSpeech.train.yes": { text: "സേവനദാതാവിന്റെ മോഡലുകളെ പരിശീലിപ്പിക്കാൻ ഉപയോഗിച്ചേക്കാം.", reviewed: false },
   "cloudSpeech.train.unknown": { text: "മോഡൽ പരിശീലനത്തിന് ഉപയോഗിക്കുമോ എന്ന് അറിയില്ല.", reviewed: false },
+  "cloudSpeech.extraction": { text: "സന്ദർശന നിർദ്ദേശങ്ങൾ: {label}", reviewed: false },
+  "cloudSpeech.extractionPurpose": { text: "ഒരു സന്ദർശന ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്ന് പരിചരണ ഇനങ്ങൾ നിർദ്ദേശിക്കുക, ആ സന്ദർശനത്തിന് നിങ്ങൾ മുൻകൂട്ടി കണ്ട് അയയ്ക്കുക അമർത്തിയ ശേഷം മാത്രം", reviewed: false },
+  "cloudSpeech.visitText": { text: "നിങ്ങൾ മുൻകൂട്ടി കാണുന്ന സന്ദർശന ട്രാൻസ്ക്രിപ്റ്റ് വാചകം", reviewed: false },
 };
