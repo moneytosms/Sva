@@ -4,6 +4,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Fixed
+- Overlapping speech requests now wait up to 15 s for the local voice instead of failing with BUSY, so several phones can hear Ayu at once.
+
 ### Security
 - When the model provider is out of credits (Sarvam 402), Ayu's model route answers `unavailable` with reason `credits` instead of a generic provider error.
 - Ayu's model route allows 30 uncached model calls per client every 10 minutes, so an open route cannot run up provider spend.
