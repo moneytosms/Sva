@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Add audit tests for live Places failures and revoke, quick-action side effects, the consent Not now button, batch transcription handles and logs, and urgent Telegram voice order; correct the speech bench README digest note (#288, #340, #347, #379, #383, #390).
+- Script the offline visit-to-112 journey as a Chromium spec with zero `/api/` requests, plus a real-phone checklist for every candidate device (#324).
 - Compare a recorded visit with a saved prescription during review, choosing per differing field with nothing preselected; choices only prefill the receipt and are dropped when either source changes (#323).
 - Prepare guarded Android and browser interfaces for offline speech and a cache-only desktop timing probe; ADR 0018 still keeps engines and model packs disabled (#292, #299).
 - Review visit suggestions one at a time with exact local evidence and separate field confirmation; add Android speech asset verification, Sarvam structured chat, and opt-in Telegram voice replies without enabling external providers (#293, #320, #377, #383).
@@ -77,6 +79,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Fill the M6 story matrix with evidence from main: landing merge, tests and CI run for each ticket, open gaps, and issues whose state differs from main; no story marked passed (#405).
 - Add optional quote offset recovery and reasoning-effort selection to the local LLM evaluation harness.
 - Cloud speech needs a per-feature, per-profile consent, is blocked in device-only mode, drops replies after consent is withdrawn, and no longer accepts a user Sarvam key (#346).
 - Places split into per-category modules with optional evidence fields for accessibility, emergency care, accreditation and cleanliness (#384).
@@ -90,6 +93,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Fixed
 - Ask for blood no longer offers or shares a past "Needed by" date, and its hint names only the fields still missing (#424).
+- Make the speech player chunk test drain pending work instead of counting microtask ticks, so it passes on Node 22 as well as 24 (#422).
 - Recognize more spoken Malayalam and Hindi place searches and apply the named district filter (#388).
 - Keep account, speech, health, and OCR startup on the device until the saved processing mode is known; storage errors stay device-only (#412).
 - Repair browser CI for device-only defaults and the current visit database without skipping connected or offline checks.

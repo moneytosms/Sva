@@ -209,9 +209,11 @@ const S1 = "Your next visit is on 12 January at the clinic.";
 const S2 = "Bring your blood test reports with you that day.";
 const S3 = "Ask the front desk if you need help finding the room.";
 const REPLY = `${S1} ${S2} ${S3}`;
-const flush = async () => {
-  for (let i = 0; i < 10; i++) await Promise.resolve();
-};
+// Drain every pending microtask with one macrotask hop. A fixed count of
+// Promise.resolve() ticks is fragile: Response.blob() resolves in a different
+// number of ticks on different Node versions, so chunk playback could still be
+// pending when the test fires "ended".
+const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const bodyOf = (t: ReturnType<typeof setup>, i: number) => JSON.parse(t.fetchMock.mock.calls[i][1]!.body as string) as { text: string };
 const voiced = (v: string) => new Response(new Uint8Array([82, 73, 70, 70]), { headers: { "content-type": "audio/wav", "x-sva-voice": v } });
 
