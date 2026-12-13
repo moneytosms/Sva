@@ -1,0 +1,409 @@
+---
+// Ten-slide pitch for India Runs on Voice. Scroll, click the top nav, or use the keyboard.
+import "@fontsource-variable/fraunces";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/noto-sans-malayalam/400.css";
+import "@fontsource/noto-sans-malayalam/600.css";
+import "../styles/pitch.css";
+
+import Landing from "../layouts/Landing.astro";
+import { cfg, withBase } from "../lib/source";
+
+import ayuHappy from "../assets/ayu/happy.svg";
+import ayuListening from "../assets/ayu/listening.svg";
+import ayuSpeaking from "../assets/ayu/speaking.svg";
+
+const slides = [
+  { id: "sva", short: "Sva" },
+  { id: "clinic", short: "The clinic" },
+  { id: "problem", short: "Problem" },
+  { id: "who", short: "Who it's for" },
+  { id: "solution", short: "Solution" },
+  { id: "receipt", short: "Care receipt" },
+  { id: "ayu", short: "Ayu" },
+  { id: "family", short: "Family & safety" },
+  { id: "built", short: "How it's built" },
+  { id: "today", short: "Today & next" },
+];
+const home = withBase("/");
+---
+
+<Landing title="Sva · Pitch" description="Sva in ten slides: the problem, who it is for, and how Sva turns a doctor's words into a care plan.">
+  <header class="pn" data-pitch-nav>
+    <a class="pn__brand" href={home}>sva<span>.</span></a>
+    <nav class="pn__tabs" aria-label="Slides">
+      {slides.map((s, i) => (
+        <a class="pn__tab" href={`#${s.id}`} data-goto={i}>
+          <span class="pn__num">{String(i + 1).padStart(2, "0")}</span>
+          <span class="pn__label">{s.short}</span>
+        </a>
+      ))}
+    </nav>
+    <div class="pn__ctrl">
+      <button type="button" class="pn__btn" data-prev aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <span class="pn__count" aria-live="polite"><b data-count>1</b> / {slides.length}</span>
+      <button type="button" class="pn__btn" data-next aria-label="Next slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+    <span class="pn__progress" aria-hidden="true"><span data-progress></span></span>
+  </header>
+
+  <main id="main" tabindex="-1" class="deck" data-deck>
+    <!-- 01 Title -->
+    <section class="slide slide--navy" id="sva" aria-label="1 of 10: Sva">
+      <div class="slide__in title">
+        <div>
+          <p class="eyebrow">India Runs on Voice · Healthcare access, Kerala</p>
+          <h1 class="title__word">Sva</h1>
+          <p class="title__tag">Your health, in your words.</p>
+          <p class="lede">A doctor's spoken words become a care plan an older patient can check and follow, in Malayalam, Hindi or English.</p>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric__n">~50%</span>
+              <span class="metric__t">of people on long-term medicines do not take them as prescribed.</span>
+              <span class="metric__s">WHO, Adherence to Long-Term Therapies, 2003</span>
+            </div>
+            <div class="metric">
+              <span class="metric__n">1 in 6</span>
+              <span class="metric__t">people in Kerala are 60 or older, the highest share of any state.</span>
+              <span class="metric__s">MoSPI, Elderly in India 2021 (16.5%, projected)</span>
+            </div>
+          </div>
+        </div>
+        <img class="title__ayu" src={ayuHappy.src} alt="Ayu, Sva's axolotl voice companion" width="320" height="320" />
+      </div>
+      <p class="hint">Use ← → or click the numbers above</p>
+    </section>
+
+    <!-- 02 Skit -->
+    <section class="slide slide--paper" id="clinic" aria-label="2 of 10: Two minutes at the clinic">
+      <div class="slide__in">
+        <p class="eyebrow">The story</p>
+        <h2>Two minutes at the clinic.</h2>
+        <div class="script">
+          <div class="scene">
+            <p class="scene__where">Clinic, Kottayam · 10:42 AM</p>
+            <p class="line"><b>Doctor</b><span>"Sugar is high. Continue Metformin 500, one tablet after breakfast. Come back in a month. Next!"</span></p>
+            <p class="line"><b>Meera</b><span>"Doctor, before food or after?"</span></p>
+            <p class="line"><b>Doctor</b><span>"Next patient!"</span></p>
+          </div>
+          <div class="scene">
+            <p class="scene__where">Home · 8:15 PM</p>
+            <p class="line"><b>Meera</b><span lang="ml">"ഭക്ഷണത്തിന് മുമ്പോ, ശേഷമോ?"</span></p>
+            <p class="direction">Before food, or after? The strip in her hand doesn't say. She skips it to be safe.</p>
+          </div>
+          <div class="scene">
+            <p class="scene__where">Phone call from Bangalore</p>
+            <p class="line"><b>Arjun, her son</b><span>"Amma, did you take your tablet?"</span></p>
+            <p class="line"><b>Meera</b><span>"Which one?"</span></p>
+            <p class="direction">He can't check. He just has to trust it.</p>
+          </div>
+        </div>
+        <p class="cut">Meera and Arjun are fictional. Cut to: Sva.</p>
+      </div>
+    </section>
+
+    <!-- 03 Problem -->
+    <section class="slide slide--navy" id="problem" aria-label="3 of 10: Problem">
+      <div class="slide__in">
+        <p class="eyebrow">Problem statement</p>
+        <h2>Care instructions are spoken once, fast, and lost by evening.</h2>
+        <ol class="rows rows--light">
+          <li><b>Spoken, not written down</b><span>A short visit, often in English, and no record of what the doctor actually said.</span></li>
+          <li><b>Apps expect typing</b><span>Reminder apps only work if someone types the plan in, in English, correctly.</span></li>
+          <li><b>Errors are silent</b><span>A misheard dose or a wrong timing looks exactly like a right one.</span></li>
+          <li><b>Family is far away</b><span>Children in other cities can't tell if the plan is followed without reading every record.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 04 Audience -->
+    <section class="slide slide--paper" id="who" aria-label="4 of 10: Who it's for">
+      <div class="slide__in">
+        <p class="eyebrow">Target audience</p>
+        <h2>Older patients, and the family who helps from afar.</h2>
+        <div class="people">
+          <article class="person">
+            <span class="person__mark" aria-hidden="true">M</span>
+            <h3>Meera · Kottayam</h3>
+            <ul>
+              <li>Malayalam first, not comfortable typing</li>
+              <li>Blood pressure and diabetes, four medicines</li>
+              <li>Shares a phone with family</li>
+            </ul>
+            <p class="person__needs">Needs: to know what to take, when, in her language.</p>
+          </article>
+          <article class="person">
+            <span class="person__mark" aria-hidden="true">A</span>
+            <h3>Arjun, her son · Bangalore</h3>
+            <ul>
+              <li>Lives and works in another city</li>
+              <li>Calls in the evening, worries in between</li>
+              <li>Doesn't want to read her medical records</li>
+            </ul>
+            <p class="person__needs">Needs: a small, consented summary and an alert if something is wrong.</p>
+          </article>
+        </div>
+        <p class="foot">Built for Indian families: English, Malayalam and Hindi from day one. Personas are fictional.</p>
+      </div>
+    </section>
+
+    <!-- 05 Solution -->
+    <section class="slide slide--navy" id="solution" aria-label="5 of 10: Our solution">
+      <div class="slide__in">
+        <p class="eyebrow">Our solution</p>
+        <h2>Say it once. Check it. Follow it.</h2>
+        <ol class="flow">
+          <li><span class="flow__n">1</span><b>Speak</b><span>Record the visit with consent, or talk to Ayu on the way home.</span></li>
+          <li><span class="flow__n">2</span><b>Transcribe</b><span>Mark who spoke. Hide private lines. Digits are masked.</span></li>
+          <li><span class="flow__n">3</span><b>Propose</b><span>Medicines, follow-ups and tests, each quoting its source words.</span></li>
+          <li><span class="flow__n">4</span><b>Verify</b><span>The patient ticks every field. Only then does it count.</span></li>
+          <li><span class="flow__n">5</span><b>Follow</b><span>Today's plan, reminders, refills and a summary for family.</span></li>
+        </ol>
+        <p class="foot foot--light">Records stay on the phone. Every step also works by typing.</p>
+      </div>
+    </section>
+
+    <!-- 06 Care receipt -->
+    <section class="slide slide--paper" id="receipt" aria-label="6 of 10: The care receipt">
+      <div class="slide__in split">
+        <div>
+          <p class="eyebrow">The care receipt</p>
+          <h2>Every field sits next to the words it came from.</h2>
+          <p class="lede lede--ink">Nothing reaches Today until the patient ticks each field. Model confidence is never verification. Anything not said stays empty.</p>
+        </div>
+        <div class="receipt" role="img" aria-label="Care receipt: the doctor's sentence split into medicine, strength, dose, frequency and timing, each verified, with the start date left empty">
+          <p class="receipt__quote">"Start <mark class="m1">ramipril</mark> <mark class="m2">2.5 mg</mark> tablets. Take <mark class="m3">one tablet</mark> <mark class="m4">before breakfast</mark> <mark class="m5">every day</mark>."</p>
+          <dl class="receipt__rows">
+            <div><dt>Medicine</dt><dd><i class="m1"></i>Ramipril</dd><span class="ok">Checked</span></div>
+            <div><dt>Strength</dt><dd><i class="m2"></i>2.5 mg</dd><span class="ok">Checked</span></div>
+            <div><dt>Dose</dt><dd><i class="m3"></i>1 tablet</dd><span class="ok">Checked</span></div>
+            <div><dt>Timing</dt><dd><i class="m4"></i>Before breakfast</dd><span class="ok">Checked</span></div>
+            <div><dt>Frequency</dt><dd><i class="m5"></i>Every day</dd><span class="ok">Checked</span></div>
+            <div class="is-empty"><dt>Start date</dt><dd>Not stated</dd><span class="pend">You pick</span></div>
+          </dl>
+          <p class="receipt__out">→ Added to Today: Ramipril 2.5 mg · 8:00 AM, before breakfast</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Ayu -->
+    <section class="slide slide--navy" id="ayu" aria-label="7 of 10: Ayu">
+      <div class="slide__in split">
+        <div>
+          <p class="eyebrow">Ayu, the voice companion</p>
+          <h2>Talk hands-free, in your own language.</h2>
+          <ul class="ticks">
+            <li>A live conversation: Ayu listens, answers with captions, and you can talk over it.</li>
+            <li>Common questions like "What do I take today?" are answered on the phone, with no network.</li>
+            <li>Anything that changes a record asks Yes or No first.</li>
+            <li>Verifies medicines by voice, one field at a time, quoting the doctor's words.</li>
+            <li>A dose reminder can ring like a phone call.</li>
+          </ul>
+        </div>
+        <div class="ayu-stage">
+          <img src={ayuSpeaking.src} alt="Ayu speaking" width="260" height="260" />
+          <div class="ayu-strip">
+            <p class="ayu-strip__heard"><span>Heard</span>"What medicines do I take today?"</p>
+            <p class="ayu-strip__said"><span>Ayu</span>Two today: Amlodipine 5 mg at 8 AM, Atorvastatin 10 mg at 9 PM.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Family & safety -->
+    <section class="slide slide--paper" id="family" aria-label="8 of 10: Family and safety">
+      <div class="slide__in">
+        <p class="eyebrow">Family and safety</p>
+        <h2>A safety net that never pretends.</h2>
+        <div class="grid3">
+          <div class="cell"><b>Care links</b><span>Choose what each family member sees. Revoke anytime.</span></div>
+          <div class="cell"><b>Shared summary</b><span>A small consented summary, never the full records.</span></div>
+          <div class="cell cell--danger"><b>112 comes first</b><span>Urgent words show a fixed 112 message before anything else. Sva never claims help is coming.</span></div>
+          <div class="cell"><b>SOS</b><span>Hold for two seconds, five seconds to cancel, then chosen contacts are alerted.</span></div>
+          <div class="cell"><b>Emergency card</b><span>Works offline, with Call 112 and Ayu reading key details aloud.</span></div>
+          <div class="cell"><b>Nearby care</b><span>Kerala hospitals and pharmacies with sourced access details, and a blood donor circle.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 Built -->
+    <section class="slide slide--navy" id="built" aria-label="9 of 10: How it's built">
+      <div class="slide__in">
+        <p class="eyebrow">How it's built</p>
+        <h2>Private by design. Works when the network doesn't.</h2>
+        <svg class="arch" viewBox="0 0 960 300" role="img" aria-label="Architecture: the phone keeps health records and calls Caddy, which routes to the account server and the stateless speech service; external providers only after consent">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c3d1df" /></marker>
+          </defs>
+          <g class="box box--hi"><rect x="10" y="40" width="250" height="220" rx="18" /><text x="30" y="76" class="bt">Phone</text>
+            <text x="30" y="106" class="bs">PWA · Android · iPhone</text>
+            <text x="30" y="146" class="bl">Health records in IndexedDB</text>
+            <text x="30" y="176" class="bl">On-device VAD and OCR</text>
+            <text x="30" y="206" class="bl">Ayu's fast answers + urgent check</text>
+            <text x="30" y="236" class="bl">Field-by-field verification</text></g>
+          <g class="box"><rect x="350" y="110" width="160" height="80" rx="16" /><text x="372" y="146" class="bt">Caddy</text><text x="372" y="172" class="bs">TLS · headers · no-store</text></g>
+          <g class="box"><rect x="600" y="10" width="350" height="120" rx="16" /><text x="620" y="44" class="bt">Account server</text>
+            <text x="620" y="72" class="bs">Hono · Better Auth · Drizzle · Postgres 18</text>
+            <text x="620" y="100" class="bs">Links, summaries, SOS, push · never full records</text></g>
+          <g class="box"><rect x="600" y="170" width="350" height="120" rx="16" /><text x="620" y="204" class="bt">Speech service</text>
+            <text x="620" y="232" class="bs">FastAPI · faster-whisper · IndicConformer · Piper</text>
+            <text x="620" y="260" class="bs">Stateless: audio used once, never stored</text></g>
+          <path class="arr" d="M262 150 H346" marker-end="url(#ah)" />
+          <path class="arr" d="M512 140 C555 140 560 70 596 70" marker-end="url(#ah)" />
+          <path class="arr" d="M512 160 C555 160 560 230 596 230" marker-end="url(#ah)" />
+        </svg>
+        <p class="foot foot--light">Optional providers (Sarvam, Azure Speech) run only after a separate consent, with the processing place always shown. No analytics, no third-party fonts or CDNs.</p>
+      </div>
+    </section>
+
+    <!-- 10 Close -->
+    <section class="slide slide--paper" id="today" aria-label="10 of 10: Working today and next">
+      <div class="slide__in">
+        <p class="eyebrow">Working today, on sample data</p>
+        <h2>Speak it, check it, follow it. In Malayalam, Hindi and English.</h2>
+        <div class="close">
+          <ul class="ticks ticks--ink">
+            <li>Visit to verified care plan, with evidence for every field</li>
+            <li>Hands-free Ayu voice mode and dose reminder calls</li>
+            <li>Doses, refills, readings, symptoms, documents with OCR</li>
+            <li>Care links, shared summaries, SOS, emergency card, push alerts</li>
+            <li>Nearby care, blood donor circle, cited civic guides</li>
+            <li>Installable web app and Android APK</li>
+          </ul>
+          <div class="next">
+            <p class="next__h">Next</p>
+            <p>Fluent-speaker review of Malayalam and Hindi</p>
+            <p>On-device speech models, so voice works offline</p>
+            <p>Telegram and WhatsApp alerts (built, switched off)</p>
+          </div>
+        </div>
+        <div class="end">
+          <img src={ayuListening.src} alt="" width="120" height="120" />
+          <div>
+            <p class="end__thanks">Thank you.</p>
+            <p class="end__links"><a href={cfg.appUrl} rel="noopener">Try Sva</a> · <a href={home}>Project site</a> · <a href={cfg.repoUrl} rel="noopener">GitHub</a></p>
+          </div>
+        </div>
+        <p class="foot">{cfg.footnote}</p>
+      </div>
+    </section>
+  </main>
+</Landing>
+
+<script>
+  let cleanup: (() => void) | null = null;
+
+  function init() {
+    cleanup?.();
+    const deck = document.querySelector<HTMLElement>("[data-deck]");
+    if (!deck) return;
+    const slides = Array.from(deck.querySelectorAll<HTMLElement>(".slide"));
+    const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-goto]"));
+    const count = document.querySelector<HTMLElement>("[data-count]");
+    const bar = document.querySelector<HTMLElement>("[data-progress]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = 0;
+
+    const mark = (i: number) => {
+      current = i;
+      tabs.forEach((t, j) => {
+        if (j === i) {
+          t.setAttribute("aria-current", "step");
+          t.scrollIntoView({ block: "nearest", inline: "nearest" });
+        } else t.removeAttribute("aria-current");
+      });
+      if (count) count.textContent = String(i + 1);
+      if (bar) bar.style.transform = `scaleX(${(i + 1) / slides.length})`;
+      const id = slides[i]?.id;
+      if (id && location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
+    };
+
+    const go = (i: number) => {
+      const n = Math.max(0, Math.min(slides.length - 1, i));
+      slides[n]?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      mark(n);
+    };
+
+    // The slide whose top is closest to the viewport top is the current one.
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        let best = 0;
+        let bestDist = Infinity;
+        slides.forEach((s, i) => {
+          const d = Math.abs(s.getBoundingClientRect().top);
+          if (d < bestDist) {
+            bestDist = d;
+            best = i;
+          }
+        });
+        if (best !== current) mark(best);
+      });
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const k = e.key;
+      let to: number | null = null;
+      if (["ArrowRight", "ArrowDown", "PageDown", "j", "n"].includes(k) || (k === " " && !e.shiftKey)) to = current + 1;
+      else if (["ArrowLeft", "ArrowUp", "PageUp", "k", "p"].includes(k) || (k === " " && e.shiftKey)) to = current - 1;
+      else if (k === "Home") to = 0;
+      else if (k === "End") to = slides.length - 1;
+      else if (/^[0-9]$/.test(k)) to = k === "0" ? 9 : Number(k) - 1;
+      else if (k === "f" || k === "F") {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void document.documentElement.requestFullscreen?.();
+        return;
+      }
+      if (to !== null) {
+        e.preventDefault();
+        go(to);
+      }
+    };
+
+    const onTab = (e: MouseEvent) => {
+      const el = e.currentTarget as HTMLElement;
+      e.preventDefault();
+      go(Number(el.dataset.goto));
+    };
+    const prev = document.querySelector<HTMLButtonElement>("[data-prev]");
+    const next = document.querySelector<HTMLButtonElement>("[data-next]");
+    const onPrev = () => go(current - 1);
+    const onNext = () => go(current + 1);
+
+    tabs.forEach((t) => t.addEventListener("click", onTab));
+    prev?.addEventListener("click", onPrev);
+    next?.addEventListener("click", onNext);
+    deck.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("keydown", onKey);
+
+    const start = slides.findIndex((s) => `#${s.id}` === location.hash);
+    if (start > 0) slides[start]?.scrollIntoView({ block: "start" });
+    mark(Math.max(0, start));
+    deck.focus({ preventScroll: true });
+
+    cleanup = () => {
+      tabs.forEach((t) => t.removeEventListener("click", onTab));
+      prev?.removeEventListener("click", onPrev);
+      next?.removeEventListener("click", onNext);
+      deck.removeEventListener("scroll", onScroll);
+      document.removeEventListener("keydown", onKey);
+      cleanup = null;
+    };
+  }
+
+  document.addEventListener("astro:page-load", init);
+  document.addEventListener("astro:before-swap", () => cleanup?.());
+</script>

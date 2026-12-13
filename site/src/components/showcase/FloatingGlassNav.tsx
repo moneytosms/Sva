@@ -13,6 +13,7 @@ export interface FloatingGlassNavProps {
   tone: "navy" | "porcelain";
   progressRef: RefObject<HTMLSpanElement | null>;
   appUrl: string;
+  pitchUrl: string;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
@@ -28,6 +29,7 @@ export function FloatingGlassNav({
   tone,
   progressRef,
   appUrl,
+  pitchUrl,
 }: FloatingGlassNavProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -73,6 +75,9 @@ export function FloatingGlassNav({
         </nav>
 
         <div className="glass-dock__actions">
+          <a className="glass-dock__link glass-dock__pitch" href={pitchUrl}>
+            <span className="glass-dock__label">Pitch</span>
+          </a>
           <a className="glass-cta glass-cta--nav" href={appUrl} rel="noopener">
             <span>Open Sva</span>
             <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -118,6 +123,13 @@ export function FloatingGlassNav({
                   {item.label}
                 </a>
               ))}
+              <a
+                href={pitchUrl}
+                className="glass-mobile-sheet__link"
+                onClick={() => setMenuOpen(false)}
+              >
+                Pitch slides
+              </a>
               <a
                 href={appUrl}
                 rel="noopener"

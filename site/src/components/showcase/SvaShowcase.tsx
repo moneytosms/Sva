@@ -15,6 +15,7 @@ export interface SvaShowcaseProps {
   appUrl: string;
   apkUrl: string;
   repoUrl: string;
+  pitchUrl: string;
   posterAvif: string;
   posterWebp: string;
   videoWebm: string;
@@ -113,6 +114,7 @@ export function SvaShowcase(props: SvaShowcaseProps) {
         tone={navTone}
         progressRef={progressRef}
         appUrl={props.appUrl}
+        pitchUrl={props.pitchUrl}
       />
 
       <AyuSwimBackdrop tone={navTone === "navy" ? "deep" : "shallow"} />
