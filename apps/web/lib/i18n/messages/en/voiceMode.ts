@@ -11,6 +11,8 @@ export const en = {
   "voiceMode.no": "No",
   "voiceMode.placeServer": "Records stay on this device. Speech goes to the Sva speech service.",
   "voiceMode.placeExternal": "Records stay on this device. Your speech is sent to an external provider you allowed.",
+  "voiceMode.deviceOnly": "Ayu needs the Sva server to answer this. Your records stay on this phone.",
+  "voiceMode.useServer": "Use the Sva server",
   "voiceMode.consentTitle": "Use an outside AI service?",
   "voiceMode.consent": "To answer this, your question and the medicine details it needs go through the Sva server to an outside AI provider.",
   "voiceMode.unavailable": "Ayu cannot answer that right now. Please try again.",

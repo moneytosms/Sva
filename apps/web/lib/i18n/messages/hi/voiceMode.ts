@@ -15,6 +15,8 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "voiceMode.no": { text: "नहीं", reviewed: false },
   "voiceMode.placeServer": { text: "Records stay on this device. Speech goes to the Sva speech service.", reviewed: false },
   "voiceMode.placeExternal": { text: "Records stay on this device. Your speech is sent to an external provider you allowed.", reviewed: false },
+  "voiceMode.deviceOnly": { text: "Ayu needs the Sva server to answer this. Your records stay on this phone.", reviewed: false },
+  "voiceMode.useServer": { text: "Use the Sva server", reviewed: false },
   "voiceMode.consentTitle": { text: "Use an outside AI service?", reviewed: false },
   "voiceMode.consent": { text: "To answer this, your question and the medicine details it needs go through the Sva server to an outside AI provider.", reviewed: false },
   "voiceMode.unavailable": { text: "Ayu cannot answer that right now. Please try again.", reviewed: false },

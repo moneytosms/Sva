@@ -71,3 +71,19 @@ test("voice mode: a visit that cannot be recorded offers the labelled sample", a
   await expect(voice.getByText("Sample consultation", { exact: true }).first()).toBeVisible();
   await expect(voice.locator('[data-kind="transcript"]')).toContainText("metformin");
 });
+
+test("voice mode on a device-only install: no consent sheet, offers the processing setting", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Voice mode" }).click();
+  const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
+  await voice.getByRole("textbox", { name: "Or type your question" }).fill("tell me something about my day");
+  await voice.getByRole("button", { name: "Send" }).click();
+  await expect(voice.getByText("Ayu needs the Sva server to answer this.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Allow" })).toBeHidden();
+  await voice.getByRole("button", { name: "Use the Sva server" }).click();
+  await expect(voice).toBeHidden();
+  await expect(page).toHaveURL(/\/settings\/processing\/$/);
+  await expect(page.getByRole("heading", { name: "Where processing happens" }).first()).toBeVisible();
+});

@@ -27,6 +27,7 @@ import { attachLifecycle, browserDeps, COMMAND, ConsultationRecorder, type Failu
 import { useVoiceSettings } from "@/lib/voice/settings";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { AgentCardView } from "./AgentCardView";
+import { DeviceOnlyNotice } from "./DeviceOnlyNotice";
 import styles from "./VoiceMode.module.css";
 
 const MIC_FAILURE: Record<Failure, MessageKey> = {
@@ -69,6 +70,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
   const [urgent, setUrgent] = useState<UrgentSubject | null>(null);
   const [confirm, setConfirm] = useState<ConfirmCard | null>(null);
   const [notice, setNotice] = useState("");
+  const [needsServer, setNeedsServer] = useState(false);
   // The question to ask again once the person allows the outside service.
   const [consent, setConsent] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -224,6 +226,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
     // An open verification stays on screen, so its answers reach the same card.
     setCards((c) => c.filter((card) => card.kind === "proposal"));
     setNotice("");
+    setNeedsServer(false);
     setConsent(null);
     // The 112 message comes before any agent work, so it never depends on the loop or the network.
     if (urgentNow) {
@@ -270,7 +273,10 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
           setNotice("");
         } else if (event.type === "unavailable") {
           if (event.reason === "consent") setConsent(question);
-          else setNotice(t("voiceMode.unavailable"));
+          else if (event.reason === "device_only") {
+            setNotice("");
+            setNeedsServer(true);
+          } else setNotice(t("voiceMode.unavailable"));
         }
       }
       if (!live()) return;
@@ -339,6 +345,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
               {heard && <p className="row-meta">{t("ayu.panel.you")}: {heard}</p>}
               {said ? <p className={styles.caption}>{said}</p> : !heard && <p className="hint">{t("voiceMode.hint")}</p>}
               {notice && <p className="notice">{notice}</p>}
+              {needsServer && <DeviceOnlyNotice onSettings={() => onExit("/settings/processing")} />}
             </div>
             {confirm && (
               <>
