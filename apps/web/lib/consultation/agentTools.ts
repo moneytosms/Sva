@@ -168,7 +168,7 @@ async function visitResult(
     say,
     card: first
       ? {
-          kind: "proposal", proposalId: first.id, sample,
+          kind: "proposal", consultationId: draft.id, proposalId: first.id, sample,
           fields: [
             ...(sample ? [{ field: label, value: null }] : []),
             ...Object.entries(first.evidence).flatMap(([field, e]) => (e ? [{ field, value: e.quote }] : [])),
@@ -201,7 +201,7 @@ export function createConsultationTools(deps: VisitDeps = browserVisitDeps) {
     const t = createT(env.locale);
     const { signal } = env;
     const offerSample = (error: string): ToolResult =>
-      ({ forModel: { recording: false, error, fallback: "sample" }, say: t("consultation.voice.failed") });
+      ({ forModel: { recording: false, error, fallback: "sample" }, say: t("consultation.voice.failed"), card: { kind: "sample_offer" } });
     if (active && !active.signal.aborted) return { forModel: { recording: true }, say: t("consultation.voice.still") };
     if (starting) return { forModel: { recording: false, error: "busy" } };
     starting = true;
@@ -290,7 +290,10 @@ export function createConsultationTools(deps: VisitDeps = browserVisitDeps) {
       const segments = job.route ? await transcribeBatch(env, job.audio, job.route) : await transcribeSync(job.audio, env, deps.fetcher);
       if (env.signal.aborted) return { forModel: { error: "profile_changed" } };
       if (!segments) {
-        return { forModel: { error: "transcription_failed", fallback: "sample" }, say: createT(env.locale)("consultation.voice.failed") };
+        return {
+          forModel: { error: "transcription_failed", fallback: "sample" }, say: createT(env.locale)("consultation.voice.failed"),
+          card: { kind: "sample_offer" },
+        };
       }
       draft = await env.commit(async (profileId) => (await env.drafts.create({
         profileId, source: job.route ? "cloud" : "local", fixtureId: null, locale: env.locale, voice: true, sourceSha256: hash, segments,

@@ -57,3 +57,17 @@ test("voice mode: opens another screen only after the reply has been shown", asy
   await expect(voice).toBeHidden({ timeout: 8000 });
   await expect(page).toHaveURL(/\/medicines\/$/);
 });
+
+test("voice mode: a visit that cannot be recorded offers the labelled sample", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Voice mode" }).click();
+  const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
+  // A new install is device only, so recording cannot be transcribed.
+  await voice.getByRole("textbox", { name: "Or type your question" }).fill("start listening");
+  await voice.getByRole("button", { name: "Send" }).click();
+  await voice.getByRole("button", { name: "Use a sample consultation" }).click();
+  await expect(voice.getByText("Sample consultation", { exact: true }).first()).toBeVisible();
+  await expect(voice.locator('[data-kind="transcript"]')).toContainText("metformin");
+});
