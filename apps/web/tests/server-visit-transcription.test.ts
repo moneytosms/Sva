@@ -20,7 +20,7 @@ function setup() {
     readPart: vi.fn(async () => new Blob(["audio"])),
     decode: vi.fn(async () => new Float32Array(95 * 16000)),
     endpoint: () => "/api/transcribe",
-    fetcher: vi.fn(async (_url: string, _options: RequestInit) => reply()),
+    fetcher: vi.fn<typeof fetch>(async () => reply()),
   };
 }
 describe("whole visit transcription on the Sva server", () => {
@@ -30,7 +30,8 @@ describe("whole visit transcription on the Sva server", () => {
     expect(segments.map(({ startMs }) => startMs)).toEqual([5100, 95100]);
     expect(new Set(segments.map(({ id }) => id)).size).toBe(2);
     expect(segments.every(segment => segment.speaker === "unknown")).toBe(true);
-    const form = args.fetcher.mock.calls[0][1].body as FormData;
+    const form = args.fetcher.mock.calls[0][1]?.body;
+    if (!(form instanceof FormData)) throw new Error("Expected a multipart form.");
     expect((form.get("audio") as Blob).size).toBe(44 + 90 * 16000 * 2);
     expect(JSON.parse(String(form.get("metadata")))).toMatchObject({
       processing: "local", participantAttestation: true, externalProcessingConsent: false,
