@@ -71,7 +71,7 @@ export function ScamCheck() {
           </fieldset>
           <label className="field">
             {t("civic.scam.text")}
-            <textarea rows={3} maxLength={MAX_SCAM_TEXT} value={description} aria-describedby="scam-private"
+            <textarea className="textarea" rows={3} maxLength={MAX_SCAM_TEXT} value={description} aria-describedby="scam-private"
               onChange={(event) => setDescription(event.target.value)} />
           </label>
           <p className="muted" id="scam-private">{t("civic.scam.private")}</p>
