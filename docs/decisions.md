@@ -461,3 +461,7 @@ The pure helpers treat observations dated within 30 Kerala calendar days as rece
 ## 2026-12-13: Choosing the prescription value in a visit comparison (#323)
 
 `Use the prescription` copies only that field's form values into the receipt and removes the visit's words for that field, because they no longer support the value. The receipt then asks for words from the visit for that field as well as the method and every check. Any resolution of an item that no longer holds when its receipt opens drops all of that item's resolutions; a changed or deleted document drops the whole comparison.
+
+## 2026-12-13: Device matrix freeze fields (#273)
+
+Each `fixtures/m6/devices.json` row gains `physicalModel`, `heldBy` and `frozenAt`, all `null` until the lead freezes it. `model` stays the candidate class so the draft and the phone the team actually holds can be compared. `thresholds.json` points to the freeze record in `docs/research/m6-benchmark.md` section 10. No value was chosen or frozen.

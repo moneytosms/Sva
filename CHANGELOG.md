@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Prepare the M6 benchmark freeze: open decisions, a native-speaker recording and consent protocol, and empty freeze fields in the device matrix; nothing is frozen or reviewed yet (#273).
 - Script the offline visit-to-112 journey as a Chromium spec with zero `/api/` requests, plus a real-phone checklist for every candidate device (#324).
 - Compare a recorded visit with a saved prescription during review, choosing per differing field with nothing preselected; choices only prefill the receipt and are dropped when either source changes (#323).
 - Prepare guarded Android and browser interfaces for offline speech and a cache-only desktop timing probe; ADR 0018 still keeps engines and model packs disabled (#292, #299).

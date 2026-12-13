@@ -232,3 +232,99 @@ All four human checks below belong to **M6-AYU-02h** and must complete before an
 2. **Clinical wording review**: Reviewer checks plain prescription wording, safety refusals, bystander boundaries, and expected negations/corrections across all visits and safety cases, updating `review.clinicalWording` from `"pending"`.
 3. **Device matrix and threshold freeze**: Lead selects physically available minimum and typical phones (Android, iOS, Android Chrome PWA, iPhone Home Screen Web App), confirms or adjusts draft speech and resource thresholds, and sets `"status": "frozen"` with freeze date in `fixtures/m6/devices.json` and `fixtures/m6/thresholds.json`.
 4. **Voice recording consent**: Before any person's voice is recorded for staged visit audio or device tests, collect written speaker consent and log metadata per `fixtures/audio/RECORDING.md` (no real patient data, no unconsented recordings).
+
+---
+
+## 10. Freeze record and open decisions (M6-AYU-02h)
+
+Status: **not frozen**. Nothing in `fixtures/m6/` is reviewed or frozen yet. An agent prepared this section and the empty freeze fields; it set no final value and marked no item reviewed. The lead (thresholds, devices, clinical wording owner) and the native Malayalam and Hindi reviewer decide every item below.
+
+### 10.1 Freeze steps
+
+1. **Native review.** Every `ml-IN`, `hi-IN`, `ml-Latn-IN` and `hi-Latn-IN` turn and safety case is checked by a native speaker who did not write it (the scripts were machine-drafted in #272). Fix wording first, then set `review.fluentReview` to the reviewer role and date, for example `"native Malayalam reviewer 2026-12-20"`. `en-IN` items need a fluent English review the same way.
+2. **Clinical wording.** Set `review.clinicalWording` on every visit, on `safety-cases.json` (file and each case) and on `thresholds.json`, following section 7.
+3. **Devices.** For each row in `devices.json` the team keeps: write the exact retail model and RAM variant in `physicalModel`, the OS version actually installed in `os`, the team handle of whoever holds the phone in `heldBy`, then set `status` to `"frozen"`, `frozenAt` to the date, and `review.deviceFreeze`, `review.reviewer`, `review.reviewedAt`. Delete rows the team cannot test on. The fixture test still needs at least two Android rows, one iOS row and two web rows (one Android Chrome, one iPhone Home Screen).
+4. **Thresholds.** Confirm or change each value, then set every entry's `status`, `understanding.status`, the top-level `status` and `frozenAt`, and `review.thresholdFreeze`, `review.reviewer`, `review.reviewedAt`.
+5. **Docs.** Update the tables in sections 2 and 6 to the frozen values, add a line to `docs/decisions.md` and `CHANGELOG.md`.
+6. **Order.** The freeze commit lands on `main` before any held-out run. A run that starts earlier does not count.
+
+Verify:
+
+```sh
+python3 -m unittest discover -s fixtures/tests -v
+rg -n '"pending"' fixtures/m6   # prints nothing once frozen
+```
+
+### 10.2 Open decisions
+
+Source key: **#272** means the value was drafted with the fixtures in #272 (M6-AYU-02a) and that commit cites no external source for it; issue #270 asks for these limits to be frozen but gives no numbers. **ADR 0008** means copied from `docs/adr/0008-ml-tiering-on-device-first.md` and `docs/research/llm-eval.md`. Desktop figures come from `docs/adr/0018-offline-speech-runtime.md` and `docs/research/offline-speech-runtime.md`; they were measured on short synthetic dev clips, not on this held-out set, so they are context only.
+
+**Devices (lead)**
+
+| ID | Decision | Current draft | Note |
+| --- | --- | --- | --- |
+| D1 | Which Android phone is the minimum, and who holds it? | Moto G34 5G or equivalent, 4 GB, Android 13 | Write the phone you own. The draft OS was not checked against the retail model. |
+| D2 | Which Android phone is typical? | Galaxy A35 5G or equivalent, 8 GB, Android 14 | The test needs two Android rows. |
+| D3 | Which iPhone is the minimum, on which iOS? | iPhone SE 3rd gen or iPhone 12, 4 GB, iOS 17 | Record the iOS version actually installed. |
+| D4 | Keep, replace or drop the typical iPhone row? | iPhone 15, 6 GB, iOS 18 | Optional for the test (one iOS row is enough). |
+| D5 | Keep the native iOS rows at all? | Both iOS rows are native installs | ADR 0003 makes the Home Screen web app the iPhone route and free Xcode signing a fallback; #270 still asks native iOS to bundle speech. Native rows need a Mac with Xcode (#296, #343). |
+| D6 | Run the web rows on the same physical phones as the native minimum rows? | Separate rows, same hardware class | Same unit is fine if both are recorded. |
+
+**Thresholds (lead)**
+
+| ID | Decision | Current draft | Source and context |
+| --- | --- | --- | --- |
+| T1 | Keep the understanding gates as ADR 0008 states them? | Schema 0.98, raw evidence 0.90, accepted evidence 1.0, null fidelity 0.90, median inference 5 s, ml and hi F1 above Tier 0 with no en drop, zero tolerance safety | ADR 0008. Changing them needs an ADR amendment. |
+| T2 | Speech recognition limits | en WER 0.15, ml CER 0.20, hi CER 0.20 | #272. Best desktop scores so far: en 0.199, ml 0.417, hi 0.245 (small models, synthetic clips). These were not held-out results, so changing limits now does not break the held-out rule, but setting a limit just above a known candidate's score would defeat it. |
+| T3 | Clinical-detail accuracy | Code-switch tokens 0.85, medicine names 0.90, strength, number, unit and date 0.92 | #272. No candidate has measured these. Every extracted value still needs field-by-field verification, so these limit review effort rather than safety. |
+| T4 | Turn handling | Speaker attribution error 0.10, missing turns 0, timestamp p95 2.0 s, clipping 0.05, barge-in 0.95 | #272. Missing turns 0 matches the concealed-recording-loss hard failure. |
+| T5 | Speech output | First audio p95 1500 ms, native intelligibility 4.0 of 5 | #272. Also decide how many native listeners rate each locale. |
+| T6 | Phone resources | 60 min capture, RTF 0.50, peak RSS 768 MB, battery 15% per 60 min, 0 crashes, p95 turn latency 8 s | #272. Desktop RTF cannot certify a phone. |
+| T7 | Download budgets, and whether "MB" means 10^6 bytes or MiB | Native bundle 250 MB, web pack 250 MB, across en, ml and hi | #272. The best English recogniser so far (moonshine-base-en-int8) is 250,807,309 bytes to download on its own, English only. |
+| T8 | Declare limits for heat, storage, failure and retry rate, and cost, or report them only? | Not in `thresholds.json` | #270 lists them as scorecard metrics. |
+
+**Review and recording (lead and native reviewer)**
+
+| ID | Decision | Current draft | Note |
+| --- | --- | --- | --- |
+| R1 | Who adjudicates clinical wording, and what does the field record? | `pending` on every item | Section 7 asks for a qualified reviewer. Every visit and safety case needs this field set. |
+| R2 | Who does the fluent English review? | `pending` on 3 en visits and 7 en safety cases | Issue #273 names ml and hi reviewers only. |
+| R3 | Native review scope for one reviewer | 6 ml and hi visits, 24 ml, ml-Latn, hi and hi-Latn safety cases | About 170 minutes of scripted ml and hi visit time. |
+| A1 | Record native-speaker visit audio now, or freeze without audio? | No audio | Audio is optional for the freeze (#273 says "if staged audio is recorded"). |
+| A2 | Full-length takes or per-segment takes? | None | `fixtures/audio/RECORDING.md` caps consultation clips at 120 s; these visits run 5, 20 and 60 minutes. |
+| A3 | Where held-out audio lives | None | Must stay apart from the dev clips in `fixtures/audio/clips/`. About 4.25 hours in total, roughly 46 MB at 24 kbps Opus. |
+
+### 10.3 Recording native-speaker clips for the held-out visits
+
+Only if A1 is yes. Record after native review, so speakers read the reviewed script, not the machine draft.
+
+**Consent first.** Before anyone is recorded, they confirm in writing (an issue comment or a signed note kept by the lead, never in the repo) that:
+
+- they are an adult reading a fictional script, with no real names, medicines from anyone's history, or other identifying details, and will not add any while recording;
+- they agree to the recording being stored in this repository (public), used as a held-out benchmark input, and played in a public demo;
+- they can ask for removal at any time, and they understand that removal deletes the file going forward but cannot recall copies already cloned or downloaded from a public repository.
+
+**Recording.**
+
+1. One person per speaker label in the script (clinician, patient, caregiver). Note which label each person read.
+2. Follow the visit's `staging` timeline: keep the recorder running through `intentional_silence` segments, and actually pause and resume it for `capture_pause_simulated` segments, noting the pause times. Reading the turns straight through does not test long sessions.
+3. Phone or laptop in a normal room, no studio processing, no word edits. Start with a quiet room; the noisy, soft-spoken and overlapping conditions in section 3 come as separate takes.
+4. A fluent speaker may adjust a word to sound natural; write the change down and have the native reviewer approve it, then update the script and its `expected` quotes before freezing.
+
+**Handling.**
+
+1. Keep held-out audio separate from `fixtures/audio/clips/` and out of every development benchmark, model comparison and prompt or rule tuning until thresholds and devices are frozen.
+2. Log each take with: visit id, file name, sha256, locale, speaker label to initials map, consent line (`confirmed <date> by <lead handle>`), recording device and app, condition, pause times, script changes and reviewer.
+3. On a removal request, delete the file and its log entry, and note the removal date.
+
+### 10.4 Sign-off checklist
+
+- [ ] D1 to D6: devices chosen, `physicalModel`, `os` and `heldBy` filled, unused rows removed (lead)
+- [ ] T1 to T8: thresholds confirmed or changed, with any change and its reason in `docs/decisions.md` (lead)
+- [ ] R1: clinical wording set on every visit, safety case and threshold file (named reviewer)
+- [ ] R2: fluent English review on every en item
+- [ ] R3: native Malayalam review on every ml-IN and ml-Latn-IN item (native Malayalam reviewer)
+- [ ] R3: native Hindi review on every hi-IN and hi-Latn-IN item (native Hindi reviewer)
+- [ ] A1 to A3: audio decision recorded; if recorded, written consent on file for every speaker before recording
+- [ ] `status` and `frozenAt` set in both files, `rg -n '"pending"' fixtures/m6` prints nothing, tests pass
+- [ ] Freeze commit is on `main` before any held-out run
