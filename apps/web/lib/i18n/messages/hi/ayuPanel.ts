@@ -49,4 +49,8 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "ayu.panel.startOver": { text: "फिर से शुरू करें", reviewed: false },
   "ayu.panel.yesterday": { text: "गुज़रा कल", reviewed: false },
   "ayu.panel.tomorrow": { text: "आने वाला कल", reviewed: false },
+  "ayu.panel.routed.place": { text: "बाहरी सेवा प्रदाता: {names}", reviewed: false },
+  "ayu.panel.routed.failed": { text: "बाहरी सेवा ने जवाब नहीं दिया। कुछ नहीं बदला गया। आप फिर से पूछ सकते हैं या Sva को इसके बिना जवाब देने दें।", reviewed: false },
+  "ayu.panel.routed.retry": { text: "फिर से पूछें", reviewed: false },
+  "ayu.panel.routed.local": { text: "इसके बिना Sva का उपयोग करें", reviewed: false },
 };
