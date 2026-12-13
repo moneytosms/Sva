@@ -2,8 +2,8 @@
 
 Piper runs in-process (ONNX on CPU), so text never reaches argv or a shell.
 Voices load once in a worker thread at API startup. One synthesis runs at a
-time; a second request gets BUSY instead of queueing, and a timed-out call
-keeps the slot until its worker actually returns.
+time; a second request waits up to QUEUE_SECONDS for the slot, then gets BUSY.
+A timed-out call keeps the slot until its worker actually returns.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import io
 import wave
+from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
@@ -28,6 +29,17 @@ from .espeak import (
 # There is no en_IN Piper voice; en-IN speaks with the en_GB alba voice.
 VOICE_FILES = {"en-IN": "en_GB-alba-medium", "ml-IN": "ml_IN-meera-medium", "hi-IN": "hi_IN-priyamvada-medium"}
 MAX_CHARS = 500
+# Several phones on one demo network speak at once; short replies take about a second each.
+QUEUE_SECONDS = 15.0
+
+
+async def wait_free(busy: Callable[[], bool]) -> bool:
+    deadline = asyncio.get_running_loop().time() + QUEUE_SECONDS
+    while busy():
+        if asyncio.get_running_loop().time() >= deadline:
+            return False
+        await asyncio.sleep(0.05)
+    return True
 Engine = Literal["piper", "espeak"]
 
 
@@ -100,7 +112,8 @@ class LocalPiper:
         voice = self._voices().get(locale)
         if voice is None:
             raise SpeakFailure("PROVIDER_UNAVAILABLE", "Local speech is unavailable.", 503, True)
-        if self.is_busy():
+        # No await between this check and submit, so two waiters cannot both take the slot.
+        if not await wait_free(self.is_busy):
             raise SpeakFailure("BUSY", "Ayu is already speaking. Try again in a moment.", 429, True)
         self._job = self._executor.submit(_synthesize, voice, spoken)
         try:
@@ -140,7 +153,7 @@ class LocalSpeech:
         return self.piper.is_busy() or self.espeak.is_busy()
 
     async def synthesize(self, text: str, locale: str) -> tuple[bytes, Engine]:
-        if self.is_busy():
+        if not await wait_free(self.is_busy):
             raise SpeakFailure("BUSY", "Ayu is already speaking. Try again in a moment.", 429, True)
         try:
             return await self.piper.synthesize(text, locale), "piper"
