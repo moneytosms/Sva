@@ -8,7 +8,7 @@ import { PlanRepository } from "@/lib/db/plans";
 import { ProfileRepository } from "@/lib/db/profiles";
 import { todaysOccurrences } from "@/lib/plan/occurrences";
 import { SessionManager } from "@/lib/session/session";
-import { type AgentDeps, type AgentEvent, type AgentRepos, answerConfirm, createAgentMemory, fastPath, grantAgentConsent, revokeAgentConsent, runAgentTurn } from ".";
+import { type AgentDeps, type AgentEvent, type AgentRepos, answerConfirm, createAgentMemory, fastPath, grantAgentConsent, registerTool, revokeAgentConsent, runAgentTurn } from ".";
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -132,6 +132,27 @@ describe("model path", () => {
     });
     expect(await run("how is my week looking")).toEqual([{ type: "thinking" }]);
     expect(deps.memory.messages).toEqual([]);
+  });
+});
+
+describe("urgent inside a tool call", () => {
+  const spy = vi.fn(async () => ({ forModel: {} }));
+
+  it("does not dispatch a tool whose arguments are urgent", async () => {
+    grantAgentConsent(pid);
+    registerTool("log_symptom", spy, { write: true });
+    fetcher.mockResolvedValueOnce(calls("log_symptom", { text: "chest pain" }));
+    expect(await run("note this down")).toEqual([{ type: "thinking" }, { type: "urgent" }]);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("shows only urgent when a tool returns urgent", async () => {
+    grantAgentConsent(pid);
+    registerTool("add_note", async () => ({ forModel: {}, card: { kind: "note" }, say: "saved", urgent: true }), { write: true });
+    fetcher.mockResolvedValueOnce(calls("add_note", { text: "hello" }));
+    const out = await run("note this down");
+    expect(out.map((e) => e.type)).toEqual(["thinking", "tool", "urgent"]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });
 

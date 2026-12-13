@@ -4,6 +4,7 @@ import type { useProfiles } from "@/components/ProfileProvider";
 import { classify } from "@/lib/ayu/rules";
 import { normalizeCommand } from "@/lib/ayu/visitWalkthrough";
 import { createT } from "@/lib/i18n/t";
+import { isUrgent } from "@/lib/plan/urgent";
 import type { LocaleCode } from "@/lib/i18n/types";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { apiUrl } from "@/lib/platform/api";
@@ -76,6 +77,12 @@ function trim(messages: AgentMessage[]): AgentMessage[] {
   return out;
 }
 
+// Every string in the arguments, model-supplied ones included.
+const urgentIn = (v: unknown): boolean =>
+  typeof v === "string" ? isUrgent(v) : typeof v === "object" && v !== null && Object.values(v).some(urgentIn);
+
+class Urgent extends Error {}
+
 const toolContent = (result: ToolResult) => {
   const json = JSON.stringify(result.forModel);
   return json.length <= AGENT_MAX_CONTENT ? json : JSON.stringify({ truncated: true });
@@ -126,12 +133,16 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
 
   // Runs one call, surfacing its confirm card while the handler waits.
   async function* run(call: AgentToolCall): AsyncGenerator<AgentEvent, ToolResult> {
+    if (urgentIn(call.args)) throw new Urgent();
     const tool = toolFor(call.name);
     if (!tool) return { forModel: { error: "not_available" }, say: t("agent.notAvailable") };
     const key = `${locale}:${call.name}:${JSON.stringify(call.args)}:${Math.floor(Date.now() / 60_000)}`;
     const hit = tool.write ? undefined : memory.cache.get(key);
     yield { type: "tool", name: call.name, summary: t(LABEL[call.name] ?? "agent.tool.other") };
-    if (hit) return hit;
+    if (hit) {
+      if (hit.urgent) throw new Urgent();
+      return hit;
+    }
 
     let asked: ((card: ConfirmCard) => void) | null = null;
     const nextCard = () => new Promise<ConfirmCard>((resolve) => { asked = resolve; });
@@ -164,6 +175,7 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
       if ("result" in next) {
         if (tool.write) memory.cache.clear();
         else memory.cache.set(key, next.result);
+        if (next.result.urgent) throw new Urgent();
         return next.result;
       }
       card = nextCard();
@@ -176,7 +188,7 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
     try {
       result = yield* run(call);
     } catch (e) {
-      if (e instanceof StaleSessionError || s.signal.aborted) throw e;
+      if (e instanceof Urgent || e instanceof StaleSessionError || s.signal.aborted) throw e;
       result = { forModel: { error: "failed" }, say: t("agent.failed") };
     }
     if (!deps.session.isCurrent(s)) throw new StaleSessionError("unknown");
@@ -242,6 +254,6 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
   } catch (e) {
     // A profile switch ends the turn silently: nothing of the old profile is shown.
     if (e instanceof StaleSessionError || s.signal.aborted) return;
-    yield { type: "say", text: t("agent.failed") };
+    yield e instanceof Urgent ? { type: "urgent" } : { type: "say", text: t("agent.failed") };
   }
 }

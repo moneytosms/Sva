@@ -11,6 +11,7 @@ import { fmtMeal, fmtQty } from "@/lib/plan/format";
 import { type DoseState, slotsFor, todaysOccurrences } from "@/lib/plan/occurrences";
 import { buildSummary, defaultRange, summaryRows } from "@/lib/plan/summary";
 import { nextDose } from "@/lib/plan/today";
+import { AGENT_DESTINATIONS } from "./contract";
 import type { DoseLoggedCard, MedicinesCard, NavigateCard, PlacesCard, SummaryCard, TodayCard } from "./cards";
 import { registerTool, type ToolContext } from "./registry";
 
@@ -145,11 +146,8 @@ registerTool("find_places", async (args, ctx) => {
   };
 });
 
-// Same destinations as lib/ayu/navigation.ts and the contract's enum; place searches add a query.
-const PATH = /^\/(?:$|(?:medicines|appointments|history|consultation|readings|documents|summary|inbox|checklists|circle(?:\/sharing)?|emergency|blood(?:\/ask)?|help(?:\/(?:scam|schemes|places\/?))?|settings(?:\/(?:language|voice|reminders|profile|account))?|account|install|about)$|help\/places\/\?[a-z0-9_=&]+$)/;
-
 registerTool("navigate", async (args, ctx) => {
-  const { path } = z.strictObject({ path: z.string().regex(PATH) }).parse(args);
+  const { path } = z.strictObject({ path: z.enum(AGENT_DESTINATIONS) }).parse(args);
   const card: NavigateCard = { kind: "navigate", path };
   return { forModel: { opened: path }, card, say: tr(ctx)("agent.navigate.say") };
 });
