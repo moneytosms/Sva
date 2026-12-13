@@ -187,3 +187,7 @@ Guard late writes with the credential's `rotatedAt` as well as the version.
 ## Missing evidence is caught only in the receipt UI
 
 `PlanRepository.applyMedication` accepts a medication whose present field has no evidence; only `blockers()` in the receipt asks for words. Prefill code that clears a field's evidence must rely on the receipt blocking, and domain tests should not expect the repository to refuse it.
+
+## eSpeak Indic clips cannot rank STT models
+
+Every model up to Omnilingual 1B scores about 0.93 CER on the eSpeak ml and hi fixture clips, but 0.05 to 0.15 on the MMS renderings of the same scripts. Split results by voice before calling a model failing; pooled ml and hi CER mostly measures the corpus.
