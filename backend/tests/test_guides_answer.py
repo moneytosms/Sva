@@ -125,6 +125,7 @@ def test_real_e5_answers_curated_questions_and_refuses_unrelated_questions():
 
 def test_e5_slot_remains_busy_until_timed_out_work_finishes(monkeypatch):
     monkeypatch.setattr(question_matches, "MATCH_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(question_matches, "QUEUE_SECONDS", 0.05)
     release = Event()
 
     async def exercise():
@@ -136,5 +137,35 @@ def test_e5_slot_remains_busy_until_timed_out_work_finishes(monkeypatch):
                 await slot.run(lambda: None)
         finally:
             release.set()
+
+    asyncio.run(exercise())
+
+
+def test_e5_slot_queues_a_second_job_until_the_first_finishes():
+    async def exercise():
+        slot = RankerSlot()
+        order: list[str] = []
+        first_started = Event()
+        release = Event()
+
+        def first() -> str:
+            first_started.set()
+            release.wait(2)
+            order.append("first")
+            return "first"
+
+        def second() -> str:
+            order.append("second")
+            return "second"
+
+        one = asyncio.create_task(slot.run(first))
+        await asyncio.to_thread(first_started.wait, 2)
+        two = asyncio.create_task(slot.run(second))
+        await asyncio.sleep(0.05)
+        assert not two.done()
+        release.set()
+        assert await one == "first"
+        assert await two == "second"
+        assert order == ["first", "second"]
 
     asyncio.run(exercise())
