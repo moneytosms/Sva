@@ -72,6 +72,13 @@ describe("consultation voice tools", () => {
     expect(sample.card?.sample).toBe(true);
   });
 
+  it("says it needs the server on device only, keeping the sample", async () => {
+    const { tools, env, deps } = setup({ connected: async () => false });
+    const out = await tools.start(env, yes);
+    expect(out).toMatchObject({ unavailable: "device_only", card: { kind: "sample_offer" } });
+    expect(deps.fetcher).not.toHaveBeenCalled();
+  });
+
   it("uses the built-in sample text on device only, without any request", async () => {
     const { env, deps } = setup({ connected: async () => false });
     expect((await createSampleDraft(env, deps))?.source).toBe("fixture");
