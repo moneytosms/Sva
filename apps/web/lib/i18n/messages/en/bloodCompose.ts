@@ -42,6 +42,8 @@ export const en = {
   "bloodCompose.contactWarn": "Everyone you send this to will see this number.",
   "bloodCompose.choose": "Choose",
   "bloodCompose.preview": "Your message",
+  "bloodCompose.signedOut.body": "Sign in to ask for blood or to join the donor circle. Your health records stay on this device.",
+  "bloodCompose.signedOut.action": "Sign in to ask for blood",
   "bloodCompose.missing": "Still needed: {fields}.",
   "bloodCompose.pastDate": "Choose today or a later date.",
   "bloodCompose.copy": "Copy",

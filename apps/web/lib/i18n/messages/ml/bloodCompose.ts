@@ -1,9 +1,11 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/bloodCompose";
 
-type NewKey = "bloodCompose.missing" | "bloodCompose.pastDate";
+type NewKey = "bloodCompose.missing" | "bloodCompose.pastDate" | "bloodCompose.signedOut.body" | "bloodCompose.signedOut.action";
 // Added after the fluent review, so not reviewed yet (ADR 0012).
 const unreviewed: Record<NewKey, string> = {
+  "bloodCompose.signedOut.body": "രക്തം ആവശ്യപ്പെടാനോ ദാതാക്കളുടെ കൂട്ടായ്മയിൽ ചേരാനോ സൈൻ ഇൻ ചെയ്യുക. നിങ്ങളുടെ ആരോഗ്യ രേഖകൾ ഈ ഫോണിൽ തന്നെ തുടരും.",
+  "bloodCompose.signedOut.action": "രക്തം ആവശ്യപ്പെടാൻ സൈൻ ഇൻ ചെയ്യുക",
   "bloodCompose.missing": "ബാക്കിയുള്ളവ: {fields}.",
   "bloodCompose.pastDate": "ഇന്നോ അതിനുശേഷമോ ഉള്ള തീയതി തിരഞ്ഞെടുക്കുക.",
 };
