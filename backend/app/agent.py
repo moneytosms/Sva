@@ -137,7 +137,8 @@ def add_agent(app: FastAPI, settings: Settings) -> None:
             else:
                 output = {"kind": "reply", "text": result.text}
         except RoutedFailure as failure:
-            return response({"kind": "unavailable", "reason": "timeout" if failure.code == "PROVIDER_TIMEOUT" else "provider"})
+            reason = {"PROVIDER_TIMEOUT": "timeout", "PROVIDER_CREDITS": "credits"}.get(failure.code, "provider")
+            return response({"kind": "unavailable", "reason": reason})
         if cacheable:
             cache[key] = (time.monotonic(), output)
             cache.move_to_end(key)

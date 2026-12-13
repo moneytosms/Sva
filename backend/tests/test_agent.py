@@ -100,3 +100,15 @@ def test_rate_limit_per_client(harness, monkeypatch):
     assert ask("one", "10.0.0.1").status_code == 200  # cached answers stay free
     assert ask("three", "10.0.0.2").status_code == 200
     assert len(calls) == 3
+
+
+def test_out_of_credits(harness, monkeypatch):
+    client, _, _ = harness
+    original = tools_chat.complete_tools
+
+    async def broke(*args):
+        return await original(*args, transport=httpx.MockTransport(lambda r: httpx.Response(
+            402, json={"error": {"code": "insufficient_quota_error", "message": "No credits available."}})))
+
+    monkeypatch.setattr("app.agent.complete_tools", broke)
+    assert send(client, "anything new").json() == {"kind": "unavailable", "reason": "credits"}
