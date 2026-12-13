@@ -22,6 +22,42 @@
     "gap": "No phone of this class is held by the team. Runs on the held phones do not show this floor."
   },
   {
+    "id": "android-emu-min-4gb",
+    "platform": "android",
+    "model": "Android Emulator, x86_64 Google APIs image, 4 GB RAM, 2 vCPU, 360 x 800 dp screen (emulated stand-in for the 4 GB Android 13 class)",
+    "physicalModel": null,
+    "physicalSource": null,
+    "heldBy": null,
+    "availability": "emulated",
+    "os": "Android 13 (API 33) emulator image",
+    "ramGb": 4,
+    "role": "minimum",
+    "status": "draft",
+    "frozenAt": null,
+    "synthetic": true,
+    "provenance": "draft emulated row for M6-AYU-02h; not a phone",
+    "review": {
+      "deviceFreeze": "pending",
+      "reviewer": null,
+      "reviewedAt": null
+    },
+    "usableFor": [
+      "memory fit under a 4 GB limit",
+      "install size",
+      "staying alive under low memory",
+      "360 px layout"
+    ],
+    "notUsableFor": [
+      "speech accuracy",
+      "real-time factor",
+      "latency",
+      "battery",
+      "heat",
+      "any phone pass"
+    ],
+    "gap": "Emulated on a host CPU. Its timings and power say nothing about a low-end phone chip, and no result from it counts as a phone check."
+  },
+  {
     "id": "android-typ-8gb",
     "platform": "android",
     "model": "Samsung Galaxy A35 5G (or equivalent 8 GB Android 14 class)",

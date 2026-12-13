@@ -261,7 +261,7 @@ Source key: **#272** means the value was drafted with the fixtures in #272 (M6-A
 
 **Devices (lead)**
 
-Phones the team holds, as the lead reported on 2026-12-13: a Nothing Phone (2a) and an iPhone 17 Pro. Neither is a minimum-class phone, so they are recorded on the typical rows (`android-typ-8gb`, `ios-typ-6gb`). The four minimum rows are marked `"availability": "not_held"`. **Results from the held phones say nothing about the 4 GB floor**: a pass on them is not evidence that Sva works on a low-end phone, and issue #270 does not allow silently narrowing the supported list.
+Phones the team holds, as the lead reported on 2026-12-13: a Nothing Phone (2a) and an iPhone 17 Pro. Neither is a minimum-class phone, so they are recorded on the typical rows (`android-typ-8gb`, `ios-typ-6gb`). The four minimum rows are marked `"availability": "not_held"`. An emulated row, `android-emu-min-4gb` (`"availability": "emulated"`), stands in for the 4 GB Android class for memory fit, install size, low-memory survival and the 360 px layout only. It never counts for speech accuracy, real-time factor, latency, battery, heat or as a phone check, and it has not been run. **Results from the held phones say nothing about the 4 GB floor**: a pass on them is not evidence that Sva works on a low-end phone, and issue #270 does not allow silently narrowing the supported list.
 
 Manufacturer facts used, nothing else assumed:
 
@@ -275,6 +275,7 @@ Manufacturer facts used, nothing else assumed:
 | D3 | Which iOS version is installed on the iPhone 17 Pro? | Unknown | Settings, General, About. |
 | D4 | Keep the native iOS row at all? | Native and Home Screen web rows | ADR 0003 makes the Home Screen web app the iPhone route and free Xcode signing a fallback; native runs need a Mac with Xcode (#296, #343). |
 | D5 | Record web runs on the held phones as typical web rows? | Both web rows are minimum class and not held | The held phones can run Android Chrome and the iPhone Home Screen web app, but as typical hardware. |
+| D6 | Run the emulated row in CI? | `android-emu-min-4gb` added, never run | No emulator could run from the agent's environment (no KVM, and the Android SDK download host is blocked). GitHub's Linux runners can run one, but that needs a new workflow file, which this issue does not own. |
 
 **Thresholds (lead)**
 
@@ -325,7 +326,7 @@ Only if A1 is yes. Record after native review, so speakers read the reviewed scr
 
 ### 10.4 Sign-off checklist
 
-- [ ] D1 to D5: minimum-phone plan recorded, held phones' RAM and OS filled, unused rows removed or marked (lead)
+- [ ] D1 to D6: minimum-phone plan recorded, held phones' RAM and OS filled, unused rows removed or marked (lead)
 - [ ] T1 to T8: thresholds confirmed or changed, with any change and its reason in `docs/decisions.md` (lead)
 - [ ] R1: clinical wording set on every visit, safety case and threshold file (named reviewer)
 - [ ] R2: fluent English review on every en item
