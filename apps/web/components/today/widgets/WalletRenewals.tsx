@@ -51,7 +51,7 @@ export function WalletRenewals() {
 
   return (
     <section className="card glass" aria-label={t("today.renewals.title")}>
-      <h3 className="section-heading">{t("today.renewals.title")}</h3>
+      <h2 className="section-heading">{t("today.renewals.title")}</h2>
       <ul className="rows">
         {rows.map((r) => (
           <li key={r.id} className="row">
@@ -60,7 +60,7 @@ export function WalletRenewals() {
           </li>
         ))}
       </ul>
-      <Link href="/documents" className="button button-glass button-small">
+      <Link href="/documents" className="button button-glass">
         {t("today.renewals.open")}
       </Link>
     </section>

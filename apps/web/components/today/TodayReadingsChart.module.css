@@ -11,6 +11,10 @@
 }
 
 .allLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 4px;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -31,8 +35,8 @@
 }
 
 .tab {
-  min-height: 34px;
-  padding: 4px 12px;
+  min-height: 48px;
+  padding: 6px 14px;
   border: 1px solid var(--sva-hairline);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.72);
@@ -191,4 +195,10 @@
   margin: 0;
   font-size: 14px;
   color: var(--sva-muted);
+}
+
+.errorBox {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
 }
