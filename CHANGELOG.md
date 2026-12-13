@@ -12,6 +12,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Ayu's model route allows 30 uncached model calls per client every 10 minutes, so an open route cannot run up provider spend.
 
 ### Changed
+- Voice mode offers Sarvam speech with one consent card when the server has it, so no trip to Settings is needed (#454).
 - Processing settings say on-device voice is coming soon when "On this device only" is selected.
 - New installs start with the Sva server for speech and Ayu instead of device-only, because no on-device voice models ship yet; device-only stays a choice in Settings.
 - Today's SOS row fits one line at 360 px: recipients show on the SOS confirm step only, and the Today help moved into Customize Today.
