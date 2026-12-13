@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <Button
+        android:id="@+id/widget_talk"
+        android:layout_width="0dp"
+        android:layout_weight="2"
+        android:layout_height="match_parent"
+        android:minHeight="48dp"
+        android:minWidth="48dp"
+        android:layout_marginHorizontal="1dp"
+        android:background="@color/ic_launcher_background"
+        android:textColor="@android:color/white"
+        android:textAllCaps="false"
+        android:padding="2dp"
+        android:text="@string/widget_talk" />
+
+    <Button
+        android:id="@+id/widget_record"
+        android:layout_width="0dp"
+        android:layout_weight="2"
+        android:layout_height="match_parent"
+        android:minHeight="48dp"
+        android:minWidth="48dp"
+        android:layout_marginHorizontal="1dp"
+        android:background="@color/ic_launcher_background"
+        android:textColor="@android:color/white"
+        android:textAllCaps="false"
+        android:padding="2dp"
+        android:text="@string/widget_record" />
+
+    <Button
+        android:id="@+id/widget_sos"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:minHeight="48dp"
+        android:minWidth="48dp"
+        android:layout_marginHorizontal="1dp"
+        android:background="@color/ic_launcher_background"
+        android:textColor="@android:color/white"
+        android:textAllCaps="false"
+        android:padding="2dp"
+        android:text="@string/widget_sos" />
+</LinearLayout>

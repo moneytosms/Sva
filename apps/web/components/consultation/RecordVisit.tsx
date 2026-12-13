@@ -2,12 +2,14 @@
 
 import { Mic, Pause, Play, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useProfiles } from "@/components/ProfileProvider";
+import { attachVisitLifecycle } from "@/lib/consultation/visitRecovery";
 import { Sheet } from "@/components/ui/Sheet";
 import { LoadingState } from "@/components/ui/StateView";
 import { StepFlow } from "@/components/ui/Steps";
 import { BYTES_PER_MINUTE, browserVisitDeps, MIN_FREE_BYTES, VisitCapture, type VisitDeps, type VisitFailure, type VisitSnapshot } from "@/lib/consultation/visitCapture";
 import type { LocaleCode } from "@/lib/db/profiles";
-import { VISIT_LIMIT_MS } from "@/lib/db/visitAudio";
+import { VISIT_LIMIT_MS, type GapReason } from "@/lib/db/visitAudio";
 import { useLocale, useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import type { Session } from "@/lib/session/session";
@@ -21,6 +23,19 @@ type Props = {
   session: Session;
   isCurrent: (s: Session) => boolean;
   disabled?: boolean;
+  continueId?: string;
+  onLiveChange?: (id: string | null) => void;
+  onClosed?: () => void;
+};
+
+export const GAP_KEYS: Record<GapReason, MessageKey> = {
+  paused: "consultation.visit.recover.paused",
+  backgrounded: "consultation.visit.recover.background",
+  interrupted: "consultation.visit.recover.interrupted",
+  low_storage: "consultation.visit.recover.storage",
+  participant_joined: "consultation.visit.recover.joined",
+  crashed: "consultation.visit.recover.crashed",
+  mic_lost: "consultation.visit.recover.mic",
 };
 
 const FAILURE_KEYS: Record<VisitFailure, MessageKey> = {
@@ -38,16 +53,21 @@ export function minutesFromSpace(freeBytes: number | null): number | null {
 }
 
 // Only the consent press calls this, so no microphone is requested before it.
-export function agreeAndStart(session: Session, isCurrent: (s: Session) => boolean, profileId: string, locale: LocaleCode, deps: VisitDeps) {
+export function agreeAndStart(session: Session, isCurrent: (s: Session) => boolean, profileId: string, locale: LocaleCode, deps: VisitDeps, continueId?: string) {
   const capture = new VisitCapture(session, isCurrent, profileId, locale, deps);
   capture.attest(true);
-  return { capture, started: capture.start() };
+  return { capture, started: capture.start(continueId) };
 }
 
 // Leaving the screen must free the microphone. A recording keeps what it has; a start still
 // waiting for permission has nothing to keep.
-export function releaseCapture(capture: VisitCapture | null): Promise<void> {
+export function releaseCapture(capture: VisitCapture | null, continueId?: string): Promise<void> {
   if (!capture) return Promise.resolve();
+  // Discarding a pending continuation would delete the original recording, too.
+  if (continueId && capture.snapshot().phase === "requesting") {
+    capture.attest(false);
+    return Promise.resolve();
+  }
   return capture.snapshot().phase === "requesting" ? capture.discard() : capture.stop();
 }
 
@@ -120,6 +140,7 @@ export function VisitRecorderView({ snap, profileName, locale, onPause, onResume
         </div>
       </dl>
       {snap.minutesLeft !== null && <p className="row-meta">{t("consultation.visit.spaceLeft", { n: snap.minutesLeft })}</p>}
+      {paused && snap.lastGap && <p className="notice" role="status">{t(GAP_KEYS[snap.lastGap])}</p>}
       {paused && snap.failure === "no_space" && <p className="notice" role="alert">{t("consultation.visit.lowStorage")}</p>}
       {paused && snap.failure === "storage" && <p className="notice" role="alert">{t("consultation.visit.saveError")}</p>}
       {needsConsent ? (
@@ -172,12 +193,13 @@ export function DiscardConfirm({ startedAt, elapsedMs, onConfirm, onCancel }: { 
   );
 }
 
-function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClose }: Omit<Props, "disabled"> & { onClose: () => void }) {
+function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClose, continueId, onLiveChange }: Omit<Props, "disabled"> & { onClose: () => void }) {
   const repo = useVisitRepo();
+  const { session: manager } = useProfiles();
   const t = useT();
   const deps = useMemo(() => (repo ? browserVisitDeps(repo) : null), [repo]);
   const [language, setLanguage] = useState<LocaleCode>(locale);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(continueId ? 1 : 0);
   const [minutes, setMinutes] = useState<number | null>(null);
   const [capture, setCapture] = useState<VisitCapture | null>(null);
   const [startedAt, setStartedAt] = useState("");
@@ -189,7 +211,20 @@ function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClos
   const snap = capture?.snapshot() ?? null;
   const phase = snap?.phase ?? "idle";
 
-  useEffect(() => () => void releaseCapture(live.current).then(notifyVisitsChanged), []);
+  useEffect(() => () => {
+    const previous = live.current;
+    live.current = null;
+    void releaseCapture(previous, continueId).then(notifyVisitsChanged);
+    onLiveChange?.(null);
+  }, [continueId, onLiveChange]);
+
+  const active = phase === "recording" || phase === "paused";
+  useEffect(() => {
+    if (!capture || !active) return;
+    const detach = attachVisitLifecycle(capture, window, document);
+    if (document.visibilityState === "hidden") void capture.pause("backgrounded");
+    return detach;
+  }, [capture, active]);
 
   useEffect(() => {
     if (!deps) return;
@@ -216,20 +251,33 @@ function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClos
     };
   }, [capture]);
 
-  const active = phase === "recording" || phase === "paused";
-
   const agree = () => {
-    if (!deps) return;
-    const next = agreeAndStart(session, isCurrent, profileId, language, deps);
+    if (!deps || live.current || !isCurrent(session)) return;
+    const next = agreeAndStart(session, isCurrent, profileId, language, deps, continueId);
     live.current = next.capture;
     setStartedAt(new Date().toISOString());
     setCapture(next.capture);
     // A start cancelled while waiting for permission removes its row only when it settles.
-    void next.started.then(notifyVisitsChanged);
+    void next.started.then(async () => {
+      if (live.current !== next.capture || !isCurrent(session)) return;
+      const snapshot = next.capture.snapshot();
+      if (snapshot.phase === "recording" || snapshot.phase === "paused") {
+        onLiveChange?.(snapshot.recordingId);
+        if (continueId) {
+          try {
+            await manager.commit(session, pid => deps.repo.setState(pid, continueId, "capturing"));
+          } catch {
+            await next.capture.pause("interrupted");
+          }
+        }
+      }
+      notifyVisitsChanged();
+    });
   };
   const discard = () => {
     if (!capture) return;
-    void capture.discard().then(notifyVisitsChanged);
+    if (continueId && phase === "requesting") capture.attest(false);
+    else void capture.discard().then(notifyVisitsChanged);
     onClose();
   };
   const stop = () => {
@@ -255,7 +303,7 @@ function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClos
           <StepFlow
             steps={[t("consultation.visit.languagePrompt"), t("consultation.visit.consentPrompt")]}
             currentIndex={step}
-            onBack={() => setStep(0)}
+            onBack={continueId ? undefined : () => setStep(0)}
             onNext={step === 0 ? () => setStep(1) : agree}
             nextLabel={step === 0 ? undefined : t("consultation.visit.agree")}
           >
@@ -284,7 +332,7 @@ function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClos
               onClick={() => {
                 live.current = null;
                 setCapture(null);
-                setStep(0);
+                setStep(continueId ? 1 : 0);
                 notifyVisitsChanged();
               }}
             >
@@ -323,7 +371,11 @@ function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClos
 
 export function RecordVisit({ disabled, ...props }: Props) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!props.continueId);
+  if (props.continueId) return open ? <VisitSheet {...props} onClose={() => {
+    setOpen(false);
+    props.onClosed?.();
+  }} /> : null;
   return (
     <section className="card glass-strong consultation-option">
       <button type="button" className="button button-glass button-large" aria-haspopup="dialog" disabled={disabled} onClick={() => setOpen(true)}>

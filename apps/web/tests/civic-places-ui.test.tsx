@@ -134,13 +134,14 @@ describe("places category slot registry", () => {
       pharmacy_24x7: "Hours not published.",
       blood_centre: "not a live stock report",
       diagnostic_lab: "Accreditation not checked by Sva.",
-      public_toilet: "",
+      public_toilet: "Cleanliness unknown",
     };
     const handoffs: Partial<Record<PlaceCategory, string>> = {
       jan_aushadhi: "https://janaushadhi.gov.in/locate-kendra",
       pharmacy_24x7: "https://janaushadhi.gov.in/locate-kendra",
       blood_centre: "https://eraktkosh.mohfw.gov.in/",
       diagnostic_lab: "https://nabl-india.org/lab-accreditation-rds/",
+      public_toilet: "https://www.google.com/maps/search/?api=1&amp;query=public+toilet%2C+Kerala",
     };
     for (const category of PlaceCategory.options) {
       const details = renderEn(<CategoryDetails place={{ ...sample, category, hours: null }} />);

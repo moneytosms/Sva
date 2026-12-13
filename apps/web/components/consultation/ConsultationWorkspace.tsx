@@ -16,6 +16,7 @@ import { ConsultationJourney } from "./ConsultationJourney";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel } from "./labels";
 import { NewTranscriptForm } from "./NewTranscriptForm";
 import { RecordConsultation } from "./RecordConsultation";
+import { RecoverVisit } from "./RecoverVisit";
 import { RecordVisit } from "./RecordVisit";
 import { TranscriptEditor } from "./TranscriptEditor";
 import { PrepareQuestions } from "./VisitQuestions";
@@ -77,6 +78,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const uiLocale = useLocale();
   const [preparing, setPreparing] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [liveVisitId, setLiveVisitId] = useState<string | null>(null);
   const [captureActive, setCaptureActive] = useState(false);
   const syncedUrl = useRef(false);
 
@@ -156,6 +158,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   return (
     <>
       {error && <ErrorState onRetry={refresh} />}
+      <RecoverVisit profileId={profileId} profileName={profileName} session={session} liveVisitId={liveVisitId}
+        onLiveChange={setLiveVisitId} disabled={captureActive} />
       <ConsultationJourney at={current ? 2 : preparing ? 0 : 1} />
       <DeletedNotice />
       {current ? (
@@ -199,7 +203,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 onPrepareQuestions={() => setPreparing(true)}
                 onCaptureChange={setCaptureActive}
               />
-              <RecordVisit profileId={profileId} profileName={profileName} locale={locale} session={session} isCurrent={isCurrent} disabled={captureActive} />
+              <RecordVisit onLiveChange={setLiveVisitId} profileId={profileId} profileName={profileName} locale={locale} session={session} isCurrent={isCurrent} disabled={captureActive} />
               <section className="card glass-strong consultation-option consultation-option-manual" aria-labelledby="manual-entry-heading">
                 <div className="consultation-option-heading">
                   <span className="consultation-option-icon"><Keyboard size={23} strokeWidth={1.75} aria-hidden="true" /></span>

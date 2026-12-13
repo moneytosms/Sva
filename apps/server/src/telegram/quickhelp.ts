@@ -6,6 +6,7 @@ import { audit } from "../audit";
 import type { AuthUser } from "../auth/middleware";
 import { can } from "../authz/can";
 import { createSpeechClient, SpeechUnavailable, VOICE_MAX_BYTES, VOICE_MAX_SECONDS, type SpeechLocale } from "../clients/speech";
+import { createGuidesClient } from "../clients/guides";
 import { toLocale } from "../notify/types";
 import { getLatestSummaryForSubject, STALE_MS, type Summary } from "../services/summary";
 import { createUpdateDedupe } from "./dedupe";
@@ -32,6 +33,7 @@ export type QuickHelpDeps = {
   summary(identity: QuickHelpIdentity, subjectId: string, now: Date): Promise<Snapshot | null>;
   enqueue(sender: Sender, identity: QuickHelpIdentity, id: string, note: RelayBody, now: Date): Promise<boolean>;
   download(fileId: string): Promise<Uint8Array>;
+  guides?: ReturnType<typeof createGuidesClient>;
   speech: { classify(text: string, locale: SpeechLocale): Promise<{ intent: string }>; transcribe(bytes: Uint8Array, mime: string, locale: SpeechLocale): Promise<string> };
 };
 
@@ -119,6 +121,8 @@ type Entry = {
 function normalized(text: string) {
   return text.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " ");
 }
+
+const writeRequest = /\b(?:change|stop|skip|mark|double|increase|decrease|remind|snooze|(?:set|create|add) (?:a |an |my )?reminder)\b|ഡോസ് കൂട്ട|ഡോസ് കുറ|മരുന്ന് നിർത്ത|റിമൈൻഡർ|dose kootta|marunnu nirth|खुराक बढ़ा|खुराक कम|डोज बढ़ा|दवा बंद|दो गोली|रिमाइंडर|याद दिला|dawa band|dava band|do goli/iu;
 
 function nameInText(text: string, name: string) {
   const literal = normalized(name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -285,6 +289,13 @@ export function createQuickHelp(deps: QuickHelpDeps) {
         return;
       }
 
+      if (writeRequest.test(normalized(text))) {
+        if ((await deps.identity(sender))?.id !== identity.id) return;
+        const button = urlButton(identity.locale, deps.appOrigin);
+        await reply(t.unsupported, button ? [[button]] : undefined);
+        return;
+      }
+
       // A typed choice can only resolve an outstanding prompt from this same chat and account.
       const original = [...pending.keys()].reverse().flatMap((id) => {
         const entry = get(id, sender, identity);
@@ -294,6 +305,17 @@ export function createQuickHelp(deps: QuickHelpDeps) {
       })[0];
       const named = namedDoseQuestion(text);
       if (!original && !named && !nextDoseQuestion.test(text) && intent.intent !== "QUERY_TODAY") {
+        if ((await deps.identity(sender))?.id !== identity.id) return;
+        const guide = await deps.guides?.answer(text, identity.locale).catch(() => null);
+        if ((await deps.identity(sender))?.id !== identity.id) return;
+        if (guide?.sources.length) {
+          const citations = guide.sources.map(({ publisher, title }) => `Source: ${publisher}, ${title}`);
+          const passage = [guide.text, guide.caveat, ...citations].filter(Boolean).join("\n");
+          if (passage.length <= 4096) {
+            await reply(passage);
+            return;
+          }
+        }
         await result(sender, identity, null, note, reply, true);
         return;
       }
@@ -467,6 +489,7 @@ export function registerQuickHelp(bot: Bot, db: Db, config: Wiring, request: typ
   const help = createQuickHelp({
     appOrigin: config.appOrigin,
     ...createQuickHelpDb(db),
+    guides: createGuidesClient(config.apiInternalUrl, request),
     speech: createSpeechClient(config.apiInternalUrl, request),
     download: (fileId) => downloadVoice(bot.api, config.token, fileId, request),
   });
