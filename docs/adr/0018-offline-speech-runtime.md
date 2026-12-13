@@ -1,6 +1,7 @@
 # ADR 0018: Offline speech runtime and shipping decision
 
-Status: **Proposed, provisional no-go pending M6-AYU-08h device runs and the M6-AYU-02h threshold freeze**  
+Status: **Proposed, provisional no-go pending M6-AYU-08h device runs and the M6-AYU-02h threshold freeze**
+
 Date: 2026-12-13
 
 ## Decision

@@ -11,6 +11,8 @@ import { grant, revoke, stillValid, subscribe, type Grant } from "@/lib/consent/
 import { useT } from "@/lib/i18n/context";
 import { currentMode } from "@/lib/processing/mode";
 import { DestinationPreview } from "./places/DestinationPreview";
+import { liveAccessRows } from "@/lib/civic/access";
+import { AccessibilityList } from "./places/AccessibilityList";
 
 type Result = LivePlace & { km?: string };
 type Failure = LiveFailure | "denied";
@@ -38,6 +40,12 @@ export function GoogleResults({ results }: { results: Result[] }) {
         <article key={result.providerId} style={{ overflowWrap: "anywhere" }}>
           <h4>{result.name}</h4>
           <p>{result.address}</p>
+          {result.accessibility && (
+            <>
+              <AccessibilityList rows={liveAccessRows(result.accessibility)} />
+              <p>{t("placesToilet.noReport")}</p>
+            </>
+          )}
           {result.km && <p>{t("placesLive.distance", { km: result.km })}</p>}
           <button type="button" className="button" onClick={() => setPreview(result)}>{t("placesLive.preview")}</button>
         </article>

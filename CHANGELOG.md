@@ -5,6 +5,12 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Record the provisional offline speech no-go without selecting or downloading model weights (#289).
+- Offer consent-gated recovery and confirmed local deletion for unfinished visit recordings (#308).
+- Return cited Telegram guide answers and hand protected requests back to Sva without writing records (#339).
+- Open Talk, Record visit and SOS confirmation from three navigation-only Android home-widget buttons (#341).
+- Bind routed intent and extraction to current consent, exact evidence, and proposals only; no live rollout (#363, #365).
+- Show separate toilet accessibility evidence and dated cleanliness observations, with a Maps search handoff (#398).
 - Preview SOS recipients and read only checked bystander facts; first-aid content stays empty without recorded review (#285, #286).
 - Align local visit transcript windows, preserve uncertain spans, and recover interrupted recordings with one atomic gap (#307, #310).
 - Show dated care-plan sources and preview visit summaries, reminders, self-reports and permitted care-circle check-ins in Ayu (#330, #331, #333, #335, #337).

@@ -40,3 +40,5 @@ Both origins must be the same HTTPS origin. `stage` fails for a missing `out/` o
 ## Release
 
 Tag `vMAJOR.MINOR.PATCH` runs `.github/workflows/android.yml`: `scripts/version.mjs` maps the tag to `versionName`/`versionCode` (Gradle `-P` properties, defaults `0.0.0-dev`/`1`), `assembleRelease`, then `zipalign` and `apksigner` in the workflow (signing never touches Gradle), draft GitHub Release with `.sha256`. PRs build an unsigned debug APK with no secrets. JDK 21, Node 24. Agents never hold the keystore or publish; see `docs/android-release.md`.
+
+The home-screen widget opens only in.sva.app://open/{talk,record,sos}; keep its labels generic and actions navigation-only.

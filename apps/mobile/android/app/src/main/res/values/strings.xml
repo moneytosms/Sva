@@ -4,4 +4,8 @@
     <string name="title_activity_main">Sva</string>
     <string name="package_name">in.sva.app</string>
     <string name="custom_url_scheme">in.sva.app</string>
+    <string name="widget_talk">Talk to Ayu</string>
+    <string name="widget_record">Record visit</string>
+    <string name="widget_sos">SOS</string>
+    <string name="widget_description">Open Sva to talk to Ayu, record a visit or view SOS.</string>
 </resources>

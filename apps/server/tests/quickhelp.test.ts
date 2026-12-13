@@ -20,6 +20,7 @@ function fixture(options: { linked?: boolean; choices?: typeof me[]; intent?: st
     summary: vi.fn(async () => null),
     enqueue: vi.fn(async () => true),
     download: vi.fn(async () => new Uint8Array([1, 2])),
+    guides: { answer: vi.fn<NonNullable<QuickHelpDeps["guides"]>["answer"]>().mockResolvedValue(null) },
     speech: { classify: vi.fn(async () => ({ intent: options.intent ?? "QUERY_TODAY" })), transcribe: vi.fn(async () => "Did Amma take her evening dose?") },
   } satisfies QuickHelpDeps;
   return { deps, reply, help: createQuickHelp(deps) };
@@ -254,4 +255,43 @@ it("checks for urgent phrases beyond the relay text limit", async () => {
   await help.message(input, { text: "word ".repeat(110) + "passed out" }, reply);
   expect(reply.mock.calls[0][0]).toContain("112");
   expect(deps.speech.classify).not.toHaveBeenCalled();
+});
+
+describe("linked guide retrieval", () => {
+  const guide = {
+    guideId: "fixture", guideTitle: "Sample", sectionHeading: "Heading", blockId: "one",
+    text: "Exact passage.", caveat: "Fixture only.", lastVerified: "2026-01-01",
+    sources: [{ publisher: "Publisher", title: "Title", url: "https://example.org", accessed: "2026-01-01", kind: "primary" as const }],
+  };
+  it("quotes the passage and caveat with attribution", async () => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    deps.guides.answer.mockResolvedValue(guide);
+    await help.message(input, { text: "Sample?" }, reply);
+    expect(deps.guides.answer).toHaveBeenCalledWith("Sample?", "en-IN");
+    expect(reply).toHaveBeenCalledWith("Exact passage.\nFixture only.\nSource: Publisher, Title");
+  });
+  it("falls back for uncited or failed retrieval", async () => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    deps.guides.answer.mockResolvedValueOnce({ ...guide, sources: [] }).mockRejectedValueOnce(new Error());
+    for (let i = 0; i < 2; i++) {
+      await help.message(input, { text: "Sample?" }, reply);
+      expect(reply.mock.calls[i]?.[0]).toBe("Open Sva to do that.");
+    }
+  });
+  it.each(["please double my dose", "add a reminder", "mark as taken", "ഡോസ് കൂട്ട", "खुराक बढ़ा"])("offers only the app on a write request %#", async (text) => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    await help.message(input, { text }, reply);
+    expect(reply).toHaveBeenCalledWith("Open Sva to do that.", [[{ text: "Open Sva", url: "https://sva.example/" }]]);
+    expect(deps.guides.answer).not.toHaveBeenCalled();
+    expect(deps.enqueue).not.toHaveBeenCalled();
+  });
+  it("drops an answer if the account was unlinked during retrieval", async () => {
+    const { help, deps, reply } = fixture({ intent: "UNSUPPORTED" });
+    deps.guides.answer.mockImplementation(async () => {
+      deps.identity.mockResolvedValue(null);
+      return guide;
+    });
+    await help.message(input, { text: "Sample?" }, reply);
+    expect(reply).not.toHaveBeenCalled();
+  });
 });

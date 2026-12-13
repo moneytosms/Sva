@@ -39,6 +39,7 @@ from .providers.piper import LocalSpeech
 from .providers.registry import Provider, resolve, status
 from .providers.whisper import LocalWhisper, SpeechFailure, busy, timed_out
 from .question_matches import RankerSlot, add_question_matches_route
+from .routed_extract import add_routed_extract
 from .routed_intent import add_routed_intent
 from .speak import read_speak_request
 from .transcribe import (
@@ -223,6 +224,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
     add_probe_route(app, s, error)
     add_transcribe_jobs(app, s, error)
     add_routed_intent(app, s, error)
+    add_routed_extract(app, s, error)
     return app
 
 
