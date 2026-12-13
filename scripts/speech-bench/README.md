@@ -22,12 +22,13 @@ Pins (`requirements.txt`): `sherpa-onnx==1.13.8`, `numpy==2.5.5`, `onnx==1.23.2`
 ```
 
 - Missing models are downloaded once (about 3 GB) and unpacked. Hugging Face files are pinned by
-  revision. TTS release archives are checked against the GitHub release asset digest. ASR archives
-  use the `asr-models` tag, whose assets do not publish digests. No token is needed; nothing gated is
-  used.
+  revision. TTS release archives and the two Moonshine v2 ASR archives are checked against the
+  GitHub release asset digest. The six older `asr-models` archives (Whisper and Moonshine v1) publish
+  no digest and are not checked. No token is needed; nothing gated is used.
 - `--only <regex>` selects labels, for example `--only 'shruti|indicconformer'`. All labels start with
   `sherpa-` because every candidate runs through sherpa-onnx.
-- `--repeats 3` (STT timing runs) and `--threads 2` are the defaults.
+- `--repeats 3` (STT timing runs) and `--threads 2` are the defaults. The numbers in the research doc
+  were recorded with one timing repeat; add `--repeats 1` to match that run's settings.
 - Output: `results/speech-bench/<UTC>/{results.json,summary.md}`. Do not commit `results/` or models.
 - `sentences.json` holds the 10 fixed synthetic TTS sentences per language. They are not natively reviewed.
 
