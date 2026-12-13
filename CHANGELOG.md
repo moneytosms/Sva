@@ -95,6 +95,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ### Fixed
 - Ask for blood no longer offers or shares a past "Needed by" date, and its hint names only the fields still missing (#424).
 - Make the speech player chunk test drain pending work instead of counting microtask ticks, so it passes on Node 22 as well as 24 (#422).
+- Allowlist the four reviewed official handoff links on the places route so the built-client privacy gate passes after a build (#430).
 - Recognize more spoken Malayalam and Hindi place searches and apply the named district filter (#388).
 - Keep account, speech, health, and OCR startup on the device until the saved processing mode is known; storage errors stay device-only (#412).
 - Repair browser CI for device-only defaults and the current visit database without skipping connected or offline checks.
