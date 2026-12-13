@@ -152,10 +152,10 @@ function ReportEditor() {
             <label className="field" key={key}>
               {t(REPORT_FIELDS[key].label)}
               {key === "notes" ? (
-                <textarea rows={2} maxLength={REPORT_FIELDS[key].max} value={draft[key] ?? ""}
+                <textarea className="textarea" rows={2} maxLength={REPORT_FIELDS[key].max} value={draft[key] ?? ""}
                   aria-describedby="report-secrets" autoComplete="off" onChange={(e) => change(key, e.target.value)} />
               ) : (
-                <input type="text" inputMode={key === "amount" ? "decimal" : key === "accountHint" ? "numeric" : undefined}
+                <input className="input" type="text" inputMode={key === "amount" ? "decimal" : key === "accountHint" ? "numeric" : undefined}
                   maxLength={REPORT_FIELDS[key].max} value={draft[key] ?? ""} autoComplete="off"
                   aria-describedby="report-secrets" onChange={(e) => change(key, e.target.value)} />
               )}

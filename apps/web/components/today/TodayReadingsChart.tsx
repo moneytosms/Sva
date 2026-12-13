@@ -269,7 +269,12 @@ export function TodayReadingsChart() {
       </div>
 
       {loaded.error ? (
-        <p className={styles.empty}>{t("today.readings.loadError")}</p>
+        <div className={styles.errorBox}>
+          <p className={styles.empty} role="alert">{t("today.readings.loadError")}</p>
+          <button type="button" className="button button-glass" onClick={() => setRefreshKey((k) => k + 1)}>
+            {t("readings.retry")}
+          </button>
+        </div>
       ) : !selected || !latest ? (
         <p className={styles.empty}>{t("today.readings.empty")}</p>
       ) : (
