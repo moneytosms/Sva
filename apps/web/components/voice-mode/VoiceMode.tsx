@@ -30,10 +30,10 @@ import { useProfiles, useSession } from "../ProfileProvider";
 import { AgentCardView } from "./AgentCardView";
 import { DeviceOnlyNotice } from "./DeviceOnlyNotice";
 import { ModeSwitch } from "./ModeSwitch";
-import { saveProcessingMode } from "@/components/processing/apply";
-import { openDb } from "@/lib/db/idb";
+import { SarvamConsent } from "./SarvamConsent";
+import { allowSarvam, declineSarvam, shouldAskSarvam } from "./sarvamOffer";
+import { unavailableNotice } from "./unavailableNotice";
 import { currentMode, pendingProcessingMode } from "@/lib/processing/mode";
-import { processingModeChanged } from "@/lib/status/useCapability";
 import styles from "./VoiceMode.module.css";
 
 const MIC_FAILURE: Record<Failure, MessageKey> = {
@@ -142,11 +142,23 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
   const snap = useSyncExternalStore(rec?.subscribe ?? noopSubscribe, () => rec?.snapshot() ?? null, () => null);
 
   useEffect(() => (rec ? attachLifecycle(rec, window, document) : undefined), [rec]);
+  // Nothing listens or speaks until the server has answered and any offer is settled.
+  const [offer, setOffer] = useState<"checking" | "ask" | "done">("checking");
   useEffect(() => {
+    let live = true;
     const ac = new AbortController();
-    void cloudAvailable(fetch, ac.signal);
-    return () => ac.abort();
-  }, []);
+    const settle = () => {
+      if (live) setOffer(session.profileId && shouldAskSarvam(session.profileId) ? "ask" : "done");
+    };
+    // A slow or silent server must not hold the screen.
+    const giveUp = window.setTimeout(settle, 3000);
+    void cloudAvailable(fetch, ac.signal).then(settle);
+    return () => {
+      live = false;
+      window.clearTimeout(giveUp);
+      ac.abort();
+    };
+  }, [session]);
   // The app behind the overlay leaves the tab order and the accessibility tree.
   useEffect(() => {
     const app = document.querySelector<HTMLElement>(".app");
@@ -337,7 +349,7 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
             setDeviceOnly(true);
             here(() => ({ notice: "" }));
           }
-          else here(() => ({ notice: t("voiceMode.unavailable") }));
+          else here(() => ({ notice: t(unavailableNotice(event.reason)) }));
         }
       }
       if (!live()) return;
@@ -381,7 +393,7 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
   const micReady = !!rec && cap.stt;
   const recording = consultationTools.isRecording();
   // While a visit is recorded the mic belongs to it: its words must not become commands.
-  const handsFree = micReady && !closing && !paused && !typing && !urgent && consent === null && !recording;
+  const handsFree = micReady && offer === "done" && !closing && !paused && !typing && !urgent && consent === null && !recording;
   const quiet = (phase === "idle" || phase === "error") && !speaking && !verifySpeaking && (!busy || confirm !== null);
 
   useEffect(() => {
@@ -442,23 +454,6 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
     end.current?.scrollIntoView({ block: "end" });
   }, [turns, confirm]);
 
-  const connectServer = async () => {
-    try {
-      const db = await openDb();
-      try {
-        await saveProcessingMode(db, "connected");
-      } finally {
-        db.close();
-      }
-    } catch {
-      return;
-    }
-    processingModeChanged();
-    silent.current = 0;
-    setDeviceOnly(false);
-    setTyping(false);
-    setPaused(false);
-  };
   const resume = () => {
     silent.current = 0;
     setPaused(false);
@@ -499,10 +494,12 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
           ? t("ayu.panel.speaking.label")
           : phase === "error" && snap?.failure && snap.failure !== "no_speech"
             ? t(MIC_FAILURE[snap.failure])
-            : micReady && paused
-              ? t("voiceMode.tapToTalk")
-              : t("ayu.panel.ready.label");
-  const showInput = typing || (cap.state !== "checking" && !cap.stt);
+            : !micReady
+              ? ""
+              : handsFree
+                ? t("voice.listening.label")
+                : t("voiceMode.tapToTalk");
+  const showInput = typing;
   const phaseName = listening ? "listening" : busy ? "thinking" : speaking ? "speaking" : "idle";
 
   return (
@@ -518,153 +515,178 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
             <span className="ayu-profile-pill">{active.displayName}</span>
           </header>
 
-          <div className={styles.stage} data-compact={turns.length > 0 || deviceOnly || undefined}>
-            <button
-              type="button"
-              className={styles.orb}
-              data-phase={phaseName}
-              disabled={!micReady}
-              aria-label={listening ? t("voiceMode.tapToStop") : t("voiceMode.tapToTalk")}
-              onClick={tapOrb}
-            >
-              <svg ref={ring} className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
-                <circle className={styles.aura} cx="50" cy="50" r="50" />
-                <circle className={styles.halo} cx="50" cy="50" r="45" />
-                <circle className={styles.edge} cx="50" cy="50" r="41" />
-              </svg>
-              <AyuAvatar state={mood} size={turns.length || deviceOnly ? 84 : 168} avatarRef={avatar} liveLevel={Boolean(source)} />
-            </button>
-            <p className={styles.status} role="status">{status}</p>
-          </div>
+          {offer === "ask" ? (
+            <SarvamConsent
+              onUse={() => {
+                if (session.profileId && !session.signal.aborted) allowSarvam(session.profileId);
+                setOffer("done");
+              }}
+              onLater={() => {
+                if (session.profileId) declineSarvam(session.profileId);
+                setOffer("done");
+              }}
+            />
+          ) : (
+          <>
 
-          <div className={styles.body} data-empty={turns.length === 0 || undefined}>
-            {turns.length === 0 && !deviceOnly && <p className={styles.lead}>{t("voiceMode.hint")}</p>}
-            <div className={styles.thread} role="log" aria-live="polite">
-              {turns.map((entry) => (
-                <div key={entry.id} className={styles.turn}>
-                  {entry.you && (
-                    <p className={styles.you}>
-                      <span className="visually-hidden">{t("ayu.panel.you")}: </span>{entry.you}
-                    </p>
-                  )}
-                  <div className={styles.reply}>
-                    {entry.ayu && <p className={styles.caption}>{entry.ayu}</p>}
-                    {entry.notice && <p className="notice">{entry.notice}</p>}
-                    {entry.cards.map((card, i) =>
-                      card.kind === "sample_offer" ? (
-                        <button key={i} type="button" className="button button-glass" disabled={busy} onClick={() => void openSample()}>
-                          {t("consultation.sample.use")}
-                        </button>
-                      ) : (
-                        <Fragment key={isProposal(card) ? "proposal" : i}>
-                          {card.sample === true && <p className="state state-pending">{t("consultation.source.fixture")}</p>}
-                          <AgentCardView card={card} />
-                        </Fragment>
-                      ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {confirm && (
-              <>
-                <AgentCardView card={confirm} />
-                <div className={styles.answers}>
-                  {([true, false] as const).map((ok) => (
-                    <button
-                      key={String(ok)}
-                      type="button"
-                      className={`button ${ok ? "button-primary" : "button-glass"} ${styles.answer}`}
-                      onClick={() => {
-                        setConfirm(null);
-                        rec?.cancel();
-                        player.stop();
-                        answerConfirm(memory, ok);
-                      }}
-                    >
-                      {t(ok ? "voiceMode.yes" : "voiceMode.no")}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            <div ref={end} />
-          </div>
-
-          <div className={styles.dock}>
-            {deviceOnly && <DeviceOnlyNotice onUse={() => void connectServer()} />}
-            <div className={styles.chips} data-row={turns.length > 0 || deviceOnly || undefined}>
-              {recording && (
-                <button type="button" className={`button button-primary ${styles.chip}`} onClick={() => void run("we're done", t("voiceMode.chip.done"))}>
-                  {t("voiceMode.chip.done")}
-                </button>
-              )}
-              {!recording && CHIPS.map((chip) => (
-                <button key={chip.say} type="button" className={`button button-glass ${styles.chip}`} disabled={busy} onClick={() => void run(chip.say, t(chip.label))}>
-                  {t(chip.label)}
-                </button>
-              ))}
-            </div>
-            <div className={styles.controls}>
+            <div className={styles.stage} data-compact={turns.length > 0 || undefined}>
               <button
                 type="button"
-                className="icon-button"
-                aria-label={t("voiceMode.keyboard")}
-                aria-pressed={showInput}
-                onClick={() => {
-                  if (!typing) pause();
-                  setTyping(!typing);
-                }}
-              >
-                <Keyboard size={22} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className={styles.mic}
-                data-live={listening || undefined}
+                className={styles.orb}
+                data-phase={phaseName}
                 disabled={!micReady}
-                aria-label={capturing ? t("voiceMode.tapToStop") : t("voiceMode.tapToTalk")}
+                aria-label={listening ? t("voiceMode.tapToStop") : t("voiceMode.tapToTalk")}
                 onClick={tapOrb}
               >
-                {capturing ? <Square size={24} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
+                <svg ref={ring} className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="voice-aura">
+                      <stop offset="55%" className={styles.glow} />
+                      <stop offset="100%" className={styles.glow} stopOpacity="0" />
+                    </radialGradient>
+                    <radialGradient id="voice-halo">
+                      <stop offset="70%" className={styles.glow} />
+                      <stop offset="100%" className={styles.tint} stopOpacity="0.4" />
+                    </radialGradient>
+                  </defs>
+                  <circle className={styles.aura} cx="50" cy="50" r="62" />
+                  <circle className={styles.halo} cx="50" cy="50" r="45" />
+                  <circle className={styles.edge} cx="50" cy="50" r="41" />
+                </svg>
+                <AyuAvatar state={mood} size={turns.length ? 84 : 168} avatarRef={avatar} liveLevel={Boolean(source)} />
               </button>
-              <button
-                type="button"
-                className="icon-button"
-                disabled={!micReady}
-                aria-label={paused ? t("voiceMode.resume") : t("voiceMode.pause")}
-                onClick={paused ? resume : pause}
-              >
-                {paused ? <Play size={22} aria-hidden="true" /> : <Pause size={22} aria-hidden="true" />}
-              </button>
+              <p className={styles.status} role="status">{status}</p>
             </div>
-            {showInput && (
-              <form
-                className={styles.form}
-              onSubmit={(e) => {
-                e.preventDefault();
-                setText("");
-                void run(text);
-              }}
-            >
-              <input
-                className="input"
-                type="text"
-                autoComplete="off"
-                maxLength={MAX_QUESTION_CHARS}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                aria-label={t("voiceMode.type")}
-                placeholder={t("voiceMode.type")}
-              />
-              <button type="submit" className="button button-primary" aria-label={t("voiceMode.send")}>
-                <SendHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </form>
-            )}
-            <p className={styles.place} hidden={deviceOnly}>
-              {t(cloudGrant(session.profileId, "short_stt") ? "voiceMode.placeExternal" : "voiceMode.placeServer")}
-            </p>
-          </div>
+
+            <div className={styles.body} data-empty={turns.length === 0 || undefined}>
+              {turns.length === 0 && !deviceOnly && <p className={styles.lead}>{t("voiceMode.hint")}</p>}
+              <div className={styles.thread} role="log" aria-live="polite">
+                {turns.map((entry) => (
+                  <div key={entry.id} className={styles.turn}>
+                    {entry.you && (
+                      <p className={styles.you}>
+                        <span className="visually-hidden">{t("ayu.panel.you")}: </span>{entry.you}
+                      </p>
+                    )}
+                    <div className={styles.reply}>
+                      {entry.ayu && <p className={styles.caption}>{entry.ayu}</p>}
+                      {entry.notice && <p className="notice">{entry.notice}</p>}
+                      {entry.cards.map((card, i) =>
+                        card.kind === "sample_offer" ? (
+                          <button key={i} type="button" className="button button-glass" disabled={busy} onClick={() => void openSample()}>
+                            {t("consultation.sample.use")}
+                          </button>
+                        ) : (
+                          <Fragment key={isProposal(card) ? "proposal" : i}>
+                            {card.sample === true && <p className="state state-pending">{t("consultation.source.fixture")}</p>}
+                            <AgentCardView card={card} />
+                          </Fragment>
+                        ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {confirm && (
+                <>
+                  <AgentCardView card={confirm} />
+                  <div className={styles.answers}>
+                    {([true, false] as const).map((ok) => (
+                      <button
+                        key={String(ok)}
+                        type="button"
+                        className={`button ${ok ? "button-primary" : "button-glass"} ${styles.answer}`}
+                        onClick={() => {
+                          setConfirm(null);
+                          rec?.cancel();
+                          player.stop();
+                          answerConfirm(memory, ok);
+                        }}
+                      >
+                        {t(ok ? "voiceMode.yes" : "voiceMode.no")}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div ref={end} />
+            </div>
+
+            <div className={styles.dock}>
+              {deviceOnly && <DeviceOnlyNotice onSettings={() => onExit("/settings/processing")} />}
+              <div className={styles.chips} data-row={turns.length > 0 || undefined}>
+                {recording && (
+                  <button type="button" className={`button button-primary ${styles.chip}`} onClick={() => void run("we're done", t("voiceMode.chip.done"))}>
+                    {t("voiceMode.chip.done")}
+                  </button>
+                )}
+                {!recording && CHIPS.map((chip) => (
+                  <button key={chip.say} type="button" className={`button button-glass ${styles.chip}`} disabled={busy} onClick={() => void run(chip.say, t(chip.label))}>
+                    {t(chip.label)}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.controls}>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={t("voiceMode.keyboard")}
+                  aria-pressed={showInput}
+                  onClick={() => {
+                    if (!typing) pause();
+                    setTyping(!typing);
+                  }}
+                >
+                  <Keyboard size={22} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className={styles.mic}
+                  data-live={listening || undefined}
+                  aria-label={capturing ? t("voiceMode.tapToStop") : t("voiceMode.tapToTalk")}
+                  onClick={() => (micReady ? tapOrb() : setTyping(true))}
+                >
+                  {capturing ? <Square size={24} aria-hidden="true" /> : <Mic size={28} aria-hidden="true" />}
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  disabled={!micReady}
+                  aria-label={paused ? t("voiceMode.resume") : t("voiceMode.pause")}
+                  onClick={paused ? resume : pause}
+                >
+                  {paused ? <Play size={22} aria-hidden="true" /> : <Pause size={22} aria-hidden="true" />}
+                </button>
+              </div>
+              {showInput && (
+                <form
+                  className={styles.form}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setText("");
+                  void run(text);
+                }}
+              >
+                <input
+                  className="input"
+                  type="text"
+                  autoComplete="off"
+                  maxLength={MAX_QUESTION_CHARS}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  aria-label={t("voiceMode.type")}
+                  placeholder={t("voiceMode.type")}
+                />
+                <button type="submit" className="button button-primary" aria-label={t("voiceMode.send")}>
+                  <SendHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </form>
+              )}
+              <p className={styles.place} hidden={deviceOnly}>
+                {t(cloudGrant(session.profileId, "short_stt") ? "voiceMode.placeExternal" : "voiceMode.placeServer")}
+              </p>
+            </div>
+          </>
+          )}
         </>
       )}
       {consent !== null && !urgent && (

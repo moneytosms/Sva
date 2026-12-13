@@ -132,7 +132,8 @@ function Question({ controller, onDone }: { controller: VoiceVerify; onDone?: ()
   if (urgent) return <UrgentHelp subject={urgent} onBack={() => setUrgent(null)} />;
   const words = verifyText(view, t, locale);
   if (view.kind === "done") {
-    return <section className="card glass-strong stack" aria-live="polite">
+    // Same region name as while asking, so the card does not vanish from assistive tech when it finishes.
+    return <section className="card glass-strong stack" aria-label={words.title} aria-live="polite">
       <h2 className="section-heading">{words.title}</h2>
       <p>{words.question}</p>
       {voice.caption && <p className="hint ayu-caption" lang={voice.caption.locale}>{voice.caption.text}</p>}
