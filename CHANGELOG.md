@@ -4,6 +4,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Fixed
+- The load-check scripts print through `process.stdout.write`, so the privacy check passes again (#487).
+
 ### Added
 - A three-screen welcome guide with one big button each (language and Start, sample data first or your own name, microphone), and a Nearby care button on Today so phones reach care finding in one tap (#483).
 - Add voice tools for readings, symptoms, documents and care navigation, with confirmed local writes (#461).

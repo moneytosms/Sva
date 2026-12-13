@@ -22,4 +22,4 @@ createServer((req, res) => {
   if (!existsSync(file)) return void res.writeHead(404).end();
   res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "content-length": statSync(file).size });
   createReadStream(file).pipe(res);
-}).listen(port, "127.0.0.1", () => console.log(`serving out/ on http://localhost:${port}`));
+}).listen(port, "127.0.0.1", () => process.stdout.write(`serving out/ on http://localhost:${port}\n`));
