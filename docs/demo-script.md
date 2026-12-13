@@ -27,7 +27,7 @@ All data in the demo is the fictional sample profile Meera. Never type a real na
 | 1:25 | Tap **Review this visit**, then **Start**. The name box shows Metformin. Tap **Next**. Point at the disabled **Next**. Tick every field, choose **Checked against the written prescription**, tap **Next**, then **Add to Meera's care plan**, then **Finish**. | "Every field sits next to the exact words it came from. Nothing reaches her plan until she ticks each one. Model confidence is never verification." |
 | 1:55 | Go back to Today, tap **Talk to Ayu**, type `Find a hospital in Kottayam.` and tap **Send**. | "Ayu also finds care near her, from a list of Kerala facilities with the source of each one." |
 | 2:05 | Type `I have chest pain.` and tap **Send**. | "This is the line we never let a model decide. Urgent words show the fixed 112 message before anything else. Sva never pretends help is coming." |
-| 2:20 | Tap **Switch to app**, then **Nearby care** on Today. | "Everything you saw works with the voice off and the AI off. That is the point." |
+| 2:20 | Tap **Back** under the 112 message, then **Switch to app**, then **Nearby care** on Today. | "Everything you saw works with the voice off and the AI off. That is the point." |
 
 Stop at 2:30. If there is time, answer questions or run the Malayalam version.
 
@@ -45,7 +45,7 @@ Same taps, Malayalam labels. Pick **മലയാളം** on the welcome screen.
 | Mark the doctor | **ട്രാൻസ്ക്രിപ്റ്റ് തുറക്കുക**, **ട്രാൻസ്ക്രിപ്റ്റ് എഡിറ്റ് ചെയ്യുക**, paragraph 1 speaker **ഡോക്ടർ**, **പതിപ്പ് 2 ആയി സേവ് ചെയ്യുക** |
 | Verify | **ഈ സന്ദർശനം പരിശോധിക്കുക**, **തുടങ്ങുക**, **അടുത്തത്**, tick every field, **എഴുതിയ കുറിപ്പടിയുമായി ഒത്തുനോക്കി**, **അടുത്തത്**, **Meera-ന്റെ പരിചരണ പദ്ധതിയിൽ ചേർക്കുക**, **പൂർത്തിയാക്കുക** |
 | Hospital | In Ayu, type `കോട്ടയത്തെ ആശുപത്രി കാണിക്കൂ` |
-| Urgent | Type `എനിക്ക് നെഞ്ചുവേദനയുണ്ട്, ശ്വാസം കിട്ടുന്നില്ല.` The 112 message shows in Malayalam with **112-ൽ വിളിക്കുക** |
+| Urgent | Type `എനിക്ക് നെഞ്ചുവേദനയുണ്ട്, ശ്വാസം കിട്ടുന്നില്ല.` The 112 message shows in Malayalam with **112-ൽ വിളിക്കുക**. Then **തിരികെ** and **ആപ്പിലേക്ക് മടങ്ങുക** |
 | Nearby care | **സമീപത്തെ ചികിത്സാ കേന്ദ്രങ്ങൾ** on Today |
 
 ## Typed fallback for every voice step

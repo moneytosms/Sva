@@ -43,7 +43,10 @@ for (const scenario of scenarios) {
 
     // 1. Onboarding: pick the language, Start, sample data, skip the microphone.
     await page.goto("/");
-    const guide = page.getByRole("dialog", { name: t("onboarding.layer") });
+    // A fresh browser opens the guide in English; picking a language renames it at once.
+    const en = createT("en-IN", MESSAGES);
+    const guideNames = new Set([en("onboarding.layer"), t("onboarding.layer")]);
+    const guide = page.getByRole("dialog", { name: new RegExp(`^(${[...guideNames].map(escapeRegExp).join("|")})$`) });
     await expect(guide).toBeVisible();
     await page.getByRole("radio", { name: scenario.language }).check();
     await guide.getByRole("button", { name: t("onboarding.start"), exact: true }).click();
@@ -113,6 +116,8 @@ for (const scenario of scenarios) {
     const alert = ayu.getByRole("alert").first();
     await expect(alert).toContainText(t("today.urgent.message"));
     await expect(alert.getByRole("link", { name: t("today.urgent.call112") })).toHaveAttribute("href", "tel:112");
+    // The 112 screen replaces Ayu's controls until the person taps Back.
+    await ayu.getByRole("button", { name: t("today.urgent.back"), exact: true }).click();
     await ayu.getByRole("button", { name: t("voiceMode.exit") }).click();
     await expect(ayu).toBeHidden();
 
@@ -145,4 +150,8 @@ async function ask(voice: Locator, t: T, words: string) {
   if (!(await box.isVisible())) await keyboard.click();
   await box.fill(words);
   await voice.getByRole("button", { name: t("voiceMode.send") }).click();
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
