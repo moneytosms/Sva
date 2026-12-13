@@ -8,7 +8,7 @@ import { PlanRepository } from "@/lib/db/plans";
 import { ProfileRepository } from "@/lib/db/profiles";
 import { todaysOccurrences } from "@/lib/plan/occurrences";
 import { SessionManager } from "@/lib/session/session";
-import { type AgentDeps, type AgentEvent, type AgentRepos, answerConfirm, createAgentMemory, fastPath, grantAgentConsent, registerTool, revokeAgentConsent, runAgentTurn } from ".";
+import { type AgentDeps, type AgentEvent, type AgentRepos, answerConfirm, createAgentMemory, fastPath, grantAgentConsent, registerFastPath, registerTool, revokeAgentConsent, runAgentTurn } from ".";
 
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -155,6 +155,14 @@ describe("urgent inside a tool call", () => {
     expect(out.map((e) => e.type)).toEqual(["thinking", "tool", "urgent"]);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+});
+
+it("gives rules and tools the exact utterance", async () => {
+  const seen: string[] = [];
+  registerFastPath((said, _locale, original) => (said === "note fever since monday" ? (seen.push(original), { id: "x", name: "log_symptom", args: {} }) : null));
+  registerTool("log_symptom", async (_args, ctx) => (seen.push(ctx.originalUtterance), { forModel: {} }), { write: true });
+  await run("Note:  fever since Monday.");
+  expect(seen).toEqual(["Note:  fever since Monday.", "Note:  fever since Monday."]);
 });
 
 describe("log_dose", () => {

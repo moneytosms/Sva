@@ -47,7 +47,7 @@ export function fastPath(utterance: string, locale: AgentLocale): AgentToolCall 
   const said = normalizeCommand(utterance).replace(/^(?:hey |ok |okay )?(?:ayu )?(?:please )?/u, "").replace(/ please$/u, "");
   if (!said) return null;
   for (const rule of registeredRules()) {
-    const hit = rule(said, locale);
+    const hit = rule(said, locale, utterance);
     if (hit) return { ...hit, id: crypto.randomUUID() };
   }
   const is = (list: RegExp[]) => list.some((re) => re.test(said));

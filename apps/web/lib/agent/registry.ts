@@ -27,6 +27,8 @@ export type ToolContext = {
   confirm: (card: ConfirmCard) => Promise<boolean>;
   repos: AgentRepos;
   timeZone: string;
+  // Exactly as heard or typed. Write tools check the model's text and values against it.
+  originalUtterance: string;
   // Bound to the session captured at turn start: rejects if the profile switched.
   commit: <T>(write: (profileId: string) => Promise<T>) => Promise<T>;
   setLocale: (locale: LocaleCode) => Promise<void>;
@@ -35,7 +37,7 @@ export type ToolContext = {
 // `urgent: true` makes the loop show the fixed 112 message and end the turn, before anything else.
 export type ToolResult = { forModel: Record<string, unknown>; card?: AgentCard; say?: string; urgent?: true };
 export type ToolHandler = (args: Record<string, unknown>, ctx: ToolContext) => Promise<ToolResult>;
-export type FastPathRule = (normalized: string, locale: AgentLocale) => AgentToolCall | null;
+export type FastPathRule = (normalized: string, locale: AgentLocale, original: string) => AgentToolCall | null;
 
 const tools = new Map<AgentToolName, { handler: ToolHandler; write: boolean }>();
 const rules: FastPathRule[] = [];

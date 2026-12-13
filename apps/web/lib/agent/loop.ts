@@ -110,7 +110,7 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
   if (!text) return;
   const locale = SHORT[deps.profile.locale];
   const t = createT(locale);
-  const direct = fastPath(text, locale);
+  const direct = fastPath(utterance, locale);
   if (memory.pending) {
     const said = normalizeCommand(text);
     if (direct !== "urgent" && (YES.test(said) || NO.test(said))) {
@@ -164,6 +164,7 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
       }),
       repos: deps.repos,
       timeZone: deps.profile.timezone,
+      originalUtterance: utterance,
       commit: (write) => deps.session.commit(s, write),
       setLocale: deps.setLocale,
     };
