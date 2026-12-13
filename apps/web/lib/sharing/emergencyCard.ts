@@ -4,7 +4,8 @@ import { EmergencyCardShareable } from "@sva/contracts";
 import { z } from "zod";
 
 type Shareable = z.infer<typeof EmergencyCardShareable>;
-import { type CareLink, listLinks } from "@/lib/account/circle";
+import { listLinks } from "@/lib/account/circle";
+import { ownsActiveLink } from "./owner";
 import { accountFetch } from "@/lib/account/client";
 import { getToken } from "@/lib/account/token";
 import type { MedicationPlan } from "@/lib/db/plans";
@@ -20,6 +21,8 @@ export type EmergencyCardSyncInput = {
   session: Session;
   profile: Profile;
   medicines: MedicationPlan[];
+  // The signed-in account; a caregiver's own grantee link never makes the card ours to push.
+  userId: string;
 };
 
 const DEBOUNCE_MS = 1000;
@@ -118,7 +121,7 @@ const offline = () => typeof navigator !== "undefined" && navigator.onLine === f
 
 // Skips (no request, no error) when offline, signed out, no card saved, or the owner has no active care link.
 export async function syncEmergencyCard(input: EmergencyCardSyncInput, signal?: AbortSignal): Promise<EmergencyCardSyncResult> {
-  const { manager, session, profile, medicines } = input;
+  const { manager, session, profile, medicines, userId } = input;
   const card = profile.emergencyCard;
   if (!card) return "skipped";
   if (manager.current().profileId !== profile.id) return "skipped";
@@ -135,7 +138,7 @@ export async function syncEmergencyCard(input: EmergencyCardSyncInput, signal?: 
     const links = await listLinks(profile.id, signal);
     if (!manager.isCurrent(session)) return "skipped";
     if (!links.ok) return "failed";
-    if (!links.value.some((l: CareLink) => l.status === "active")) return "skipped";
+    if (!ownsActiveLink(links.value, userId)) return "skipped";
 
     const put = await accountFetch(`/api/v1/subjects/${encodeURIComponent(profile.id)}/emergency-card`, z.undefined(), {
       method: "PUT",
@@ -162,6 +165,7 @@ export const emergencyCardTask: SyncTask = async (ctx: SyncContext) => {
       session: ctx.session,
       profile: ctx.profile,
       medicines,
+      userId: ctx.userId,
     },
     ctx.signal,
   );

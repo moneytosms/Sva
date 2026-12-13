@@ -14,10 +14,11 @@ const INTERVAL_MS = 60_000;
 // guard inside each task, so a profile switch or sign-out drops them.
 export function SharingSync() {
   const { active, plans, doses, observations, sharing, session: manager } = useProfiles();
-  const { status } = useAccount();
+  const { status, user } = useAccount();
+  const userId = user?.id ?? null;
 
   useEffect(() => {
-    if (status !== "signed_in") {
+    if (status !== "signed_in" || !userId) {
       clearDoseSyncState();
       return;
     }
@@ -29,6 +30,7 @@ export function SharingSync() {
       profile: active,
       repos: { plans, doses, observations, sharing },
       signedIn: true,
+      userId,
       signal: ac.signal,
     };
     // A tick is skipped while the previous run is still waiting on the network, so runs never overlap.
@@ -62,7 +64,7 @@ export function SharingSync() {
       stop();
       ac.abort();
     };
-  }, [status, active, plans, doses, observations, sharing, manager]);
+  }, [status, userId, active, plans, doses, observations, sharing, manager]);
 
   return null;
 }

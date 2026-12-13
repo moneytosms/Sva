@@ -16,9 +16,9 @@ type View = { profileId: string; plans: MedicationPlan[]; muted: Record<string, 
 export function NudgeSettings() {
   const t = useT();
   const { active } = useProfiles();
-  const { status } = useAccount();
+  const { status, user } = useAccount();
 
-  if (status !== "signed_in") {
+  if (status !== "signed_in" || !user) {
     return (
       <section className="card glass">
         <h2 className="section-heading">{t("dosesNudge.title")}</h2>
@@ -27,10 +27,10 @@ export function NudgeSettings() {
     );
   }
 
-  return <NudgeSettingsLoaded key={active?.id ?? "none"} />;
+  return <NudgeSettingsLoaded key={active?.id ?? "none"} userId={user.id} />;
 }
 
-function NudgeSettingsLoaded() {
+function NudgeSettingsLoaded({ userId }: { userId: string }) {
   const t = useT();
   const { active, plans, doses, observations, sharing, session } = useProfiles();
   const current = useSession();
@@ -54,7 +54,7 @@ function NudgeSettingsLoaded() {
     if (!active || !plans || !doses || !observations || !sharing) return;
     const profileId = active.id;
     const ac = new AbortController();
-    const ctx: SyncContext = { manager: session, session: current, profile: active, repos: { plans, doses, observations, sharing }, signedIn: true, signal: ac.signal };
+    const ctx: SyncContext = { manager: session, session: current, profile: active, repos: { plans, doses, observations, sharing }, signedIn: true, userId, signal: ac.signal };
     Promise.all([plans.listActive(profileId), loadDoseMutes(ctx)]).then(
       ([list, mutes]) => {
         if (ac.signal.aborted || !session.isCurrent(current)) return;
@@ -67,7 +67,7 @@ function NudgeSettingsLoaded() {
       },
     );
     return () => ac.abort();
-  }, [active, plans, doses, observations, sharing, session, current]);
+  }, [active, plans, doses, observations, sharing, session, current, userId]);
 
   const shown = view && active && view.profileId === active.id ? view : null;
 
@@ -75,7 +75,7 @@ function NudgeSettingsLoaded() {
     if (!active || !plans || !doses || !observations || !sharing || !shown) return;
     const profileId = active.id;
     const signal = toggleAcRef.current?.signal;
-    const ctx: SyncContext = { manager: session, session: session.current(), profile: active, repos: { plans, doses, observations, sharing }, signedIn: true, signal };
+    const ctx: SyncContext = { manager: session, session: session.current(), profile: active, repos: { plans, doses, observations, sharing }, signedIn: true, userId, signal };
     const nextSeq = (seqRef.current[planKey] ?? 0) + 1;
     seqRef.current[planKey] = nextSeq;
     const withMute = (value: boolean): void =>

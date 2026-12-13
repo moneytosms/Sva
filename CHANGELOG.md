@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- A caregiver's device no longer pushes the summary, dose schedule or emergency card for a profile it does not own, which happened when it held a profile with the same id (two phones that both opened the sample data) and showed as a 403 in the caregiver-link test (#504).
 - Pages no longer jump when moving through the tabs on iPhone: iOS skips the page transition animation.
 - Overlapping speech requests now wait up to 15 s for the local voice instead of failing with BUSY, so several phones can hear Ayu at once.
 

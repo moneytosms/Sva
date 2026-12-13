@@ -1,4 +1,5 @@
 import { ListLinksResponse, PutSummaryRequest, SharedFollowUp, SharedReading } from "@sva/contracts";
+import { ownsActiveLink } from "./owner";
 import { z } from "zod";
 import { accountFetch } from "@/lib/account/client";
 import type { DoseRepository } from "@/lib/db/doses";
@@ -28,6 +29,8 @@ export type SyncContext = {
   profile: Profile;
   repos: SummaryRepos;
   signedIn: boolean;
+  // The signed-in account; only links granted to someone else make the profile ours to push.
+  userId: string;
   // Aborted when the sync view goes away; a request cut short this way is not recorded as an error.
   signal?: AbortSignal;
 };
@@ -100,7 +103,7 @@ async function publishOnce(ctx: SyncContext, profileId: string, now: Date): Prom
     if (links.code === "NOT_FOUND") return skipped("no_active_link");
     return failWith(ctx, profileId, links.code, links.retryable);
   }
-  if (!links.data.links.some((l) => l.status === "active")) return skipped("no_active_link");
+  if (!ownsActiveLink(links.data.links, ctx.userId)) return skipped("no_active_link");
 
   const body = PutSummaryRequest.parse({ summary });
   const put = await manager.guard(session, accountFetch(`/api/v1/subjects/${encodeURIComponent(profileId)}/summary`, z.undefined(), { method: "PUT", body, signal: ctx.signal }));
