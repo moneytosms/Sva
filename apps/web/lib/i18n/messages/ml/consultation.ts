@@ -123,7 +123,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   },
   "consultation.form.source": { text: "ഉറവിടം", reviewed: true },
   "consultation.form.sourceDemo": {
-    text: "ഉദാഹരണ കൺസൾട്ടേഷൻ",
+    text: "സാമ്പിൾ കൺസൾട്ടേഷൻ",
     reviewed: true,
   },
   "consultation.form.sourceTyped": {

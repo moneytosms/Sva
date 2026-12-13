@@ -107,7 +107,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   },
   "consultation.form.source": { text: "स्रोत", reviewed: true },
   "consultation.form.sourceDemo": {
-    text: "उदाहरण परामर्श",
+    text: "नमूना परामर्श",
     reviewed: true,
   },
   "consultation.form.sourceTyped": {
