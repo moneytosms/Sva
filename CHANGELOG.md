@@ -17,6 +17,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
 ### Added
+
+- With consent and operator opt-in, long visit recordings are transcribed with speaker turns by Sarvam, and sarvam-105b suggests medicines, follow-ups, tests, quoted advice and questions; every item quotes the transcript and still needs review (#455).
 - Add "Load demo data" in Settings with a confirmation step that creates or reuses a separate Demo profile and seeds medicines (verified and pending proposals), today doses, appointments, refills, documents, consultation review, local care circle entries, and emergency card details.
 - Make voice-mode cards interactive (inline documents, live places search with consent and accessibility evidence, confirmed Taken/Snooze dose actions, compact appointments/refills/visit/summary cards) (Refs #461).
 - Ayu incoming calls for dose reminders and a demo test reminder (#457).

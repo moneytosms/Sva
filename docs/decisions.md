@@ -523,3 +523,9 @@ Agent turns use the existing external-consent header until the routed resolver s
 ## Connected processing by default (lead, 2026-12-13)
 - New installs settle to `connected`, not `device_only`: voice needs server speech and no on-device models ship yet. The lead decided this for the demo build.
 - A stored choice still wins, and a failed storage read still fails closed to `device_only`.
+
+## Sarvam visit backend (#455, 2026-12-13)
+- `/v1/extract` chooses Sarvam per request (consent header, operator opt-in and key), not by `EXTRACTION_PROVIDER`: production compose pins `rules`, and clients that send no header keep the old behaviour.
+- With no grant resolver, batch jobs use one fixed direct route id; consent is the request's attestation, spend is capped per caller, and the signed handle is the only read capability.
+- New `ExtractResponse` lists are left off the wire when empty, so already installed clients with strict parsing still accept rules replies.
+- Advice and questions are the quoted words themselves; the model's paraphrase is never shown.

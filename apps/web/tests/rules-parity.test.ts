@@ -13,13 +13,16 @@ interface Entry {
 
 const entries: Entry[] = [...enFixtures, ...mlHiFixtures, ...followUpFixtures];
 
+const VISIT_NOTES = new Set(["advice", "questions", "offTopicSegmentIds"]);
+
 // Ids are random per run (uuid4 in Python, randomUUID here); everything else must match exactly.
 const strip = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(strip);
   if (typeof value === "object" && value !== null) {
     return Object.fromEntries(
       Object.entries(value)
-        .filter(([key]) => key !== "id" && key !== "requestId")
+        // The server leaves the empty visit-note lists off the wire; the contract parser fills them in.
+        .filter(([key, inner]) => key !== "id" && key !== "requestId" && !(VISIT_NOTES.has(key) && Array.isArray(inner) && inner.length === 0))
         .map(([key, inner]) => [key, strip(inner)]),
     );
   }
