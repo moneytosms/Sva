@@ -91,6 +91,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Changed
 - Polish Today and onboarding tap targets, heading order, and readings error recovery (#466).
+- Polish shared shell, global CSS contrast, tap targets, and side-border styling for launch (#467).
 - Fill the M6 story matrix with evidence from main: landing merge, tests and CI run for each ticket, open gaps, and issues whose state differs from main; no story marked passed (#405).
 - Add optional quote offset recovery and reasoning-effort selection to the local LLM evaluation harness.
 - Cloud speech needs a per-feature, per-profile consent, is blocked in device-only mode, drops replies after consent is withdrawn, and no longer accepts a user Sarvam key (#346).
@@ -104,7 +105,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
-- Make meal timing grammatical in Malayalam and Hindi, keep Malayalam medicine names and nav labels from overlapping at 360 px, and check plural placeholders per form (#441).
+-- Today's doses and medicines re-read after a voice action saves a record (#453).
+ Make meal timing grammatical in Malayalam and Hindi, keep Malayalam medicine names and nav labels from overlapping at 360 px, and check plural placeholders per form (#441).
 - Remove the empty divider above Install Sva, re-read a second invite link on the join page, and drop a stray merge marker from this file (#440).
 - Run the built-client privacy gate in CI after the static export, and fail there when the export is missing instead of skipping (#432).
 - Ask for blood no longer offers or shares a past "Needed by" date, and its hint names only the fields still missing (#424).
