@@ -253,7 +253,7 @@ def stt_worker(m: dict, d: Path, repeats: int, threads: int) -> dict:
     return {"loadSeconds": load_s, "files": sizes(used), "rows": rows}
 
 
-def tts_worker(m: dict, d: Path, threads: int) -> dict:
+def load_tts(m: dict, d: Path, threads: int):
     import sherpa_onnx
 
     data = str(d / "espeak-ng-data")
@@ -276,6 +276,11 @@ def tts_worker(m: dict, d: Path, threads: int) -> dict:
     t = time.perf_counter()
     engine = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=config))
     load_s = round(time.perf_counter() - t, 2)
+    return engine, sid, used, load_s
+
+
+def tts_worker(m: dict, d: Path, threads: int) -> dict:
+    engine, sid, used, load_s = load_tts(m, d, threads)
     rows = []
     for i, text in enumerate(json.loads((HERE / "sentences.json").read_text(encoding="utf-8"))[m["lang"]]):
         row: dict = {"id": f"{m['lang']}-{i + 1:02d}"}

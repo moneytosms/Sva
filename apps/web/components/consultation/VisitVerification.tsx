@@ -23,6 +23,7 @@ import { candidateRecord } from "@/lib/plan/medication";
 import { isUrgent } from "@/lib/plan/urgent";
 import { currentMode } from "@/lib/processing/mode";
 import { speakerLabel } from "./labels";
+import { type CompareState, PrefillNotice, SourceComparison, useComparedPrefill } from "./SourceComparison";
 
 type Instruction = Exclude<Proposal, { kind: "note" }>;
 type Props = { transcript: TranscriptRevision; consultationAt: string; retained: boolean; lang: string };
@@ -113,6 +114,7 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
   const [urgent, setUrgent] = useState<UrgentSubject | null>(null);
   const [typed, setTyped] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [compare, setCompare] = useState<CompareState | null>(null);
   const sessionOnly = useRef<Review | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   useReturnFocus(!!review, opener);
@@ -124,6 +126,7 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
   const live = () => manager.isCurrent(session) && active?.id === transcript.profileId;
   const micBusy = ["requesting", "listening", "paused", "stopping", "transcribing"].includes(voice.phase);
   useEffect(() => { if (started) heading.current?.focus(); }, [started, item?.id, urgent]);
+  const compared = useComparedPrefill(compare, setCompare, proposal, transcript.revision);
 
   async function open() {
     if (busy || !live()) return;
@@ -155,6 +158,7 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
     resetControls();
     setUrgent(null);
     if (!retained) sessionOnly.current = review;
+    setCompare(null);
     setReview(null);
     setStarted(false);
   }
@@ -236,6 +240,7 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
         {currentMode() === "connected" && <p className="hint">{t("walkthrough.playNotice")}</p>}
         {voice.playback === "error" && <p role="status">{t("walkthrough.playFailed")}</p>}
         {voice.playback === "blocked" && <button type="button" className="button" onClick={voice.resume}>{t("walkthrough.playRetry")}</button>}
+        <SourceComparison transcript={transcript} proposals={review.proposals} lang={lang} value={compare} onChange={setCompare} />
       </>
     ) : item && proposal ? (
       <section key={item.id}>
@@ -253,7 +258,10 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
           </div>)}
         </details>
         <fieldset disabled={busy || micBusy || confirm} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-          {proposal.kind === "medication" ? <MedicationReceipt {...common} guided={{ ...guided, suggestion: prefill(proposal) }} />
+          {proposal.kind === "medication" ? compared.ready ? <>
+            <PrefillNotice fromPrescription={compared.fromPrescription} changed={compared.changed} onChooseAgain={() => { resetControls(); setStarted(false); }} />
+            <MedicationReceipt {...common} guided={{ ...guided, suggestion: compared.suggestion ?? prefill(proposal) }} />
+          </> : <p role="status">{t("receipt.compare.checking")}</p>
             : proposal.kind === "follow_up" ? <FollowUpReceipt {...common} guided={{ ...guided, suggestion: prefillFollowUp(proposal, localDateIn(consultationAt, timezone)) }} />
             : <MeasurementReceipt {...common} guided={{ ...guided, proposal }} />}
         </fieldset>
