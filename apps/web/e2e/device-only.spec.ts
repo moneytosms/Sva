@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { enableConnected } from "./helpers/processing";
 import { collectErrors } from "./helpers/errors";
 
 async function selectTranscriptQuote(page: Page, quote: string) {
@@ -29,10 +30,12 @@ test("device-only: typed consultation to verified plan after reload with zero /a
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableConnected(page);
 
-  await page.goto("/settings/processing");
+  // Switch back explicitly and verify the persisted choice across cold loads.
   await page.getByRole("radio", { name: "On this device only" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "On this device only" })).toBeChecked();
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
   const requests: string[] = [];
   page.on("request", (req) => requests.push(req.url()));
@@ -57,8 +60,8 @@ test("device-only: typed consultation to verified plan after reload with zero /a
   await page.getByLabel("Strength unit").fill("mg");
   await page.getByLabel("Dose amount").fill("1");
   await page.getByLabel("Dose unit").fill("tablet");
-  await page.getByRole("radiogroup", { name: "How often" }).getByRole("radio", { name: "Daily" }).click();
-  await page.getByRole("radiogroup", { name: "Before, after or with" }).getByRole("radio", { name: "After" }).click();
+  await page.getByRole("radiogroup", { name: "How often" }).getByRole("radio", { name: "Daily", exact: true }).click();
+  await page.getByRole("radiogroup", { name: "Before, after or with" }).getByRole("radio", { name: "After", exact: true }).click();
   await page.getByRole("radiogroup", { name: "Meal" }).getByRole("radio", { name: "Breakfast" }).click();
 
   for (const [quote, field] of [

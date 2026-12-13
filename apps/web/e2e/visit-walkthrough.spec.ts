@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { enableConnected } from "./helpers/processing";
 import { MESSAGES } from "../lib/i18n/all";
 import { createT } from "../lib/i18n/t";
 import type { LocaleCode } from "../lib/i18n/types";
@@ -15,10 +16,11 @@ async function seed(page: Page, locale: LocaleCode) {
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableConnected(page);
   // Only test setup writes directly. Every interaction being verified below
   // uses the browser's production controls and repositories.
   await page.evaluate(async ({ locale, FIRST, SECOND, CONSULTATION, SEGMENT, AT, BLOOD, SCAN }) => {
-    const open = indexedDB.open("sva", 8);
+    const open = indexedDB.open("sva");
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       open.onsuccess = () => resolve(open.result);
       open.onerror = () => reject(open.error);

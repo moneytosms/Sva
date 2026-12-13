@@ -1,14 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 import { collectErrors } from "./helpers/errors";
 import { countCodes, latestCode } from "./helpers/otp";
+import { enableConnected } from "./helpers/processing";
 
 // Real email-OTP sign-in: the code comes from the dev mailer's server log, no auth backdoor.
 async function signIn(page: Page, email: string) {
+  await enableConnected(page);
   await page.goto("/account");
   const seen = await countCodes(email);
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel("6-digit code").fill(await latestCode(email, seen));
+  const code = page.getByLabel("6-digit code");
+  await expect(code).toBeVisible();
+  await code.fill(await latestCode(email, seen));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByLabel("6-digit code")).toBeHidden();
 }
