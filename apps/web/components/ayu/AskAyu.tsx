@@ -27,6 +27,8 @@ import { localDateIn } from "@/lib/plan/dates";
 import { cloudAvailable, cloudGrant, cloudSpeechHeaders } from "@/lib/voice/cloudSpeech";
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, typedQuestion, voiceQuestion } from "@/lib/ayu/ask";
 import { askAyuWithGuides } from "@/lib/ayu/guides";
+import { askRouted } from "@/lib/ayu/routedAsk";
+import { activeGrant } from "@/lib/consent/grants";
 import { ayuNavigation, type AyuNavigation } from "@/lib/ayu/navigation";
 import { type AyuTask, detectTask } from "@/lib/ayu/tasks";
 import type { LocaleCode } from "@/lib/i18n/types";
@@ -71,7 +73,10 @@ type TurnAnswer = Exclude<Answer, { kind: "urgent" }> | {
 type Step =
   | { kind: "ready" }
   | { kind: "thinking"; question: string }
-  | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean }
+  // `external` names the outside processors that answered (#364); null when Sva answered itself.
+  | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean; external: string[] | null }
+  // The approved outside service did not answer. Ayu never falls back on its own; the person chooses.
+  | { kind: "routedFailed"; question: string; asked: string }
   | { kind: "task"; turnId: number; task: AyuTask }
   | { kind: "urgent"; subject: UrgentSubject }
   | { kind: "error"; message: string };
@@ -317,7 +322,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     return { live, signal: AbortSignal.any([session.signal, mine.signal]) };
   };
 
-  const present = (question: string, offline: boolean, a: TurnAnswer) => {
+  const present = (question: string, offline: boolean, a: TurnAnswer, external: string[] | null = null) => {
     if (!active) return;
     ctl.current = null;
     setPending(a.kind === "choose" ? { sessionId: session.id, profileId: active.id, options: a.options } : null);
@@ -330,21 +335,23 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
       caption: ttsReady ? a.spoken : a.caption,
       locale: answerLocale,
     };
-    setStep({ kind: "answered", question, answer: a, offline });
+    setStep({ kind: "answered", question, answer: a, offline, external });
     setVoice(null);
     if (ttsReady) void player.speak(a.spoken, a.kind === "guide" ? "en-IN" : voiceLocale, session.signal);
     else pulseHappy();
   };
 
   // Reads this profile's records (read-only) and shows the answer built from them.
-  const show = async (question: string, offline: boolean, live: () => boolean, make: (r: Records) => Answer) => {
+  const show = async (
+    question: string, offline: boolean, live: () => boolean, make: (r: Records) => Answer, external: string[] | null = null,
+  ) => {
     if (!active || !plans || !doses) return;
     try {
       const records = await loadRecords(active.id, plans, doses, consultations);
       if (!live()) return;
       const a = make(records);
       if (a.kind === "urgent") return interrupt(question);
-      present(question, offline, a);
+      present(question, offline, a, external);
     } catch {
       if (live()) setStep({ kind: "error", message: askCopy(locale).readFailed });
     }
@@ -369,7 +376,11 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     void show(question, false, live, (r) => dayAnswer(r, active.displayName, date, new Date(), active.timezone, locale));
   };
 
+  // Set only by "Use Sva without it": the person's own choice to answer one question without the outside service.
+  const localNext = useRef(false);
   const run = async (question: string) => {
+    const localOnce = localNext.current;
+    localNext.current = false;
     if (!active || !manager.isCurrent(session)) return;
     // "SOS" only offers the SOS button (inside UrgentHelp); it never starts an alert. It names no one, so the
     // subject is unknown and the card stays hidden until a press.
@@ -417,7 +428,18 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     // A typed question while the mic is on replaces the spoken one; the audio is discarded.
     const { live, signal } = begin();
     if (checked.ok) setStep({ kind: "thinking", question: checked.text });
-    const asked = await askAyuWithGuides(question, locale, session.id, signal, { fetch: (...a) => fetch(...a) }, !waiting);
+    // With an intent grant the approved outside service answers (#364). The urgent check above and inside
+    // askRouted runs first, and a failure is shown with a choice instead of a silent local answer.
+    const intentGrant = localOnce ? null : activeGrant(active.id, "intent");
+    const routed = intentGrant ? await askRouted(question, locale, session.id, intentGrant, signal) : null;
+    if (routed?.kind === "external_failed") {
+      if (live()) setStep({ kind: "routedFailed", question: checked.ok ? checked.text : question, asked: question });
+      return;
+    }
+    const external = routed?.kind === "result" ? routed.processors : null;
+    const asked = routed && routed.kind !== "no_grant"
+      ? (routed.kind === "result" ? { kind: "result" as const, result: routed.result, offline: false } : routed)
+      : await askAyuWithGuides(question, locale, session.id, signal, { fetch: (...a) => fetch(...a) }, !waiting);
     if (asked.kind === "urgent") {
       if (manager.isCurrent(session)) interrupt(question);
       return;
@@ -438,7 +460,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     }
     // An unclear reply to "which one?" asks again instead of dropping the question.
     const unclear = asked.result.intent === "UNSUPPORTED" && asked.result.slots.reason === "unrecognized";
-    if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, locale, true));
+    if (waiting && unclear) return void show(q, asked.offline, live, () => chooseConsultation(waiting.options, active.displayName, locale, true), external);
     const at = Date.now();
     await show(q, asked.offline, live, (r) => {
       const a = answer(asked.result, r, active.displayName, new Date(), active.timezone, locale, q);
@@ -447,7 +469,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
         setCtx(remember(startContext(session.id, active.id, at), { topic: "today", date: localDateIn(new Date(at), active.timezone) }, at));
       }
       return a;
-    });
+    }, external);
   };
 
   // A finished command transcript is asked once, then the recorder goes back to idle.
@@ -489,6 +511,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
               ? { label: t("ayu.panel.speaking.label"), hint: t("ayu.panel.speaking.hint") }
               : step.kind === "error"
                 ? { label: t("ayu.panel.error.label"), hint: step.message }
+                : step.kind === "routedFailed"
+                  ? { label: t("ayu.panel.error.label"), hint: t("ayu.panel.routed.failed") }
                 : phase === "error" && snap?.failure
                   ? { label: t("ayu.panel.failure.label"), hint: t(MIC_FAILURE[snap.failure]) }
                   : { label: t("ayu.panel.ready.label"), hint: micReady ? t("ayu.panel.ready.hint") : t("ayu.panel.ready.hintNoSpeech") };
@@ -627,6 +651,11 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                         </button>
                       )}
                     </div>
+                    {step.external && step.external.length > 0 && (
+                      <p className="row-meta">
+                        <span className="state state-pending">{t("ayu.panel.routed.place", { names: step.external.join(", ") })}</span>
+                      </p>
+                    )}
                     <p className="ayu-caption" lang={step.answer.kind === "guide" ? "en-IN" : locale} aria-live="polite">
                       {ttsReady ? step.answer.spoken : step.answer.caption}
                     </p>
@@ -739,6 +768,28 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
                     )}
                   </div>
                 )}
+              </div>
+            )}
+            {step.kind === "routedFailed" && (
+              <div className="ayu-turn-area">
+                <div className="ayu-you">
+                  <span className="ayu-you-label">{t("ayu.panel.you")}</span>
+                  <p className="segment-text">{step.question}</p>
+                </div>
+                <div className="ayu-turn ayu-response" role="region" aria-label={t("ayu.panel.responseLabel")}>
+                  <p className="notice" role="status">{t("ayu.panel.routed.failed")}</p>
+                  <div className="inline">
+                    <button type="button" className="button button-primary" onClick={() => void run(step.asked)}>
+                      {t("ayu.panel.routed.retry")}
+                    </button>
+                    <button type="button" className="button" onClick={() => {
+                        localNext.current = true;
+                        void run(step.asked);
+                      }}>
+                      {t("ayu.panel.routed.local")}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
