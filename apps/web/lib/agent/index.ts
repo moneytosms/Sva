@@ -8,3 +8,4 @@ export { type AgentDeps, type AgentEvent, type AgentMemory, answerConfirm, creat
 import "./tools";
 import "./extra";
 import "@/lib/consultation/agentTools";
+import "@/lib/consultation/voiceVerify";

@@ -58,7 +58,7 @@
 .groupTitle {
   margin: 0 0 6px 16px;
   color: var(--sva-muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -167,8 +167,8 @@
 .back {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   color: var(--sva-primary);
 }

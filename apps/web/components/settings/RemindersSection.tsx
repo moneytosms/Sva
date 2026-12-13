@@ -54,9 +54,12 @@ export function RemindersSection() {
           <p>{t("reminders.settings.intro")}</p>
           <p className="hint">{t("reminders.settings.window")}</p>
           {failed && (
-            <p className="hint" role="alert">
-              {t("reminders.settings.failed")}
-            </p>
+            <div role="alert">
+              <p className="hint">{t("reminders.settings.failed")}</p>
+              <button type="button" className="button button-glass" onClick={refresh}>
+                {t("readings.retry")}
+              </button>
+            </div>
           )}
           {perm && (
             <>

@@ -24,7 +24,7 @@ export function Pointers() {
           const x = TEXT[p.id];
           return (
             <li key={p.id}>
-              <a href={p.url} target="_blank" rel="noopener noreferrer">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "44px" }}>
                 <strong>{t(x.title)}</strong> <ExternalLink size={14} strokeWidth={1.75} role="img" aria-label={t("blood.pointers.outside")} />
               </a>
               <p className="hint">{t(x.body)}</p>
