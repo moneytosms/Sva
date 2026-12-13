@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { collectErrors } from "./helpers/errors";
+import { collectCircleErrors } from "./helpers/circle-errors";
 import { countCodes, latestCode } from "./helpers/otp";
+import { enableConnected } from "./helpers/processing";
 
 // Synthetic people only. Each run uses fresh addresses so earlier runs on the same stack never
 // pre-register a subject.
@@ -12,19 +13,12 @@ const CARER = `carer-${RUN}@example.test`;
 async function createOwnProfile(page: Page, name: string) {
   await page.goto("/");
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  let named = false;
-  for (let i = 0; i < 8; i++) {
-    const field = page.getByLabel("Name", { exact: true });
-    if (!named && (await field.isVisible().catch(() => false))) {
-      await field.fill(name);
-      named = true;
-    }
-    const next = page.getByRole("button", { name: /^(Next|I will type instead|Go to Today)$/ }).first();
-    if (!(await next.isVisible().catch(() => false))) break;
-    const label = await next.textContent();
-    await next.click();
-    if (label?.trim() === "Go to Today") break;
-  }
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  // Saving the profile is asynchronous. Wait for the next step rather than sampling the previous one again.
+  await page.getByRole("button", { name: "I will type instead", exact: true }).click();
+  await page.getByRole("button", { name: "Go to Today", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 }
 
@@ -32,7 +26,9 @@ async function signInOnAccountPage(page: Page, email: string) {
   const seen = await countCodes(email);
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel("6-digit code").fill(await latestCode(email, seen));
+  const code = page.getByLabel("6-digit code");
+  await expect(code).toBeVisible();
+  await code.fill(await latestCode(email, seen));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   // The join screen has its own 6-digit field, so wait for the sign-in one only.
   await expect(page.locator('input[name="otp"]')).toBeHidden();
@@ -63,7 +59,7 @@ test("own profile and a dependant: share, invite, join signed out, see, remove, 
   const carerCtx = await browser.newContext();
   const owner = await ownerCtx.newPage();
   const carer = await carerCtx.newPage();
-  const errors = [...collectErrors(owner), ...collectErrors(carer)];
+  const errors = [collectCircleErrors(owner), collectCircleErrors(carer)];
   // E2E_LATENCY_MS slows every request, like a phone far from the server, to widen race windows.
   const latency = Number(process.env.E2E_LATENCY_MS ?? 0);
   if (latency > 0) {
@@ -75,6 +71,7 @@ test("own profile and a dependant: share, invite, join signed out, see, remove, 
 
   await test.step("owner makes a profile by hand and signs in", async () => {
     await createOwnProfile(owner, "Asha Sample");
+    await enableConnected(owner);
     await owner.goto("/account");
     await signInOnAccountPage(owner, OWNER);
   });
@@ -104,6 +101,7 @@ test("own profile and a dependant: share, invite, join signed out, see, remove, 
 
   await test.step("caregiver opens the link signed out, signs in, and joins", async () => {
     await createOwnProfile(carer, "Arun Sample");
+    await enableConnected(carer);
     await carer.goto(`/join#code=${code}`);
     await carer.getByRole("link", { name: "Sign in" }).click();
     await signInOnAccountPage(carer, CARER);
@@ -137,7 +135,7 @@ test("own profile and a dependant: share, invite, join signed out, see, remove, 
     await expect(carer.getByText("Asha Sample")).toHaveCount(0, { timeout: 15_000 });
   });
 
-  expect(errors).toEqual([]);
+  expect((await Promise.all(errors.map((report) => report()))).flat()).toEqual([]);
   await ownerCtx.close();
   await carerCtx.close();
 });

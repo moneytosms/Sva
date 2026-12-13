@@ -5,7 +5,7 @@ import { saveProcessingMode } from "@/components/processing/apply";
 import { openDb } from "@/lib/db/idb";
 import { useT } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { DEFAULT_PROCESSING_MODE, readProcessingMode, type ProcessingMode } from "@/lib/processing/mode";
+import { currentMode, pendingProcessingMode, type ProcessingMode } from "@/lib/processing/mode";
 import { processingModeChanged } from "@/lib/status/useCapability";
 import { SettingsCard, SettingsDetail } from "./SettingsUI";
 
@@ -46,10 +46,9 @@ export function ProcessingSection() {
 
   useEffect(() => {
     let live = true;
-    withDb(readProcessingMode).then(
-      (m) => live && setMode(m),
-      () => live && setMode(DEFAULT_PROCESSING_MODE),
-    );
+    void Promise.resolve(pendingProcessingMode()).then(() => {
+      if (live) setMode(currentMode());
+    });
     return () => {
       live = false;
     };

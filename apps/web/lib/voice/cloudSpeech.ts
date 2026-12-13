@@ -4,7 +4,7 @@
 import { Capabilities } from "@sva/contracts";
 import { activeGrant, type Grant, type ProcessingFeature } from "@/lib/consent/grants";
 import { apiUrl } from "@/lib/platform/api";
-import { currentMode } from "@/lib/processing/mode";
+import { currentMode, pendingProcessingMode } from "@/lib/processing/mode";
 
 export type CloudProvider = "sarvam" | "azure" | null;
 export type SttFeature = Extract<ProcessingFeature, "short_stt" | "consultation_stt">;
@@ -40,6 +40,9 @@ export async function cloudAvailable(fetcher: typeof fetch, signal?: AbortSignal
   let ok = false;
   let name: CloudProvider = null;
   try {
+    const pending = pendingProcessingMode();
+    if (pending) await pending;
+    signal?.throwIfAborted();
     const r = await fetcher(apiUrl("/api/capabilities"), { cache: "no-store", signal });
     const c = Capabilities.safeParse(await r.json());
     if (c.success && c.data.externalProvidersAllowed && c.data.cloud.provider !== null) {

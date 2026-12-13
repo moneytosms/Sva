@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enableConnected } from "./helpers/processing";
 
 const TITLE = "Get a blood test before your next visit.";
 
@@ -20,6 +21,8 @@ test("chooses the dated CBC by command, cancels, then attaches the chosen report
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableConnected(page);
+  await page.goto("/");
   await page.evaluate(async (title) => {
     const opening = indexedDB.open("sva");
     const db = await new Promise<IDBDatabase>((resolve, reject) => {

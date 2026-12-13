@@ -6,6 +6,7 @@ import {
   type ServerErrorCode,
 } from "@sva/contracts";
 import { z } from "zod";
+import { pendingProcessingMode } from "@/lib/processing/mode";
 import { apiUrl, type ApiPath } from "@/lib/platform/api";
 import { clearToken, getToken, setToken } from "./token";
 
@@ -56,6 +57,9 @@ export async function accountFetch<T>(
   schema: z.ZodType<T>,
   init: Init = {},
 ): Promise<AccountResult<T>> {
+  const pending = pendingProcessingMode();
+  if (pending) await pending;
+  if (init.signal?.aborted) return failure("ABORTED", 0, false);
   const method = init.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
   const auth = init.auth ?? true;

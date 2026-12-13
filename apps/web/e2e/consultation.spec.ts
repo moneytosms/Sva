@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enableConnected } from "./helpers/processing";
 import { collectErrors } from "./helpers/errors";
 
 test("typed prescription stays a proposal until every field is verified", async ({ page }) => {
@@ -6,6 +7,7 @@ test("typed prescription stays a proposal until every field is verified", async 
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableConnected(page);
 
   // A second tab of the same browser context reads the same device storage as the app.
   const plan = await page.context().newPage();

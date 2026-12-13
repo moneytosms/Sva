@@ -10,6 +10,7 @@ import { loadLocale } from "@/lib/i18n/locales";
 import { createT, toShort } from "@/lib/i18n/t";
 import type { MedicationProposal } from "@/lib/plan/medication";
 import { type Readback, readback, type ReadbackLocale, tooLong } from "@/lib/plan/readback";
+import { pendingProcessingMode } from "@/lib/processing/mode";
 import { apiUrl } from "@/lib/platform/api";
 import type { Session } from "@/lib/session/session";
 import { cloudGrant, cloudSpeechHeaders } from "./cloudSpeech";
@@ -105,6 +106,9 @@ export class ReadAloud {
 
   private async voices(signal: AbortSignal): Promise<readonly string[] | null> {
     try {
+      const pending = pendingProcessingMode();
+      if (pending) await pending;
+      signal?.throwIfAborted();
       const r = await this.d.fetch(apiUrl("/api/capabilities"), { signal, cache: "no-store" });
       const c = Capabilities.safeParse(await r.json());
       return c.success ? c.data.tts.locales : null;

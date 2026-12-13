@@ -135,6 +135,11 @@ jobs:
   e2e:
     runs-on: ubuntu-24.04
     needs: [web]
+    # Keep each real OTP journey on its own keyless stack and synthetic database.
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [browser, caregiver-link, circle-real-profile]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -146,14 +151,30 @@ jobs:
           docker compose up --build -d --wait --wait-timeout 300
       - run: npx --prefix apps/web playwright install chromium --with-deps
       - name: Playwright specs
-        run: npm --prefix apps/web run test:e2e
+        shell: bash
+        run: |
+          case "$E2E_SUITE" in
+            browser)
+              mapfile -d '' -t specs < <(
+                find apps/web/e2e -type f -name '*.spec.ts' \
+                  ! -name caregiver-link.spec.ts ! -name circle-real-profile.spec.ts -print0 | sort -z
+              )
+              test "${#specs[@]}" -gt 0
+              npm --prefix apps/web run test:e2e -- "${specs[@]#apps/web/}"
+              ;;
+            caregiver-link|circle-real-profile)
+              npm --prefix apps/web run test:e2e -- "e2e/$E2E_SUITE.spec.ts"
+              ;;
+            *) exit 2 ;;
+          esac
         env:
           E2E_BASE_URL: https://localhost
+          E2E_SUITE: ${{ matrix.suite }}
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.suite }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
