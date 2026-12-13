@@ -16,8 +16,10 @@
 .guidance {
   display: grid;
   gap: 0.5rem;
-  padding-inline-start: 0.9rem;
-  border-inline-start: 2px solid currentColor;
+  padding: 12px 14px;
+  border: 1px solid var(--sva-rule);
+  border-radius: var(--sva-radius);
+  background: rgba(255, 255, 255, 0.72);
   overflow-wrap: anywhere;
 }
 
@@ -40,4 +42,11 @@
 
 .back {
   width: fit-content;
+}
+
+.sourcesWrap summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
 }

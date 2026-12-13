@@ -31,7 +31,7 @@ const outcomeMessages = {
 function Sources({ sources }: { sources: readonly GuideSource[] }) {
   const t = useT();
   return (
-    <details>
+    <details className={styles.sourcesWrap}>
       <summary>{t("schemes.sources")}</summary>
       <ul className={styles.sources}>
         {sources.map((source) => (
@@ -98,7 +98,7 @@ function SchemeGuideContent({ signal }: { signal: AbortSignal }) {
         <p>{t("schemes.scope")}</p>
         <label className="field">
           {t("schemes.age")}
-          <input type="number" inputMode="numeric" min={0} step={1} value={age} onChange={(event) => {
+          <input className="input" type="number" inputMode="numeric" min={0} step={1} value={age} onChange={(event) => {
             setAge(event.target.value);
             setResult(null);
           }} />
