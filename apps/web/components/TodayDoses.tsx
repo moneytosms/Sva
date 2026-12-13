@@ -4,6 +4,7 @@ import { AlarmClock, ArrowRight, Check, CircleCheck, CircleSlash, Clock, Mic, Pi
 import Link from "next/link";
 
 import { useCallback, useEffect, useState } from "react";
+import { RECORDS_CHANGED } from "@/lib/agent/events";
 import { ReportRejected } from "@/lib/db/doses";
 import type { MedicationPlan } from "@/lib/db/plans";
 import { SnoozeRejected, type SnoozeMinutes } from "@/lib/db/snoozes";
@@ -104,9 +105,11 @@ export function TodayDoses() {
       if (document.visibilityState === "visible") refresh();
     };
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener(RECORDS_CHANGED, refresh);
     return () => {
       live = false;
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener(RECORDS_CHANGED, refresh);
     };
   }, [load, t]);
 
