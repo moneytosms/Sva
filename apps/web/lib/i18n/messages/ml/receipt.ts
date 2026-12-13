@@ -2,6 +2,19 @@ import type { FeatureCatalog } from "../../types";
 import type { K } from "../en/receipt";
 
 export const ml: FeatureCatalog<K>["ml"] = {
+  "receipt.visitReview.sessionOnly": { text: "ഈ പേജ് വിട്ടാലോ വീണ്ടും ലോഡ് ചെയ്താലോ മാറ്റിവച്ച കാര്യങ്ങൾ നഷ്ടമാകും.", reviewed: false },
+  "receipt.visitReview.finish": { text: "പൂർത്തിയാക്കുക", reviewed: false },
+  "receipt.visitReview.title": { text: "ഈ സന്ദർശനം പരിശോധിക്കുക", reviewed: false },
+  "receipt.visitReview.recap": { one: "1 കാര്യങ്ങൾ കണ്ടെത്തി. {uncertain} എണ്ണം കൂടുതൽ ശ്രദ്ധിച്ച് പരിശോധിക്കണം.", other: "{count} കാര്യങ്ങൾ കണ്ടെത്തി. {uncertain} എണ്ണം കൂടുതൽ ശ്രദ്ധിച്ച് പരിശോധിക്കണം.", reviewed: false },
+  "receipt.visitReview.start": { text: "തുടങ്ങുക", reviewed: false },
+  "receipt.visitReview.later": { text: "ഉറപ്പില്ല, പിന്നീട് തീരുമാനിക്കാം", reviewed: false },
+  "receipt.visitReview.reject": { text: "ഇതൊരു നിർദ്ദേശമല്ല", reviewed: false },
+  "receipt.visitReview.rejectConfirm": { text: "ഒഴിവാക്കുന്നത് സ്ഥിരീകരിക്കുക", reviewed: false },
+  "receipt.visitReview.cancel": { text: "റദ്ദാക്കുക", reviewed: false },
+  "receipt.visitReview.commands": { text: "ശബ്ദ നിർദ്ദേശങ്ങൾ", reviewed: false },
+  "receipt.visitReview.examples": { text: "മാറ്റിവയ്ക്കാൻ “Later” അല്ലെങ്കിൽ “Next”, പുറത്തുകടക്കാൻ “Stop” എന്നു പറയുക. തൊട്ട് മാത്രമേ സ്ഥിരീകരിക്കാനാകൂ.", reviewed: false },
+  "receipt.visitReview.end": { text: "{done} സ്ഥിരീകരിച്ചു · {deferred} പിന്നീട് · {rejected} ഒഴിവാക്കി", reviewed: false },
+  "receipt.visitReview.resume": { text: "മാറ്റിവച്ചവ വീണ്ടും പരിശോധിക്കുക", reviewed: false },
   "receipt.title": { text: "പരിശോധന", reviewed: true },
   "receipt.common.selectInParagraph": {
     text: "മുകളിലുള്ള പകർപ്പിലെ ഒരു ഖണ്ഡികയ്ക്കുള്ളിലെ വാക്കുകൾ തിരഞ്ഞെടുത്ത ശേഷം ബട്ടൺ വീണ്ടും അമർത്തുക.",

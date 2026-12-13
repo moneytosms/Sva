@@ -50,6 +50,7 @@ const splitMarker = (s: string): [string, string] => {
 };
 
 type Props = {
+  guided?: { suggestion: Suggestion; onComplete: () => void; onBusy: (busy: boolean) => void };
   transcript: TranscriptRevision;
   retained: boolean;
   lang: string;
@@ -78,13 +79,13 @@ function MedicationChoices<V extends string>({ label, current, onChange, options
   );
 }
 
-export function MedicationReceipt({ transcript, retained, lang, consultationAt, hidden = false, overview, onReview, onShowTranscript, onPendingChange }: Props) {
+export function MedicationReceipt({ transcript, retained, lang, consultationAt, hidden = false, overview, onReview, onShowTranscript, onPendingChange, guided }: Props) {
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
   const t = useT();
-  const [id, setId] = useState(() => crypto.randomUUID());
-  const [form, setForm] = useState<MedForm>(EMPTY_FORM);
-  const [evidence, setEvidence] = useState<Partial<Record<MedField, Evidence>>>({});
+  const [id, setId] = useState<string>(() => guided?.suggestion.id ?? crypto.randomUUID());
+  const [form, setForm] = useState<MedForm>(guided?.suggestion.form ?? EMPTY_FORM);
+  const [evidence, setEvidence] = useState<Partial<Record<MedField, Evidence>>>(guided?.suggestion.evidence ?? {});
   const [method, setMethod] = useState<Method | "">("");
   const [checks, setChecks] = useState<{ revision: number; fields: Set<MedField> }>({ revision: 0, fields: new Set() });
   // Field checks belong to one transcript revision; a new revision clears them.
@@ -100,10 +101,11 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const [appliedSuggestionIds, setAppliedSuggestionIds] = useState<Set<string>>(() => new Set());
   // Suggestions from the transcript (#13): values and evidence only, never a method or checks.
   const [extracted, setExtracted] = useState<{ revision: number; result: Checked } | null>(null);
-  const found = extracted?.revision === transcript.revision ? extracted.result : null;
+  const found = guided ? { suggestions: [guided.suggestion], dropped: 0, skipped: [], place: "device" as const }
+    : extracted?.revision === transcript.revision ? extracted.result : null;
   const [suggesting, setSuggesting] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
-  const [filled, setFilled] = useState<Suggestion | null>(null);
+  const [filled, setFilled] = useState<Suggestion | null>(guided?.suggestion ?? null);
   // Guided steps keep all state in this component, so Back never loses a value, quote, method, or check.
   const [step, setStep] = useState(0);
   const [saveError, setSaveError] = useState<unknown>(null);
@@ -194,10 +196,10 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const prefillFromTranscript = useEffectEvent(() => { void suggest(true); });
 
   useEffect(() => {
-    if (hidden) return;
+    if (hidden || guided) return;
     const start = setTimeout(() => prefillFromTranscript(), 0);
     return () => clearTimeout(start);
-  }, [hidden, transcript.revision, session]);
+  }, [hidden, guided, transcript.revision, session]);
 
   useEffect(() => () => suggestionRequest.current?.abort(), [transcript.revision, session]);
 
@@ -246,6 +248,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
 
   const apply = async () => {
     if (!proposal || !verification || !plans || !active) return;
+    guided?.onBusy(true);
     setBusy(true);
     setSaveError(null);
     try {
@@ -264,12 +267,14 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
       else setResult(t("receipt.med.added", { name: active.displayName }));
       if (filled?.id) setAppliedSuggestionIds((prevIds) => new Set(prevIds).add(filled.id));
       setApplied(version);
+      guided?.onComplete();
       setCorrecting(false);
     } catch (e) {
       if (e instanceof StaleSessionError) return;
       if (e instanceof ApplyRejected) setResult(explain(e.reason, t));
       else setSaveError(e);
     } finally {
+      guided?.onBusy(false);
       setBusy(false);
     }
   };
@@ -416,10 +421,10 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
           <div className="visit-disclosure-body">
           <p className="hint">{t("receipt.med.enterMissing")}</p>
           <div className="actions">
-            <button type="button" className="button button-glass" disabled={suggesting || (applied !== null && !correcting)} onClick={() => void suggest(false)}>
+            {!guided && <button type="button" className="button button-glass" disabled={suggesting || (applied !== null && !correcting)} onClick={() => void suggest(false)}>
               <Wand size={16} strokeWidth={1.75} aria-hidden="true" />
               {suggesting ? t("receipt.common.reading") : t("receipt.common.suggest")}
-            </button>
+            </button>}
             <button type="button" className="button button-ghost" onClick={onShowTranscript}>
               <FileText size={16} aria-hidden="true" /> {t("receipt.common.openTranscript")}
             </button>

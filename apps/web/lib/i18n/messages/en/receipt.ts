@@ -1,4 +1,17 @@
 export const en = {
+  "receipt.visitReview.sessionOnly": "Items set aside are lost when you leave this page or reload.",
+  "receipt.visitReview.finish": "Finish",
+  "receipt.visitReview.title": "Review this visit",
+  "receipt.visitReview.recap": { one: "Found 1 item. For a closer look: {uncertain}.", other: "Found {count} items. For a closer look: {uncertain}." },
+  "receipt.visitReview.start": "Start",
+  "receipt.visitReview.later": "Not sure, decide later",
+  "receipt.visitReview.reject": "This is not an instruction",
+  "receipt.visitReview.rejectConfirm": "Confirm rejection",
+  "receipt.visitReview.cancel": "Cancel",
+  "receipt.visitReview.commands": "Voice commands",
+  "receipt.visitReview.examples": "Say “Later” or “Next” to defer, or “Stop” to leave. Only touch can verify.",
+  "receipt.visitReview.end": "{done} verified · {deferred} for later · {rejected} rejected",
+  "receipt.visitReview.resume": "Resume later items",
   "receipt.title": "Review",
   "receipt.common.selectInParagraph":
     "Select words inside one paragraph of the transcript above, then press the button again.",

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "stage": "node scripts/stage-web.mjs",
+    "speech:assets": "node scripts/fetch-speech-assets.mjs",
     "sync": "npm run stage && cap sync android",
     "sync:ios": "npm run stage && cap sync ios",
     "version": "node scripts/version.mjs",

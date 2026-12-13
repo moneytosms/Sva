@@ -84,6 +84,7 @@ export async function linkFromToken(db: Db, args: LinkArgs): Promise<LinkOutcome
           chatId: args.chatId,
           linkedAt: args.now,
           unlinkedAt: null,
+          spokenRepliesAt: null,
         },
       });
 
@@ -104,7 +105,7 @@ export async function unlinkByTelegramUserId(db: Db, telegramUserId: bigint, now
   return db.transaction(async (tx) => {
     const [row] = await tx
       .update(telegramLinks)
-      .set({ unlinkedAt: now })
+      .set({ unlinkedAt: now, spokenRepliesAt: null })
       .where(and(eq(telegramLinks.telegramUserId, telegramUserId), isNull(telegramLinks.unlinkedAt)))
       .returning({ userId: telegramLinks.userId });
     if (!row) return null;
@@ -124,7 +125,7 @@ export async function unlinkForUser(db: Db, userId: string, now: Date): Promise<
   return db.transaction(async (tx) => {
     const rows = await tx
       .update(telegramLinks)
-      .set({ unlinkedAt: now })
+      .set({ unlinkedAt: now, spokenRepliesAt: null })
       .where(and(eq(telegramLinks.userId, userId), isNull(telegramLinks.unlinkedAt)))
       .returning({ userId: telegramLinks.userId });
     if (rows.length === 0) return false;
@@ -240,7 +241,9 @@ export function createTelegramBot(
   });
 
   registerBloodCallbacks(bot, deps.db, cfg.token);
-  registerQuickHelp(bot, deps.db, { token: cfg.token, apiInternalUrl: process.env.API_INTERNAL_URL ?? "http://api:8000", appOrigin: process.env.APP_ORIGIN ?? "http://localhost:3000" });
+  const voice = registerQuickHelp(bot, deps.db, { token: cfg.token, apiInternalUrl: process.env.API_INTERNAL_URL ?? "http://api:8000", appOrigin: process.env.APP_ORIGIN ?? "http://localhost:3000" });
+
+  bot.command("voice", voice);
 
   return {
     bot,

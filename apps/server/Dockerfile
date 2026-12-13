@@ -7,6 +7,11 @@ COPY apps/server/package.json apps/server/package-lock.json apps/server/.npmrc .
 RUN npm ci --omit=dev --no-audit --no-fund
 
 FROM node:24.14.1-bookworm-slim AS run
+# Telegram voice notes require Opus; encode the local speech service's WAV in memory.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/* \
+    && ffmpeg -hide_banner -encoders 2>/dev/null | grep -Fq libopus
 # tsx runs the TypeScript sources of @sva/db and @sva/contracts (Node refuses to strip
 # types inside node_modules); no cache so a read-only root filesystem works.
 ENV NODE_ENV=production TSX_DISABLE_CACHE=1 PORT=4000 HOST=0.0.0.0

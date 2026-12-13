@@ -14,6 +14,7 @@ import { KeptNotes, NoteReceipt } from "../receipt/NoteReceipt";
 import { selectionIn } from "../receipt/selection";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel, speakerLabel } from "./labels";
 import { ReviewQuestions } from "./VisitQuestions";
+import { VisitVerification } from "./VisitVerification";
 import { VisitSummary } from "./VisitSummary";
 import { useProfiles, useSession } from "../ProfileProvider";
 
@@ -248,6 +249,7 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
 
           {reviewingLatest && !changingSource && (
             <div hidden={!overview}>
+              {overview && <VisitVerification transcript={current} retained={draft.retained} consultationAt={draft.createdAt} lang={lang} />}
               <VisitSummary transcript={latest} consultationAt={draft.createdAt} onShowTranscript={showSource} />
             </div>
           )}
