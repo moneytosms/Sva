@@ -74,7 +74,7 @@ Requests reach the app only through Caddy, so the edge also owns the security he
 
 ## Try Sva locally
 
-1. On the welcome guide, choose **Start**, pick a language, then choose who the profile is for (**Me** or **My parent**) and a name. Every step has **Skip**. Skipping with no profile yet opens the two sample profiles, Meera and Arjun, who are fictional.
+1. The welcome guide has three screens with one big button each. Pick a language and choose **Start**, then **Explore with sample data** to open Meera, a fictional person with medicines, readings and a visit already added. To use your own empty profile instead, type a name and choose **Continue with my name**. On the microphone screen choose **Allow microphone** or **I will type instead**. **Skip, try the demo** on the first screen opens the sample data at once.
 2. On **Today**, choose **Start a consultation**. To rehearse without a microphone, choose **Type or paste what was said**, pick English and enter `Start ramipril 2.5 mg tablets. Take one tablet before breakfast every day.`
 3. On **Visit review**, expand **Transcript**, label the paragraph **Doctor** and save the new revision.
 4. Choose **Review medicine** and check each field against its source words on one screen. Leave unstated values empty.

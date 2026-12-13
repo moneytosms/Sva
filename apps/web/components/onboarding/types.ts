@@ -1,7 +1,6 @@
-// What every step gets from the guide: where Back, Next and Skip go.
+// What every step gets from the guide: where Back and Skip go. Each step owns its one primary action.
 export type StepProps = {
   onBack?: () => void;
-  onNext: () => void;
-  skipLabel: string;
-  onSkip: () => void;
+  skipLabel?: string;
+  onSkip?: () => void;
 };

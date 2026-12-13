@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- The voice-mode card test uses a reserved fixture phone number, so the privacy check passes on main again (#483).
 - Pages no longer jump when moving through the tabs on iPhone: iOS skips the page transition animation.
 - Overlapping speech requests now wait up to 15 s for the local voice instead of failing with BUSY, so several phones can hear Ayu at once.
 
@@ -24,6 +25,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
 ### Added
+- A three-screen welcome guide with one big button each (language and Start, sample data first or your own name, microphone), and a Nearby care button on Today so phones reach care finding in one tap (#483).
 - Answer CORS on `/api/*` for the origins in `SVA_EXTRA_ORIGINS`, so the iOS and Android apps can call the API once production lists `capacitor://localhost https://localhost` (ADR 0017).
 - Autofilled interactive consultation review (`components/consultation/review/**`) with automatic extraction, inline field editing, tap-to-see evidence quotes, one-tap field-by-field verification, follow-up reminders, doctor's advice quotes, and one-tap questions for next time (#455).
 - Add "Load demo data" in Settings with a confirmation step that creates or reuses a separate Demo profile and seeds medicines (verified and pending proposals), today doses, appointments, refills, documents, consultation review, local care circle entries, and emergency card details.
