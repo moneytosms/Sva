@@ -494,6 +494,12 @@ Separate voice notes and free-form appointments have no matching domain writer o
 
 Language requests open language settings because the existing setter is not session-bound. Sharing requests open sharing settings without sending, because the existing publisher does not support the requested choice of content.
 
+## 2026-12-13: Voice agent client (#453)
+
+- Agent consent is its own memory-only, per-profile flag in `apps/web/lib/agent/consent.ts`, not an `intent` grant: an intent grant is bound to a catalogue route that the Ask Ayu path would then call. Settings does not list it yet; a reload drops it.
+- `log_dose` needs the person's yes (tap or spoken) before the write, because a dose report cannot be changed afterwards.
+- A request to change a dose is refused on the device and is not sent to the model.
+
 ## 2026-12-13: Agent provider consent (#452)
 
 Agent turns use the existing external-consent header until the routed resolver ships. Compatible endpoints are loopback-only for development; CLIProxyAPI may send health text through a personal OAuth account.
