@@ -65,14 +65,14 @@ test("typed prescription stays a proposal until every field is verified", async 
 
   await page.getByRole("button", { name: /Review medicine/ }).click();
   await expect(step("Step 1 of 3")).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(step("Step 2 of 3")).toBeVisible();
 
   // Next stays disabled until every field and a method are confirmed.
-  await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
   for (const box of await page.locator("main input[type=checkbox]").all()) await box.check();
   await page.getByRole("radio", { name: "Checked against the written prescription" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 
   await expect(step("Step 3 of 3")).toBeVisible();
   expect(await listed()).toBe(0);
