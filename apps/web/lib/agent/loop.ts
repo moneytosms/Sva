@@ -11,6 +11,7 @@ import { apiUrl } from "@/lib/platform/api";
 import { type Session, type SessionManager, StaleSessionError } from "@/lib/session/session";
 import { hasAgentConsent } from "./consent";
 import { AGENT_MAX_CONTENT, AGENT_MAX_MESSAGES, type AgentMessage, type AgentToolCall, type AgentToolName, type AgentTurnRequest, AgentTurnResponse } from "./contract";
+import { RECORDS_CHANGED } from "./events";
 import { fastPath } from "./fastpath";
 import { type AgentCard, type AgentLocale, type AgentRepos, type ConfirmCard, registeredTools, toolFor, type ToolContext, type ToolResult } from "./registry";
 
@@ -165,7 +166,11 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
       repos: deps.repos,
       timeZone: deps.profile.timezone,
       originalUtterance: utterance,
-      commit: (write) => deps.session.commit(s, write),
+      commit: async (write) => {
+        const value = await deps.session.commit(s, write);
+        if (typeof window !== "undefined") window.dispatchEvent(new Event(RECORDS_CHANGED));
+        return value;
+      },
       setLocale: deps.setLocale,
     };
     const running = tool.handler(call.args, ctx);

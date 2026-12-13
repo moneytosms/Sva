@@ -17,7 +17,7 @@
 
 .item .switchRow {
   flex: 1 1 200px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0;
 }
 
@@ -28,11 +28,11 @@
 }
 
 .controls button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
 }
 
 .reset {
   margin-top: 16px;
-  min-height: 44px;
+  min-height: 48px;
 }

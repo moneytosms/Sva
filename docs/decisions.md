@@ -503,3 +503,10 @@ Language requests open language settings because the existing setter is not sess
 ## 2026-12-13: Agent provider consent (#452)
 
 Agent turns use the existing external-consent header until the routed resolver ships. Compatible endpoints are loopback-only for development; CLIProxyAPI may send health text through a personal OAuth account.
+
+## Voice verification of medicines (#456)
+
+- "For 5 days" has no critical field, so no end date is stored; the card says reminders continue until the medicine is changed.
+- Twice a day needs two clock times: the card offers the app default times (9:30 and 20:30), says the doctor did not give them, and stores them only after a yes or the person's own times.
+- Empty optional fields are confirmed together in one "Not said" question.
+- `confirm_field` reads only the words the person said or typed; arguments from the model are ignored.
