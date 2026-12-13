@@ -122,6 +122,21 @@ describe("QuickActionHandler", () => {
     expect(mocks.push).not.toHaveBeenCalled();
   });
 
+  it("only opens screens: no microphone, share or alert for #talk and every native action", () => {
+    const getUserMedia = vi.fn();
+    const share = vi.fn();
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia }, share });
+    mocks.pathname = "/settings";
+    setWindow("#talk");
+    const onTalk = vi.fn();
+    QuickActionHandler({ onTalk });
+    for (const action of ["talk", "record", "sos"] as const) mocks.quickAction?.(action);
+    expect(mocks.push.mock.calls).toEqual([["/#talk"], ["/consultation/"], ["/#sos"]]);
+    expect(onTalk).toHaveBeenCalledOnce();
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(share).not.toHaveBeenCalled();
+  });
+
   it("handles native Talk on already-mounted home even though pushState has no hashchange", () => {
     const { replaceState } = setWindow("");
     const onTalk = vi.fn();
