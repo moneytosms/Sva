@@ -1,7 +1,7 @@
 "use client";
 
 import "./extra";
-import { ArrowLeft, Keyboard, Mic, Pause, Play, SendHorizontal, Square } from "lucide-react";
+import { Keyboard, Mic, Pause, Play, SendHorizontal, Square } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AyuAvatar } from "@/components/ayu/AyuAvatar";
 import { mapVoiceToAyuState } from "@/components/ayu/AyuState";
@@ -29,6 +29,11 @@ import { useVoiceSettings } from "@/lib/voice/settings";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { AgentCardView } from "./AgentCardView";
 import { DeviceOnlyNotice } from "./DeviceOnlyNotice";
+import { ModeSwitch } from "./ModeSwitch";
+import { saveProcessingMode } from "@/components/processing/apply";
+import { openDb } from "@/lib/db/idb";
+import { currentMode, pendingProcessingMode } from "@/lib/processing/mode";
+import { processingModeChanged } from "@/lib/status/useCapability";
 import styles from "./VoiceMode.module.css";
 
 const MIC_FAILURE: Record<Failure, MessageKey> = {
@@ -59,7 +64,7 @@ const CHIPS = [
   { label: "voiceMode.chip.hospital", say: "find a hospital near me" },
 ] as const;
 
-type Turn = { id: number; you: string; ayu: string; cards: AgentCard[]; notice: string; needsServer: boolean };
+type Turn = { id: number; you: string; ayu: string; cards: AgentCard[]; notice: string };
 
 const isProposal = (card: AgentCard) => card.kind === "proposal";
 
@@ -67,7 +72,7 @@ const noopSubscribe = () => () => {};
 
 // Full-screen voice surface. The parent keys it by session and language, so a profile switch unmounts it,
 // which stops capture, speech and the running turn.
-export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
+export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string) => void; closing?: boolean }) {
   const profiles = useProfiles();
   const { active, session: manager, voiceLocale, setLocale } = profiles;
   const [memory] = useState(createAgentMemory);
@@ -83,6 +88,16 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   // Hands-free is on until the person pauses it, types, hides the app or stays silent.
   const [paused, setPaused] = useState(false);
+  const [deviceOnly, setDeviceOnly] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void Promise.resolve(pendingProcessingMode()).then(() => {
+      if (live) setDeviceOnly(currentMode() === "device_only");
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   const [typing, setTyping] = useState(false);
   const [verifySpeaking, setVerifySpeaking] = useState(false);
   const silent = useRef(0);
@@ -144,7 +159,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
   // Changes the newest turn, opening one if Ayu speaks first.
   const amend = useCallback((change: (turn: Turn) => Partial<Turn>) => {
     setTurns((all) => {
-      const last = all.at(-1) ?? { id: 0, you: "", ayu: "", cards: [], notice: "", needsServer: false };
+      const last = all.at(-1) ?? { id: 0, you: "", ayu: "", cards: [], notice: "" };
       return [...all.slice(0, -1), { ...last, ...change(last) }];
     });
   }, []);
@@ -257,7 +272,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
     dropNavigation();
     player.stop();
     rec?.cancel();
-    setTurns((all) => [...all, { id: mine, you: shown ?? question, ayu: "", cards: [], notice: "", needsServer: false }]);
+    setTurns((all) => [...all, { id: mine, you: shown ?? question, ayu: "", cards: [], notice: "" }]);
     setConsent(null);
     const here = (change: (entry: Turn) => Partial<Turn>) =>
       setTurns((all) => all.map((entry) => (entry.id === mine ? { ...entry, ...change(entry) } : entry)));
@@ -318,7 +333,10 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
           here(() => ({ ayu: all, notice: "" }));
         } else if (event.type === "unavailable") {
           if (event.reason === "consent") setConsent(question);
-          else if (event.reason === "device_only") here(() => ({ notice: "", needsServer: true }));
+          else if (event.reason === "device_only") {
+            setDeviceOnly(true);
+            here(() => ({ notice: "" }));
+          }
           else here(() => ({ notice: t("voiceMode.unavailable") }));
         }
       }
@@ -363,7 +381,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
   const micReady = !!rec && cap.stt;
   const recording = consultationTools.isRecording();
   // While a visit is recorded the mic belongs to it: its words must not become commands.
-  const handsFree = micReady && !paused && !typing && !urgent && consent === null && !recording;
+  const handsFree = micReady && !closing && !paused && !typing && !urgent && consent === null && !recording;
   const quiet = (phase === "idle" || phase === "error") && !speaking && !verifySpeaking && (!busy || confirm !== null);
 
   useEffect(() => {
@@ -415,9 +433,32 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
     return () => window.removeEventListener("sva:verify-speaking", heard);
   }, []);
   useEffect(() => {
+    if (!closing) return;
+    barge.current?.disarm();
+    rec?.cancel();
+    player.stop();
+  }, [closing, rec, player]);
+  useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
   }, [turns, confirm]);
 
+  const connectServer = async () => {
+    try {
+      const db = await openDb();
+      try {
+        await saveProcessingMode(db, "connected");
+      } finally {
+        db.close();
+      }
+    } catch {
+      return;
+    }
+    processingModeChanged();
+    silent.current = 0;
+    setDeviceOnly(false);
+    setTyping(false);
+    setPaused(false);
+  };
   const resume = () => {
     silent.current = 0;
     setPaused(false);
@@ -465,7 +506,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
   const phaseName = listening ? "listening" : busy ? "thinking" : speaking ? "speaking" : "idle";
 
   return (
-    <div ref={root} tabIndex={-1} className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("voiceMode.title")}>
+    <div ref={root} tabIndex={-1} className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("voiceMode.title")} data-voice={closing ? "closing" : "open"}>
       {urgent ? (
         <div className={styles.urgent}>
           <UrgentHelp subject={urgent} onBack={() => setUrgent(null)} />
@@ -473,13 +514,11 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
       ) : (
         <>
           <header className={styles.head}>
-            <button type="button" className="button button-ghost button-small" onClick={() => onExit()}>
-              <ArrowLeft size={16} aria-hidden="true" /> {t("voiceMode.exit")}
-            </button>
+            <ModeSwitch mode={closing ? "app" : "voice"} appLabel={t("voiceMode.exit")} onSelect={() => onExit()} />
             <span className="ayu-profile-pill">{active.displayName}</span>
           </header>
 
-          <div className={styles.stage} data-compact={turns.length > 0 || undefined}>
+          <div className={styles.stage} data-compact={turns.length > 0 || deviceOnly || undefined}>
             <button
               type="button"
               className={styles.orb}
@@ -493,13 +532,13 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
                 <circle className={styles.halo} cx="50" cy="50" r="45" />
                 <circle className={styles.edge} cx="50" cy="50" r="41" />
               </svg>
-              <AyuAvatar state={mood} size={turns.length ? 84 : 168} avatarRef={avatar} liveLevel={Boolean(source)} />
+              <AyuAvatar state={mood} size={turns.length || deviceOnly ? 84 : 168} avatarRef={avatar} liveLevel={Boolean(source)} />
             </button>
             <p className={styles.status} role="status">{status}</p>
           </div>
 
           <div className={styles.body} data-empty={turns.length === 0 || undefined}>
-            {turns.length === 0 && <p className={styles.lead}>{t("voiceMode.hint")}</p>}
+            {turns.length === 0 && !deviceOnly && <p className={styles.lead}>{t("voiceMode.hint")}</p>}
             <div className={styles.thread} role="log" aria-live="polite">
               {turns.map((entry) => (
                 <div key={entry.id} className={styles.turn}>
@@ -511,7 +550,6 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
                   <div className={styles.reply}>
                     {entry.ayu && <p className={styles.caption}>{entry.ayu}</p>}
                     {entry.notice && <p className="notice">{entry.notice}</p>}
-                    {entry.needsServer && <DeviceOnlyNotice onSettings={() => onExit("/settings/processing")} />}
                     {entry.cards.map((card, i) =>
                       card.kind === "sample_offer" ? (
                         <button key={i} type="button" className="button button-glass" disabled={busy} onClick={() => void openSample()}>
@@ -553,7 +591,8 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
           </div>
 
           <div className={styles.dock}>
-            <div className={styles.chips} data-row={turns.length > 0 || undefined}>
+            {deviceOnly && <DeviceOnlyNotice onUse={() => void connectServer()} />}
+            <div className={styles.chips} data-row={turns.length > 0 || deviceOnly || undefined}>
               {recording && (
                 <button type="button" className={`button button-primary ${styles.chip}`} onClick={() => void run("we're done", t("voiceMode.chip.done"))}>
                   {t("voiceMode.chip.done")}
@@ -622,7 +661,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
               </button>
             </form>
             )}
-            <p className={styles.place}>
+            <p className={styles.place} hidden={deviceOnly}>
               {t(cloudGrant(session.profileId, "short_stt") ? "voiceMode.placeExternal" : "voiceMode.placeServer")}
             </p>
           </div>

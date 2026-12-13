@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useProfiles, useSession } from "../ProfileProvider";
 
@@ -46,6 +46,15 @@ export function VoiceModeHost() {
   const mounted = useSyncExternalStore(never, () => true, () => false);
   const shown = open && !!active;
 
+  // Stays mounted for the length of the leaving animation.
+  const [rendered, setRendered] = useState(false);
+  if (shown && !rendered) setRendered(true);
+  useEffect(() => {
+    if (shown || !rendered) return;
+    const id = window.setTimeout(() => setRendered(false), 220);
+    return () => window.clearTimeout(id);
+  }, [shown, rendered]);
+
   // A deep link has no app entry underneath; add one so Back stays inside the app.
   useEffect(() => {
     if (!shown || marked()) return;
@@ -68,7 +77,7 @@ export function VoiceModeHost() {
     }
   };
 
-  return mounted && shown
-    ? createPortal(<VoiceMode key={`${session.id}:${active.locale}:${voiceLocale}`} onExit={exit} />, document.body)
+  return mounted && active && (shown || rendered)
+    ? createPortal(<VoiceMode key={`${session.id}:${active.locale}:${voiceLocale}`} onExit={exit} closing={!shown} />, document.body)
     : null;
 }

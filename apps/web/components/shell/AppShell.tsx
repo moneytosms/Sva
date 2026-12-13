@@ -16,6 +16,7 @@ import { SharingSync } from "@/components/circle/SharingSync";
 import { ProcessingModeLoader } from "@/components/processing/ProcessingModeLoader";
 import { QuickActionHandler } from "./QuickActionHandler";
 import { openVoiceMode, VoiceModeHost } from "../voice-mode/VoiceModeToggle";
+import { ModeSwitch } from "../voice-mode/ModeSwitch";
 
 const AskAyu = dynamic(() => import("../ayu/AskAyu").then((m) => m.AskAyu), { ssr: false });
 const VisitWalkthroughSheet = dynamic(
@@ -146,6 +147,12 @@ function VoiceButton({ className, mic = false }: { className: string; mic?: bool
   );
 }
 
+// The header's App | Voice split. The pill and the mic stay as they are.
+function HeaderModeSwitch() {
+  const { active } = useProfiles();
+  return <ModeSwitch mode="app" disabled={!active} onSelect={openVoiceMode} />;
+}
+
 function ProfileButton() {
   const { active, status } = useProfiles();
   const t = useT();
@@ -242,6 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="ambient" aria-hidden="true" />
           <aside className="sidebar glass" aria-label={t("shell.nav.ariaMain")}>
             <Wordmark />
+            <HeaderModeSwitch />
             <nav className="side-nav">
               {NAV.map(({ href, label, icon: Icon }) => (
                 <Link key={href} href={href} transitionTypes={["nav-tab"]} className="nav-item" aria-current={isActive(path, href) ? "page" : undefined}>
@@ -278,7 +286,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <header className="mobile-bar glass">
             <Wordmark />
             <span className="spacer" />
-            <VoiceButton className={styles.ayuPill} />
+            <HeaderModeSwitch />
             <Link href="/settings" className="icon-button" aria-label={t("account.settings.title")}
               aria-current={isActive(path, "/settings") ? "page" : undefined}>
               <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
