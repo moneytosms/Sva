@@ -194,8 +194,10 @@
 
 .reviewList q {
   display: block;
-  padding-inline-start: 12px;
-  border-inline-start: 2px solid var(--sva-rule);
+  padding: 8px 12px;
+  border: 1px solid var(--sva-rule);
+  border-radius: var(--sva-radius);
+  background: rgba(246, 248, 251, 0.75);
   color: var(--sva-muted);
 }
 

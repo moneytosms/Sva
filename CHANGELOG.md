@@ -5,6 +5,17 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
+- Add golden-path Playwright e2e spec (`apps/web/e2e/golden-path.spec.ts`) covering voice-mode onboarding, sample consultation, verification, persistence, Today, Places and 112 urgent flow, and update `docs/demo.md` step 10 (#459).
+- Add voice tools for readings, symptoms, documents and care navigation, with confirmed local writes (#461).
+- Voice mode speaks and captions the recording time warnings, and offers the labelled sample consultation when a visit cannot be recorded or transcribed (#455).
+- Voice mode (#454): a full-screen Ayu screen (header button or `?voice=1`) with tap to talk, typed fallback, captions, result cards and the fixed 112 message. Cards, consent, Yes/No confirmation and medicine verification run on the voice agent.
+- Run a visit from voice mode: confirmed recording (two minutes on the Sva server), transcript and unverified suggestions, a labelled sample consultation, and a resume card so a draft survives back and reload (#455).
+- Voice verification of medicines: Ayu asks each field with the quoted words, takes yes, no or the person's own value (spoken or tapped), asks how the details were checked, and only then adds the medicine to the care plan (#456).
+- Client agent loop and local tool registry for voice mode: offline fast path, on-device tools, confirmed dose logging (#453).
+- Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
+- Define the voice-mode agent turn and tool contracts in TypeScript and Python, with per-tool argument checks and size limits (#451).
+- Add a dev-only OpenAI-compatible agy proxy and smoke script for local Ayu agent testing (#462).
 - Show signed-out people on /blood one short hint that signing in lets them ask for blood or join the donor circle, with a button to sign in (#445).
 - Match opted-in donors who have no linked alert channel too, so they see matching requests under Donor requests in the app; only linked donors get an alert, and they are picked first (#446).
 - Let a person choose an approved intent route for Ayu in Settings, label every outside answer with its provider, and offer Ask again or Use Sva without it on failure, never a silent fallback (#364).
@@ -85,8 +96,14 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add English spoken review of suggested visit tasks and voice navigation from the common Ayu mic (#260).
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 - Transcribe a saved whole visit through the Sva speech server after confirmation, then open the standard consultation review (#448).
+- Route Ayu model requests through a restricted Caddy endpoint and wire its opt-in production settings to the speech service (#470).
 
 ### Changed
+- Polish document proposal quote cards to remove side-tab accent borders (#467).
+- Polish readings, customizer, and settings tap targets, chart label size, and reminder permission error recovery (#466).
+- Polish emergency card, blood, and civic guidance tap targets, form controls, and borders (#467).
+- Polish Today and onboarding tap targets, heading order, and readings error recovery (#466).
+- Polish shared shell, global CSS contrast, tap targets, and side-border styling for launch (#467).
 - Fill the M6 story matrix with evidence from main: landing merge, tests and CI run for each ticket, open gaps, and issues whose state differs from main; no story marked passed (#405).
 - Add optional quote offset recovery and reasoning-effort selection to the local LLM evaluation harness.
 - Cloud speech needs a per-feature, per-profile consent, is blocked in device-only mode, drops replies after consent is withdrawn, and no longer accepts a user Sarvam key (#346).
@@ -100,7 +117,10 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
-- Make meal timing grammatical in Malayalam and Hindi, keep Malayalam medicine names and nav labels from overlapping at 360 px, and check plural placeholders per form (#441).
+- Voice mode on a device-only install now says Ayu needs the Sva server and offers the processing setting, instead of asking for consent and then failing (#454).
+- Browser tests no longer stall on the loading skeleton: the cause was the ad-hoc test server dropping chunk requests, not the app. Adds `apps/web/scripts/serve-static.mjs` and `load-loop.mjs` (#481).
+-- Today's doses and medicines re-read after a voice action saves a record (#453).
+ Make meal timing grammatical in Malayalam and Hindi, keep Malayalam medicine names and nav labels from overlapping at 360 px, and check plural placeholders per form (#441).
 - Remove the empty divider above Install Sva, re-read a second invite link on the join page, and drop a stray merge marker from this file (#440).
 - Run the built-client privacy gate in CI after the static export, and fail there when the export is missing instead of skipping (#432).
 - Ask for blood no longer offers or shares a past "Needed by" date, and its hint names only the fields still missing (#424).

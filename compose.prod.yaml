@@ -35,6 +35,11 @@ services:
   api:
     build: !reset null
     image: ghcr.io/moneytosms/sva-api:${SVA_IMAGE_TAG:-prod}
+    environment:
+      ALLOW_EXTERNAL_PROVIDERS: "${ALLOW_EXTERNAL_PROVIDERS:-false}"
+      AGENT_PROVIDER: "${AGENT_PROVIDER:-sarvam}"
+      AGENT_MODEL: "${AGENT_MODEL:-sarvam-105b}"
+      SARVAM_API_KEY: "${SARVAM_API_KEY:-}"
     mem_limit: 2g
     logging: *rotated_logs
 
@@ -58,6 +63,7 @@ services:
     environment:
       SVA_DOMAIN: *domain
       SVA_EXTRA_ORIGINS: ${SVA_EXTRA_ORIGINS:-}
+      SVA_AGENT_ALLOWED_IPS: "${SVA_AGENT_ALLOWED_IPS:-127.0.0.1/32 ::1/128}"
       ACME_EMAIL: ${ACME_EMAIL:-}
     ports: !override
       - "80:80"

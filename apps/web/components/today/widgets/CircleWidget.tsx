@@ -34,7 +34,7 @@ function CircleGroup() {
 
   return (
     <section className="card glass" aria-label={t("circle.title")}>
-      <h3 className="section-heading">{t("circle.title")}</h3>
+      <h2 className="section-heading">{t("circle.title")}</h2>
       <ul className="circle-group">
         {members.map((m) => (
           <li key={m.key}>
@@ -57,7 +57,7 @@ function CircleGroup() {
       {alone && <p className="hint">{t("circle.group.empty")}</p>}
       {refreshFailed && <p className="hint">{t("circleView.refreshFailed")}</p>}
       <div className="circle-group-action">
-        <Link href="/circle" className={`button button-small ${alone ? "button-primary" : "button-glass"}`}>
+        <Link href="/circle" className={`button ${alone ? "button-primary" : "button-glass"}`}>
           {alone ? t("circle.group.invite") : t("today.circle.open")}
         </Link>
       </div>

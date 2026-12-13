@@ -1,11 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { enableConnected } from "./helpers/processing";
+import { MESSAGES } from "../lib/i18n/all";
+import { createT } from "../lib/i18n/t";
 
 const words = "Come back in two weeks.";
 
 test("a saved visit opens ordinary consultation review after explicit server consent", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  const t = createT("en-IN", MESSAGES);
+  await page.getByRole("button", { name: t("onboarding.start"), exact: true }).click();
+  await page.getByRole("radio", { name: "English" }).check();
+  await page.getByRole("button", { name: t("onboarding.next"), exact: true }).click();
+  await page.getByRole("textbox", { name: t("onboarding.who.name"), exact: true }).fill("Demo Patient");
+  await page.getByRole("button", { name: t("onboarding.next"), exact: true }).click();
+  await page.getByRole("button", { name: t("onboarding.skip"), exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
   await enableConnected(page);
 
   await page.evaluate(async () => {
@@ -15,7 +24,14 @@ test("a saved visit opens ordinary consultation review after explicit server con
       open.onerror = () => reject(open.error);
     });
     const id = crypto.randomUUID();
-    const profileId = "5f0c1c55-6a1e-4c1b-9e1a-0d3e5a7b9c01";
+    const profileId = await new Promise<string>((resolve, reject) => {
+      const active = db.transaction("meta").objectStore("meta").get("activeProfileId");
+      active.onsuccess = () => {
+        if (typeof active.result?.value === "string") resolve(active.result.value);
+        else reject(new Error("Demo profile is inactive"));
+      };
+      active.onerror = () => reject(active.error);
+    });
     const now = new Date().toISOString();
     // One second of synthetic WAV. The real browser decodes it before sending it to the stub.
     const data = new ArrayBuffer(44 + 32_000);

@@ -487,3 +487,35 @@ The lead chose (on #224, Finding 4) to tell signed-out people that signing in le
 ## 2026-12-13: Donors without alerts still see matches in the app (#446)
 
 The lead chose (on #224, Finding 6) that an opted-in donor sees matched requests in the app without push, so donors on phones without notifications can still respond. This changes ADR 0013's "notifications allowed" matching rule: a donor with no linked push or Telegram channel is now matched and gets a match row, which `/blood/respond` already lists, but nothing is put in the notification outbox for them. Every other rule stays (group, district, cooldown, availability, quiet hours, the 3 per 24 hours cap, batch size and gap, the 50 cap), and an in-app match counts toward those caps like an alert. Within a group rank, donors who can get an alert are picked first so alerts still go out first. The donor sees the same summary they would see after opening an alert; contact stays hidden until they accept. The ml and hi strings are marked unreviewed for native review.
+
+## 2026-12-13: Voice note and visit requests (#461)
+
+Separate voice notes and free-form appointments have no matching domain writer or creation screen. The tools say they cannot save those items and point to a future consultation; they do not write or pretend a screen was opened. Single-unit readings show the unit for confirmation, and readings with multiple possible units require a choice.
+
+Language requests open language settings because the existing setter is not session-bound. Sharing requests open sharing settings without sending, because the existing publisher does not support the requested choice of content. Document text stays out of the agent provider; a local card offers an explicit read-aloud action using the existing speech consent.
+
+## 2026-12-13: Voice mode entry and storage (#454)
+
+The mode is the `?voice=1` query parameter instead of the `localStorage` flag the issue named, because the privacy gate allows no web storage. Reload and deep links keep the mode; closing the app does not. The header keeps the existing Talk to Ayu button and adds a separate Voice mode button (a floating button on wide screens). The a11y gate's lists of dialog, sheet and audio files now include `VoiceMode.tsx`. Consent for the outside agent is a short sheet followed by `grantAgentConsent`; ml and hi strings are unreviewed.
+
+## 2026-12-13: Voice agent client (#453)
+
+- Agent consent is its own memory-only, per-profile flag in `apps/web/lib/agent/consent.ts`, not an `intent` grant: an intent grant is bound to a catalogue route that the Ask Ayu path would then call. Settings does not list it yet; a reload drops it.
+- `log_dose` needs the person's yes (tap or spoken) before the write, because a dose report cannot be changed afterwards.
+- A request to change a dose is refused on the device and is not sent to the model.
+
+## 2026-12-13: Agent provider consent (#452)
+
+Agent turns use the existing external-consent header until the routed resolver ships. Compatible endpoints are loopback-only for development; CLIProxyAPI may send health text through a personal OAuth account.
+
+## Voice verification of medicines (#456)
+
+- "For 5 days" has no critical field, so no end date is stored; the card says reminders continue until the medicine is changed.
+- Twice a day needs two clock times: the card offers the app default times (9:30 and 20:30), says the doctor did not give them, and stores them only after a yes or the person's own times.
+- Empty optional fields are confirmed together in one "Not said" question.
+- `confirm_field` reads only the words the person said or typed; arguments from the model are ignored.
+
+## Voice visit capture (#455)
+- Recording consent is the agent loop's confirm card, so a model's tool call alone never starts the microphone.
+- Sync `/api/transcribe` (120 s cap) is the default; Sarvam batch is used only when the catalogue lists an available `stt_long` route.
+- "Not now" on the resume card lasts until reload (no browser storage allowed); the card stops after 7 days.

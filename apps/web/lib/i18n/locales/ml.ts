@@ -1,3 +1,4 @@
+import { ml as agentExtraLocale } from "../messages/ml/agentExtra";
 // One import per feature catalog, as in lib/i18n/all.ts; tests/i18n.test.ts checks nothing is missed.
 import type { MessageKey } from "../messages";
 import type { FeatureCatalog } from "../types";
@@ -17,6 +18,7 @@ import { ml as circleViewMl } from "../messages/ml/circleView";
 import { ml as consultationFlowMl } from "../messages/ml/consultation-flow";
 import { ml as dosesNudgeMl } from "../messages/ml/dosesNudge";
 import { ml as voiceMl } from "../messages/ml/voice";
+import { ml as voiceModeMl } from "../messages/ml/voiceMode";
 import { ml as processingMl } from "../messages/ml/processing";
 import { ml as ayuHelpMl } from "../messages/ml/ayu-help";
 import { ml as refillsMl } from "../messages/ml/refills";
@@ -63,5 +65,6 @@ import { ml as placesBloodMl } from "../messages/ml/placesBlood";
 import { ml as placesLabMl } from "../messages/ml/placesLab";
 import { ml as placesLiveMl } from "../messages/ml/placesLive";
 import { ml as placesToiletMl } from "../messages/ml/placesToilet";
+import { ml as agentMl } from "../messages/ml/agent";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, firstAidMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl, placesPharmacyMl, placesBloodMl, placesLabMl, placesLiveMl, placesToiletMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, agentExtraLocale, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, firstAidMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl, placesPharmacyMl, placesBloodMl, placesLabMl, placesLiveMl, placesToiletMl, agentMl, voiceModeMl);

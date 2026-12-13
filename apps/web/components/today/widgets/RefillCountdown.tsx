@@ -52,7 +52,7 @@ export function RefillCountdown() {
 
   return (
     <section className="card glass" aria-label={t("today.refills.title")}>
-      <h3 className="section-heading">{t("today.refills.title")}</h3>
+      <h2 className="section-heading">{t("today.refills.title")}</h2>
       <ul className="rows">
         {rows.map((r) => (
           <li key={r.id} className="row">
@@ -61,7 +61,7 @@ export function RefillCountdown() {
           </li>
         ))}
       </ul>
-      <Link href="/medicines" className="button button-glass button-small">
+      <Link href="/medicines" className="button button-glass">
         {t("today.refills.open")}
       </Link>
     </section>
