@@ -1,19 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { activeGrant, revokeAll } from "@/lib/consent/grants";
-import { SessionManager } from "@/lib/session/session";
-import { createConsultationTools, spokenAnswer, type VisitContext, type VisitDeps } from "./agentTools";
+import { activeGrant } from "@/lib/consent/grants";
+import { createConsultationTools, createSampleDraft, type VisitDeps, type VisitEnv } from "./agentTools";
 import { MemoryDraftStore } from "./memoryStore";
 
-const route = { routeId: "batch", version: 1 };
-const done = {
-  kind: "done" as const, processors: ["Sarvam"], deletion: "requested" as const,
-  imported: { turns: [0], segments: [{ id: crypto.randomUUID(), text: "Take Ibuprofen 400 mg twice a day", startMs: null, endMs: null, speaker: "unknown" as const, attributionSource: "none" as const }] },
-};
+const transcript = () => Response.json({
+  schemaVersion: "1.0", requestId: crypto.randomUUID(), source: "local", localeDetected: "en-IN", durationMs: 5000, warnings: [],
+  segments: [{ id: crypto.randomUUID(), text: "Take Ibuprofen 400 mg twice a day", startMs: null, endMs: null, speaker: "unknown", attributionSource: "none" }],
+});
 
 function setup(over: Partial<VisitDeps> = {}) {
-  revokeAll();
   const profileId = crypto.randomUUID();
-  const manager = new SessionManager(profileId);
+  const session = new AbortController();
   const drafts = new MemoryDraftStore();
   const recorder = {
     mimeType: "audio/webm", state: "inactive",
@@ -23,77 +20,72 @@ function setup(over: Partial<VisitDeps> = {}) {
     stop() { this.state = "inactive"; this.ondataavailable?.({ data: new Blob(["audio"]) }); this.onstop?.(); },
   };
   const deps: VisitDeps = {
-    batchRoute: async () => route,
+    connected: async () => true,
+    batchRoute: async () => null,
     getUserMedia: vi.fn(async () => ({ getTracks: () => [] }) as unknown as MediaStream),
     createRecorder: () => recorder,
-    transcribe: vi.fn(async () => done),
+    fetcher: vi.fn(async () => transcript()) as unknown as typeof fetch,
     suggest: vi.fn(async () => ({ suggestions: [], dropped: 0, skipped: [], place: "device" as const })),
     ...over,
   };
-  const ctx = (): VisitContext => ({
-    profileId, locale: "en-IN", timezone: "Asia/Kolkata", session: manager.current(),
-    isCurrent: (s) => manager.isCurrent(s), drafts, commit: (s, write) => manager.commit(s, write),
-  });
-  return { tools: createConsultationTools(ctx, deps), deps, drafts, manager, profileId };
+  const env: VisitEnv = {
+    profileId, locale: "en-IN", timezone: "Asia/Kolkata", signal: session.signal, drafts,
+    commit: (write) => write(profileId),
+  };
+  return { tools: createConsultationTools(deps), deps, env, drafts, session, profileId };
 }
 
+const yes = async () => true;
+const no = async () => false;
+
 describe("consultation voice tools", () => {
-  it("records nothing without a spoken yes, even if the tool is called twice", async () => {
-    const { tools, deps } = setup();
-    expect((await tools.tools.start_consultation()).forModel.consentNeeded).toBe(true);
-    expect((await tools.tools.start_consultation()).forModel.consentNeeded).toBe(true);
+  it("records nothing when consent is refused", async () => {
+    const { tools, env, deps } = setup();
+    const out = await tools.start(env, no);
+    expect(out.forModel.refused).toBe(true);
+    expect(out.say).toContain("type");
     expect(deps.getUserMedia).not.toHaveBeenCalled();
   });
 
-  it("says nothing was recorded after a no", async () => {
-    const { tools, deps } = setup();
-    await tools.tools.start_consultation();
-    expect(tools.matchUtterance("No, not now")?.name).toBe("start_consultation");
-    expect((await tools.tools.start_consultation()).forModel.refused).toBe(true);
-    expect(deps.getUserMedia).not.toHaveBeenCalled();
-  });
-
-  it("records, stops on the phrase, saves a draft and reuses it for the same audio", async () => {
-    const { tools, deps, drafts, profileId } = setup();
-    await tools.tools.start_consultation();
-    tools.matchUtterance("yes");
-    expect((await tools.tools.start_consultation()).forModel.recording).toBe(true);
-    expect(tools.matchUtterance("take it after food")).toBeNull();
-    expect(tools.matchUtterance("Ayu, we're done")?.name).toBe("stop_consultation");
-    const out = await tools.tools.stop_consultation();
+  it("handles everything heard while recording, saves a draft and reuses it for the same audio", async () => {
+    const { tools, env, deps, drafts, profileId } = setup();
+    expect((await tools.start(env, yes)).forModel.recording).toBe(true);
+    expect(tools.rule("take it after food")?.name).toBe("start_consultation");
+    expect(tools.rule("we re done")?.name).toBe("stop_consultation");
+    const out = await tools.stop(env);
     expect(out.card?.kind).toBe("transcript");
+    expect(tools.rule("take it after food")).toBeNull();
     expect(activeGrant(profileId, "consultation_stt")).toBeNull();
 
-    await tools.tools.start_consultation();
-    tools.matchUtterance("yes");
-    await tools.tools.start_consultation();
-    await tools.tools.stop_consultation();
-    expect(deps.transcribe).toHaveBeenCalledTimes(1);
+    await tools.start(env, yes);
+    await tools.stop(env);
+    expect(deps.fetcher).toHaveBeenCalledTimes(1);
     expect(await drafts.list(profileId)).toHaveLength(1);
   });
 
-  it("offers the sample when the service fails, and labels it", async () => {
-    const { tools } = setup({ batchRoute: async () => null });
-    await tools.tools.start_consultation();
-    tools.matchUtterance("ok");
-    expect((await tools.tools.start_consultation()).forModel.fallback).toBe("sample");
-    const sample = await tools.useSample();
+  it("offers the sample when transcription fails, and labels it", async () => {
+    const { tools, env } = setup({ fetcher: vi.fn(async () => new Response("", { status: 503 })) as unknown as typeof fetch });
+    await tools.start(env, yes);
+    expect((await tools.stop(env)).forModel.fallback).toBe("sample");
+    const sample = await tools.sample(env);
     expect(sample.forModel.sample).toBe(true);
     expect(sample.card?.sample).toBe(true);
   });
 
-  it("drops a transcript that arrives after a profile switch", async () => {
-    const env = setup({ transcribe: vi.fn(async () => { env.manager.switchTo(crypto.randomUUID()); return done; }) });
-    await env.tools.tools.start_consultation();
-    env.tools.matchUtterance("yes");
-    await env.tools.tools.start_consultation();
-    expect((await env.tools.tools.stop_consultation()).forModel.error).toBe("profile_changed");
-    expect(await env.drafts.list(env.profileId)).toHaveLength(0);
+  it("uses the built-in sample text on device only, without any request", async () => {
+    const { env, deps } = setup({ connected: async () => false });
+    expect((await createSampleDraft(env, deps))?.source).toBe("fixture");
+    expect(deps.fetcher).not.toHaveBeenCalled();
   });
 
-  it("does not read a long sentence or a refusal as consent", () => {
-    expect(spokenAnswer("okay the doctor will be here in a minute")).toBeNull();
-    expect(spokenAnswer("ok no")).toBe("no");
-    expect(spokenAnswer("हाँ")).toBe("yes");
+  it("drops a transcript that arrives after a profile switch", async () => {
+    const switcher = new AbortController();
+    const { tools, env, drafts, profileId } = setup({
+      fetcher: vi.fn(async () => { switcher.abort(); return transcript(); }) as unknown as typeof fetch,
+    });
+    const scoped = { ...env, signal: switcher.signal };
+    await tools.start(scoped, yes);
+    expect((await tools.stop(scoped)).forModel.error).toBe("profile_changed");
+    expect(await drafts.list(profileId)).toHaveLength(0);
   });
 });

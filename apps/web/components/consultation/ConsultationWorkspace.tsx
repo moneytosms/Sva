@@ -161,12 +161,12 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
     refresh();
   };
 
-  const useSample = async () => {
+  const openSample = async () => {
     setSampleFailed(false);
     try {
       const draft = await createSampleDraft({
-        profileId, locale, timezone: active?.timezone ?? "Asia/Kolkata", session, isCurrent, drafts: repo,
-        commit: (s, write) => manager.commit(s, write),
+        profileId, locale, timezone: active?.timezone ?? "Asia/Kolkata", signal: session.signal, drafts: repo,
+        commit: (write) => manager.commit(session, write),
       });
       if (!draft || !isCurrent(session)) return;
       selectDraft(draft.id);
@@ -227,7 +227,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 onPrepareQuestions={() => setPreparing(true)}
                 onCaptureChange={setCaptureActive}
               />
-              <button type="button" className="button button-ghost" disabled={captureActive} onClick={() => void useSample()}>
+              <button type="button" className="button button-ghost" disabled={captureActive} onClick={() => void openSample()}>
                 {t("consultation.sample.use")}
               </button>
               {sampleFailed && <p className="notice" role="alert">{t("consultation.sample.failed")}</p>}

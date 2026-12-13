@@ -1,7 +1,15 @@
 export const en = {
   "consultation.title": "Consultation",
   // Voice and resume strings: hi and ml fall back to English, pending native review.
-  "consultation.voice.consent": "I'll record this visit, send the recording through the Sva server to Sarvam to write it down, and keep it on this phone until you review it. OK?",
+  "consultation.voice.consent": "I'll record this visit, send the recording to the Sva server to write it down, and keep it on this phone until you review it. OK?",
+  "consultation.voice.consentCloud": "I'll record this visit, send the recording through the Sva server to Sarvam to write it down, and keep it on this phone until you review it. OK?",
+  "consultation.voice.placeServer": "Sva server",
+  "consultation.voice.placeCloud": "Sva server, then Sarvam",
+  "consultation.voice.started": "Recording. Say: we're done, when you finish.",
+  "consultation.voice.startedShort": "Recording, up to two minutes. Say: we're done, when you finish.",
+  "consultation.voice.still": "Still recording. Say: we're done, when you finish.",
+  "consultation.voice.warn": "Twenty seconds of recording left.",
+  "consultation.voice.limit": "Recording stopped at the time limit. Say: we're done.",
   "consultation.voice.refused": "Nothing was recorded. You can type what the doctor said instead.",
   "consultation.voice.failed": "I could not record or transcribe this visit. You can try a sample consultation instead.",
   "consultation.voice.heard": "Medicines heard: {n}. Let's check them together.",
