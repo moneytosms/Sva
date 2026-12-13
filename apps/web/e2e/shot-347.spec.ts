@@ -10,12 +10,16 @@ test("captures the per-feature consent settings at 360 px", async ({ page }) => 
   page.on("request", (r) => { if (r.url().includes("/api/")) console.log("REQ", r.url()); });
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva", exact: true })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Talk to Ayu", exact: true }).first()).toBeEnabled();
   await enableConnected(page);
   await page.goto("/settings/voice/");
-  const sw = page.getByRole("switch").filter({ hasText: /Sarvam|audio|speech/i }).first();
+  const sw = page.getByRole("switch", { name: /Short recordings/ });
   await page.waitForTimeout(5000);
   await page.screenshot({ path: "shots/347-debug.png", fullPage: true });
-  await expect(page.getByText("Sarvam AI").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "External processing" })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("heading", { name: "External processing" }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "shots/347-section-360.png" });
   await page.screenshot({ path: "shots/347-voice-settings-360.png", fullPage: true });
   await sw.scrollIntoViewIfNeeded();
   await sw.click();
