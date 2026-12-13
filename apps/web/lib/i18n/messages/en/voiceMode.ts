@@ -23,6 +23,8 @@ export const en = {
   "voiceMode.places": "Places",
   "voiceMode.placesNone": "No places found.",
   "voiceMode.map": "Open map",
+  "voiceMode.searchMap": "Search the map",
+  "voiceMode.mapAccessUnknown": "The map may not show wheelchair access.",
   "voiceMode.transcript": "Transcript",
   "voiceMode.doctor": "Doctor",
   "voiceMode.patient": "Patient",

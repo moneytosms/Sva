@@ -207,3 +207,40 @@ describe("log_dose", () => {
     expect(await reported()).toBe(before + 1);
   });
 });
+
+describe("find_places empty handoff", () => {
+  it("offers the category map search when no listed toilet matches", async () => {
+    const out = await run("find a wheelchair toilet near me in kottayam");
+    expect(out.find((e) => e.type === "card")).toMatchObject({
+      card: {
+        kind: "places",
+        category: "public_toilet",
+        district: "kottayam",
+        accessibleMatched: false,
+        handoffUrl: "https://www.google.com/maps/search/?api=1&query=public+toilet%2C+kottayam%2C+Kerala",
+        items: [],
+      },
+    });
+    expect(out.at(-1)).toMatchObject({
+      type: "say",
+      text: "I don't have a listed one yet. I can open a map search for you. The map may not show wheelchair access.",
+    });
+  });
+
+  it("offers the category handoff for any empty category without wheelchair note when not asked", async () => {
+    const out = await run("find a diagnostic lab");
+    expect(out.find((e) => e.type === "card")).toMatchObject({
+      card: {
+        kind: "places",
+        category: "diagnostic_lab",
+        accessibleMatched: null,
+        handoffUrl: "https://nabl-india.org/lab-accreditation-rds/",
+        items: [],
+      },
+    });
+    expect(out.at(-1)).toMatchObject({
+      type: "say",
+      text: "I don't have a listed one yet. I can open a map search for you.",
+    });
+  });
+});
