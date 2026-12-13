@@ -77,4 +77,12 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "settings.group.safety": { text: "സുരക്ഷ", reviewed: true },
   "settings.group.circle": { text: "പരിചരണ വലയം", reviewed: true },
   "settings.group.more": { text: "കൂടുതൽ", reviewed: true },
+  "settings.demo.label": { text: "ഡെമോ ഡാറ്റ ലോഡ് ചെയ്യുക", reviewed: false },
+  "settings.demo.hint": { text: "പ്രത്യേക Demo പ്രൊഫൈലിൽ സാമ്പിൾ വിവരങ്ങൾ ഉപയോഗിച്ച് എല്ലാ സൗകര്യങ്ങളും പരീക്ഷിക്കുക.", reviewed: false },
+  "settings.demo.confirmTitle": { text: "ഡെമോ ഡാറ്റ ലോഡ് ചെയ്യണോ?", reviewed: false },
+  "settings.demo.confirmBody": { text: "നിങ്ങളുടെ സ്വന്തം പ്രൊഫൈലിൽ മാറ്റം വരില്ല. Sva പ്രത്യേക Demo പ്രൊഫൈൽ ഉണ്ടാക്കുകയോ ഉപയോഗിക്കുകയോ ചെയ്ത് അതിലേക്ക് മാറി സാമ്പിൾ വിവരങ്ങൾ ലോഡ് ചെയ്യും.", reviewed: false },
+  "settings.demo.confirmAction": { text: "ഡെമോ ഡാറ്റ ലോഡ് ചെയ്യുക", reviewed: false },
+  "settings.demo.cancel": { text: "റദ്ദാക്കുക", reviewed: false },
+  "settings.demo.done": { text: "Demo പ്രൊഫൈലിലേക്ക് മാറി സാമ്പിൾ ഡാറ്റ ലോഡ് ചെയ്തു.", reviewed: false },
+  "settings.demo.failed": { text: "ഡെമോ ഡാറ്റ ലോഡ് ചെയ്യാനായില്ല. നിങ്ങളുടെ പ്രൊഫൈലിൽ ഒന്നും മാറ്റിയിട്ടില്ല.", reviewed: false },
 };

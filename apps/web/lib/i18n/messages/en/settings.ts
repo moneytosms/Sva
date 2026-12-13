@@ -74,6 +74,14 @@ export const en = {
   "settings.group.safety": "Safety",
   "settings.group.circle": "Care circle",
   "settings.group.more": "More",
+  "settings.demo.label": "Load demo data",
+  "settings.demo.hint": "Try every feature with sample records in a separate Demo profile.",
+  "settings.demo.confirmTitle": "Load demo data?",
+  "settings.demo.confirmBody": "Your own profile is not changed. Sva will create or reuse a separate Demo profile, switch to it, and load sample records.",
+  "settings.demo.confirmAction": "Load demo data",
+  "settings.demo.cancel": "Cancel",
+  "settings.demo.done": "Switched to the Demo profile and loaded sample data.",
+  "settings.demo.failed": "Could not load demo data. Nothing in your profile was changed.",
 } as const;
 
 export type K = keyof typeof en;

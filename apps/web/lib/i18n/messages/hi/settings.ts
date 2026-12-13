@@ -77,4 +77,12 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "settings.group.safety": { text: "सुरक्षा", reviewed: true },
   "settings.group.circle": { text: "देखभाल दायरा", reviewed: true },
   "settings.group.more": { text: "और", reviewed: true },
+  "settings.demo.label": { text: "डेमो डेटा लोड करें", reviewed: false },
+  "settings.demo.hint": { text: "अलग Demo प्रोफ़ाइल में नमूना रिकॉर्ड के साथ हर सुविधा आज़माएँ।", reviewed: false },
+  "settings.demo.confirmTitle": { text: "डेमो डेटा लोड करें?", reviewed: false },
+  "settings.demo.confirmBody": { text: "आपकी अपनी प्रोफ़ाइल नहीं बदलेगी। Sva एक अलग Demo प्रोफ़ाइल बनाएगा या उसका उपयोग करेगा, उस पर स्विच करेगा और नमूना रिकॉर्ड लोड करेगा।", reviewed: false },
+  "settings.demo.confirmAction": { text: "डेमो डेटा लोड करें", reviewed: false },
+  "settings.demo.cancel": { text: "रद्द करें", reviewed: false },
+  "settings.demo.done": { text: "Demo प्रोफ़ाइल पर स्विच किया गया और नमूना डेटा लोड हो गया।", reviewed: false },
+  "settings.demo.failed": { text: "डेमो डेटा लोड नहीं हो सका। आपकी प्रोफ़ाइल में कुछ नहीं बदला।", reviewed: false },
 };

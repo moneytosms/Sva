@@ -11,7 +11,7 @@ from sva_contracts import Locale, TranscribeResponse
 RouteKind = Literal["openai_compatible", "openrouter", "groq", "gemini", "sarvam"]
 FailureCode = Literal[
     "STALE_ROUTE", "ROUTE_UNAVAILABLE", "CONSENT_REQUIRED", "PROVIDER_TIMEOUT",
-    "PROVIDER_UNAVAILABLE", "SCHEMA_INVALID", "POLICY_BLOCKED", "PAYLOAD_TOO_LARGE",
+    "PROVIDER_UNAVAILABLE", "PROVIDER_CREDITS", "SCHEMA_INVALID", "POLICY_BLOCKED", "PAYLOAD_TOO_LARGE",
 ]
 
 
