@@ -5,13 +5,9 @@ import { enableConnected } from "./helpers/processing";
 // no cloud provider, so the capabilities reply is changed to name Sarvam.
 test("captures the per-feature consent settings at 360 px", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.route("**/api/capabilities", async (route) => {
-    const real = await route.fetch();
-    const body = await real.json();
-    body.externalProvidersAllowed = true;
-    body.cloud = { ...body.cloud, provider: "sarvam" };
-    await route.fulfill({ response: real, json: body });
-  });
+  const body = {"schemaVersion":"1.0","stt":{"status":{"provider":"faster-whisper","mode":"local","state":"ready"},"locales":["en-IN","ml-IN","hi-IN"]},"tts":{"status":{"provider":"piper","mode":"local","state":"ready"},"locales":["en-IN","ml-IN","hi-IN"]},"extraction":{"provider":"rules","mode":"local","state":"ready"},"fixturesAvailable":false,"externalProvidersAllowed":true,"cloud":{"provider":"sarvam","userKeysAllowed":false},"limits":{"maxUploadBytes":20971520,"maxConsultationSeconds":120,"maxCommandSeconds":30,"maxSpeakChars":500}};
+  await page.route("**/api/capabilities**", (route) => route.fulfill({ json: body }));
+  page.on("request", (r) => { if (r.url().includes("/api/")) console.log("REQ", r.url()); });
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await enableConnected(page);
