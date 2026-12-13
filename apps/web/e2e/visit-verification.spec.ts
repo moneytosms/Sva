@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { collectErrors } from "./helpers/errors";
+import { enableDeviceOnly } from "./helpers/processing";
 
 test("visit review: deliberate single-item verification offline", async ({ page }, info) => {
   const errors = collectErrors(page);
@@ -8,8 +9,9 @@ test("visit review: deliberate single-item verification offline", async ({ page 
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.goto("/settings/processing/");
-  await expect(page.getByRole("radio", { name: "On this device only" })).toBeChecked();
+  await enableDeviceOnly(page);
+  // Only what happens after the choice must stay off the server.
+  calls.length = 0;
   await page.goto("/consultation");
   await page.getByRole("button", { name: "Type or use a demo" }).click();
   await page.getByRole("textbox", { name: "Transcript" }).fill("Take Metformin 500 mg 1 tablet daily after breakfast");
@@ -74,6 +76,8 @@ for (const keep of [false, true]) {
     await page.goto("/");
     await page.getByRole("button", { name: "Skip, try the demo" }).click();
     await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+    await enableDeviceOnly(page);
+    calls.length = 0;
     await page.goto("/consultation");
     const counts = () => page.evaluate(() => new Promise<number[]>((resolve, reject) => {
       const db = indexedDB.open("sva");

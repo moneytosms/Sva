@@ -38,6 +38,13 @@ async function withDb<T>(work: (db: IDBDatabase) => Promise<T>): Promise<T> {
   }
 }
 
+// On-device voice does not exist yet, so say what device-only turns off before it surprises anyone.
+export function DeviceOnlyNotice({ mode }: { mode: ProcessingMode }) {
+  const t = useT();
+  if (mode !== "device_only") return null;
+  return <p className="card glass hint" role="note">{t("processing.device.voiceSoon")}</p>;
+}
+
 export function ProcessingSection() {
   const t = useT();
   // null until the stored value is read, so a radio never flashes the wrong mode.
@@ -83,6 +90,7 @@ export function ProcessingSection() {
           </label>
         ))}
       </fieldset>
+      <DeviceOnlyNotice mode={mode} />
       <p className="hint" role="status">
         {result === "saved" ? t("processing.saved") : result === "failed" ? t("processing.saveFailed") : ""}
       </p>

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enableDeviceOnly } from "./helpers/processing";
 
 const SHOTS = process.env.VOICE_SHOTS;
 
@@ -7,6 +8,9 @@ test("voice mode: enter, ask, reload, leave", async ({ page }) => {
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 
+  // Device only shows the text box at once and keeps these turns on the phone.
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await expect(voice).toBeVisible();
@@ -46,6 +50,9 @@ test("voice mode: opens another screen only after the reply has been shown", asy
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  // Device only shows the text box at once and keeps these turns on the phone.
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await voice.getByRole("textbox", { name: "Or type your question" }).fill("open my medicines");
@@ -62,9 +69,11 @@ test("voice mode: a visit that cannot be recorded offers the labelled sample", a
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
-  // A new install is device only, so recording cannot be transcribed.
+  // Device only, so recording cannot be transcribed.
   await voice.getByRole("textbox", { name: "Or type your question" }).fill("start listening");
   await voice.getByRole("button", { name: "Send" }).click();
   await voice.getByRole("button", { name: "Use a sample consultation" }).click();
@@ -76,6 +85,8 @@ test("voice mode on a device-only install: no consent sheet, offers the Sva serv
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await expect(voice.getByText("On-device voice is coming soon.")).toBeVisible();

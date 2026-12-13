@@ -6,6 +6,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "processing.legend": { text: "ശബ്ദവും നിർദ്ദേശങ്ങളും എവിടെ പ്രോസസ്സ് ചെയ്യണം എന്ന് തിരഞ്ഞെടുക്കുക", reviewed: false },
   "processing.option.device": { text: "ഈ ഉപകരണത്തിൽ മാത്രം", reviewed: false },
   "processing.option.server": { text: "ശബ്ദത്തിനും നിർദ്ദേശങ്ങൾക്കും Sva സെർവർ ഉപയോഗിക്കുക", reviewed: false },
+  "processing.device.voiceSoon": { text: "ഉപകരണത്തിൽ തന്നെ ശബ്ദം ഉടൻ വരും. അതുവരെ ശബ്ദത്തിനും Ayu-വിന്റെ മറുപടികൾക്കും Sva സെർവർ വേണം.", reviewed: false },
   "processing.device.heading": { text: "ഈ ഉപകരണത്തിൽ മാത്രമായി പ്രവർത്തിക്കുന്നവ", reviewed: false },
   "processing.device.typed": { text: "ടൈപ്പ് ചെയ്ത ചോദ്യങ്ങൾ", reviewed: false },
   "processing.device.transcript": { text: "ട്രാൻസ്ക്രിപ്റ്റ് സ്വയം ടൈപ്പ് ചെയ്യൽ", reviewed: false },

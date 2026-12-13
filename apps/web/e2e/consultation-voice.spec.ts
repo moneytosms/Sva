@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { collectErrors } from "./helpers/errors";
+import { enableDeviceOnly } from "./helpers/processing";
 
 test("a sample consultation reaches proposals and survives back and reload", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  // Device only keeps the sample to the built-in text, with no server involved.
+  await enableDeviceOnly(page);
   await page.goto("/consultation/");
   await page.getByRole("button", { name: "Use a sample consultation" }).click();
   await expect(page.getByText(/Sample consultation/).first()).toBeAttached();

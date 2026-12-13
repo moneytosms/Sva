@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { enableConnected } from "./helpers/processing";
+import { enableDeviceOnly } from "./helpers/processing";
 import { collectErrors } from "./helpers/errors";
 
 async function selectTranscriptQuote(page: Page, quote: string) {
@@ -30,12 +30,8 @@ test("device-only: typed consultation to verified plan after reload with zero /a
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await enableConnected(page);
-
-  // Switch back explicitly and verify the persisted choice across cold loads.
-  await page.getByRole("radio", { name: "On this device only" }).click();
-  await expect(page.getByRole("radio", { name: "On this device only" })).toBeChecked();
-  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  // Choose it explicitly and verify the persisted choice across cold loads.
+  await enableDeviceOnly(page);
 
   const requests: string[] = [];
   page.on("request", (req) => requests.push(req.url()));

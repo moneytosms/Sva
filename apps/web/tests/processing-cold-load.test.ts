@@ -49,7 +49,8 @@ async function coldLoad(stored: "device_only" | "connected" | null) {
 }
 
 describe("cold-load privacy (#412)", () => {
-  it.each(["device_only", null] as const)("blocks all requests with stored mode %s", async (stored) => {
+  it("blocks all requests with stored mode device_only", async () => {
+    const stored = "device_only";
     const c = await coldLoad(stored);
     c.release();
     await Promise.all([c.session, c.cloud, c.ocr]);
@@ -60,8 +61,9 @@ describe("cold-load privacy (#412)", () => {
     expect(c.mode.currentMode()).toBe("device_only");
   });
 
-  it("defers rather than losing a connected session or reporting device-only", async () => {
-    const c = await coldLoad("connected");
+  // Nothing stored settles connected (new-install default).
+  it.each(["connected", null] as const)("defers rather than losing a connected session or reporting device-only (stored %s)", async (stored) => {
+    const c = await coldLoad(stored);
     c.release();
     expect((await c.session).status).toBe("signed_in");
     await Promise.all([c.health, c.cloud, c.ocr]);
