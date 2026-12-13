@@ -2,6 +2,19 @@ import type { FeatureCatalog } from "../../types";
 import type { K } from "../en/receipt";
 
 export const hi: FeatureCatalog<K>["hi"] = {
+  "receipt.visitReview.sessionOnly": { text: "पेज छोड़ने या फिर से लोड करने पर बाद के लिए रखी बातें हट जाएँगी।", reviewed: false },
+  "receipt.visitReview.finish": { text: "समाप्त करें", reviewed: false },
+  "receipt.visitReview.title": { text: "यह मुलाकात जाँचें", reviewed: false },
+  "receipt.visitReview.recap": { one: "1 बात मिली। ध्यान से जाँचें: {uncertain}।", other: "{count} बातें मिलीं। {uncertain} को और ध्यान से जाँचें।", reviewed: false },
+  "receipt.visitReview.start": { text: "शुरू करें", reviewed: false },
+  "receipt.visitReview.later": { text: "पक्का नहीं, बाद में तय करें", reviewed: false },
+  "receipt.visitReview.reject": { text: "यह निर्देश नहीं है", reviewed: false },
+  "receipt.visitReview.rejectConfirm": { text: "हटाने की पुष्टि करें", reviewed: false },
+  "receipt.visitReview.cancel": { text: "रद्द करें", reviewed: false },
+  "receipt.visitReview.commands": { text: "आवाज़ से निर्देश", reviewed: false },
+  "receipt.visitReview.examples": { text: "बाद में देखने के लिए “Later” या “Next” और बाहर जाने के लिए “Stop” कहें। पुष्टि सिर्फ़ छूकर कर सकते हैं।", reviewed: false },
+  "receipt.visitReview.end": { text: "{done} पुष्टि हुई · {deferred} बाद में · {rejected} हटाए", reviewed: false },
+  "receipt.visitReview.resume": { text: "बाद के लिए रखी बातें फिर देखें", reviewed: false },
   "receipt.title": { text: "समीक्षा", reviewed: true },
   "receipt.common.selectInParagraph": {
     text: "ऊपर दिए गए ट्रांसक्रिप्ट के एक पैराग्राफ़ के अंदर के शब्द चुनें, फिर बटन दोबारा दबाएँ।",

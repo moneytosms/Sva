@@ -28,3 +28,4 @@ Run `cd backend && python -m pytest -q` with the pinned requirements. Use staged
 - Groq speech (#370): direct multipart up to 25 MB only. Never attribute speakers, substitute URLs or switch routes.
 - Gemini (#373): no user traffic without a trusted per-version paid, audience and use review. Only the fixed synthetic probe can use the explicit probe flag.
 - Gemini audio (#375): same clearance gate, transcription only or exact approved text to a bounded mono WAV. Inline audio only, no streaming or Files API.
+- Sarvam chat (#377): native Sarvam 105B or 105B Conversations only at `https://api.sarvam.ai/v2`, with strict JSON schema and the route bearer key. Never reuse speech consent or `SARVAM_API_KEY`. Exercise with `tests/test_routed_sarvam_chat.py` (mock HTTP).

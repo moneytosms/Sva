@@ -27,7 +27,9 @@ import { StepFlow } from "../ui/Steps";
 import { RECEIPT_VERIFY_STEP, receiptStepDisabled } from "./receiptSteps";
 import { selectionIn } from "./selection";
 
-type Props = { transcript: TranscriptRevision; retained: boolean; lang: string; hidden?: boolean };
+type Props = { transcript: TranscriptRevision; retained: boolean; lang: string; hidden?: boolean;
+  guided?: { proposal: MeasurementProposal; onComplete: () => void; onBusy: (busy: boolean) => void };
+};
 
 const FREQ_KEYS: Record<"daily" | "twice_daily" | "weekly", MessageKey> = {
   daily: "receipt.freq.daily",
@@ -38,13 +40,18 @@ const FREQ_KEYS: Record<"daily" | "twice_daily" | "weekly", MessageKey> = {
 const shown = (p: MeasurementProposal, k: MsField, t: TFunction): string | null =>
   k === "frequency" ? p.frequency.value && t(FREQ_KEYS[p.frequency.value]) : p[k].value;
 
-export function MeasurementReceipt({ transcript, retained, lang, hidden = false }: Props) {
+export function MeasurementReceipt({ transcript, retained, lang, hidden = false, guided }: Props) {
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
   const t = useT();
-  const [id] = useState(() => crypto.randomUUID());
-  const [form, setForm] = useState<MsForm>(EMPTY_MS);
-  const [evidence, setEvidence] = useState<Partial<Record<MsField, Evidence>>>({});
+  const initial = guided?.proposal;
+  const [id] = useState<string>(() => initial?.id ?? crypto.randomUUID());
+  const [form, setForm] = useState<MsForm>(() => initial ? {
+    metric: initial.metric.value ?? "", timing: initial.timing.value ?? "", frequency: initial.frequency.value ?? "",
+  } : EMPTY_MS);
+  const [evidence, setEvidence] = useState<Partial<Record<MsField, Evidence>>>(() => initial
+    ? Object.fromEntries(MS_FIELDS.flatMap((k) => initial[k].status === "present" && initial[k].evidence ? [[k, initial[k].evidence]] : []))
+    : {});
   const [method, setMethod] = useState<Method | "">("");
   const [checks, setChecks] = useState<{ revision: number; fields: Set<MsField> }>({ revision: 0, fields: new Set() });
   // Field checks belong to one transcript revision; a new revision clears them.
@@ -90,6 +97,7 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
 
   const apply = async () => {
     if (!proposal || !verification || !plans || !active) return;
+    guided?.onBusy(true);
     setBusy(true);
     setSaveError(null);
     try {
@@ -101,12 +109,14 @@ export function MeasurementReceipt({ transcript, retained, lang, hidden = false 
         }),
       );
       setSaved(true);
+      guided?.onComplete();
       setResult(r.created ? t("receipt.ms.added", { name: active.displayName }) : t("receipt.common.alreadySaved"));
     } catch (e) {
       if (e instanceof StaleSessionError) return;
       if (e instanceof ApplyRejected) setResult(explainMeasurement(e.reason, t));
       else setSaveError(e);
     } finally {
+      guided?.onBusy(false);
       setBusy(false);
     }
   };

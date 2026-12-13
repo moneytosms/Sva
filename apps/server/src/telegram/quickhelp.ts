@@ -1,6 +1,6 @@
 import { careLinks, inboxRelay, subjects, telegramLinks, user, type Db } from "@sva/db";
 import { and, eq, isNull, or, sql } from "drizzle-orm";
-import type { Bot } from "grammy";
+import { InputFile, type Bot, type CommandContext, type Context } from "grammy";
 import type { InlineKeyboardButton } from "grammy/types";
 import { audit } from "../audit";
 import type { AuthUser } from "../auth/middleware";
@@ -19,7 +19,7 @@ type Message = { text: string } | { voice: { fileId: string; duration: number; b
 type RelayBody = { kind: "text" | "voice_transcript"; body: string; locale: SpeechLocale };
 type Snapshot = { payload: Summary; publishedAt: string };
 type Subject = { id: string; name: string; own: boolean; adherence: boolean };
-export type QuickHelpIdentity = { id: string; locale: SpeechLocale };
+export type QuickHelpIdentity = { id: string; locale: SpeechLocale; link?: string; spokenAt?: string | null };
 export const PENDING_TTL_MS = 60_000;
 export const RELAY_TTL_MS = 72 * 60 * 60_000;
 const MAX_PENDING = 200;
@@ -34,11 +34,18 @@ export type QuickHelpDeps = {
   enqueue(sender: Sender, identity: QuickHelpIdentity, id: string, note: RelayBody, now: Date): Promise<boolean>;
   download(fileId: string): Promise<Uint8Array>;
   guides?: ReturnType<typeof createGuidesClient>;
-  speech: { classify(text: string, locale: SpeechLocale): Promise<{ intent: string }>; transcribe(bytes: Uint8Array, mime: string, locale: SpeechLocale): Promise<string> };
+  setVoice?(sender: Sender, identity: QuickHelpIdentity, enabled: boolean): Promise<boolean>;
+  sendVoice?(sender: Sender, audio: Uint8Array, caption: string, keyboard?: Keyboard): Promise<void>;
+  speech: { speak?(text: string, locale: SpeechLocale): Promise<Uint8Array>; classify(text: string, locale: SpeechLocale): Promise<{ intent: string }>; transcribe(bytes: Uint8Array, mime: string, locale: SpeechLocale): Promise<string> };
 };
 
 const words = {
   "en-IN": {
+    disclosure: "Sva server speech (Piper or eSpeak) will read replies aloud. Telegram receives the audio and text. No external voice service is used. Send /voice off to stop.",
+    confirm: "Turn on spoken replies",
+    voiceOn: "Spoken replies are on. Send /voice off to stop.",
+    voiceOff: "Spoken replies are off. Send /voice on to turn them on.",
+    voiceRetry: "Send /voice on to enable spoken replies or /voice off to stop.",
     open: "Open Sva",
     unsupported: "Open Sva to do that.",
     urgent: "This may be an emergency. Seek emergency medical help now. In India, call 112.",
@@ -62,6 +69,12 @@ const words = {
     unavailable: "Voice is unavailable right now. Try again later or type your message.",
   },
   "ml-IN": {
+    // needs native review
+    disclosure: "Sva സെർവറിലെ Piper അല്ലെങ്കിൽ eSpeak മറുപടികൾ വായിക്കും. ശബ്ദവും എഴുത്തും Telegram സ്വീകരിക്കും. പുറത്തെ ശബ്ദ സേവനം ഉപയോഗിക്കില്ല. നിർത്താൻ /voice off അയയ്ക്കുക.",
+    confirm: "ശബ്ദ മറുപടികൾ തുടങ്ങുക",
+    voiceOn: "ശബ്ദ മറുപടികൾ തുടങ്ങി. നിർത്താൻ /voice off അയയ്ക്കുക.",
+    voiceOff: "ശബ്ദ മറുപടികൾ നിർത്തി. തുടങ്ങാൻ /voice on അയയ്ക്കുക.",
+    voiceRetry: "ശബ്ദ മറുപടികൾ തുടങ്ങാൻ /voice on, നിർത്താൻ /voice off അയയ്ക്കുക.",
     open: "Sva തുറക്കുക",
     unsupported: "ഇത് ചെയ്യാൻ Sva തുറക്കുക.",
     urgent: "ഇത് അടിയന്തര സാഹചര്യമായിരിക്കാം. ഉടൻ വൈദ്യസഹായം തേടുക. ഇന്ത്യയിൽ 112 എന്ന നമ്പറിൽ വിളിക്കുക.",
@@ -85,6 +98,12 @@ const words = {
     unavailable: "വോയ്‌സ് സേവനം ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് ശ്രമിക്കുക അല്ലെങ്കിൽ സന്ദേശം ടൈപ്പ് ചെയ്യുക.",
   },
   "hi-IN": {
+    // needs native review
+    disclosure: "Sva सर्वर पर Piper या eSpeak जवाब पढ़ेगा। Telegram को आवाज़ और टेक्स्ट दोनों मिलेंगे। किसी बाहरी आवाज़ सेवा का उपयोग नहीं होगा। रोकने के लिए /voice off भेजें।",
+    confirm: "आवाज़ में जवाब चालू करें",
+    voiceOn: "आवाज़ में जवाब चालू हैं। रोकने के लिए /voice off भेजें।",
+    voiceOff: "आवाज़ में जवाब बंद हैं। चालू करने के लिए /voice on भेजें।",
+    voiceRetry: "आवाज़ में जवाब चालू करने के लिए /voice on या रोकने के लिए /voice off भेजें।",
     open: "Sva खोलें",
     unsupported: "इसके लिए Sva खोलें।",
     urgent: "यह आपातकालीन स्थिति हो सकती है। तुरंत चिकित्सा सहायता लें। भारत में 112 पर कॉल करें।",
@@ -189,6 +208,53 @@ export function createQuickHelp(deps: QuickHelpDeps) {
   const now = deps.now ?? (() => new Date());
   const pending = new Map<string, Entry>();
 
+  // A confirmation is private to one account, recipient and link generation.
+  // Only one challenge per recipient survives /voice on; /voice off cancels it.
+  const confirmations = new Map<bigint, { id: string; identity: QuickHelpIdentity; sender: Sender; expires: number }>();
+  // Serialize only consent actions, not messages: a late confirmation must
+  // not undo a subsequent /voice off while its database write is pending.
+  const changes = new Map<bigint, Promise<void>>();
+  async function change(sender: Sender, action: () => Promise<void>) {
+    const previous = changes.get(sender.telegramId) ?? Promise.resolve();
+    const current = previous.catch(() => {}).then(action);
+    changes.set(sender.telegramId, current);
+    try { await current; } finally {
+      if (changes.get(sender.telegramId) === current) changes.delete(sender.telegramId);
+    }
+  }
+  const sameLink = (a: QuickHelpIdentity | null, b: QuickHelpIdentity) => a?.id === b.id && a.link === b.link;
+
+  async function deliver(
+    sender: Sender, original: QuickHelpIdentity, reply: Reply, text: string, buttons?: Keyboard,
+    subject?: Subject | null, urgent = false,
+  ) {
+    const authorized = async () => {
+      if (subject && !(await deps.subjects(original)).some((s) => s.id === subject.id && (!subject.adherence || s.adherence))) return null;
+      const current = await deps.identity(sender);
+      return sameLink(current, original) ? current : null;
+    };
+    const say = () => buttons ? reply(text, buttons) : reply(text);
+    const current = await authorized();
+    if (!current) return;
+    if (urgent) await say();
+    if (current.spokenAt && current.spokenAt === original.spokenAt && current.link && deps.speech.speak && deps.sendVoice
+      && [...text].length <= 500) {
+      try {
+        if (urgent && (await authorized())?.spokenAt !== current.spokenAt) return;
+        const audio = await deps.speech.speak(text, original.locale);
+        const fresh = await authorized();
+        if (!fresh) return;
+        if (fresh.spokenAt === current.spokenAt) {
+          await deps.sendVoice(sender, audio, text, buttons);
+          return;
+        }
+      } catch {
+        // Never log processor or Telegram errors: they can contain the reply.
+      }
+      if (!urgent && await authorized()) await say();
+    } else if (!urgent) await say();
+  }
+
   function forget(id: string) {
     const entry = pending.get(id);
     if (entry) clearTimeout(entry.expiry);
@@ -237,16 +303,34 @@ export function createQuickHelp(deps: QuickHelpDeps) {
       forget(id);
       return;
     }
-    await reply(text, buttons);
+    await deliver(sender, identity, reply, text, buttons, subject);
   }
 
-  async function urgent(identity: QuickHelpIdentity, reply: Reply) {
+  async function urgent(sender: Sender, identity: QuickHelpIdentity, reply: Reply) {
     const t = words[identity.locale];
     const button = urlButton(identity.locale, deps.appOrigin, true);
-    await reply(`${t.urgent}\n\n${t.family}`, button ? [[button]] : undefined);
+    await deliver(sender, identity, reply, `${t.urgent}\n\n${t.family}`, button ? [[button]] : undefined, null, true);
   }
 
   return {
+    async voiceCommand(sender: Sender, args: string, reply: Reply) {
+      return change(sender, async () => {
+        const identity = await deps.identity(sender);
+        if (!identity?.link || !deps.setVoice) return;
+        const t = words[identity.locale];
+        const command = normalized(args);
+        if (command === "off") {
+          confirmations.delete(sender.telegramId);
+          if (await deps.setVoice(sender, identity, false) && sameLink(await deps.identity(sender), identity)) await reply(t.voiceOff);
+        } else if (command === "on") {
+          const id = crypto.randomUUID();
+          const oldest = confirmations.keys().next().value;
+          if (confirmations.size >= MAX_PENDING && oldest !== undefined) confirmations.delete(oldest);
+          confirmations.set(sender.telegramId, { id, sender, identity, expires: now().getTime() + PENDING_TTL_MS });
+          await reply(t.disclosure, [[{ text: t.confirm, callback_data: `v1:voice:${id}` }]]);
+        } else await reply(t.voiceRetry);
+      });
+    },
     async message(sender: Sender, message: Message, reply: Reply) {
       const identity = await deps.identity(sender);
       if (!identity) return;
@@ -277,7 +361,7 @@ export function createQuickHelp(deps: QuickHelpDeps) {
       }
 
       if (/\bsos\b/iu.test(text) || isUrgentText(text)) {
-        await urgent(identity, reply);
+        await urgent(sender, identity, reply);
         return;
       }
 
@@ -285,14 +369,14 @@ export function createQuickHelp(deps: QuickHelpDeps) {
       const note: RelayBody = { body: text, kind: "voice" in message ? "voice_transcript" : "text", locale: identity.locale };
       const intent = await deps.speech.classify(text, identity.locale).catch(() => ({ intent: "UNAVAILABLE" }));
       if (intent.intent === "URGENT_HELP") {
-        await urgent(identity, reply);
+        await urgent(sender, identity, reply);
         return;
       }
 
       if (writeRequest.test(normalized(text))) {
         if ((await deps.identity(sender))?.id !== identity.id) return;
         const button = urlButton(identity.locale, deps.appOrigin);
-        await reply(t.unsupported, button ? [[button]] : undefined);
+        await deliver(sender, identity, reply, t.unsupported, button ? [[button]] : undefined);
         return;
       }
 
@@ -312,7 +396,7 @@ export function createQuickHelp(deps: QuickHelpDeps) {
           const citations = guide.sources.map(({ publisher, title }) => `Source: ${publisher}, ${title}`);
           const passage = [guide.text, guide.caveat, ...citations].filter(Boolean).join("\n");
           if (passage.length <= 4096) {
-            await reply(passage);
+            await deliver(sender, identity, reply, passage);
             return;
           }
         }
@@ -352,6 +436,18 @@ export function createQuickHelp(deps: QuickHelpDeps) {
     },
 
     async callback(sender: Sender, data: string, reply: Reply) {
+      if (data.startsWith("v1:voice:")) {
+        return change(sender, async () => {
+          const challenge = confirmations.get(sender.telegramId);
+          if (!challenge || data !== `v1:voice:${challenge.id}` || !sameSender(sender, challenge.sender)) return;
+          confirmations.delete(sender.telegramId);
+          const identity = await deps.identity(sender);
+          if (!identity || !sameLink(identity, challenge.identity) || !deps.setVoice) return;
+          const t = words[identity.locale];
+          if (now().getTime() >= challenge.expires) return reply(t.voiceRetry);
+          if (await deps.setVoice(sender, identity, true) && sameLink(await deps.identity(sender), identity)) await reply(t.voiceOn);
+        });
+      }
       const save = inboxAction.exec(data);
       const choose = choiceAction.exec(data);
       const id = save?.[1] ?? choose?.[1];
@@ -378,7 +474,7 @@ export function createQuickHelp(deps: QuickHelpDeps) {
         }
         const summary = await deps.summary(identity, allowed.id, now());
         if ((await deps.identity(sender))?.id !== identity.id) return;
-        await reply(answerFromSummary(allowed, summary, identity.locale, now(), entry.note.body));
+        await deliver(sender, identity, reply, answerFromSummary(allowed, summary, identity.locale, now(), entry.note.body), undefined, allowed);
       }
     },
   };
@@ -386,9 +482,12 @@ export function createQuickHelp(deps: QuickHelpDeps) {
 
 type Wiring = { token: string; apiInternalUrl: string; appOrigin: string };
 
-async function loadIdentity(db: Db, sender: Sender): Promise<AuthUser | null> {
+async function loadIdentity(db: Db, sender: Sender) {
   const [row] = await db.select({
-    id: user.id, email: user.email, name: user.name, locale: user.locale, timezone: user.timezone, role: user.role,
+    id: user.id, locale: user.locale, role: user.role,
+    link: sql<string>`extract(epoch from ${telegramLinks.linkedAt})::text`,
+    spokenAt: sql<string | null>`case when ${telegramLinks.spokenRepliesAt} >= ${telegramLinks.linkedAt}
+      then extract(epoch from ${telegramLinks.spokenRepliesAt})::text end`,
   }).from(telegramLinks).innerJoin(user, eq(user.id, telegramLinks.userId))
     .where(and(
       eq(telegramLinks.telegramUserId, sender.telegramId), eq(telegramLinks.chatId, sender.chatId),
@@ -434,7 +533,23 @@ export function createQuickHelpDb(db: Db) {
   return {
     async identity(sender: Sender): Promise<QuickHelpIdentity | null> {
       const linked = await loadIdentity(db, sender);
-      return linked && { id: linked.id, locale: `${toLocale(linked.locale)}-IN` as SpeechLocale };
+      return linked && { id: linked.id, link: linked.link, spokenAt: linked.spokenAt, locale: `${toLocale(linked.locale)}-IN` as SpeechLocale };
+    },
+    async setVoice(sender: Sender, identity: QuickHelpIdentity, enabled: boolean): Promise<boolean> {
+      if (!identity.link) return false;
+      return db.transaction(async (tx) => {
+        const [changed] = await tx.update(telegramLinks).set({ spokenRepliesAt: enabled ? sql`clock_timestamp()` : null })
+          .where(and(eq(telegramLinks.userId, identity.id), eq(telegramLinks.telegramUserId, sender.telegramId),
+            eq(telegramLinks.chatId, sender.chatId), isNull(telegramLinks.unlinkedAt),
+            sql`extract(epoch from ${telegramLinks.linkedAt})::text = ${identity.link}`,
+            sql`exists (select 1 from ${user} where ${user.id} = ${identity.id} and ${user.role} = 'user'
+              and ${user.deletedAt} is null and (${user.banned} is distinct from true or ${user.banExpires} <= now()))`,
+          )).returning({ id: telegramLinks.userId });
+        if (!changed) return false;
+        await audit(tx, { actorUserId: identity.id, actorRole: "user", action: "telegram.spoken_replies", outcome: "ok",
+          resourceType: "telegram_link", resourceId: identity.id, meta: { enabled } });
+        return true;
+      });
     },
     subjects(identity: QuickHelpIdentity): Promise<Subject[]> {
       return db.transaction(async (tx) => {
@@ -485,12 +600,18 @@ export function createQuickHelpDb(db: Db) {
   };
 }
 
-export function registerQuickHelp(bot: Bot, db: Db, config: Wiring, request: typeof fetch = fetch): void {
+export function registerQuickHelp(bot: Bot, db: Db, config: Wiring, request: typeof fetch = fetch) {
   const help = createQuickHelp({
     appOrigin: config.appOrigin,
     ...createQuickHelpDb(db),
     guides: createGuidesClient(config.apiInternalUrl, request),
     speech: createSpeechClient(config.apiInternalUrl, request),
+    async sendVoice(sender, audio, caption, buttons) {
+      await bot.api.sendVoice(String(sender.chatId), new InputFile(audio, "reply.ogg"), {
+        caption, protect_content: true,
+        ...(buttons?.length ? { reply_markup: { inline_keyboard: buttons } } : {}),
+      });
+    },
     download: (fileId) => downloadVoice(bot.api, config.token, fileId, request),
   });
 
@@ -506,10 +627,11 @@ export function registerQuickHelp(bot: Bot, db: Db, config: Wiring, request: typ
   };
 
   const dedupe = createUpdateDedupe({ max: 1000, ttlMs: 10 * 60_000 });
-  bot.on("message:text", async (ctx) => {
+  bot.on("message:text", async (ctx, next) => {
+    if (ctx.message.text.startsWith("/")) return next();
     if (dedupe.seen(ctx.update.update_id)) return;
     const sender = senderOf(ctx.chat, ctx.from);
-    if (sender && !ctx.message.text.startsWith("/")) await help.message(sender, { text: ctx.message.text }, send(sender.chatId));
+    if (sender) await help.message(sender, { text: ctx.message.text }, send(sender.chatId));
   });
   bot.on("message:voice", async (ctx) => {
     if (dedupe.seen(ctx.update.update_id)) return;
@@ -523,10 +645,15 @@ export function registerQuickHelp(bot: Bot, db: Db, config: Wiring, request: typ
     const sender = senderOf(ctx.chat, ctx.from);
     if (sender) await help.unsupportedMedia(sender, send(sender.chatId));
   });
-  bot.callbackQuery(/^v1:(?:inbox|summary):/u, async (ctx) => {
+  bot.callbackQuery(/^v1:(?:inbox|summary|voice):/u, async (ctx) => {
     const sender = senderOf(ctx.chat, ctx.from);
     if (!sender) return;
     await ctx.answerCallbackQuery().catch(() => {});
     await help.callback(sender, ctx.callbackQuery.data, send(sender.chatId));
   });
+  return async (ctx: CommandContext<Context>) => {
+    if (dedupe.seen(ctx.update.update_id)) return;
+    const sender = senderOf(ctx.chat, ctx.from);
+    if (sender) await help.voiceCommand(sender, ctx.match, send(sender.chatId));
+  };
 }

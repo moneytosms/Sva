@@ -1,4 +1,5 @@
-import { ErrorEnvelope, IntentRequest, IntentResponse, TranscribeMetadata, TranscribeResponse } from "@sva/contracts";
+import { execFile } from "node:child_process";
+import { SpeakRequest, ErrorEnvelope, IntentRequest, IntentResponse, TranscribeMetadata, TranscribeResponse } from "@sva/contracts";
 
 export type SpeechLocale = "en-IN" | "ml-IN" | "hi-IN";
 export const VOICE_MAX_BYTES = 1024 * 1024;
@@ -13,6 +14,48 @@ export class SpeechUnavailable extends Error {
 }
 
 type Transport = typeof fetch;
+
+// Telegram voice notes require Opus rather than the processor's WAV. No shell,
+// temporary files, network input or processor-provided command arguments.
+const WAV_MAX_BYTES = 8 * 1024 * 1024;
+async function voiceNote(response: Response): Promise<Uint8Array> {
+  const invalid = () => new SpeechUnavailable("unavailable");
+  if (!response.ok || !response.body || !["piper", "espeak"].includes(response.headers.get("X-Sva-Voice") ?? "")
+    || response.headers.get("content-type")?.split(";")[0] !== "audio/wav"
+    || Number(response.headers.get("content-length")) > WAV_MAX_BYTES) {
+    await response.body?.cancel().catch(() => {});
+    throw invalid();
+  }
+  const reader = response.body.getReader();
+  const parts: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > WAV_MAX_BYTES) throw invalid();
+      parts.push(chunk.value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  const wav = Buffer.concat(parts, bytes);
+  if (wav.length < 44 || wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE") throw invalid();
+  return new Promise((resolve, reject) => {
+    const child = execFile("/usr/bin/ffmpeg", [
+      "-nostdin", "-v", "quiet", "-protocol_whitelist", "pipe", "-f", "wav", "-i", "pipe:0",
+      "-map", "0:a:0", "-map_metadata", "-1", "-ac", "1", "-ar", "24000",
+      "-c:a", "libopus", "-b:a", "24k", "-f", "ogg", "pipe:1",
+    ], { encoding: "buffer", timeout: 8000, killSignal: "SIGKILL", maxBuffer: VOICE_MAX_BYTES }, (error, data) => {
+      if (error || data.toString("ascii", 0, 4) !== "OggS" || !data.includes("OpusHead")) reject(invalid());
+      else resolve(data);
+    });
+    child.stdin?.on("error", () => reject(invalid()));
+    child.stdin?.end(wav);
+  });
+}
 
 export function createSpeechClient(origin: string, request: Transport = fetch) {
   async function post(path: "/v1/transcribe" | "/v1/intent", body: FormData | string, json = false): Promise<unknown> {
@@ -36,6 +79,18 @@ export function createSpeechClient(origin: string, request: Transport = fetch) {
   }
 
   return {
+    async speak(text: string, locale: SpeechLocale): Promise<Uint8Array> {
+      try {
+        const body = JSON.stringify(SpeakRequest.parse({ text, locale }));
+        const response = await request(new URL("/v1/speak", origin), {
+          method: "POST", body, redirect: "error", signal: AbortSignal.timeout(SPEECH_TIMEOUT_MS),
+          headers: { "content-type": "application/json" },
+        });
+        return await voiceNote(response);
+      } catch {
+        throw new SpeechUnavailable("unavailable");
+      }
+    },
     async transcribe(audio: Uint8Array, mime: string, locale: SpeechLocale | null): Promise<string> {
       if (audio.byteLength > VOICE_MAX_BYTES) throw new SpeechUnavailable("length");
       if (mime !== "audio/ogg" || audio.byteLength === 0) throw new SpeechUnavailable("unsupported");

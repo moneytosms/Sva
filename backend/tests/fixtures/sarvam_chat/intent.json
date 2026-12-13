@@ -1,0 +1,29 @@
+{
+  "ml": {
+    "utterance": "ഇന്നത്തെ പട്ടിക കാണിക്കൂ",
+    "response": {
+      "model": "sarvam-105b",
+      "choices": [{"index": 0, "finish_reason": "stop", "message": {
+        "role": "assistant", "content": "{\"intent\":\"QUERY_TODAY\",\"slots\":{},\"clarification\":null}"
+      }}]
+    }
+  },
+  "hi": {
+    "utterance": "आज की सूची दिखाओ",
+    "response": {
+      "model": "sarvam-105b",
+      "choices": [{"index": 0, "finish_reason": "stop", "message": {
+        "role": "assistant", "content": "{\"intent\":\"QUERY_TODAY\",\"slots\":{},\"clarification\":null}"
+      }}]
+    }
+  },
+  "mixed": {
+    "utterance": "आज का plan കാണിക്കൂ",
+    "response": {
+      "model": "sarvam-105b",
+      "choices": [{"index": 0, "finish_reason": "stop", "message": {
+        "role": "assistant", "content": "{\"intent\":\"QUERY_TODAY\",\"slots\":{},\"clarification\":null}"
+      }}]
+    }
+  }
+}

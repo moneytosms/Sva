@@ -33,6 +33,7 @@ import { RECEIPT_VERIFY_STEP, receiptStepDisabled } from "./receiptSteps";
 import { selectionIn } from "./selection";
 
 type Props = {
+  guided?: { suggestion: FuSuggestion; onComplete: () => void; onBusy: (busy: boolean) => void };
   transcript: TranscriptRevision;
   retained: boolean;
   consultationAt: string;
@@ -55,14 +56,14 @@ const splitMarker = (s: string): [string, string] => {
   return [before, after ?? ""];
 };
 
-export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hidden = false, overview, onReview, onShowTranscript, onPendingChange }: Props) {
+export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hidden = false, overview, onReview, onShowTranscript, onPendingChange, guided }: Props) {
   const { active, plans, session: manager } = useProfiles();
   const session = useSession();
   const t = useT();
   const tz = active?.timezone ?? "Asia/Kolkata";
-  const [id] = useState(() => crypto.randomUUID());
-  const [form, setForm] = useState<FuForm>(() => emptyFuForm(localDateIn(consultationAt, tz)));
-  const [evidence, setEvidence] = useState<Partial<Record<FuField, Evidence>>>({});
+  const [id] = useState<string>(() => guided?.suggestion.id ?? crypto.randomUUID());
+  const [form, setForm] = useState<FuForm>(() => guided?.suggestion.form ?? emptyFuForm(localDateIn(consultationAt, tz)));
+  const [evidence, setEvidence] = useState<Partial<Record<FuField, Evidence>>>(guided?.suggestion.evidence ?? {});
   const [method, setMethod] = useState<Method | "">("");
   const [checks, setChecks] = useState<{ revision: number; fields: Set<FuField> }>({ revision: 0, fields: new Set() });
   // Field checks belong to one transcript revision; a new revision clears them.
@@ -73,10 +74,11 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
   const [busy, setBusy] = useState(false);
   // Suggestions from the transcript (#72): values and evidence only, never a method or checks.
   const [extracted, setExtracted] = useState<{ revision: number; result: FuChecked } | null>(null);
-  const found = extracted?.revision === transcript.revision ? extracted.result : null;
+  const found = guided ? { suggestions: [guided.suggestion], dropped: 0, skipped: [], place: "device" as const }
+    : extracted?.revision === transcript.revision ? extracted.result : null;
   const [suggesting, setSuggesting] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
-  const [filled, setFilled] = useState<FuSuggestion | null>(null);
+  const [filled, setFilled] = useState<FuSuggestion | null>(guided?.suggestion ?? null);
   const [savedDate, setSavedDate] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [saveError, setSaveError] = useState<unknown>(null);
@@ -151,10 +153,10 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
   const prefill = useEffectEvent(() => { void suggest(true); });
 
   useEffect(() => {
-    if (hidden) return;
+    if (hidden || guided) return;
     const start = setTimeout(() => prefill(), 0);
     return () => clearTimeout(start);
-  }, [hidden, transcript.revision, session]);
+  }, [hidden, guided, transcript.revision, session]);
   useEffect(() => () => request.current?.abort(), [transcript.revision, session]);
 
   const linked = rebaseEvidence(evidence, transcript);
@@ -174,6 +176,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
 
   const apply = async () => {
     if (!proposal || !verification || !plans || !active) return;
+    guided?.onBusy(true);
     setBusy(true);
     setSaveError(null);
     try {
@@ -187,6 +190,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
         }),
       );
       setSavedDate(r.followUp.localDate);
+      guided?.onComplete();
       setResult(
         r.created
           ? t("receipt.fu.saved", { name: active.displayName, date: fmtDateLong(r.followUp.localDate) })
@@ -197,6 +201,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
       if (e instanceof ApplyRejected) setResult(explainFollowUp(e.reason, t));
       else setSaveError(e);
     } finally {
+      guided?.onBusy(false);
       setBusy(false);
     }
   };
@@ -275,10 +280,10 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
       {!savedDate && onStep(0) && (
         <>
           <div className="actions">
-            <button type="button" className="button button-glass" disabled={suggesting} onClick={() => void suggest(false)}>
+            {!guided && <button type="button" className="button button-glass" disabled={suggesting} onClick={() => void suggest(false)}>
               <Wand size={16} strokeWidth={1.75} aria-hidden="true" />
               {suggesting ? t("receipt.common.reading") : t("receipt.common.suggest")}
-            </button>
+            </button>}
             <button type="button" className="button button-ghost" onClick={onShowTranscript}>
               <FileText size={16} aria-hidden="true" /> {t("receipt.common.openTranscript")}
             </button>
