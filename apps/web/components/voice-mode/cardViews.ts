@@ -1,6 +1,6 @@
 // Views for card kinds added outside AgentCardView (#461). A registered view wins over the built-in one.
 import type { ComponentType } from "react";
-import type { AgentCard } from "./stub";
+import type { AgentCard } from "@/lib/agent/registry";
 
 export type CardViewProps = { card: AgentCard };
 

@@ -24,8 +24,15 @@
 /* One row of icon actions next to the title; SOS stays the largest target. */
 .headActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+}
+
+.headActions > :global(.icon-button) {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
 }
 
 .widget:empty,
@@ -71,7 +78,7 @@
 
 .item .switchRow {
   flex: 1 1 200px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0;
 }
 
@@ -82,8 +89,8 @@
 }
 
 .controls button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
 }
 
 .column {
@@ -97,11 +104,15 @@
   }
 }
 
+.column button {
+  min-height: 48px;
+}
+
 .columnOn {
   font-weight: 600;
 }
 
 .reset {
   margin-top: 16px;
-  min-height: 44px;
+  min-height: 48px;
 }

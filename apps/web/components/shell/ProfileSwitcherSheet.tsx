@@ -34,7 +34,7 @@ export function ProfileSwitcherSheet({ onClose }: Props) {
     { href: "/readings", label: t("readings.title"), icon: Activity },
     { href: "/circle", label: t("circle.title"), icon: Users },
     { href: "/emergency", label: t("visit.emergency.heading"), icon: ShieldAlert },
-    { href: "/summary", label: "Pre-visit summary", icon: ClipboardList },
+    { href: "/summary", label: t("shell.records.summaryTitle"), icon: ClipboardList },
     { href: "/settings", label: t("account.settings.title"), icon: Settings },
     { href: "/about", label: t("shell.nav.about"), icon: Info },
   ] as const;

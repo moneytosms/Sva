@@ -492,6 +492,19 @@ The lead chose (on #224, Finding 6) that an opted-in donor sees matched requests
 
 The mode is the `?voice=1` query parameter instead of the `localStorage` flag the issue named, because the privacy gate allows no web storage. Reload and deep links keep the mode; closing the app does not. The header keeps the existing Talk to Ayu button and adds a separate Voice mode button (a floating button on wide screens). The a11y gate's lists of dialog, sheet and audio files now include `VoiceMode.tsx`. Consent for the outside agent is a short sheet followed by `grantAgentConsent`; ml and hi strings are unreviewed.
 
+## 2026-12-13: Voice agent client (#453)
+
+- Agent consent is its own memory-only, per-profile flag in `apps/web/lib/agent/consent.ts`, not an `intent` grant: an intent grant is bound to a catalogue route that the Ask Ayu path would then call. Settings does not list it yet; a reload drops it.
+- `log_dose` needs the person's yes (tap or spoken) before the write, because a dose report cannot be changed afterwards.
+- A request to change a dose is refused on the device and is not sent to the model.
+
 ## 2026-12-13: Agent provider consent (#452)
 
 Agent turns use the existing external-consent header until the routed resolver ships. Compatible endpoints are loopback-only for development; CLIProxyAPI may send health text through a personal OAuth account.
+
+## Voice verification of medicines (#456)
+
+- "For 5 days" has no critical field, so no end date is stored; the card says reminders continue until the medicine is changed.
+- Twice a day needs two clock times: the card offers the app default times (9:30 and 20:30), says the doctor did not give them, and stores them only after a yes or the person's own times.
+- Empty optional fields are confirmed together in one "Not said" question.
+- `confirm_field` reads only the words the person said or typed; arguments from the model are ignored.

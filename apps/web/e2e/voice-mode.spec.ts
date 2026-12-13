@@ -41,3 +41,19 @@ test("voice mode: enter, ask, reload, leave", async ({ page }) => {
   await page.reload();
   await expect(voice).toBeHidden();
 });
+
+test("voice mode: opens another screen only after the reply has been shown", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Voice mode" }).click();
+  const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
+  await voice.getByRole("textbox", { name: "Or type your question" }).fill("open my medicines");
+  await voice.getByRole("button", { name: "Send" }).click();
+  // No speech server here, so the caption holds the screen before it moves on.
+  await expect(voice.getByText("Opening it.")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(voice).toBeVisible();
+  await expect(voice).toBeHidden({ timeout: 8000 });
+  await expect(page).toHaveURL(/\/medicines\/$/);
+});

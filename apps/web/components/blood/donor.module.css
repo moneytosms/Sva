@@ -10,8 +10,10 @@
 }
 
 .notice li {
-  padding-inline-start: 14px;
-  border-inline-start: 3px solid var(--sva-primary);
+  padding: 10px 14px;
+  border: 1px solid var(--sva-rule);
+  border-radius: var(--sva-radius);
+  background: var(--sva-primary-soft);
 }
 
 .times {

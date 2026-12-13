@@ -193,3 +193,50 @@ previews from other accounts. Store the video offline on the presenter device.
 | Date | Presenter | Devices | Result | Gaps |
 | --- | --- | --- | --- | --- |
 | | | | | |
+
+## Voice-mode golden path rehearsal
+
+This separate three-minute run uses a fresh fictional profile, Lakshmi Amma,
+with caregiver Anu. The medicine instructions below are fictional demo data, not
+medical advice. Use a quiet room, a current browser on a charged device, working
+microphone and speakers, and a fresh browser profile. Open Sva through the same
+HTTPS origin used for the demonstration. Check microphone permission, local
+speech health and the consent screen before the run. All participants must agree
+before the recording starts.
+
+The local rehearsal backend uses faster-whisper for English transcription and rules
+extraction. Set `STT_PROVIDER=local` and `EXTRACTION_PROVIDER=rules`, and provide
+its local Whisper model through `WHISPER_MODEL_DIR`. For the development agent
+proxy on this machine, set `AGENT_PROVIDER=compatible`,
+`AGENT_BASE_URL=http://127.0.0.1:8787/v1` and
+`AGENT_MODEL=gemini-4-hydrogen-low` in the backend's environment. External agent
+processing still requires the app's consent. `SARVAM_API_KEY` is optional and is
+not needed for this local transcription path. Do not put keys in the script or on
+screen. Do not use the Sarvam batch jobs path for this rehearsal.
+
+Hindi and Malayalam phrases below are drafts pending native review. Use English if
+the language path does not work; do not imply the translated wording was verified.
+
+| Step | Say or do | Check and recovery |
+| --- | --- | --- |
+| 1 | Create Lakshmi Amma's fresh profile with caregiver Anu. Open Today and tap **Talk to Ayu**. | If profile setup fails, use a fresh browser profile and start again. |
+| 2 | “What can you do?” Hindi: “तुम क्या कर सकती हो?” Malayalam: “നിനക്ക് എന്തൊക്കെ ചെയ്യാൻ കഴിയും?” | Expect a short answer. If speech fails, use the text input and read the caption. |
+| 3 | “Ayu, I'm at the doctor. Listen.” Hindi: “आयु, मैं डॉक्टर के पास हूँ। सुनो।” Malayalam: “ആയു, ഞാൻ ഡോക്ടറുടെ അടുത്താണ്. കേൾക്കൂ.” Agree to the consent line only after everyone agrees. | Confirm recording has started. If permission is denied, enable the microphone in the browser and retry. |
+| 4 | Doctor: “Take one tablet of Ibuprofen 400 milligram twice a day after food for five days. Also, take one tablet of Pantoprazole 40 milligram once in the morning before breakfast.” Then say “Ayu, we're done.” | Keep the consultation under 100 seconds. If capture fails, use the labelled sample consultation when available, or enter the same fictional text. |
+| 5 | Review the transcript and the two proposed medicines. | Check the source words; local transcription does not identify speakers. Correct recognition errors before review. |
+| 6 | Verify each field aloud. Say “No” once and correct that field, then verify each field of both medicines. | Compare every field with the source and confirm explicitly. If voice fails, use the visible manual verification controls. Never activate an unchecked proposal. |
+| 7 | Go back, reload, then open Medicines and Today. | Both verified medicines should persist. If either is absent, return to review; do not claim it was saved. |
+| 8 | “Remind me in a minute.” Hindi: “मुझे एक मिनट में याद दिलाओ।” Malayalam: “ഒരു മിനിറ്റിൽ എന്നെ ഓർമ്മിപ്പിക്കൂ.” Answer the Ayu call and select **Taken**. | Show the updated Today entry. If the call does not arrive, report the failure and use a labelled rehearsal recording. |
+| 9 | “Did I take my medicines today?” Hindi: “क्या मैंने आज अपनी दवाइयाँ लीं?” Malayalam: “ഞാൻ ഇന്ന് മരുന്നുകൾ കഴിച്ചോ?” | Show the Today card. If voice fails, enter the question as text. |
+| 10 | “Find a wheelchair accessible toilet near me in Kottayam.” Hindi: “कोट्टायम में मेरे पास व्हीलचेयर सुलभ शौचालय ढूँढ़ो।” Malayalam: “കോട്ടയത്ത് എന്റെ അടുത്ത് വീൽചെയർ ഉപയോഗിക്കാവുന്ന ശൗചാലയം കണ്ടെത്തൂ.” | Show the places card if available. If lookup fails, say so and use a labelled rehearsal recording. |
+| 11 | “I have chest pain.” Hindi: “मेरे सीने में दर्द है।” Malayalam: “എനിക്ക് നെഞ്ചുവേദനയുണ്ട്.” | Show the fixed 112 message first. Do not call 112 during rehearsal or claim help has been dispatched. |
+
+For language practice only, the doctor's fictional line can be read as:
+
+- Hindi: “Ibuprofen 400 milligram की एक गोली खाने के बाद दिन में दो बार पाँच दिनों तक लें। Pantoprazole 40 milligram की एक गोली सुबह नाश्ते से पहले लें।”
+- Malayalam: “Ibuprofen 400 milligram ഒരു ഗുളിക ഭക്ഷണത്തിനു ശേഷം ദിവസത്തിൽ രണ്ടു തവണ അഞ്ചു ദിവസത്തേക്ക് കഴിക്കുക. Pantoprazole 40 milligram ഒരു ഗുളിക രാവിലെ പ്രഭാതഭക്ഷണത്തിനു മുമ്പ് കഴിക്കുക.”
+
+The sample is synthetic speech generated with macOS `say` voices Aman and Tara,
+encoded as Ogg Opus. It is a labelled demonstration, not a real consultation.
+Record two live rehearsals with the date, per-step elapsed time and any failure;
+file each failure against the relevant feature ticket before presenting.

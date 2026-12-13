@@ -2,11 +2,14 @@
 
 import "./extra";
 import { ArrowLeft, Mic, SendHorizontal, Square } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AyuAvatar } from "@/components/ayu/AyuAvatar";
 import { mapVoiceToAyuState } from "@/components/ayu/AyuState";
 import { UrgentHelp } from "@/components/ayu/UrgentHelp";
 import { Sheet } from "@/components/ui/Sheet";
+import {
+  type AgentCard, type AgentEvent, answerConfirm, type ConfirmCard, createAgentMemory, grantAgentConsent, runAgentTurn,
+} from "@/lib/agent";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { checkQuestion, commandText, MAX_QUESTION_CHARS, voiceQuestion } from "@/lib/ayu/ask";
 import { type UrgentSubject, urgentSubject } from "@/lib/emergency/subject";
@@ -23,7 +26,6 @@ import { attachLifecycle, browserDeps, COMMAND, ConsultationRecorder, type Failu
 import { useVoiceSettings } from "@/lib/voice/settings";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { AgentCardView } from "./AgentCardView";
-import { type AgentCard, answerConfirm, type ConfirmCard, createAgentMemory, grantAgentConsent, runAgentTurn } from "./stub";
 import styles from "./VoiceMode.module.css";
 
 const MIC_FAILURE: Record<Failure, MessageKey> = {
@@ -39,8 +41,8 @@ const MIC_FAILURE: Record<Failure, MessageKey> = {
   invalid_reply: "ayu.panel.mic.invalidReply",
 };
 
-const YES = /^(yes|yeah|ok|okay|confirm|हाँ|हां|അതെ|ശരി)[.!]?$/i;
-const NO = /^(no|nope|cancel|stop|नहीं|അല്ല|വേണ്ട)[.!]?$/i;
+// With speech off or broken, the caption stays this long before Ayu opens another screen.
+const READ_MS = 4000;
 
 const noopSubscribe = () => () => {};
 
@@ -72,6 +74,8 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
   const [playing, setPlaying] = useState<PlayerState>("idle");
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
   const turn = useRef(0);
+  // A screen the turn asked for, opened only after Ayu has finished speaking.
+  const after = useRef<{ path: string; spoke: boolean; timer: number | null } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const avatar = useRef<SVGSVGElement>(null);
 
@@ -111,15 +115,38 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
       if (app) app.inert = false;
     };
   }, []);
+  const dropNavigation = useCallback(() => {
+    if (after.current?.timer != null) window.clearTimeout(after.current.timer);
+    after.current = null;
+  }, []);
   useReturnFocus(true);
   useEffect(
     () => () => {
       turn.current++;
+      dropNavigation();
+      answerConfirm(memory, false);
+      memory.unsubscribe?.();
+      memory.unsubscribe = null;
       player.stop();
       rec?.cancel();
     },
-    [player, rec],
+    [player, rec, memory, dropNavigation],
   );
+
+  const openPending = () => {
+    const pending = after.current;
+    if (!pending) return;
+    dropNavigation();
+    onExit(pending.path);
+  };
+  // Speech finished: go now. Speech failed or was blocked: give the caption time to be read.
+  useEffect(() => {
+    const pending = after.current;
+    if (!pending) return;
+    if (playing === "playing") pending.spoke = true;
+    else if (playing === "idle" && pending.spoke) openPending();
+    else if (playing === "error" || playing === "blocked") pending.timer ??= window.setTimeout(openPending, READ_MS);
+  });
 
   const phase = snap?.phase ?? "idle";
   const listening = phase === "listening";
@@ -128,6 +155,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
   useAyuLevel(avatar, source, Boolean(source));
 
   const listen = () => {
+    dropNavigation();
     player.stop();
     setNotice("");
     rec?.reset();
@@ -140,43 +168,61 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
     const checked = checkQuestion(utterance);
     if (!checked.ok) return;
     const question = checked.text;
-    if (confirm) {
-      const yes = YES.test(question);
+    const deps = { session: manager, memory, profile: active, repos: profiles, setLocale };
+    const urgentNow = isSosCommand(question) || isUrgent(question);
+    let events: AsyncIterator<AgentEvent> | null = null;
+    let first: IteratorResult<AgentEvent> | null = null;
+    if (memory.pending && !urgentNow) {
+      // The loop takes a spoken yes or no for the card on screen and ends there; anything else is a new turn.
+      events = runAgentTurn(question, deps)[Symbol.asyncIterator]();
       setConfirm(null);
-      answerConfirm(memory, yes);
-      if (yes || NO.test(question)) return;
+      first = await events.next();
+      if (first.done) return;
     }
     const mine = ++turn.current;
     const live = () => turn.current === mine && manager.isCurrent(session);
+    dropNavigation();
     player.stop();
     rec?.cancel();
     setHeard(question);
     setSaid("");
-    setCards([]);
+    // An open verification stays on screen, so its answers reach the same card.
+    setCards((c) => c.filter((card) => card.kind === "proposal"));
     setNotice("");
     setConsent(null);
     // The 112 message comes before any agent work, so it never depends on the loop or the network.
-    if (isSosCommand(question) || isUrgent(question)) {
+    if (urgentNow) {
+      answerConfirm(memory, false);
+      setConfirm(null);
+      setCards([]);
       setUrgent(urgentSubject(question));
       return;
     }
     setBusy(true);
     const spoken: string[] = [];
+    let path = "";
+    // A newly opened verification reads its own first question, so Ayu does not say it over that.
+    const verifying = cards.some((card) => card.kind === "proposal");
+    let opened = false;
     try {
-      const deps = { session, memory, profile: active, repos: profiles, setLocale };
-      for await (const event of runAgentTurn(question, deps)) {
+      events ??= runAgentTurn(question, deps)[Symbol.asyncIterator]();
+      for (let next = first ?? (await events.next()); !next.done; next = await events.next()) {
+        const event = next.value;
         if (!live()) return;
         if (event.type === "urgent") {
           player.stop();
+          setCards([]);
           setUrgent(urgentSubject(question));
           return;
         }
         if (event.type === "card") {
-          if (event.card.kind === "navigate" && typeof event.card.path === "string" && /^\/(?!\/)/.test(event.card.path)) {
-            onExit(event.card.path);
-            return;
+          const card = event.card;
+          if (card.kind === "navigate") {
+            if (typeof card.path === "string" && /^\/(?!\/)/.test(card.path)) path = card.path;
+          } else {
+            opened ||= card.kind === "proposal" && !verifying;
+            setCards((c) => [...c.filter((x) => x.kind !== "proposal"), card]);
           }
-          setCards((c) => [...c, event.card]);
         } else if (event.type === "confirm") {
           setConfirm(event.card);
           setSaid(event.card.readback);
@@ -188,14 +234,14 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
           setSaid(spoken.join(" "));
           setNotice("");
         } else if (event.type === "unavailable") {
-          if (event.reason !== "consent") {
-            setNotice(t("voiceMode.unavailable"));
-            continue;
-          }
-          setConsent(question);
+          if (event.reason === "consent") setConsent(question);
+          else setNotice(t("voiceMode.unavailable"));
         }
       }
-      if (live() && cap.tts && spoken.length) void player.speak(spoken.join(" "), voiceLocale, session.signal);
+      if (!live()) return;
+      const speech = cap.tts && !opened && spoken.length ? spoken.join(" ") : "";
+      if (path) after.current = { path, spoke: false, timer: speech ? null : window.setTimeout(openPending, READ_MS) };
+      if (speech) void player.speak(speech, voiceLocale, session.signal);
     } catch {
       if (live()) setNotice(t("voiceMode.unavailable"));
     } finally {
@@ -280,7 +326,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
                 </div>
               </>
             )}
-            {cards.map((card, i) => <AgentCardView key={i} card={card} />)}
+            {cards.map((card, i) => <AgentCardView key={card.kind === "proposal" ? "proposal" : i} card={card} />)}
           </div>
 
           <div className={styles.dock}>
