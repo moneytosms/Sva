@@ -19,6 +19,25 @@ const STORES = ["consultations", "transcriptRevisions", "consents"] as const;
 // Every write re-checks that its profile is still the active one, so a write that settles after a profile switch fails (#26, #71).
 const NOT_ACTIVE = "profile is not the active profile";
 
+// Shared by regular draft creation and the atomic whole-visit link.
+export async function insertRetainedDraft(t: IDBTransaction, input: NewDraft, now: Date, consultationAt = now.toISOString()) {
+  if (!(await isActive(t, input.profileId))) throw new Error(NOT_ACTIVE);
+  const ts = now.toISOString();
+  const consentId = newId(now.getTime());
+  const stampValues = stamp(null, { now, deviceId: await getDeviceId(t) });
+  const draft = ConsultationDraft.parse({
+    ...buildDraft(input, true, consentId, ts), ...stampValues, createdAt: consultationAt,
+  });
+  const revision = buildRevision(draft, 1, input.segments, ts);
+  await request(t.objectStore("consents").add(RetentionConsent.parse({
+    ...stampValues, id: consentId, profileId: input.profileId, consultationId: draft.id,
+    scope: "retain", grantedAt: ts, revokedAt: null, policyVersion: RETENTION_POLICY_VERSION,
+  })));
+  await request(t.objectStore("consultations").add(draft));
+  await request(t.objectStore("transcriptRevisions").add(revision));
+  return { draft, revision };
+}
+
 // Retained drafts: created only with an explicit retention consent. Revisions are add-only.
 export class ConsultationRepository implements DraftStore {
   readonly retained = true;
@@ -29,30 +48,7 @@ export class ConsultationRepository implements DraftStore {
   ) {}
 
   async create(input: NewDraft) {
-    const now = this.now();
-    const ts = now.toISOString();
-    const consentId = newId(now.getTime());
-    const built = buildDraft(input, true, consentId, ts);
-    const consentBase = {
-      id: consentId,
-      profileId: input.profileId,
-      consultationId: built.id,
-      scope: "retain" as const,
-      grantedAt: ts,
-      revokedAt: null,
-      policyVersion: RETENTION_POLICY_VERSION,
-    };
-    const revision = buildRevision(built, 1, input.segments, ts);
-    const draft = await transact(this.db, [...STORES, "meta"], "readwrite", async (t) => {
-      if (!(await isActive(t, input.profileId))) throw new Error(NOT_ACTIVE);
-      const s = stamp(null, { now, deviceId: await getDeviceId(t) });
-      const d = ConsultationDraft.parse({ ...built, ...s });
-      await request(t.objectStore("consents").add(RetentionConsent.parse({ ...s, ...consentBase })));
-      await request(t.objectStore("consultations").add(d));
-      await request(t.objectStore("transcriptRevisions").add(revision));
-      return d;
-    });
-    return { draft, revision };
+    return transact(this.db, [...STORES, "meta"], "readwrite", (t) => insertRetainedDraft(t, input, this.now()));
   }
 
   async list(profileId: string): Promise<ConsultationDraft[]> {

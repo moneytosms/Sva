@@ -96,6 +96,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add the Capacitor iOS app in `apps/mobile/ios` with the Sva icon and launch screen, installed from the lead's Mac with a free Personal Team (ADR 0017, #263).
 - Add English spoken review of suggested visit tasks and voice navigation from the common Ayu mic (#260).
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
+- Transcribe a saved whole visit through the Sva speech server after confirmation, then open the standard consultation review (#448).
 - Route Ayu model requests through a restricted Caddy endpoint and wire its opt-in production settings to the speech service (#470).
 
 ### Changed
