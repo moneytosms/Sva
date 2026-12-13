@@ -278,6 +278,12 @@ textarea,
   transition: background-color 0.16s var(--sva-ease), color 0.16s var(--sva-ease), transform 0.16s var(--sva-ease);
 }
 
+/* A grid item keeps its min-content width, so a long ml/hi word would spill into the next tab. */
+.tab > span {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .tab[aria-current="page"] {
   color: var(--sva-primary);
   background: rgba(255, 255, 255, 0.85);
@@ -3155,6 +3161,14 @@ h3.section-heading {
 
 .dose .row-meta {
   padding-left: 42px;
+}
+
+/* Malayalam statuses are single long words that cannot wrap, so the badge gets its own line under
+   the medicine name instead of squeezing the name out of its column. */
+:lang(ml) .dose > .state {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-left: 42px;
 }
 
 .dose .report-preview {

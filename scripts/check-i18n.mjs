@@ -67,6 +67,11 @@ function checkCatalog(f, c) {
     for (const k of lk) {
       const v = c[l][k];
       if (!v || typeof v !== "object" || typeof v.reviewed !== "boolean") fail(`${f}: ${l}.${k} needs a boolean "reviewed"`);
+      // Plural forms are compared one by one too: a "one" form with a literal 1 instead of {count}
+      // passes the combined check, yet Hindi selects "one" for 0.
+      else if (k in c.en && typeof c.en[k] === "object" && ["one", "other"].some((form) => typeof v[form] === "string" && v[form].trim() && placeholders(v[form]) !== placeholders(c.en[k][form]))) {
+        fail(`${f}: ${l}.${k} plural forms must each keep the English placeholders`);
+      }
       else if (k in c.en && [v.text, v.one, v.other].some((x) => typeof x === "string" && x.trim()) && placeholders(v) !== placeholders(c.en[k])) {
         fail(`${f}: ${l}.${k} placeholders {${placeholders(v)}} differ from en {${placeholders(c.en[k])}}`);
       }

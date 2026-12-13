@@ -32,8 +32,12 @@ export function JoinScreen() {
   const [joined, setJoined] = useState<CareLink | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  // Read on mount and again when another invite link opens on this same page.
   useEffect(() => {
-    Promise.resolve().then(() => setCode(parseJoinHash(window.location.hash) ?? ""));
+    const read = () => setCode(parseJoinHash(window.location.hash) ?? "");
+    Promise.resolve().then(read);
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, []);
 
   useEffect(() => () => abortRef.current?.abort(), []);

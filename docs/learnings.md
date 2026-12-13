@@ -125,8 +125,8 @@ iPhone Emergency SOS and Android Emergency SOS, Safety and Samsung SOS messages 
 ## SEND_SMS on Google Play needs a declaration (#240)
 `SEND_SMS` is a restricted permission: a Play release needs a Play Console permissions declaration (emergency alert use), reviewed case by case. The CI debug and GitHub Release APKs are unaffected. The SOS text goes only to contacts the person opted in, after the 5 s cancel window; iPhone and web use `sms:` and `wa.me` links the person taps.
 
-## check-i18n compares placeholders per entry, not per plural form (#137)
-`scripts/check-i18n.mjs` unions `{placeholders}` across `one` and `other`, so a `one` form that hard-codes `1` instead of `{count}` passes. Hindi selects `one` for 0, so that shows "1" for zero. Check plural forms one by one when reviewing. Seven catalogs (`admin`, `blood`, `bloodCompose`, `donor`, `notifications`, `sos`, `telegram`) set `reviewed` once in a `map` line instead of per entry.
+## Plural placeholders are checked per form (#137, #441)
+`scripts/check-i18n.mjs` now also compares `{placeholders}` form by form, so a `one` form that hard-codes `1` instead of `{count}` fails (Hindi selects `one` for 0). Seven catalogs (`admin`, `blood`, `bloodCompose`, `donor`, `notifications`, `sos`, `telegram`) set `reviewed` once in a `map` line instead of per entry.
 
 ## A guarded first load can hang after a same-profile cancel (#258)
 `ProfileProvider` calls `session.invalidate("cancel")` when the visible profile set changes (right after sign-in). That keeps the profile, so an effect keyed on the profile id does not re-run and a read dropped by `guard` leaves the screen loading. Use `loadGuarded` from `lib/session/load.ts` for a screen's first read.
@@ -191,6 +191,9 @@ Guard late writes with the credential's `rotatedAt` as well as the version.
 ## Do not count microtask ticks in tests
 
 `Response.blob()` resolves in a different number of microtask ticks on Node 22 and 24, so a `flush()` of N `Promise.resolve()` calls can stop before playback starts. Drain with `await new Promise((r) => setTimeout(r, 0))` instead (not under fake timers).
+
+## Compose case-marked phrases as whole keys (#441)
+Malayalam and Hindi change the noun before a postposition ("रात के खाने के बाद", "...ത്തിന് ശേഷം"), so a `{meal}` slot filled with the standalone word reads wrong. Give each combination its own key (`today.mealTiming.<relation>.<meal>`) through a static map; keys are never built from pieces.
 
 ## eSpeak Indic clips cannot rank STT models
 
