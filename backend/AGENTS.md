@@ -34,3 +34,5 @@ docker compose run --rm --no-deps -v "$PWD/tests:/src/backend/tests:ro" api pyth
 ```
 
 Docker builds from the repository root: `docker build -f backend/Dockerfile .`
+
+- Agent turns use `AGENT_PROVIDER` (sarvam, smallest, compatible), `AGENT_MODEL`, and `AGENT_BASE_URL` (loopback compatible development only); keys use `SARVAM_API_KEY` or `SMALLEST_API_KEY`. External calls require `ALLOW_EXTERNAL_PROVIDERS` and the consent header.

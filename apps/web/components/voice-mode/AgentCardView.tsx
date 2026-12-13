@@ -3,7 +3,6 @@
 import { createElement } from "react";
 import { useT } from "@/lib/i18n/context";
 import { cardViewFor } from "./cardViews";
-import "./extra";
 import type { AgentCard } from "./stub";
 import styles from "./VoiceMode.module.css";
 

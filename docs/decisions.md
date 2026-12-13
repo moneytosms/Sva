@@ -491,3 +491,7 @@ The lead chose (on #224, Finding 6) that an opted-in donor sees matched requests
 ## 2026-12-13: Voice mode entry and storage (#454)
 
 The mode is the `?voice=1` query parameter instead of the `localStorage` flag the issue named, because the privacy gate allows no web storage. Reload and deep links keep the mode; closing the app does not. The header keeps the existing Talk to Ayu button and adds a separate Voice mode button (a floating button on wide screens). The a11y gate's lists of dialog, sheet and audio files now include `VoiceMode.tsx`. Consent for the outside agent is a short sheet followed by `grantAgentConsent`; ml and hi strings are unreviewed.
+
+## 2026-12-13: Agent provider consent (#452)
+
+Agent turns use the existing external-consent header until the routed resolver ships. Compatible endpoints are loopback-only for development; CLIProxyAPI may send health text through a personal OAuth account.

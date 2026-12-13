@@ -1,5 +1,6 @@
 "use client";
 
+import "./extra";
 import { ArrowLeft, Mic, SendHorizontal, Square } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AyuAvatar } from "@/components/ayu/AyuAvatar";
