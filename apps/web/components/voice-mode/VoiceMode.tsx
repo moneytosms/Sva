@@ -288,6 +288,8 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
         }
         if (event.type === "card") {
           const card = event.card;
+          // A transcript or sample offer is only current until the next card.
+          setTurns((all) => all.map((entry) => ({ ...entry, cards: entry.cards.filter((x) => x.kind !== "sample_offer" && x.kind !== "transcript") })));
           if (card.kind === "navigate") {
             if (typeof card.path === "string" && /^\/(?!\/)/.test(card.path)) path = card.path;
           } else if (card.kind === "proposal") {
@@ -441,7 +443,8 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
     phase: busy ? "thinking" : phase,
     playerState: playing,
     urgent: false,
-    offline: cap.state !== "checking" && !cap.stt && !cap.tts,
+    // A sleeping mascot reads as broken on a screen made for talking.
+    offline: false,
     confirmed: false,
     stepError: false,
   });
@@ -502,7 +505,7 @@ export function VoiceMode({ onExit }: { onExit: (path?: string) => void }) {
                 <div key={entry.id} className={styles.turn}>
                   {entry.you && (
                     <p className={styles.you}>
-                      <span className="sr-only">{t("ayu.panel.you")}: </span>{entry.you}
+                      <span className="visually-hidden">{t("ayu.panel.you")}: </span>{entry.you}
                     </p>
                   )}
                   <div className={styles.reply}>
