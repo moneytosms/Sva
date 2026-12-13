@@ -31,6 +31,8 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const [notice, setNotice] = useState<"" | "added" | "failed">("");
+  const [editingTaskKey, setEditingTaskKey] = useState<string | null>(null);
+  const [taskDrafts, setTaskDrafts] = useState<Record<string, string>>({});
   const current = result?.transcript === transcript && result.session === session ? result : null;
 
   useEffect(() => {
@@ -122,19 +124,41 @@ export function VisitSummary({ transcript, consultationAt, onShowTranscript }: P
             />
           )}
           <ul className="rows">
-            {taskGroups.flatMap(({ label, quotes }) => quotes.map(({ text, speaker, attributionSource, segmentId }) => (
-              <li className={saved(text) ? "row visit-verified" : "row"} key={label + segmentId + text}>
-                <span className="row-title">{t(groupKeys[label])}</span>
-                <q lang={LANG[transcript.locale]}>{text}</q>
-                <span className="row-meta">{speakerLabel({ speaker, attributionSource }, t)}</span>
-                <div className="actions">
-                  {saved(text) ? <span className="state state-ready">{t("consultation.summary.added")}</span> : (
-                    <button type="button" className="button" disabled={saving} aria-label={t("consultation.summary.confirmAria", { text })}
-                      onClick={() => void confirmTask(text, segmentId)}>{t("consultation.summary.confirm")}</button>
+            {taskGroups.flatMap(({ label, quotes }) => quotes.map(({ text, speaker, attributionSource, segmentId }) => {
+              const key = label + segmentId + text;
+              const editedText = taskDrafts[key] ?? text;
+              const isEditing = editingTaskKey === key;
+              const isSaved = saved(editedText) || saved(text);
+              return (
+                <li className={isSaved ? "row visit-verified" : "row"} key={key}>
+                  <span className="row-title">{t(groupKeys[label])}</span>
+                  <q lang={LANG[transcript.locale]}>{text}</q>
+                  <span className="row-meta">{speakerLabel({ speaker, attributionSource }, t)}</span>
+                  {isEditing && (
+                    <input
+                      type="text"
+                      className="input"
+                      aria-label={t(groupKeys[label])}
+                      value={editedText}
+                      maxLength={300}
+                      onChange={(e) => setTaskDrafts((prev) => ({ ...prev, [key]: e.target.value }))}
+                    />
                   )}
-                </div>
-              </li>
-            )))}
+                  <div className="actions">
+                    {isSaved ? <span className="state state-ready">{t("consultation.summary.added")}</span> : (
+                      <>
+                        <button type="button" className="button" disabled={saving}
+                          onClick={() => setEditingTaskKey(isEditing ? null : key)}>
+                          {isEditing ? t("autofillReview.doneEditing") : t("autofillReview.editField")}
+                        </button>
+                        <button type="button" className="button" disabled={saving || !editedText.trim()} aria-label={t("consultation.summary.confirmAria", { text: editedText })}
+                          onClick={() => void confirmTask(editedText.trim(), segmentId)}>{t("consultation.summary.confirm")}</button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            }))}
           </ul>
           <p className="row-meta" role="status">{notice && t(notice === "added" ? "consultation.summary.taskSaved" : "consultation.summary.taskFailed")}</p>
         </section>

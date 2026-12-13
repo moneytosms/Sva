@@ -132,6 +132,8 @@ import { en as placesToiletEn } from "./en/placesToilet";
 
 import type { voiceMode } from "./voiceMode";
 import { en as voiceModeEn } from "./en/voiceMode";
+import type { autofillReview } from "./autofillReview";
+import { en as autofillReviewEn } from "./en/autofillReview";
 
 // Register each feature catalog here; feature keys are prefixed with the feature name so spreads never collide.
 type Catalogs = readonly [
@@ -200,6 +202,7 @@ type Catalogs = readonly [
   typeof placesToilet,
   typeof agent,
   typeof voiceMode,
+  typeof autofillReview,
 ];
 
 type Keys<C> = C extends FeatureCatalog<infer K> ? K : never;
@@ -207,4 +210,4 @@ export type MessageKey = Keys<Catalogs[number]>;
 
 
 // Only English ships in the shell bundle; ml and hi load on demand (lib/i18n/locales.ts). The full three-locale MESSAGES lives in lib/i18n/all.ts for tests only.
-export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, callEn, agentExtraEn, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, civicEn, schemesEn, guidesAskEn, bloodEn, bloodComposeEn, bloodRequestEn, donorEn, sosEn, firstAidEn, notificationsEn, telegramEn, adminEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn, showcaseEn, walkthroughEn, processingEn, ayuPlanEn, ayuVisitPrepEn, ayuSnoozeEn, ayuSelfReportEn, ayuCircleEn, placesPharmacyEn, placesBloodEn, placesLabEn, placesLiveEn, placesToiletEn, agentEn, voiceModeEn);
+export const MESSAGES_EN: FeatureCatalog<MessageKey>["en"] = Object.assign({}, callEn, agentExtraEn, shellEn, languageEn, accountEn, consultationEn, receiptEn, todayEn, visitEn, readingsEn, adherenceEn, uxEn, circleEn, sharingEn, circleViewEn, consultationFlowEn, dosesNudgeEn, voiceEn, ayuHelpEn, refillsEn, cloudSpeechEn, remindersEn, inboxEn, documentsEn, billsEn, docProposalsEn, ocrEn, ocrExternalEn, checklistsEn, placesEn, civicEn, schemesEn, guidesAskEn, bloodEn, bloodComposeEn, bloodRequestEn, donorEn, sosEn, firstAidEn, notificationsEn, telegramEn, adminEn, ayuEn, ayuAnswerEn, ayuPanelEn, summaryEn, dataControlsEn, settingsEn, uxPagesEn, onboardingEn, showcaseEn, walkthroughEn, processingEn, ayuPlanEn, ayuVisitPrepEn, ayuSnoozeEn, ayuSelfReportEn, ayuCircleEn, placesPharmacyEn, placesBloodEn, placesLabEn, placesLiveEn, placesToiletEn, agentEn, voiceModeEn, autofillReviewEn);
