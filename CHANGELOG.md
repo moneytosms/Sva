@@ -90,6 +90,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Polish emergency card, blood, and civic guidance tap targets, form controls, and borders (#467).
 - Polish shared shell, global CSS contrast, tap targets, and side-border styling for launch (#467).
 - Fill the M6 story matrix with evidence from main: landing merge, tests and CI run for each ticket, open gaps, and issues whose state differs from main; no story marked passed (#405).
 - Add optional quote offset recovery and reasoning-effort selection to the local LLM evaluation harness.
