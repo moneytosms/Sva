@@ -94,7 +94,8 @@ def add_agent(app: FastAPI, settings: Settings) -> None:
             cache.move_to_end(key)
             return response(cached[1])
         try:
-            result = await complete_tools(route, SYSTEM + " Locale: " + data.locale, _messages(data), [_spec(n) for n in data.tools], 12)
+            # The loopback dev proxy (agy CLI) takes 12-15 s per turn; prod providers keep 12 s.
+            result = await complete_tools(route, SYSTEM + " Locale: " + data.locale, _messages(data), [_spec(n) for n in data.tools], 30 if settings.agent_provider == "compatible" else 12)
             if result.call:
                 call = result.call
                 try:
