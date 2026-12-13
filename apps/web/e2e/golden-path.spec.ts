@@ -5,10 +5,10 @@ const transcript =
   "Take one tablet of Ibuprofen 400 milligram twice a day after food for five days. Also, take one tablet of Pantoprazole 40 milligram once in the morning before breakfast.";
 const segmentId = "10000000-0000-4000-8000-000000000011";
 
-test("golden demo (steps 1-7, 9-11): onboarding, voice mode, sample consultation, verification, persistence, cards, urgent 112", async ({
+test("golden demo (steps 1-11): onboarding, voice mode, sample consultation, verification, persistence, Ayu call, cards, urgent 112", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(35_000);
   const calls: string[] = [];
 
   await page.route("**/api/agent/turn", async (route) => {
@@ -188,7 +188,21 @@ test("golden demo (steps 1-7, 9-11): onboarding, voice mode, sample consultation
   await expect(page.getByText("Ibuprofen").first()).toBeVisible();
   await expect(page.getByText("Pantoprazole").first()).toBeVisible();
 
-  // Step 8 ("Remind me in a minute" -> Ayu call -> Taken) is skipped until #457 (PR #478) lands on main.
+  // Step 8: "Remind me in 10 seconds" -> confirm -> /call rings -> Answer -> Taken -> Today shows Reported taken.
+  await page.getByRole("button", { name: "Voice mode" }).click();
+  await expect(voice).toBeVisible();
+  await ask("remind me in 10 seconds");
+  await voice.getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(voice.getByText("Your reminder is set.")).toBeVisible();
+  await voice.getByRole("button", { name: "Switch to app" }).click();
+  await expect(voice).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Ayu is calling" })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Answer" }).click();
+  await expect(page.getByRole("heading", { name: /Ibuprofen|Pantoprazole/ })).toBeVisible();
+  await page.getByRole("button", { name: "Taken", exact: true }).click();
+  await expect(page.getByText("Saved as self-reported taken.")).toBeVisible();
+  await page.getByRole("link", { name: "Back to Today" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Reported taken" }).first()).toBeVisible();
 
   // Step 9: "Did I take my medicines today?"
   await page.getByRole("button", { name: "Voice mode" }).click();

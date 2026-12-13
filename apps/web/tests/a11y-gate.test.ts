@@ -91,6 +91,7 @@ describe("captions for spoken output (static)", () => {
       "components/ayu/VisitWalkthrough.tsx",
       "components/ayu/tasks/PlanTask.tsx",
       "components/blood/EligibilityCheck.tsx",
+      "components/call/AyuCall.tsx",
       "components/civic/ReportCard.tsx",
       "components/civic/SchemeGuide.tsx",
       "components/consultation/SpokenVisitReview.tsx",

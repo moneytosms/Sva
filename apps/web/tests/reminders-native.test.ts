@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type Listener = (p: unknown) => void;
 const plugin = vi.hoisted(() => {
   const calls: string[] = [];
-  const state = { pending: [] as { id: number }[], exact: "granted", display: "granted", warning: undefined as { code: string; message: string } | undefined, listener: null as null | ((p: unknown) => void) };
+  const state = { pending: [] as { id: number }[], exact: "granted", display: "granted", warning: undefined as { code: string; message: string } | undefined, listener: null as null | ((p: unknown) => void), listeners: {} as Record<string, Listener> };
   const api = {
     getPending: vi.fn(async () => ({ notifications: state.pending })),
     cancel: vi.fn(async () => void calls.push("cancel")),
@@ -18,7 +18,8 @@ const plugin = vi.hoisted(() => {
       state.pending = o.notifications.map((n) => ({ id: n.id }));
       return { notifications: state.pending, warning: state.warning };
     }),
-    addListener: vi.fn(async (_n: string, cb: Listener) => {
+    addListener: vi.fn(async (name: string, cb: Listener) => {
+      state.listeners[name] = cb;
       state.listener = cb;
       return { remove: vi.fn(async () => undefined) };
     }),
@@ -35,6 +36,7 @@ import { MESSAGES } from "../lib/i18n/all";
 import { createNativeScheduler } from "../lib/platform/reminders.native";
 import type { DoseAction, ReminderCopy } from "../lib/platform/reminders";
 import { type ReminderEntry } from "../lib/plan/reminderSchedule";
+import { onIncomingCall } from "../lib/plan/testReminder";
 import { todaysOccurrences } from "../lib/plan/occurrences";
 import { SessionManager, StaleSessionError } from "../lib/session/session";
 import { confirmDoseAction, resolveDoseAction } from "../components/native/DoseActionSheet";
@@ -48,7 +50,7 @@ const entries: ReminderEntry[] = [
 
 beforeEach(() => {
   plugin.calls.length = 0;
-  Object.assign(plugin.state, { pending: [], exact: "granted", display: "granted", warning: undefined, listener: null });
+  Object.assign(plugin.state, { pending: [], exact: "granted", display: "granted", warning: undefined, listener: null, listeners: {} });
   vi.clearAllMocks();
 });
 
@@ -107,6 +109,26 @@ describe("native reminder scheduler (plugin mocked)", () => {
   it("a plugin warning downgrades the mode to inexact", async () => {
     plugin.state.warning = { code: "OS-PLUG-LNOT-0001", message: "x" };
     expect((await createNativeScheduler().sync(entries, copy)).mode).toBe("inexact");
+  });
+
+  it("opens the call on a notification tap or foreground arrival", async () => {
+    const received = vi.fn();
+    const offCall = onIncomingCall(received);
+    vi.stubGlobal("document", { visibilityState: "visible" });
+    try {
+      const off = createNativeScheduler().onAction(() => undefined);
+      await vi.waitFor(() => expect(Object.keys(plugin.state.listeners)).toHaveLength(2));
+      const extra = { occurrenceId: "plan:today:08:00", profileId: "profile" };
+      plugin.state.listeners.localNotificationReceived({ extra });
+      plugin.state.listeners.localNotificationActionPerformed({ actionId: "tap", notification: { extra } });
+      expect(received).toHaveBeenCalledTimes(2);
+      expect(received).toHaveBeenCalledWith(extra.occurrenceId);
+      plugin.state.listeners.localNotificationReceived({ extra: { occurrenceId: "", profileId: "profile" } });
+      plugin.state.listeners.localNotificationActionPerformed({ actionId: "tap", notification: {} });
+      plugin.state.listeners.localNotificationActionPerformed({ actionId: "tap" });
+      expect(received).toHaveBeenCalledTimes(2);
+      off();
+    } finally { offCall(); vi.unstubAllGlobals(); }
   });
 
   it("onAction passes valid payloads and ignores malformed ones", () => {
