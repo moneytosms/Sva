@@ -90,6 +90,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
 
 ### Changed
+- Polish readings, customizer, and settings tap targets, chart label size, and reminder permission error recovery (#466).
 - Polish emergency card, blood, and civic guidance tap targets, form controls, and borders (#467).
 - Polish Today and onboarding tap targets, heading order, and readings error recovery (#466).
 - Polish shared shell, global CSS contrast, tap targets, and side-border styling for launch (#467).
