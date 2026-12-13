@@ -5,6 +5,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "agentExtra.noteUnavailable": { text: "", reviewed: false },
   "agentExtra.appointmentUnavailable": { text: "", reviewed: false },
   "agentExtra.documents": { text: "", reviewed: false },
+  "agentExtra.speechUnavailable": { text: "", reviewed: false },
   "agentExtra.noDocumentText": { text: "", reviewed: false },
   "agentExtra.document": { text: "", reviewed: false },
   "agentExtra.appointments": { text: "", reviewed: false },

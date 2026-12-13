@@ -2,6 +2,7 @@ export const en = {
   "agentExtra.noteUnavailable": "I can't save a separate note yet. At your next visit, say Ayu listen and I'll keep what the doctor says.",
   "agentExtra.appointmentUnavailable": "I can't add visits by myself yet. Visits come from what the doctor says. Say Ayu listen at your next visit, and I'll pick up the follow-up date.",
   "agentExtra.documents": "Here are your documents.",
+  "agentExtra.speechUnavailable": "Speech is unavailable. The document text is on screen.",
   "agentExtra.noDocumentText": "No text was saved for this document.",
   "agentExtra.document": "Here is your document.",
   "agentExtra.appointments": "Here are your appointments.",
