@@ -14,3 +14,10 @@ describe("readingFastPath", () => {
     "does not guess from %s", (phrase) => expect(readingFastPath(phrase)).toBeNull(),
   );
 });
+
+it("keeps symptom words from the original utterance", async () => {
+  const { extraFastPath } = await import("./fastpath");
+  expect(extraFastPath("log symptom headache after lunch", "en", "Log symptom Headache, after lunch!")).toEqual({
+    name: "log_symptom", args: { text: "Headache, after lunch!" },
+  });
+});

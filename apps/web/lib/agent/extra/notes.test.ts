@@ -6,7 +6,7 @@ function context(yes: boolean) {
   const confirm = vi.fn(async () => yes);
   const committed = vi.fn();
   const commit = async <T>(write: (profileId: string) => Promise<T>): Promise<T> => { committed(); return write("profile"); };
-  return { locale: "en" as const, timeZone: "Asia/Kolkata", repos: { symptoms: { record } }, guard: async <T>(p: Promise<T>) => p, confirm, commit, record, committed };
+  return { locale: "en" as const, originalUtterance: "headache and chest pain", timeZone: "Asia/Kolkata", repos: { symptoms: { record } }, guard: async <T>(p: Promise<T>) => p, confirm, commit, record, committed };
 }
 
 describe("logSymptom", () => {
@@ -21,6 +21,11 @@ describe("logSymptom", () => {
     const ctx = context(false);
     await logSymptom({ text: "headache" }, ctx);
     expect(ctx.committed).not.toHaveBeenCalled();
+  });
+  it("rejects words not in the utterance", async () => {
+    const ctx = context(true);
+    expect((await logSymptom({ text: "fever" }, ctx)).forModel.status).toBe("invalid");
+    expect(ctx.confirm).not.toHaveBeenCalled();
   });
   it("returns urgent before confirmation or writing", async () => {
     const ctx = context(true);

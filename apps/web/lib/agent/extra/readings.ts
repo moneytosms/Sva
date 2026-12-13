@@ -7,6 +7,7 @@ import type { RecordInput } from "@/lib/db/observations";
 type ReadingContext = {
   locale: "en" | "hi" | "ml";
   timeZone: string;
+  originalUtterance: string;
   repos: { observations: { record(input: RecordInput): Promise<unknown> } | null };
   guard<T>(work: Promise<T>): Promise<T>;
   confirm(card: { kind: "confirm"; title: string; readback: string; fields: { label: string; value: string }[] }): Promise<boolean>;
@@ -22,11 +23,22 @@ const kinds = {
   spo2: ["oxygen", "today.measure.preset.oxygen"],
 } as const;
 
+function spokenValue(value: string, utterance: string): boolean {
+  const raw = value.trim();
+  const pair = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(raw);
+  const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = pair
+    ? `${escaped(pair[1])}\\s*(?:/|over|ऊपर|മുകളിൽ)\\s*${escaped(pair[2])}`
+    : escaped(raw);
+  return new RegExp(`(?<![\\d.\\-])${pattern}(?![\\d.])`, "iu").test(utterance);
+}
+
 export async function recordReading(args: Record<string, unknown>, ctx: ReadingContext) {
   const t = createT(ctx.locale);
   if (typeof args.kind !== "string" || !Object.hasOwn(kinds, args.kind) || typeof args.value !== "string") {
     return { forModel: { status: "invalid" }, say: t("today.measure.saveError") };
   }
+  if (!spokenValue(args.value, ctx.originalUtterance)) return { forModel: { status: "invalid" }, say: t("today.measure.saveError") };
   const [kind, label] = kinds[args.kind as keyof typeof kinds];
   const units: readonly string[] = KIND_UNITS[kind];
   const unit = typeof args.unit === "string" ? args.unit : units.length === 1 ? units[0] : "";

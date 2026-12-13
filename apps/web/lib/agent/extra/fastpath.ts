@@ -1,3 +1,6 @@
+import type { AgentToolName } from "@sva/contracts";
+import { normalizeCommand } from "@/lib/ayu/visitWalkthrough";
+
 // Exact phrases only: uncertain input goes to the ordinary intent flow.
 export function readingFastPath(utterance: string): {
   name: "record_reading";
@@ -8,10 +11,10 @@ export function readingFastPath(utterance: string): {
   return { name: "record_reading", args: { kind: "bp", value: `${match[1]}/${match[2]}` } };
 }
 
-type Call = { name: string; args: Record<string, unknown> };
+type Call = { name: AgentToolName; args: Record<string, unknown> };
 
 // Hindi and Malayalam phrases are pending native review.
-const phrases: Record<"en" | "hi" | "ml", ReadonlyArray<readonly [string, string, Record<string, unknown>]>> = {
+const phrases: Record<"en" | "hi" | "ml", ReadonlyArray<readonly [string, AgentToolName, Record<string, unknown>]>> = {
   en: [
     ["show my documents", "list_documents", {}],
     ["show my appointments", "list_appointments", {}],
@@ -49,10 +52,12 @@ const phrases: Record<"en" | "hi" | "ml", ReadonlyArray<readonly [string, string
   ],
 };
 
-export function extraFastPath(utterance: string, locale: "en" | "hi" | "ml"): Call | null {
-  const reading = readingFastPath(utterance);
+export function extraFastPath(utterance: string, locale: "en" | "hi" | "ml", original = utterance): Call | null {
+  const reading = readingFastPath(original);
   if (reading) return reading;
-  const command = utterance.trim().toLocaleLowerCase();
-  const match = phrases[locale].find(([phrase]) => phrase === command);
+  const symptom = /^(?:log symptom|record symptom|लक्षण दर्ज करें|ലക്ഷണം രേഖപ്പെടുത്തുക)\s+(.+)$/iu.exec(original.trim());
+  if (symptom) return { name: "log_symptom", args: { text: symptom[1] } };
+  const command = normalizeCommand(utterance);
+  const match = phrases[locale].find(([phrase]) => normalizeCommand(phrase) === command);
   return match ? { name: match[1], args: match[2] } : null;
 }

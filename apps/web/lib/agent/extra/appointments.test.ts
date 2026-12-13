@@ -4,7 +4,7 @@ import type { FollowUp } from "@/lib/db/plans";
 
 it("reads follow-ups for the active profile without sending details to the model", async () => {
   const listFollowUps = vi.fn(async (): Promise<FollowUp[]> => []);
-  const ctx = { profileId: "profile", locale: "en" as const, repos: { plans: { listFollowUps } }, guard: async <T>(p: Promise<T>) => p };
+  const ctx = { timeZone: "Asia/Kolkata", profileId: "profile", locale: "en" as const, repos: { plans: { listFollowUps } }, guard: async <T>(p: Promise<T>) => p };
   const result = await listAppointments({}, ctx);
   expect(result.forModel).toEqual({ count: 0 });
   expect(listFollowUps).toHaveBeenCalledWith("profile");

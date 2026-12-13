@@ -23,6 +23,6 @@ describe("navigation tools", () => {
   });
   it("opens language settings without changing a profile", async () => {
     const result = await setLanguage({ locale: "ml" }, ctx);
-    expect(result.card?.href).toBe("/settings/language");
+    expect(result).toMatchObject({ card: { href: "/settings/language" } });
   });
 });
