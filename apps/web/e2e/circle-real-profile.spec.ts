@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { collectErrors } from "./helpers/errors";
+import { collectCircleErrors } from "./helpers/circle-errors";
 import { countCodes, latestCode } from "./helpers/otp";
 import { enableConnected } from "./helpers/processing";
 
@@ -59,7 +59,7 @@ test("own profile and a dependant: share, invite, join signed out, see, remove, 
   const carerCtx = await browser.newContext();
   const owner = await ownerCtx.newPage();
   const carer = await carerCtx.newPage();
-  const errors = [collectErrors(owner), collectErrors(carer)];
+  const errors = [collectCircleErrors(owner), collectCircleErrors(carer)];
   // E2E_LATENCY_MS slows every request, like a phone far from the server, to widen race windows.
   const latency = Number(process.env.E2E_LATENCY_MS ?? 0);
   if (latency > 0) {
@@ -135,7 +135,7 @@ test("own profile and a dependant: share, invite, join signed out, see, remove, 
     await expect(carer.getByText("Asha Sample")).toHaveCount(0, { timeout: 15_000 });
   });
 
-  expect(errors.flat()).toEqual([]);
+  expect((await Promise.all(errors.map((report) => report()))).flat()).toEqual([]);
   await ownerCtx.close();
   await carerCtx.close();
 });

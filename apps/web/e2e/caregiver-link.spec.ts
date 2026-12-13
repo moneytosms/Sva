@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { collectErrors } from "./helpers/errors";
+import { collectCircleErrors } from "./helpers/circle-errors";
 import { countCodes, latestCode } from "./helpers/otp";
 import { enableConnected } from "./helpers/processing";
 
@@ -43,7 +43,7 @@ test("Meera invites Arjun, Arjun joins from the link, Meera removes access", asy
   const arjunCtx = await browser.newContext();
   const meera = await meeraCtx.newPage();
   const arjun = await arjunCtx.newPage();
-  const errors = [collectErrors(meera), collectErrors(arjun)];
+  const errors = [collectCircleErrors(meera), collectCircleErrors(arjun)];
 
   await openSampleProfiles(meera);
   await openSampleProfiles(arjun);
@@ -75,7 +75,7 @@ test("Meera invites Arjun, Arjun joins from the link, Meera removes access", asy
   await expect(meera.getByRole("heading", { name: "Removed" })).toBeVisible();
   await expect(meera.getByRole("button", { name: "Remove access" })).toHaveCount(0);
 
-  expect(errors.flat()).toEqual([]);
+  expect((await Promise.all(errors.map((report) => report()))).flat()).toEqual([]);
   await meeraCtx.close();
   await arjunCtx.close();
 });
