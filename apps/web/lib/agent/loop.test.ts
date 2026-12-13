@@ -244,6 +244,61 @@ describe("find_places empty handoff", () => {
       text: "I don't have a listed one yet. I can open a map search for you.",
     });
   });
+
+  it("calls searchLive when places_live consent is granted and falls back to district centre", async () => {
+    const live = await import("@/lib/civic/live");
+    const mode = await import("@/lib/processing/mode");
+    const { grant, revoke } = await import("@/lib/consent/grants");
+    grant({ profileId: pid, feature: "places_live", route: "google_places", noticeVersion: 1 });
+    const modeSpy = vi.spyOn(mode, "currentMode").mockReturnValue("connected");
+    const liveSpy = vi.spyOn(live, "searchLive").mockResolvedValueOnce({
+      ok: true,
+      data: {
+        provider: "google_places",
+        fetchedAt: "2026-12-13T08:00:00Z",
+        results: [
+          {
+            providerId: "gp-1",
+            name: "Kottayam Municipal Toilet",
+            address: "Central Junction, Kottayam",
+            lat: 9.5916,
+            lng: 76.5222,
+            mapsUri: "https://maps.google.com/?cid=99",
+            accessibility: { entrance: "unknown", parking: "unknown", seating: "unknown", toilet: "unknown" },
+          },
+        ],
+      },
+    });
+    try {
+      const out = await run("find a wheelchair toilet near me in kottayam");
+      expect(liveSpy).toHaveBeenCalledTimes(1);
+      expect(liveSpy.mock.calls[0][0]).toEqual({
+        category: "public_toilet",
+        near: { lat: 9.59, lng: 76.52 },
+        locality: null,
+      });
+      expect(out.find((e) => e.type === "card")).toMatchObject({
+        card: {
+          kind: "places",
+          liveResults: [
+            expect.objectContaining({
+              providerId: "gp-1",
+              name: "Kottayam Municipal Toilet",
+              km: "0.3",
+            }),
+          ],
+        },
+      });
+      expect(out.at(-1)).toMatchObject({
+        type: "say",
+        text: "I found 1 places. They are on screen. Wheelchair access is not recorded for these.",
+      });
+    } finally {
+      liveSpy.mockRestore();
+      modeSpy.mockRestore();
+      revoke(pid, "places_live");
+    }
+  });
 });
 
 describe("device-only mode", () => {

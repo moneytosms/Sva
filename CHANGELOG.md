@@ -9,6 +9,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
 ### Added
+- Make voice-mode cards interactive (inline documents, live places search with consent and accessibility evidence, confirmed Taken/Snooze dose actions, compact appointments/refills/visit/summary cards) (Refs #461).
 - Ayu incoming calls for dose reminders and a demo test reminder (#457).
 - Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
 - Add golden-path Playwright e2e spec (`apps/web/e2e/golden-path.spec.ts`) covering voice-mode onboarding, sample consultation, verification, persistence, Today, Places and 112 urgent flow, and update `docs/demo.md` step 10 (#459).
