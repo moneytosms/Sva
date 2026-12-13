@@ -92,6 +92,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Route Ayu model requests through a restricted Caddy endpoint and wire its opt-in production settings to the speech service (#470).
 
 ### Changed
+- Polish document proposal quote cards to remove side-tab accent borders (#467).
 - Polish readings, customizer, and settings tap targets, chart label size, and reminder permission error recovery (#466).
 - Polish emergency card, blood, and civic guidance tap targets, form controls, and borders (#467).
 - Polish Today and onboarding tap targets, heading order, and readings error recovery (#466).
