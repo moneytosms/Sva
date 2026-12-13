@@ -28,12 +28,20 @@ export function initialMode(stored: ProcessingMode | null, profileCount: number)
   return profileCount === 0 ? "device_only" : "connected";
 }
 
-export function readStoredProcessingMode(db: IDBDatabase): Promise<ProcessingMode | null> {
+// Only a missing row belongs to the pre-M6 migration. A damaged choice must
+// not be interpreted as permission to connect, or overwritten on startup.
+function readModeRow(db: IDBDatabase): Promise<ProcessingMode | "invalid" | null> {
   return transact(db, ["meta"], "readonly", async (t) => {
     const raw: unknown = await request(t.objectStore("meta").get(KEY));
+    if (raw === undefined) return null;
     const parsed = Row.safeParse(raw);
-    return parsed.success ? parsed.data.value : null;
+    return parsed.success ? parsed.data.value : "invalid";
   });
+}
+
+export async function readStoredProcessingMode(db: IDBDatabase): Promise<ProcessingMode | null> {
+  const stored = await readModeRow(db);
+  return stored === "invalid" ? null : stored;
 }
 
 export function readProcessingMode(db: IDBDatabase): Promise<ProcessingMode> {
@@ -43,10 +51,11 @@ export function readProcessingMode(db: IDBDatabase): Promise<ProcessingMode> {
 // Settles the mode once per install: a stored value is kept, otherwise the start mode is computed and written.
 // countProfiles runs only when nothing is stored, so later demo or profile changes never flip a stored mode.
 export async function settleProcessingMode(db: IDBDatabase, countProfiles: () => Promise<number>): Promise<ProcessingMode> {
-  const stored = await readStoredProcessingMode(db);
+  const stored = await readModeRow(db);
   if (stored !== null) {
-    setCurrentMode(stored);
-    return stored;
+    const selected = stored === "invalid" ? "device_only" : stored;
+    setCurrentMode(selected);
+    return selected;
   }
   const mode = initialMode(null, await countProfiles());
   await writeProcessingMode(db, mode);

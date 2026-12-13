@@ -204,9 +204,18 @@ export class CapabilityMonitor {
     }
     const ctl = new AbortController();
     this.inflight = ctl;
-    this.last = d.now();
     if (d.ready) await d.ready;
     if (ctl.signal.aborted) return;
+    // Storage latency is not network latency. A restart, unsubscribe or tab
+    // switch while waiting must not start a probe or report a stale failure.
+    const pending = pendingProcessingMode();
+    if (pending) await pending;
+    if (ctl.signal.aborted) return;
+    if (!d.visible()) {
+      this.inflight = null;
+      return this.clear();
+    }
+    this.last = d.now();
     // A host that accepts the connection but never answers counts as unreachable.
     const p = await probe(d.fetch, AbortSignal.any([ctl.signal, AbortSignal.timeout(PROBE_TIMEOUT_MS)]));
     if (ctl.signal.aborted) return;

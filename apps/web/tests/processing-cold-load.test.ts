@@ -108,3 +108,61 @@ describe("cold-load privacy (#412)", () => {
     expect(c.fetcher.mock.calls.map(([url]) => url)).toEqual(["/api/v1/me"]);
   });
 });
+
+describe("reliable startup (#412)", () => {
+  it("does not migrate or overwrite a corrupt mode even if profiles exist", async () => {
+    const c = await coldLoad(null);
+    const idb = await import("../lib/db/idb");
+    const { ProfileRepository } = await import("../lib/db/profiles");
+    await new ProfileRepository(c.db).seedDemo();
+    const list = vi.spyOn(ProfileRepository.prototype, "list");
+    const bad = { key: "processingMode", value: "unknown" };
+    await idb.transact(c.db, ["meta"], "readwrite", async (tx) => {
+      await idb.request(tx.objectStore("meta").put(bad));
+    });
+    c.release();
+    await Promise.all([c.session, c.cloud, c.health, c.ocr]);
+    expect(c.mode.currentMode()).toBe("device_only");
+    c.open.mockRestore();
+    const reopened = await idb.openDb();
+    const raw = await idb.transact(reopened, ["meta"], "readonly", (tx) =>
+      idb.request(tx.objectStore("meta").get("processingMode")),
+    );
+    reopened.close();
+    expect(raw).toEqual(bad);
+    expect(list).not.toHaveBeenCalled();
+    expect(c.fetcher).not.toHaveBeenCalled();
+  });
+
+  it.each(["visible", "hidden", "stopped"])("only starts a network timeout after storage settles (%s)", async (state) => {
+    const c = await coldLoad("connected");
+    const { CapabilityMonitor } = await import("../lib/status/capability");
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const check = vi.fn<typeof fetch>(async () => Response.json({}));
+    let visible = true;
+    const monitor = new CapabilityMonitor({
+      fetch: check, online: () => true, visible: () => visible, now: () => 0,
+      on: () => () => {}, setTimer: () => 1, clearTimer: () => {},
+    });
+    const off = monitor.subscribe(() => {});
+    expect(timeout).not.toHaveBeenCalled();
+    if (state === "hidden") visible = false;
+    if (state === "stopped") off();
+    c.release();
+    await Promise.all([c.session, c.cloud, c.health, c.ocr]);
+    if (state !== "visible") {
+      expect(timeout).not.toHaveBeenCalled();
+      expect(check).not.toHaveBeenCalled();
+      expect(monitor.snapshot().state).toBe("checking");
+    }
+    if (state === "hidden") {
+      visible = true;
+      await monitor.recheck();
+    }
+    if (state !== "stopped") {
+      expect(timeout).toHaveBeenCalledWith(10_000);
+      expect(check).toHaveBeenCalledOnce();
+      off();
+    }
+  });
+});
