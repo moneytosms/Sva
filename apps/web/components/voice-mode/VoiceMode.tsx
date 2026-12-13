@@ -499,7 +499,10 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
               : handsFree
                 ? t("voice.listening.label")
                 : t("voiceMode.tapToTalk");
-  const showInput = typing;
+  // Typing sits behind the keyboard button only while Ayu can listen. With voice off (device only,
+  // no speech service, or a browser that cannot record) the text box is the one way to ask, so it
+  // shows at once.
+  const showInput = typing || (cap.state !== "checking" && !micReady);
   const phaseName = listening ? "listening" : busy ? "thinking" : speaking ? "speaking" : "idle";
 
   return (
