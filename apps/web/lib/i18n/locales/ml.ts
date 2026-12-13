@@ -35,6 +35,7 @@ import { ml as civicMl } from "../messages/ml/civic";
 import { ml as placesMl } from "../messages/ml/places";
 import { ml as uxPagesMl } from "../messages/ml/ux-pages";
 import { ml as sosMl } from "../messages/ml/sos";
+import { ml as firstAidMl } from "../messages/ml/firstAid";
 import { ml as notificationsMl } from "../messages/ml/notifications";
 import { ml as telegramMl } from "../messages/ml/telegram";
 import { ml as adminMl } from "../messages/ml/admin";
@@ -60,6 +61,7 @@ import { ml as ayuCircleMl } from "../messages/ml/ayuCircle";
 import { ml as placesPharmacyMl } from "../messages/ml/placesPharmacy";
 import { ml as placesBloodMl } from "../messages/ml/placesBlood";
 import { ml as placesLabMl } from "../messages/ml/placesLab";
+import { ml as placesLiveMl } from "../messages/ml/placesLive";
 import { ml as placesToiletMl } from "../messages/ml/placesToilet";
 
-export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl, placesPharmacyMl, placesBloodMl, placesLabMl, placesToiletMl);
+export const ML: FeatureCatalog<MessageKey>["ml"] = Object.assign({}, shellMl, languageMl, accountMl, consultationMl, receiptMl, todayMl, visitMl, readingsMl, adherenceMl, uxMl, circleMl, sharingMl, circleViewMl, consultationFlowMl, dosesNudgeMl, voiceMl, ayuHelpMl, refillsMl, cloudSpeechMl, remindersMl, inboxMl, documentsMl, billsMl, docProposalsMl, ocrMl, ocrExternalMl, checklistsMl, placesMl, civicMl, schemesMl, guidesAskMl, bloodMl, bloodComposeMl, bloodRequestMl, donorMl, sosMl, firstAidMl, notificationsMl, telegramMl, adminMl, ayuMl, ayuAnswerMl, ayuPanelMl, summaryMl, dataControlsMl, settingsMl, uxPagesMl, onboardingMl, showcaseLocale, walkthroughLocale, processingMl, ayuPlanMl, ayuVisitPrepMl, ayuSnoozeMl, ayuSelfReportMl, ayuCircleMl, placesPharmacyMl, placesBloodMl, placesLabMl, placesLiveMl, placesToiletMl);

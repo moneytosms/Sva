@@ -22,8 +22,8 @@ const scope = (over: Partial<GrantScope> = {}): GrantScope => ({
 describe("processing grants", () => {
   beforeEach(() => revokeAll());
 
-  it("lists the six processing features", () => {
-    expect(PROCESSING_FEATURES).toEqual(["short_stt", "consultation_stt", "playback", "intent", "extraction", "ocr"]);
+  it("lists the processing features", () => {
+    expect(PROCESSING_FEATURES).toEqual(["short_stt", "consultation_stt", "playback", "intent", "extraction", "ocr", "places_live"]);
   });
 
   it("returns the grant after granting", () => {

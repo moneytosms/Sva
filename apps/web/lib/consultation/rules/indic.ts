@@ -1181,3 +1181,9 @@ export const clockValue =
   };
 
 export const startOffset = (P: IndicPatterns, s: string): number => Number(own(P.starts, normalizeWord(s)));
+
+// Malayalam historical/stopped wording, native review: reviewed: false
+const NON_INSTRUCTION_ML = ["കഴിഞ്ഞ വർഷം", "കഴിഞ്ഞ മാസം", "കഴിഞ്ഞ ആഴ്ച", "കഴിച്ചിരുന്നു", "കഴിക്കാറുണ്ടായിരുന്നല്ലോ", "നിർത്തി", "നിർത്തിയതാണ്", "നിർത്തിയതുതന്നെ"];
+// Hindi historical/stopped wording, native review: reviewed: false
+const NON_INSTRUCTION_HI = ["पिछले साल", "पिछले महीने", "पिछले हफ़्ते", "लेती थीं", "लिया था", "खाई थी", "बंद कर दी", "बंद हो चुकी है"];
+export const NON_INSTRUCTION = new RegExp(`${L}(?:${alt([...NON_INSTRUCTION_ML, ...NON_INSTRUCTION_HI])})${R}`, "u");

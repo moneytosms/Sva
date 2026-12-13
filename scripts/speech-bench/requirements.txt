@@ -1,0 +1,4 @@
+# 1.13.8 is the last release line with espeak-ng built in, which the Piper ml/hi and Kokoro hi candidates need.
+sherpa-onnx==1.13.8
+numpy==2.5.5
+onnx==1.23.2

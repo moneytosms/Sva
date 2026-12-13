@@ -13,6 +13,7 @@ import { AdminDelivery } from "./AdminDelivery";
 import { AdminFlags } from "./AdminFlags";
 import { AdminHealth } from "./AdminHealth";
 import { AdminInvite } from "./AdminInvite";
+import { AdminProviders } from "./AdminProviders";
 
 // Non-admins see a plain not-found page, and no admin section mounts, so no admin API is called.
 export function AdminConsole() {
@@ -50,6 +51,10 @@ export function AdminConsole() {
         <section className="card glass" aria-labelledby="admin-flags-title">
           <h2 id="admin-flags-title">{t("admin.section.flags")}</h2>
           <AdminFlags />
+        </section>
+        <section className={`card glass ${styles.wide}`} aria-labelledby="admin-providers-title">
+          <h2 id="admin-providers-title">{t("admin.providers.title")}</h2>
+          <AdminProviders />
         </section>
         <section className="card glass" aria-labelledby="admin-invite-title">
           <h2 id="admin-invite-title">{t("admin.section.invite")}</h2>

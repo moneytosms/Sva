@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CardScreen } from "@/components/emergency/CardScreen";
 import { Sheet } from "@/components/ui/Sheet";
 import { useT } from "@/lib/i18n/context";
+import { RecipientPreview } from "./RecipientPreview";
 import { SosButton } from "./SosButton";
 import { SosScreen } from "./SosScreen";
 import { useSos } from "./useSos";
@@ -41,10 +42,14 @@ export function Sos({ variant = "hold", hash = false, bystander = false }: { var
           {t("sos.open")}
         </button>
       ) : (
-        <SosButton sos={sos} />
+        <>
+          <RecipientPreview bystander={bystander} />
+          <SosButton sos={sos} />
+        </>
       )}
       {state.phase === "confirming" && (
         <Sheet title={t("sos.confirm.title")} onClose={() => dispatch({ type: "close" })}>
+          <RecipientPreview bystander={bystander} expanded />
           <div className="actions">
             <button type="button" className="button button-danger button-large" onClick={() => dispatch({ type: "confirm" })}>
               {t("sos.confirm.start")}

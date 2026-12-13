@@ -194,6 +194,22 @@ export class VisitAudioRepository {
     return this.update(profileId, id, () => ({ state }));
   }
 
+  // Recovery may run in two tabs. Test the state and append its gap in one transaction.
+  async markInterrupted(profileId: string, id: string): Promise<VisitRecording> {
+    return transact(this.db, WRITE, "readwrite", async (t) => {
+      await requireActive(t, profileId);
+      const cur = await loadRecording(t, profileId, id);
+      if (cur.state !== "capturing") return cur;
+      if (cur.gaps.length >= MAX_GAPS) throw new VisitAudioRejected("too_long");
+      const last = cur.parts.at(-1);
+      const atMs = last ? last.offsetMs + last.durationMs : 0;
+      return stampedPut(t, cur, {
+        state: "interrupted",
+        gaps: [...cur.gaps, { atMs, durationMs: null, reason: "crashed" }],
+      });
+    });
+  }
+
   async addGap(profileId: string, id: string, gap: VisitGap): Promise<VisitRecording> {
     return this.update(profileId, id, (cur) => {
       if (cur.gaps.length >= MAX_GAPS) throw new VisitAudioRejected("too_long");

@@ -12,18 +12,40 @@ import { createT } from "../lib/i18n/t";
 import { type AudioLike, SpeechPlayer, type Voice } from "../lib/voice/player";
 import { AddToInbox } from "../components/inbox/AddToInbox";
 import { useSttCloud } from "../components/consultation/RecordConsultation";
-import { CloudSpeechSection } from "../app/settings/CloudSpeechSection";
+import { ProcessingConsentSection } from "../components/settings/ProcessingConsentSection";
+import { setCurrentMode } from "../lib/processing/mode";
+import type { ReactElement, ReactNode } from "react";
 import { cloudAvailable, cloudGrant } from "../lib/voice/cloudSpeech";
 
-// The section reads state through hooks; the test pins them: the capability check is "done" (the
-// only state that starts as null) and effects do not run, so the module state set below is what renders.
+// Drive the real row and preview handlers without a DOM or network. The section's
+// availability state stands in for the two completed status requests.
+const ui = vi.hoisted(() => ({
+  ocr: false, preview: undefined as unknown,
+  switches: [] as Array<(selected: boolean) => void>,
+  cancel: () => {}, allow: () => {},
+}));
+vi.mock("@/components/ui/Switch", () => ({
+  Switch: ({ children, onChange }: { children: ReactNode; onChange: (v: boolean) => void }) => {
+    ui.switches.push(onChange);
+    return children;
+  },
+}));
+vi.mock("@/components/ui/Sheet", () => ({
+  Sheet: ({ children, onClose }: { children: ReactNode; onClose: () => void }) => {
+    ui.cancel = onClose;
+    const actions = (children as ReactElement[]).at(-1) as ReactElement<{ children: ReactElement<{ onClick: () => void }>[] }>;
+    ui.allow = actions.props.children[1].props.onClick;
+    return children;
+  },
+}));
 vi.mock("react", async (orig) => ({
   ...(await orig<typeof import("react")>()),
-  useState: (init: unknown) => [typeof init === "function" ? (init as () => unknown)() : init === null ? true : init, () => {}],
+  useState: (init: unknown) => init === undefined ? [ui.preview, (v: unknown) => { ui.preview = v; }]
+    : [typeof init === "function" ? (init as () => unknown)() : init === null ? { speech: true, ocr: ui.ocr } : init, () => {}],
   useEffect: () => {},
 }));
 vi.mock("@/lib/i18n", () => ({ useT: () => createT("en-IN") }));
-vi.mock("@/components/ProfileProvider", () => ({ useProfiles: () => ({ active: { id: "a" } }), useSession: () => ({ profileId: "a" }) }));
+vi.mock("@/components/ProfileProvider", () => ({ useProfiles: () => ({ active: { id: "a", displayName: "Example" } }), useSession: () => ({ id: "session", profileId: "a", signal: new AbortController().signal }) }));
 vi.mock("@/lib/i18n/context", () => ({ useT: () => createT("en-IN") }));
 
 const caps = (cloud: { provider: "sarvam" | "azure" | null; userKeysAllowed: boolean }, external = true) => ({
@@ -37,9 +59,15 @@ const caps = (cloud: { provider: "sarvam" | "azure" | null; userKeysAllowed: boo
   limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
 });
 const serve = (c: ReturnType<typeof caps>) => cloudAvailable((async () => Response.json(c)) as unknown as typeof fetch);
-const html = () => renderToStaticMarkup(createElement(CloudSpeechSection));
+const html = () => {
+  ui.switches = [];
+  return renderToStaticMarkup(createElement(ProcessingConsentSection));
+};
 
 afterEach(async () => {
+  ui.preview = undefined;
+  ui.ocr = false;
+  setCurrentMode("connected");
   revokeAll();
   await serve(caps({ provider: null, userKeysAllowed: false }, false));
 });
@@ -48,10 +76,45 @@ describe("cloud speech section", () => {
   it("names Sarvam, shows the processing place and never a key field", async () => {
     await serve(caps({ provider: "sarvam", userKeysAllowed: true }));
     const out = html();
-    expect(out).toContain("Cloud speech (Sarvam AI)");
-    expect(out).toContain("outside the Sva server");
+    expect(out).toContain("Sarvam AI");
+    expect(out).toContain("External provider");
+    expect(out).toContain("Original audio");
+    expect(out).toContain("Text for speech");
+    expect(ui.switches).toHaveLength(3);
     expect(out).not.toContain("<input id=");
     expect(out).not.toContain('type="password"');
+  });
+
+  it.each(["short_stt", "consultation_stt", "playback", "ocr"] as const)("previews, cancels, grants and revokes only %s", async (feature) => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    ui.ocr = true;
+    const index = ["short_stt", "consultation_stt", "playback", "ocr"].indexOf(feature);
+    expect(html()).toContain("Microsoft Azure");
+    ui.switches[index](true);
+    expect(html()).toContain("Not now");
+    expect(activeGrant("a", feature)).toBeNull();
+    ui.cancel();
+    expect(html()).not.toContain("Not now");
+    expect(activeGrant("a", feature)).toBeNull();
+    ui.switches[index](true);
+    expect(html()).toContain("Allow");
+    ui.allow();
+    expect(activeGrant("a", feature)?.route).toBe(feature === "ocr" ? "azure-document-intelligence" : "sarvam");
+    expect(activeGrant("b", feature)).toBeNull();
+    expect(activeGrant("a", index === 0 ? "consultation_stt" : "short_stt")).toBeNull();
+    html();
+    ui.switches[index](false);
+    expect(activeGrant("a", feature)).toBeNull();
+  });
+
+  it("refuses a stale preview after entering device-only mode", async () => {
+    await serve(caps({ provider: "sarvam", userKeysAllowed: false }));
+    html();
+    ui.switches[0](true);
+    html();
+    setCurrentMode("device_only");
+    ui.allow();
+    expect(activeGrant("a", "short_stt")).toBeNull();
   });
 
   it("names Azure", async () => {

@@ -36,7 +36,13 @@ NAMED_MEDICINE = re.compile(
     r"(?=\s*(?:[,;.!?।॥]|$)|\s+(?:every|daily|once|twice|before|after|with|at|starting|from)\b)",
     re.I,
 )
-NON_INSTRUCTION_CONTEXT = re.compile(r"\b(?:if|unless|when|in\s+case|do\s+not|don['’]t|never|avoid|rather\s+than)\b", re.I)
+# The proposal contract has no stop action. Never turn a stop into a positive medication.
+NON_INSTRUCTION_CONTEXT = re.compile(
+    r"\b(?:if|unless|when|in\s+case|do\s+not|don['’]t|never|avoid|rather\s+than"
+    r"|(?:was|were)\s+taking|used\s+to\s+take|had\s+been\s+on|stopped"
+    r"|stop|discontinue|no\s+longer|previously|last\s+year"
+    r"|(?:should|can)\s+i|do\s+i\s+need)\b", re.I,
+)
 NAME_ONLY_STOP = set(
     "exactly regularly appropriately accordingly medicine medication prescribed correctly tomorrow today tonight yesterday "
     "later earlier again first last next afterwards immediately carefully orally faithfully normally routinely "
@@ -151,7 +157,9 @@ def _sentence_of(sents: list[tuple[int, int]], pos: int) -> tuple[int, int]:
 
 
 def _non_instruction(text: str, start: int, end: int) -> bool:
-    return text[start:end].rstrip().endswith("?") or bool(NON_INSTRUCTION_CONTEXT.search(text, start, end))
+    return text[start:end].rstrip().endswith("?") or bool(
+        NON_INSTRUCTION_CONTEXT.search(text, start, end) or ind.NON_INSTRUCTION.search(text, start, end)
+    )
 
 
 def _usable_end(text: str, sents: list[tuple[int, int]], P) -> int:

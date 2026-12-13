@@ -12,6 +12,7 @@
 import { type ExtractRequest, cpSlice } from "@sva/contracts";
 import type { z } from "zod";
 import {
+  NON_INSTRUCTION,
   clockValue,
   doseValue,
   mealValue,
@@ -151,8 +152,10 @@ const NAMED_MEDICINE = new RegExp(
     String.raw`(?=\s*(?:[,;.!?।॥]|$)|\s+(?:every|daily|once|twice|before|after|with|at|starting|from)${B})`,
   "iud",
 );
+// The proposal contract has no stop action. Never turn a stop into a positive medication.
 const NON_INSTRUCTION_CONTEXT = new RegExp(
-  String.raw`${B}(?:if|unless|when|in\s+case|do\s+not|don['’]t|never|avoid|rather\s+than)${B}`,
+  String.raw`${B}(?:if|unless|when|in\s+case|do\s+not|don['’]t|never|avoid|rather\s+than` +
+  String.raw`|(?:was|were)\s+taking|used\s+to\s+take|had\s+been\s+on|stopped|stop|discontinue|no\s+longer|previously|last\s+year|(?:should|can)\s+i|do\s+i\s+need)${B}`,
   "iu",
 );
 const DOSE = new RegExp(String.raw`${B}(?:(${COUNT})\s+(?:or|to|-)\s+)?(${COUNT})\s+(tablets?|tabs?|capsules?)${B}`, "iu");
@@ -292,7 +295,9 @@ const sentencesOf = (text: string): Sentence[] => findAll(SENTENCE, text).map((m
 const sentenceOf = (sents: Sentence[], pos: number): Sentence => sents.find(([a, b]) => a <= pos && pos < b) ?? [pos, pos];
 
 const nonInstruction = (text: string, start: number, end: number): boolean =>
-  text.slice(start, end).trimEnd().endsWith("?") || search(NON_INSTRUCTION_CONTEXT, text, start, end) !== null;
+  text.slice(start, end).trimEnd().endsWith("?") ||
+  search(NON_INSTRUCTION_CONTEXT, text, start, end) !== null ||
+  search(NON_INSTRUCTION, text, start, end) !== null;
 
 const hedged = (text: string, a: number, b: number, P: IndicPatterns): boolean =>
   search(HEDGE, text, a, b) !== null || search(P.hedge, text, a, b) !== null;

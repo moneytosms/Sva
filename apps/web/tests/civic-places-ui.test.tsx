@@ -111,7 +111,7 @@ describe("Places UI", () => {
 });
 
 describe("places category slot registry", () => {
-  it("resolves labels and renders null stubs for all six categories without throwing", () => {
+  it("resolves six category labels and keeps official handoffs distinct", () => {
     let labels: Record<PlaceCategory, string> | undefined;
     function Probe() {
       labels = useCategoryLabels();
@@ -128,12 +128,27 @@ describe("places category slot registry", () => {
     });
 
     const sample = filterPlaces()[0];
+    const evidence: Record<PlaceCategory, string> = {
+      district_hospital: "Emergency department not confirmed.",
+      jan_aushadhi: "Jan Aushadhi Kendra.",
+      pharmacy_24x7: "Hours not published.",
+      blood_centre: "not a live stock report",
+      diagnostic_lab: "Accreditation not checked by Sva.",
+      public_toilet: "",
+    };
+    const handoffs: Partial<Record<PlaceCategory, string>> = {
+      jan_aushadhi: "https://janaushadhi.gov.in/locate-kendra",
+      pharmacy_24x7: "https://janaushadhi.gov.in/locate-kendra",
+      blood_centre: "https://eraktkosh.mohfw.gov.in/",
+      diagnostic_lab: "https://nabl-india.org/lab-accreditation-rds/",
+    };
     for (const category of PlaceCategory.options) {
-      // District hospitals now show the emergency-department evidence line (#387).
-      const details = renderEn(<CategoryDetails place={{ ...sample, category }} />);
-      if (category === "district_hospital") expect(details).toContain("Emergency department not confirmed.");
+      const details = renderEn(<CategoryDetails place={{ ...sample, category, hours: null }} />);
+      if (evidence[category]) expect(details).toContain(evidence[category]);
       else expect(details).toBe("");
-      expect(renderEn(<CategoryHandoffs category={category} />)).toBe("");
+      const links = renderEn(<CategoryHandoffs category={category} />);
+      if (handoffs[category]) expect(links).toContain(handoffs[category]);
+      else expect(links).toBe("");
     }
   });
 });

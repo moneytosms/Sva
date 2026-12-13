@@ -5,6 +5,18 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Preview SOS recipients and read only checked bystander facts; first-aid content stays empty without recorded review (#285, #286).
+- Align local visit transcript windows, preserve uncertain spans, and recover interrupted recordings with one atomic gap (#307, #310).
+- Show dated care-plan sources and preview visit summaries, reminders, self-reports and permitted care-circle check-ins in Ayu (#330, #331, #333, #335, #337).
+- Guard Telegram urgent responses and separate spoken-reply consent from linking (#338, #382).
+- Show per-feature consent and bind external OCR to a current profile’s grant (#347, #348).
+- Add admin provider management and policy-gated routing adapters without enabling live services (#358, #367, #369, #370, #373, #375, #379).
+- Open device-local care-access filters, show optional live Places results separately, and add official pharmacy, blood centre, and lab handoffs (#388, #390, #392, #394, #395).
+- Add speech benchmark size evidence, provider scorecards, and safe local quick-action shortcuts (#288, #340, #401).
+- Keep each accessibility feature separate and show only dated cleanliness evidence within the proposed freshness window (#397).
+- Kerala accessibility-tag and ODbL evaluation for link-out only; no OpenStreetMap import (#399).
+- Connected-journey phone test protocol and evidence sheet (#403).
+- M6 story coverage matrix, release checks, and lead decision template (#405).
 - Stateless Google Places search proxy and shared search contracts (#389).
 - Internal provider catalogue and usage endpoints (token-gated, `/internal/v1`) and an admin route probe via the processing service (#355).
 - Record a whole visit (up to 60 minutes) from the consultation screen with per-visit consent, on-device audio, re-consent when someone joins, and a list to play or delete recordings (#306).

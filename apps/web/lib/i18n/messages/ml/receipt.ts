@@ -274,6 +274,8 @@ export const ml: FeatureCatalog<K>["ml"] = {
     text: "പരിശോധിക്കാൻ ഒരു മരുന്ന് തിരഞ്ഞെടുക്കുക.",
     reviewed: true,
   },
+  "receipt.suggest.placeDevice": { text: "ഈ ഉപകരണത്തിൽ നിർദേശിച്ചത്", reviewed: false },
+  "receipt.suggest.placeServer": { text: "Sva സെർവർ നിർദേശിച്ചത്", reviewed: false },
   "receipt.med.suggestedCheck": {
     text: "ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്ന് നിർദ്ദേശിച്ചത്. ഓരോ വിവരവും പരിശോധിക്കുക.",
     reviewed: true,

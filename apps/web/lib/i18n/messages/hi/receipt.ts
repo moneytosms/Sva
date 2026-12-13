@@ -250,6 +250,8 @@ export const hi: FeatureCatalog<K>["hi"] = {
     text: "जाँचने के लिए एक दवा चुनें।",
     reviewed: true,
   },
+  "receipt.suggest.placeDevice": { text: "इस डिवाइस पर सुझाया गया", reviewed: false },
+  "receipt.suggest.placeServer": { text: "Sva सर्वर ने सुझाया", reviewed: false },
   "receipt.med.suggestedCheck": {
     text: "ट्रांसक्रिप्ट से सुझाया गया। हर जानकारी जाँचें।",
     reviewed: true,

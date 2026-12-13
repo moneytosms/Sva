@@ -44,6 +44,7 @@ export const telegramLinks = pgTable(
     chatId: bigint("chat_id", { mode: "bigint" }).notNull(),
     digestTime: text("digest_time").notNull().default("08:00"),
     linkedAt: tstz("linked_at").notNull().defaultNow(),
+    spokenRepliesAt: tstz("spoken_replies_at"),
     unlinkedAt: tstz("unlinked_at"),
     mutedUntil: tstz("muted_until"),
   },

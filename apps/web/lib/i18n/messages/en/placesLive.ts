@@ -1,0 +1,26 @@
+export const en = {
+  "placesLive.title": "Live search on Google Maps",
+  "placesLive.locality": "Locality in Kerala",
+  "placesLive.search": "Search by locality",
+  "placesLive.locate": "Use my location once",
+  "placesLive.consent": "Allow live search?",
+  "placesLive.what": "Sva’s server sends the category and your typed locality or location rounded to two decimal places to Google. Sva doesn’t save your search.",
+  "placesLive.allow": "Allow",
+  "placesLive.cancel": "Not now",
+  "placesLive.revoke": "Turn off live search",
+  "placesLive.attribution": "Results from Google Maps",
+  "placesLive.unverified": "Not verified by Sva.",
+  "placesLive.pharmacy": "Google searches all pharmacies. Confirm hours and Jan Aushadhi status directly.",
+  "placesLive.distance": "Straight-line distance about {km} km",
+  "placesLive.preview": "Preview directions",
+  "placesLive.loading": "Searching…",
+  "placesLive.empty": "No live results. Try another locality.",
+  "placesLive.offline": "No connection. Use the bundled list.",
+  "placesLive.unavailable": "Live search unavailable. Use the bundled list.",
+  "placesLive.rate": "Search limit reached. Try later.",
+  "placesLive.invalid": "Couldn’t read this search. Check the locality and try again.",
+  "placesLive.denied": "Location unavailable. Type a locality instead.",
+  "placesLive.required": "Allow live search before searching.",
+} as const;
+
+export type K = keyof typeof en;

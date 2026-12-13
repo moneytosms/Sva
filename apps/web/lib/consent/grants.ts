@@ -4,7 +4,7 @@
 // is bound to one profile, feature, route and notice version; any change
 // replaces it, and callers check `stillValid` before applying late results.
 
-export const PROCESSING_FEATURES = ["short_stt", "consultation_stt", "playback", "intent", "extraction", "ocr"] as const;
+export const PROCESSING_FEATURES = ["short_stt", "consultation_stt", "playback", "intent", "extraction", "ocr", "places_live"] as const;
 export type ProcessingFeature = (typeof PROCESSING_FEATURES)[number];
 
 export type GrantScope = { profileId: string; feature: ProcessingFeature; route: string; noticeVersion: number };

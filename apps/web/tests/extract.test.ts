@@ -189,10 +189,10 @@ describe("suggestMedications", () => {
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/question-matches", expect.objectContaining({ method: "POST" }));
   });
 
-  it("says suggestions are unavailable when the service fails", async () => {
+  it("uses device rules when the extraction provider is unavailable", async () => {
     vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(Response.json({ error: { code: "PROVIDER_UNAVAILABLE", message: "x", retryable: true }, requestId: REQ_ID }, { status: 503 })));
     const t = transcript([DEMO]);
-    await expect(suggestMedications(t, { sessionId: crypto.randomUUID(), consultationAt: "2026-11-30T05:00:00Z", timezone: "Asia/Kolkata", signal: new AbortController().signal })).rejects.toThrow("unavailable");
+    await expect(suggestMedications(t, { sessionId: crypto.randomUUID(), consultationAt: "2026-11-30T05:00:00Z", timezone: "Asia/Kolkata", signal: new AbortController().signal })).resolves.toMatchObject({ place: "device", suggestions: [{ form: { name: "metformin" } }] });
   });
 
   it("treats a reply that breaks the contract as unavailable, not as suggestions", async () => {

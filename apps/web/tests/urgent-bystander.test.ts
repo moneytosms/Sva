@@ -40,8 +40,11 @@ describe("UrgentHelp", () => {
     expect(src).toMatch(/\{isSelf\(subject\) \? <Sos variant="open" \/> : <Sos variant="open" bystander \/>\}/);
   });
 
-  it("stubs stay null", () => {
-    expect(read("components/emergency/FirstAidAfterCall.tsx")).toMatch(/export function FirstAidAfterCall\(\): null \{\s*return null;\s*\}/);
+  it("shows only the guidance gap without a reviewed sequence", () => {
+    const aid = read("components/emergency/FirstAidAfterCall.tsx");
+    expect(aid).toContain('const sequence = approvedSequence(FIRST_AID, "fainting", locale);');
+    expect(aid).toContain('if (!sequence) return <p>{t("firstAid.gap")}</p>;');
+    expect(aid.indexOf("sequence.steps.map")).toBeGreaterThan(aid.indexOf("if (!sequence)"));
   });
 });
 

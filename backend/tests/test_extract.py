@@ -274,3 +274,54 @@ def test_bounded_and_typed_input():
     bad["segments"][0]["speaker"] = "doctor"
     assert post(bad, c).status_code == 422
     ExtractRequest.model_validate(body(DEMO))
+
+
+@pytest.mark.parametrize("text", [
+    "He was taking Metformin 500 mg twice daily.",
+    "I used to take Metformin 500 mg.",
+    "She had been on Metformin 500 mg.",
+    "You stopped Amlodipine last month.",
+    "She stopped Amlodipine 5 mg.",
+    "He is no longer on Metformin 500 mg.",
+    "Previously Metformin 500 mg daily.",
+    "Last year Metformin 500 mg daily.",
+    "Should I take Metformin 500 mg after food?",
+    "Should I take Metformin 500 mg",
+    "Can I take Metformin 500 mg",
+    "Do I need Metformin 500 mg",
+    "Metformin 500 mg twice daily?",
+    "Did you stop taking Metformin 500 mg",
+    "They were taking Metformin 500 mg.",
+    "I stopped taking Metformin 500 mg.",
+    "കഴിഞ്ഞ വർഷം losartan 50 mg കഴിച്ചിരുന്നു.",
+    "losartan 50 mg നിർത്തി.",
+    "കഴിഞ്ഞ മാസം Metformin 500 mg.",
+    "കഴിഞ്ഞ ആഴ്ച Metformin 500 mg.",
+    "Metformin 500 mg കഴിച്ചിരുന്നു.",
+    "losartan 50 mg നേരത്തെ നിർത്തിയതാണ്.",
+    "पिछले साल ये losartan 50 mg लेती थीं।",
+    "losartan 50 mg बंद कर दी।",
+    "पिछले महीने Metformin 500 mg।",
+    "पिछले हफ़्ते Metformin 500 mg।",
+    "Metformin 500 mg लिया था।",
+    "losartan 50 mg बंद हो चुकी है।",
+])
+def test_no_medication_from_history_or_questions(text):
+    assert not meds(run(text))
+
+
+def test_corrected_strength_requires_review():
+    [candidate] = meds(run("Take Metformin 500 mg, sorry, 1000 mg daily."))
+    assert candidate.strength.status == "ambiguous"
+    assert candidate.strength.value is None
+
+
+@pytest.mark.parametrize("text", [
+    "Stop Amlodipine 5 mg.",
+    "Please discontinue Metformin 500 mg daily.",
+    "Stop taking Metformin 500 mg after food.",
+])
+def test_explicit_stop_never_becomes_a_positive_medication(text):
+    assert not meds(run(text))
+    [candidate] = meds(run(text + " Take Aspirin 75 mg."))
+    assert candidate.name.value == "Aspirin"
