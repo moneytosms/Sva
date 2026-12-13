@@ -50,3 +50,23 @@ python -m venv ~/.cache/sva-speech-venv2
 - sherpa-onnx can abort the process on a bad model. Each model runs in a child process so the others continue.
 - A model directory with `.complete` is reused without rechecking its source archive. Remove only a
   cache entry you own if you need the downloader to validate a published archive digest again. Both Moonshine v2 archives and all TTS archives pin published digests. Six older ASR archives have no published digest. The inventory records source download bytes independently from loaded and extracted size.
+
+## Desktop timing: first generated PCM (cached weights only)
+
+With the pinned 1.13.8 environment above, run one already cached voice per process:
+
+```sh
+~/.cache/sva-speech-venv/bin/python scripts/speech-bench/first_pcm.py \
+  --models-dir ~/.cache/sva-speech --voice sherpa-piper-ml_IN-meera-int8 --repeats 3
+python -m unittest discover -s scripts/speech-bench -p test_first_pcm.py
+```
+
+This command does not fetch models or play/save audio. Use a trusted existing benchmark
+cache; its `.complete` marker is not release integrity or licence evidence. It discards
+one warmup, times each of ten synthetic sentences per repeat until the first nonempty
+[generated PCM callback](https://github.com/k2-fsa/sherpa-onnx/blob/v1.13.8/python-api-examples/offline-tts-play.py),
+and prints JSON with nearest-rank p95 in milliseconds. No percentile is emitted as a
+number if any timed callback is absent or generation fails. A cache miss, unsupported
+engine or incomplete run exits nonzero. Keep results local. The callback may arrive
+only after a complete sentence. This is neither audible playback latency, a phone
+measurement, a native-listener quality score, nor approval to ship.
