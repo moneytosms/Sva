@@ -26,6 +26,7 @@ type Props = {
   continueId?: string;
   onLiveChange?: (id: string | null) => void;
   onClosed?: () => void;
+  onTranscribe?: (id: string) => void;
 };
 
 export const GAP_KEYS: Record<GapReason, MessageKey> = {
@@ -193,7 +194,7 @@ export function DiscardConfirm({ startedAt, elapsedMs, onConfirm, onCancel }: { 
   );
 }
 
-function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClose, continueId, onLiveChange }: Omit<Props, "disabled"> & { onClose: () => void }) {
+function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClose, continueId, onLiveChange, onTranscribe }: Omit<Props, "disabled"> & { onClose: () => void }) {
   const repo = useVisitRepo();
   const { session: manager } = useProfiles();
   const t = useT();
@@ -319,6 +320,13 @@ function VisitSheet({ profileId, profileName, locale, session, isCurrent, onClos
         <>
           <p className="notice" role="status">{t("consultation.visit.saved", { length: clock(snap.elapsedMs) })}</p>
           <div className="actions">
+            {onTranscribe && snap.recordingId && snap.elapsedMs > 0 && (
+              <button type="button" className="button button-primary button-large" onClick={() => {
+                if (!snap.recordingId) return;
+                onTranscribe(snap.recordingId);
+                onClose();
+              }}>{t("consultationFlow.serverVisit.title")}</button>
+            )}
             <button type="button" className="button button-primary button-large" onClick={onClose}>{t("consultation.visit.done")}</button>
           </div>
         </>

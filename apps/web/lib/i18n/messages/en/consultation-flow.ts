@@ -28,6 +28,16 @@ export const en = {
   "consultationFlow.note.step1": "Choose the words from the transcript and what kind of note they are.",
   "consultationFlow.note.step2": "Check the words and kind, then keep this note.",
   "consultationFlow.note.neverChangesPlan": "Notes never change the care plan",
+  "consultationFlow.serverVisit.title": "Transcribe this visit",
+  "consultationFlow.serverVisit.preview": "If everyone agreed to send this recording, the Sva speech server will turn it into text. The recording and the editable transcript will be kept on this device.",
+  "consultationFlow.serverVisit.send": "Send to Sva and transcribe",
+  "consultationFlow.serverVisit.open": "Open transcript",
+  "consultationFlow.serverVisit.deviceOnly": "Device-only mode keeps this recording here. Allow Sva server processing in Settings to transcribe it.",
+  "consultationFlow.serverVisit.gaps": "This recording has gaps. The transcript will only include recorded audio.",
+  "consultationFlow.serverVisit.progress": "Transcribing the visit. {done} of {total} parts processed.",
+  "consultationFlow.serverVisit.empty": "No clear speech was found. You can play the recording or type a transcript.",
+  "consultationFlow.serverVisit.tooLong": "This recording produced more transcript sections than Sva can keep in one visit. The audio is still saved.",
+  "consultationFlow.serverVisit.failed": "Couldn't transcribe the entire visit. The audio is still saved. Try again.",
 } as const;
 
 export type K = keyof typeof en;
