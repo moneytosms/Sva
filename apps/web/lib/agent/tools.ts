@@ -157,7 +157,9 @@ function browserNear(): Promise<Coordinates | null> {
 registerTool("find_places", async (args, ctx) => {
   const t = tr(ctx);
   const a = FindPlaces.parse(args);
-  const all = filterPlaces({ category: a.category, district: a.district });
+  // "Near me" (no district): sort the listed places by distance. The position stays on the device.
+  const here = a.district ? null : await browserNear();
+  const all = filterPlaces({ category: a.category, district: a.district, near: here ?? undefined });
   const wheelchair = a.accessible
     ? all.filter((p) => p.accessibility?.toilet.value === "yes" || p.accessibility?.entrance.value === "yes")
     : [];
@@ -219,6 +221,7 @@ registerTool("find_places", async (args, ctx) => {
     ...(liveError ? { liveError } : {}),
     items: found.map(({ id, name, address, phone, hours, mapUrl, lat, lng, accessibility, cleanliness }) => ({
       id, name, address, phone, hours, mapUrl, lat, lng, accessibility, cleanliness,
+      ...(here && lat !== null && lng !== null ? { km: haversineKm(here, { lat, lng }).toFixed(1) } : {}),
     })),
   };
 
@@ -239,7 +242,7 @@ registerTool("find_places", async (args, ctx) => {
       handoffOffered: Boolean(handoffUrl),
       needsLiveConsent,
       places: [
-        ...found.map((p) => ({ name: p.name, district: p.district })),
+        ...found.map((p) => ({ name: p.name, district: p.district, km: here && p.lat !== null && p.lng !== null ? haversineKm(here, { lat: p.lat, lng: p.lng }).toFixed(1) : null })),
         ...liveResults.map((p) => ({ name: p.name, km: p.km ?? null })),
       ],
     },

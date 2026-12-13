@@ -8,6 +8,9 @@ import type { Mailer } from "../mail/mailer";
 import { seedAdmins } from "../seed";
 
 const OTP_SECONDS = 600;
+// The iOS (capacitor://localhost) and Android (https://localhost) apps call the API from these fixed origins;
+// without them Better Auth rejects sign-in from the apps with 403. Matches Caddy's SVA_EXTRA_ORIGINS.
+const NATIVE_APP_ORIGINS = ["capacitor://localhost", "https://localhost"];
 
 export function createAuth(db: Db, env: ServerEnv, mailer: Mailer, logger: Logger) {
   const admins = adminEmails(env);
@@ -16,7 +19,7 @@ export function createAuth(db: Db, env: ServerEnv, mailer: Mailer, logger: Logge
     baseURL: env.APP_ORIGIN,
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [env.APP_ORIGIN],
+    trustedOrigins: [env.APP_ORIGIN, ...NATIVE_APP_ORIGINS],
     database: drizzleAdapter(db, { provider: "pg", schema: { user, session, account, verification, jwks } }),
     advanced: { database: { generateId: () => newId() } },
     // Sva's own limiter guards the OTP routes (routes/auth.ts).

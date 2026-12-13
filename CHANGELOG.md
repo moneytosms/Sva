@@ -5,6 +5,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- Sign-in codes work from the iOS and Android apps: the account server trusts the native app origins (it answered 403 before), and the per-IP code limits are 20 sends and 30 checks per 15 minutes.
+- "Near me" place searches use the phone's location, when allowed, to sort listed places by distance and show the km; the apps now declare location permission.
 - The demo profile's SOS contact Arjun now receives the SOS text (opted in) at the lead-approved demo number.
 - The voice-mode card test uses a reserved fixture phone number, so the privacy check passes on main again (#483).
 - Pages no longer jump when moving through the tabs on iPhone: iOS skips the page transition animation.

@@ -24,6 +24,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Sva uses the camera to photograph prescriptions and documents you choose to add.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Sva uses your location only when you ask for places near you, to sort them by distance.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Sva uses the microphone only while you talk to Ayu or record a visit.</string>
 	<key>UIApplicationSceneManifest</key>

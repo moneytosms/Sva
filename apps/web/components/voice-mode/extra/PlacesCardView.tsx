@@ -151,6 +151,7 @@ export function PlacesCardView({ card, className }: { card: { kind: string } & R
             return (
               <li key={str(p.id) || String(i)} className="row" style={{ flexDirection: "column", alignItems: "stretch", overflowWrap: "anywhere" }}>
                 <span className="row-title">{name}</span>
+                {str(p.km) && <span className="row-meta">{t("placesLive.distance", { km: str(p.km) })}</span>}
                 {address && <span className="row-meta">{address}</span>}
                 {str(p.hours) && <span className="row-meta">{str(p.hours)}</span>}
                 {accParsed.success && <AccessibilityList rows={accessRows(accParsed.data)} />}
