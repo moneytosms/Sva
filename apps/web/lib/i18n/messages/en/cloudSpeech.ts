@@ -45,6 +45,9 @@ export const en = {
   "cloudSpeech.train.no": "Not used to train models.",
   "cloudSpeech.train.yes": "May be used to train the provider's models.",
   "cloudSpeech.train.unknown": "Not known whether it is used to train models.",
+  "cloudSpeech.extraction": "Visit suggestions: {label}",
+  "cloudSpeech.extractionPurpose": "Suggest care items from a visit transcript, only after you preview and press Send for that visit",
+  "cloudSpeech.visitText": "The visit transcript text you preview",
 } as const;
 
 export type K = keyof typeof en;

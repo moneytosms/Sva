@@ -17,6 +17,7 @@ import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel } from "./l
 import { NewTranscriptForm } from "./NewTranscriptForm";
 import { RecordConsultation } from "./RecordConsultation";
 import { RecoverVisit } from "./RecoverVisit";
+import { RemoteExtractPreview } from "./RemoteExtractPreview";
 import { RecordVisit } from "./RecordVisit";
 import { TranscriptEditor } from "./TranscriptEditor";
 import { PrepareQuestions } from "./VisitQuestions";
@@ -183,6 +184,7 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
               }}
             />
           </div>
+          <RemoteExtractPreview store={storeFor(current)} draft={current} profileId={profileId} session={session} isCurrent={isCurrent} />
         </>
       ) : preparing ? (
         <PrepareQuestions key={locale} questions={questions} onChangeQuestions={onChangeQuestions} locale={locale}
