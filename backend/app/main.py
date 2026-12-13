@@ -140,7 +140,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
 
     @app.get("/v1/capabilities")
     def capabilities() -> JSONResponse:
-        return JSONResponse({**build_capabilities(build_health(stt, tts, extraction), s).model_dump(), "agent": True}, headers=NO_STORE)
+        return JSONResponse(build_capabilities(build_health(stt, tts, extraction), s).model_dump(), headers=NO_STORE)
 
     async def local_transcribe(audio, media_type, max_seconds, locale_hint, deadline) -> TranscribeResponse:
         if locale_hint in INDIC_LOCALES and indic.state() == "ready":
