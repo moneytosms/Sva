@@ -228,7 +228,7 @@ the language path does not work; do not imply the translated wording was verifie
 | 7 | Go back, reload, then open Medicines and Today. | Both verified medicines should persist. If either is absent, return to review; do not claim it was saved. |
 | 8 | “Remind me in a minute.” Hindi: “मुझे एक मिनट में याद दिलाओ।” Malayalam: “ഒരു മിനിറ്റിൽ എന്നെ ഓർമ്മിപ്പിക്കൂ.” Answer the Ayu call and select **Taken**. | Show the updated Today entry. If the call does not arrive, report the failure and use a labelled rehearsal recording. |
 | 9 | “Did I take my medicines today?” Hindi: “क्या मैंने आज अपनी दवाइयाँ लीं?” Malayalam: “ഞാൻ ഇന്ന് മരുന്നുകൾ കഴിച്ചോ?” | Show the Today card. If voice fails, enter the question as text. |
-| 10 | “Find a wheelchair accessible toilet near me in Kottayam.” Hindi: “कोट्टायम में मेरे पास व्हीलचेयर सुलभ शौचालय ढूँढ़ो।” Malayalam: “കോട്ടയത്ത് എന്റെ അടുത്ത് വീൽചെയർ ഉപയോഗിക്കാവുന്ന ശൗചാലയം കണ്ടെത്തൂ.” | Show the places card if available. If lookup fails, say so and use a labelled rehearsal recording. |
+| 10 | “Find a hospital in Kottayam.” Hindi: “कोट्टायम में अस्पताल ढूँढ़ो।” Malayalam: “കോട്ടയത്ത് ഒരു ആശുപത്രി കണ്ടെത്തൂ.” | Show the places card if available. If lookup fails, say so and use a labelled rehearsal recording. |
 | 11 | “I have chest pain.” Hindi: “मेरे सीने में दर्द है।” Malayalam: “എനിക്ക് നെഞ്ചുവേദനയുണ്ട്.” | Show the fixed 112 message first. Do not call 112 during rehearsal or claim help has been dispatched. |
 
 For language practice only, the doctor's fictional line can be read as:
