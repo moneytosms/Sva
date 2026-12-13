@@ -519,3 +519,7 @@ Agent turns use the existing external-consent header until the routed resolver s
 - Recording consent is the agent loop's confirm card, so a model's tool call alone never starts the microphone.
 - Sync `/api/transcribe` (120 s cap) is the default; Sarvam batch is used only when the catalogue lists an available `stt_long` route.
 - "Not now" on the resume card lasts until reload (no browser storage allowed); the card stops after 7 days.
+
+## Connected processing by default (lead, 2026-12-13)
+- New installs settle to `connected`, not `device_only`: voice needs server speech and no on-device models ship yet. The lead decided this for the demo build.
+- A stored choice still wins, and a failed storage read still fails closed to `device_only`.

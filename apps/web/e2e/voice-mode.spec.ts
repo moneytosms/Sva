@@ -1,11 +1,14 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { enableDeviceOnly } from "./helpers/processing";
 
 const SHOTS = process.env.VOICE_SHOTS;
 
 // Typing is collapsed behind the keyboard button.
 const type = async (voice: Locator, words: string) => {
   const box = voice.getByRole("textbox", { name: "Or type your question" });
-  if (!(await box.isVisible())) await voice.getByRole("button", { name: "Type instead" }).click();
+  const keyboard = voice.getByRole("button", { name: "Type instead" });
+  await expect(box.or(keyboard).first()).toBeVisible();
+  if (!(await box.isVisible())) await keyboard.click();
   await box.fill(words);
 };
 
@@ -14,6 +17,9 @@ test("voice mode: enter, ask, reload, leave", async ({ page }) => {
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 
+  // Device only shows the text box at once and keeps these turns on the phone.
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await expect(voice).toBeVisible();
@@ -53,6 +59,9 @@ test("voice mode: opens another screen only after the reply has been shown", asy
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  // Device only shows the text box at once and keeps these turns on the phone.
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await type(voice, "open my medicines");
@@ -69,9 +78,11 @@ test("voice mode: a visit that cannot be recorded offers the labelled sample", a
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
-  // A new install is device only, so recording cannot be transcribed.
+  // Device only, so recording cannot be transcribed.
   await type(voice, "start listening");
   await voice.getByRole("button", { name: "Send" }).click();
   await voice.getByRole("button", { name: "Use a sample consultation" }).click();
@@ -83,6 +94,8 @@ test("voice mode on a device-only install: no consent sheet, says voice is off",
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await enableDeviceOnly(page);
+  await page.goto("/");
   await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   const off = voice.getByText("Voice is off while processing stays on this device.");

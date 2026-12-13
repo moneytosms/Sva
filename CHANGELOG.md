@@ -9,6 +9,8 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Ayu's model route allows 30 uncached model calls per client every 10 minutes, so an open route cannot run up provider spend.
 
 ### Changed
+- Processing settings say on-device voice is coming soon when "On this device only" is selected.
+- New installs start with the Sva server for speech and Ayu instead of device-only, because no on-device voice models ship yet; device-only stays a choice in Settings.
 - Today's SOS row fits one line at 360 px: recipients show on the SOS confirm step only, and the Today help moved into Customize Today.
 - An App | Voice switch in the header slides into the live screen; on a device-only install the screen shows one quiet line with a link to Settings (#454).
 - Live screen polish: primary-colour mic, typing behind the keyboard button, a layered aura and live state labels; fixes the finished verification card losing its region name (#454).

@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openDb, request, transact } from "../lib/db/idb";
 import { apiUrl } from "../lib/platform/api";
 import {
@@ -93,20 +93,16 @@ describe("processing mode guard in apiUrl", () => {
 });
 
 describe("initial processing mode (M6-AYU-03d)", () => {
-  it("starts a new install with nothing stored and no profiles device-only", () => {
-    expect(initialMode(null, 0)).toBe("device_only");
+  it("starts a new install with nothing stored connected", () => {
+    expect(initialMode(null)).toBe("connected");
   });
 
-  it("keeps an existing install with profiles and nothing stored connected", () => {
-    expect(initialMode(null, 2)).toBe("connected");
+  it("a stored connected value is kept", () => {
+    expect(initialMode("connected")).toBe("connected");
   });
 
-  it("a stored connected value wins over an empty install", () => {
-    expect(initialMode("connected", 0)).toBe("connected");
-  });
-
-  it("a stored device_only value wins over profiles created later", () => {
-    expect(initialMode("device_only", 5)).toBe("device_only");
+  it("a stored device_only value is kept", () => {
+    expect(initialMode("device_only")).toBe("device_only");
   });
 
   it("readStoredProcessingMode is null when nothing is stored or the value is invalid", async () => {
@@ -115,30 +111,22 @@ describe("initial processing mode (M6-AYU-03d)", () => {
     expect(await readStoredProcessingMode(db)).toBeNull();
   });
 
-  it("settle on a fresh install stores device_only once", async () => {
-    expect(await settleProcessingMode(db, async () => 0)).toBe("device_only");
-    expect(await readStoredProcessingMode(db)).toBe("device_only");
-    expect(currentMode()).toBe("device_only");
-  });
-
-  it("settle on an existing install with profiles stores connected", async () => {
-    expect(await settleProcessingMode(db, async () => 2)).toBe("connected");
+  it("settle on a fresh install stores connected once", async () => {
+    expect(await settleProcessingMode(db)).toBe("connected");
     expect(await readStoredProcessingMode(db)).toBe("connected");
     expect(currentMode()).toBe("connected");
   });
 
-  it("settle never counts profiles once a mode is stored, so demo profiles cannot flip it", async () => {
-    await settleProcessingMode(db, async () => 0);
-    const count = vi.fn(async () => 3);
-    expect(await settleProcessingMode(db, count)).toBe("device_only");
-    expect(count).not.toHaveBeenCalled();
+  it("settle keeps a stored device_only choice", async () => {
+    await writeProcessingMode(db, "device_only");
+    expect(await settleProcessingMode(db)).toBe("device_only");
     expect(await readStoredProcessingMode(db)).toBe("device_only");
   });
 
-  it("a stored device_only value is applied before any profile count", async () => {
+  it("a stored device_only value replaces the in-memory mode", async () => {
     await writeProcessingMode(db, "device_only");
     setCurrentMode("connected");
-    expect(await settleProcessingMode(db, async () => 4)).toBe("device_only");
+    expect(await settleProcessingMode(db)).toBe("device_only");
     expect(currentMode()).toBe("device_only");
   });
 });

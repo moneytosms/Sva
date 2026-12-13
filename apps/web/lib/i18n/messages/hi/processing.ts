@@ -6,6 +6,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "processing.legend": { text: "चुनें कि आवाज़ और सुझाव कहाँ प्रोसेस हों", reviewed: false },
   "processing.option.device": { text: "केवल इसी डिवाइस पर", reviewed: false },
   "processing.option.server": { text: "आवाज़ और सुझावों के लिए Sva सर्वर का उपयोग करें", reviewed: false },
+  "processing.device.voiceSoon": { text: "डिवाइस पर आवाज़ की सुविधा जल्द आएगी। तब तक आवाज़ और Ayu के जवाबों के लिए Sva सर्वर ज़रूरी है।", reviewed: false },
   "processing.device.heading": { text: "केवल इस डिवाइस पर चलता है", reviewed: false },
   "processing.device.typed": { text: "टाइप किए गए सवाल", reviewed: false },
   "processing.device.transcript": { text: "ट्रांसक्रिप्ट खुद टाइप करना", reviewed: false },
