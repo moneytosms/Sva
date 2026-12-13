@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { RECORDS_CHANGED } from "@/lib/agent/events";
 import type { MedicationPlan } from "@/lib/db/plans";
 import { fmtDate, localDateIn } from "@/lib/plan/dates";
 import { fmtDay, fmtFreq, fmtMeal, fmtQty } from "@/lib/plan/format";
@@ -16,6 +17,12 @@ export function TodayMedications() {
   const t = useT();
   const [list, setList] = useState<{ profileId: string; items: MedicationPlan[]; error: boolean } | null>(null);
   const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    const changed = () => setReload((n) => n + 1);
+    window.addEventListener(RECORDS_CHANGED, changed);
+    return () => window.removeEventListener(RECORDS_CHANGED, changed);
+  }, []);
 
   useEffect(() => {
     if (!plans || !active) return;
