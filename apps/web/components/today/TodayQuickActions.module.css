@@ -5,6 +5,7 @@
 }
 
 .actions :global(.button) {
+  min-height: 48px;
   padding-inline: 10px;
   font-size: 14px;
   white-space: normal;
