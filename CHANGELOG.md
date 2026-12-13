@@ -7,7 +7,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ### Added
 - Let a person choose an approved intent route for Ayu in Settings, label every outside answer with its provider, and offer Ask again or Use Sva without it on failure, never a silent fallback (#364).
 - Let a person preview the exact visit text, send it to their approved extraction route, and compare its unverified suggestions beside the device's, with any suggestion whose quote does not match the visit text left out (#366).
+- Let a person preview the recipient, storage and deletion support, send a recorded visit to their approved batch transcription route, follow or cancel it, and add the result as a new transcript version with speakers unknown and one paragraph per turn (#380).
 - Add audit tests for live Places failures and revoke, quick-action side effects, the consent Not now button, batch transcription handles and logs, and urgent Telegram voice order; correct the speech bench README digest note (#288, #340, #347, #379, #383, #390).
+- Bench ten larger and Indic-capable offline STT models on desktop and record a per-language shortlist for the phone runs; ADR 0018 stays a provisional no-go (#288).
 - Script the offline visit-to-112 journey as a Chromium spec with zero `/api/` requests, plus a real-phone checklist for every candidate device (#324).
 - Add `apps/web/scripts/check-pwa-build.mjs`, a browserless check of the local static build's manifest, icons, service worker and Ayu reduced-motion rules, and record its local results (#226).
 - Compare a recorded visit with a saved prescription during review, choosing per differing field with nothing preselected; choices only prefill the receipt and are dropped when either source changes (#323).
@@ -95,6 +97,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Run the built-client privacy gate in CI after the static export, and fail there when the export is missing instead of skipping (#432).
 - Ask for blood no longer offers or shares a past "Needed by" date, and its hint names only the fields still missing (#424).
 - Make the speech player chunk test drain pending work instead of counting microtask ticks, so it passes on Node 22 as well as 24 (#422).
 - Allowlist the four reviewed official handoff links on the places route so the built-client privacy gate passes after a build (#430).
@@ -102,6 +105,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Keep account, speech, health, and OCR startup on the device until the saved processing mode is known; storage errors stay device-only (#412).
 - Repair browser CI for device-only defaults and the current visit database without skipping connected or offline checks.
 - Urgent help hides the active card for bare family words and they/them, and the report, walkthrough and visit review panels pass the subject (#411).
+- Catch urgent chest pain with words in between (ml, ml-Latn, hi, hi-Latn, en) and Malayalam bystander wording such as "not waking up" in the web, backend and Telegram urgent rules; new terms pending native review (#423).
 - Family circle: re-read after a dropped register or invite, show the load error with Retry instead of loading forever, re-enable Create invite code, refresh the caregiver's person page, and say when someone is already in the circle; add a two-person e2e for a hand-made profile and a dependant (#259).
 - Stop `/circle` and the wallet renewals widget from staying stuck when the session is cancelled during their first load after sign-in (#258).
 - Keep visit reminders, the donor heading, emergency sharing controls, and long Settings labels readable on narrow screens. Record the Sva 1.0 accessibility and performance measurements (#196).

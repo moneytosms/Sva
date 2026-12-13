@@ -104,6 +104,9 @@ jobs:
         run: |
           test -f apps/web/out/index.html
           test -f apps/web/out/settings/index.html
+      # npm test runs before the build, so the built-client privacy checks skip there; run them on the export.
+      - name: Privacy gate on the built client
+        run: cd apps/web && SVA_PRIVACY_REQUIRE_OUT=1 npx vitest run tests/privacy-gate.test.ts
 
   privacy-gate:
     runs-on: ubuntu-24.04

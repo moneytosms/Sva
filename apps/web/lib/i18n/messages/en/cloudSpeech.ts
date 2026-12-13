@@ -48,6 +48,11 @@ export const en = {
   "cloudSpeech.extraction": "Visit suggestions: {label}",
   "cloudSpeech.extractionPurpose": "Suggest care items from a visit transcript, only after you preview and press Send for that visit",
   "cloudSpeech.visitText": "The visit transcript text you preview",
+  "cloudSpeech.visitBatch": "Visit recordings for a cloud transcript: {label}",
+  "cloudSpeech.visitBatchPurpose": "Turn a visit recording into a transcript, only after you preview and press Send for that visit",
+  "cloudSpeech.visitAudio": "The visit recording you preview",
+  "cloudSpeech.deleting": "Deleting",
+  "cloudSpeech.batchDeletion": "The service may not let Sva cancel or delete a job. If it cannot, it keeps the recording for its own storage time.",
 } as const;
 
 export type K = keyof typeof en;

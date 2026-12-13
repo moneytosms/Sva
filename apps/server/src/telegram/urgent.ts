@@ -76,6 +76,14 @@ export const URGENT_PHRASES: readonly string[] = [
   "nenchu vedana",
   "bodham kettu",
   "bodham illa",
+  "ഉണരുന്നില്ല",
+  "തലകറങ്ങി വീണു",
+  "തല കറങ്ങി വീണു",
+  "ബോധം വരുന്നില്ല",
+  "unarunnilla",
+  "thalakarangi veenu",
+  "thala karangi veenu",
+  "bodham varunnilla",
   "सीने में दर्द",
   "सीने में तेज दर्द",
   "छाती में दर्द",
@@ -144,7 +152,38 @@ export function normalizeUrgent(s: string): string {
 
 const NORMALIZED = URGENT_PHRASES.map(normalizeUrgent);
 
+// Chest word, then a pain word among the next NEAR_WORDS words (#423). Keep in sync with backend/app/intent.py.
+export const CHEST_STEMS: readonly string[] = [
+  "chest",
+  "നെഞ്ച",
+  "ചെസ്റ്റ",
+  "nenj",
+  "nench",
+  "सीने",
+  "सीना",
+  "छाती",
+  "चेस्ट",
+  "seene",
+  "seena",
+  "chhati",
+  "chhaati",
+];
+export const PAIN_STEMS: readonly string[] = ["pain", "hurt", "ache", "വേദന", "പെയിൻ", "vedana", "दर्द", "पेन", "dard"];
+export const NEAR_WORDS = 4;
+
+const CHEST = CHEST_STEMS.map(normalizeUrgent);
+const PAIN = PAIN_STEMS.map(normalizeUrgent);
+
+function chestThenPain(normalized: string): boolean {
+  const w = normalized.replace(/\p{P}/gu, " ").split(" ").filter(Boolean);
+  return w.some(
+    (c, i) =>
+      CHEST.some((s) => c.startsWith(s)) &&
+      w.slice(i + 1, i + 1 + NEAR_WORDS).some((p) => PAIN.some((s) => p.startsWith(s))),
+  );
+}
+
 export const isUrgentText = (text: string): boolean => {
   const t = normalizeUrgent(text);
-  return NORMALIZED.some((p) => t.includes(p));
+  return NORMALIZED.some((p) => t.includes(p)) || chestThenPain(t);
 };
