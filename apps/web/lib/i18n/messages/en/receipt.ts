@@ -128,6 +128,8 @@ export const en = {
   "receipt.med.noMedication":
     "No medication was found. You can enter the details and link the transcript words.",
   "receipt.med.chooseToReview": "Choose a medicine to review.",
+  "receipt.suggest.placeDevice": "Suggested on this device",
+  "receipt.suggest.placeServer": "Suggested by the Sva server",
   "receipt.med.suggestedCheck":
     "Suggested from the transcript. Check every field.",
   "receipt.med.unnamed": "Unnamed medicine {n}",

@@ -109,3 +109,17 @@ test("uses the browser microphone path before routing a recognized command", asy
   await expect(page).toHaveURL(/\/medicines\/?$/, { timeout: 30_000 });
   await expect(dialog).toBeHidden();
 });
+
+test("replaces an unconfirmed symptom draft on the next typed Ayu request", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  const panel = page.getByRole("dialog", { name: "Talk to Ayu", exact: true });
+  const question = panel.getByRole("textbox", { name: "Type your question" });
+  for (const phrase of ["I have a cough", "I have a fever"]) {
+    await question.fill(phrase);
+    await question.press("Enter");
+    await expect(panel.locator("textarea")).toHaveValue(phrase);
+  }
+});

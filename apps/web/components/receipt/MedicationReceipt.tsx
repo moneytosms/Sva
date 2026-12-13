@@ -9,7 +9,6 @@ import { useT } from "@/lib/i18n/context";
 import { fieldValue } from "@/lib/plan/format";
 import { StaleSessionError } from "@/lib/session/session";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { useCapability } from "@/lib/status/useCapability";
 import {
   blockers,
   buildProposal,
@@ -103,7 +102,6 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const [extracted, setExtracted] = useState<{ revision: number; result: Checked } | null>(null);
   const found = extracted?.revision === transcript.revision ? extracted.result : null;
   const [suggesting, setSuggesting] = useState(false);
-  const canSuggest = useCapability().extraction;
   const [suggestError, setSuggestError] = useState<string | null>(null);
   const [filled, setFilled] = useState<Suggestion | null>(null);
   // Guided steps keep all state in this component, so Back never loses a value, quote, method, or check.
@@ -196,10 +194,10 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
   const prefillFromTranscript = useEffectEvent(() => { void suggest(true); });
 
   useEffect(() => {
-    if (!canSuggest || hidden) return;
+    if (hidden) return;
     const start = setTimeout(() => prefillFromTranscript(), 0);
     return () => clearTimeout(start);
-  }, [canSuggest, hidden, transcript.revision, session]);
+  }, [hidden, transcript.revision, session]);
 
   useEffect(() => () => suggestionRequest.current?.abort(), [transcript.revision, session]);
 
@@ -368,6 +366,9 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
                   {found.suggestions.length > 1 && !filled ? t("receipt.med.chooseToReview") : t("receipt.med.suggestedCheck")}
                 </p>
               )}
+              {found.suggestions.length > 0 && (
+                <p className="hint">{found.place === "device" ? t("receipt.suggest.placeDevice") : t("receipt.suggest.placeServer")}</p>
+              )}
               {found.suggestions.length > 1 && (
                 <div className="actions">
                   {found.suggestions.map((sug, i) => (
@@ -415,7 +416,7 @@ export function MedicationReceipt({ transcript, retained, lang, consultationAt, 
           <div className="visit-disclosure-body">
           <p className="hint">{t("receipt.med.enterMissing")}</p>
           <div className="actions">
-            <button type="button" className="button button-glass" disabled={suggesting || !canSuggest || (applied !== null && !correcting)} onClick={() => void suggest(false)}>
+            <button type="button" className="button button-glass" disabled={suggesting || (applied !== null && !correcting)} onClick={() => void suggest(false)}>
               <Wand size={16} strokeWidth={1.75} aria-hidden="true" />
               {suggesting ? t("receipt.common.reading") : t("receipt.common.suggest")}
             </button>

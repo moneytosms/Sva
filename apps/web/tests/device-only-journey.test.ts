@@ -1,7 +1,7 @@
 import type { TranscriptRevision } from "@sva/contracts";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ExtractUnavailable, suggestMedications } from "../lib/consultation/extract";
+import { suggestMedications } from "../lib/consultation/extract";
 import type { StoredRevision } from "../lib/consultation/model";
 import { editSegment, newSegment } from "../lib/consultation/segments";
 import { ConsultationRepository } from "../lib/db/consultations";
@@ -201,7 +201,7 @@ describe("device-only typed care journey", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(0);
   });
 
-  it("maps extraction to unavailable in device-only mode while manual selection still completes", async () => {
+  it("suggests from local evidence in device-only mode while manual selection still completes", async () => {
     const factory = new IDBFactory();
     const db = await seedWorld(factory);
     await writeProcessingMode(db, "device_only");
@@ -228,8 +228,11 @@ describe("device-only typed care journey", () => {
         timezone: "Asia/Kolkata",
         signal: new AbortController().signal,
       }),
-    ).rejects.toBeInstanceOf(ExtractUnavailable);
-    expect(blockedAttempts()).toBe(1);
+    ).resolves.toMatchObject({
+      place: "device", dropped: 0,
+      suggestions: [{ form: { name: "metformin" }, evidence: { name: { segmentId: t.segments[0].id, quote: "metformin" } } }],
+    });
+    expect(blockedAttempts()).toBe(0);
     expect(fetchSpy).toHaveBeenCalledTimes(0);
 
     const built = buildProposal(
@@ -248,7 +251,7 @@ describe("device-only typed care journey", () => {
     const reopened = await openDb(factory);
     expect(await new PlanRepository(reopened).listActive(MEERA)).toHaveLength(1);
     reopened.close();
-    expect(blockedAttempts()).toBe(1);
+    expect(blockedAttempts()).toBe(0);
     expect(fetchSpy).toHaveBeenCalledTimes(0);
   });
 });

@@ -69,8 +69,13 @@ describe("AskAyu task routing safety", () => {
     expect(detectTask(urgentWithTask)?.kind).toBe("selfReport");
     expect(isUrgent(urgentWithTask)).toBe(true);
     expect(askAyuSrc).toContain("if (checked.ok && isUrgent(checked.text)) return interrupt(checked.text);");
-    expect(askAyuSrc).toContain('setStep({ kind: "task", task });');
-    expect(askAyuSrc).toContain('<AyuTaskView task={step.task} onDone={() => setStep({ kind: "ready" })} />');
+  });
+
+  it("assigns a fresh view to each submitted task, including single-dose to ambiguous requests", () => {
+    expect(detectTask("I took my Metformin")).toMatchObject({ kind: "selfReport", draft: { medicine: "Metformin" } });
+    expect(detectTask("I took my medicines")).toMatchObject({ kind: "selfReport", draft: { medicine: null } });
+    expect(askAyuSrc).toContain('setStep({ kind: "task", turnId: ++turnIdRef.current, task });');
+    expect(askAyuSrc).toContain('<AyuTaskView key={step.turnId} task={step.task} onDone={() => setStep({ kind: "ready" })} />');
   });
 
   it("wires AyuTaskView and the five stub components with their catalog keys", () => {

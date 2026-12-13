@@ -24,7 +24,6 @@ import {
 } from "@/lib/plan/followup";
 import { candidateRecord, type Method, rebaseEvidence } from "@/lib/plan/medication";
 import { StaleSessionError } from "@/lib/session/session";
-import { useCapability } from "@/lib/status/useCapability";
 import { speakerLabel } from "../consultation/labels";
 import { useProfiles, useSession } from "../ProfileProvider";
 import { MeaningExplainer } from "../ui/HelpSheet";
@@ -76,7 +75,6 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
   const [extracted, setExtracted] = useState<{ revision: number; result: FuChecked } | null>(null);
   const found = extracted?.revision === transcript.revision ? extracted.result : null;
   const [suggesting, setSuggesting] = useState(false);
-  const canSuggest = useCapability().extraction;
   const [suggestError, setSuggestError] = useState<string | null>(null);
   const [filled, setFilled] = useState<FuSuggestion | null>(null);
   const [savedDate, setSavedDate] = useState<string | null>(null);
@@ -153,10 +151,10 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
   const prefill = useEffectEvent(() => { void suggest(true); });
 
   useEffect(() => {
-    if (!canSuggest || hidden) return;
+    if (hidden) return;
     const start = setTimeout(() => prefill(), 0);
     return () => clearTimeout(start);
-  }, [canSuggest, hidden, transcript.revision, session]);
+  }, [hidden, transcript.revision, session]);
   useEffect(() => () => request.current?.abort(), [transcript.revision, session]);
 
   const linked = rebaseEvidence(evidence, transcript);
@@ -277,7 +275,7 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
       {!savedDate && onStep(0) && (
         <>
           <div className="actions">
-            <button type="button" className="button button-glass" disabled={suggesting || !canSuggest} onClick={() => void suggest(false)}>
+            <button type="button" className="button button-glass" disabled={suggesting} onClick={() => void suggest(false)}>
               <Wand size={16} strokeWidth={1.75} aria-hidden="true" />
               {suggesting ? t("receipt.common.reading") : t("receipt.common.suggest")}
             </button>
@@ -303,6 +301,9 @@ export function FollowUpReceipt({ transcript, retained, consultationAt, lang, hi
                 <p className="notice">
                   {t("receipt.fu.suggestedFrom", { date: fmtDateLong(filled?.form.consultationDate ?? form.consultationDate) })}
                 </p>
+              )}
+              {found.suggestions.length > 0 && (
+                <p className="hint">{found.place === "device" ? t("receipt.suggest.placeDevice") : t("receipt.suggest.placeServer")}</p>
               )}
               {found.skipped.length > 0 && (
                 <p className="notice">

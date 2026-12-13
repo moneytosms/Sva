@@ -2,13 +2,16 @@
 // untrusted: it is validated against the contract, and a candidate whose evidence
 // does not match the exact current revision text is dropped. A suggestion only
 // fills form values and their evidence; it never carries a method, checks or state.
-import { type Evidence, evidenceProblem, ExtractRequest, ExtractResponse, QuestionMatchesRequest, QuestionMatchesResponse, proposalEvidence, type TranscriptRevision } from "@sva/contracts";
+import { ErrorEnvelope, type Evidence, evidenceProblem, ExtractRequest, ExtractResponse, QuestionMatchesRequest, QuestionMatchesResponse, proposalEvidence, type TranscriptRevision } from "@sva/contracts";
 import type { z } from "zod";
 import { localDateIn } from "@/lib/plan/dates";
 import { emptyFuForm, type FollowUpProposal, type FuField, type FuForm } from "@/lib/plan/followup";
 import { EMPTY_FORM, type MedField, type MedForm, type MedicationProposal } from "@/lib/plan/medication";
 import { apiUrl } from "@/lib/platform/api";
-import { DeviceOnlyError } from "@/lib/processing/mode";
+import { currentMode, DeviceOnlyError, pendingProcessingMode } from "@/lib/processing/mode";
+import { extractLocal } from "./rules";
+
+export type ExtractPlace = "device" | "sva_server";
 
 export type Suggestion = {
   id: string;
@@ -17,10 +20,10 @@ export type Suggestion = {
   ambiguous: { field: MedField; quote: string }[];
 };
 // skipped: 1-based paragraph numbers with words the rules did not use (UNSUPPORTED_PHRASE), e.g. text addressed to the app.
-export type Checked = { suggestions: Suggestion[]; dropped: number; skipped: number[] };
+export type Checked = { place: ExtractPlace; suggestions: Suggestion[]; dropped: number; skipped: number[] };
 // Follow-up suggestions (#72) fill the calendar-date form: the extractor already counted from the consultation date.
 export type FuSuggestion = { id: string; form: FuForm; evidence: Partial<Record<FuField, Evidence>>; ambiguous: { field: FuField; quote: string }[] };
-export type FuChecked = { suggestions: FuSuggestion[]; dropped: number; skipped: number[] };
+export type FuChecked = { place: ExtractPlace; suggestions: FuSuggestion[]; dropped: number; skipped: number[] };
 
 export class ExtractUnavailable extends Error {
   constructor(message: string) {
@@ -91,12 +94,12 @@ function checked<K extends "medication" | "follow_up">(t: TranscriptRevision, js
   return { ok, dropped: all.length - ok.length, skipped };
 }
 
-export function checkResponse(t: TranscriptRevision, json: unknown): Checked {
+export function checkResponse(t: TranscriptRevision, json: unknown): Omit<Checked, "place"> {
   const { ok, dropped, skipped } = checked(t, json, "medication");
   return { suggestions: ok.map(prefill), dropped, skipped };
 }
 
-export function checkFollowUps(t: TranscriptRevision, json: unknown, consultationDate: string): FuChecked {
+export function checkFollowUps(t: TranscriptRevision, json: unknown, consultationDate: string): Omit<FuChecked, "place"> {
   const { ok, dropped, skipped } = checked(t, json, "follow_up");
   return { suggestions: ok.map((p) => prefillFollowUp(p, consultationDate)), dropped, skipped };
 }
@@ -104,8 +107,10 @@ export function checkFollowUps(t: TranscriptRevision, json: unknown, consultatio
 export type ExtractOptions = { sessionId: string; consultationAt: string; timezone: string; signal: AbortSignal };
 
 export async function suggestMedications(t: TranscriptRevision, opts: ExtractOptions): Promise<Checked> {
-  const checked = checkResponse(t, await requestExtract(t, opts));
-  if (checked.suggestions.length < 2) return checked;
+  const { response, place } = await requestExtractAt(t, opts);
+  const checked = { ...checkResponse(t, response), place };
+  // Never transmit locally handled passages for an optional server ranking.
+  if (place === "device" || checked.suggestions.length < 2) return checked;
 
   // Rank only passages that already produced evidence-validated suggestions.
   // The model does not supply field values or resolve which medicine to review.
@@ -144,23 +149,48 @@ export async function suggestMedications(t: TranscriptRevision, opts: ExtractOpt
 }
 
 export async function suggestFollowUps(t: TranscriptRevision, opts: ExtractOptions): Promise<FuChecked> {
-  return checkFollowUps(t, await requestExtract(t, opts), localDateIn(opts.consultationAt, opts.timezone));
+  const { response, place } = await requestExtractAt(t, opts);
+  return { ...checkFollowUps(t, response, localDateIn(opts.consultationAt, opts.timezone)), place };
 }
 
 export async function requestExtract(t: TranscriptRevision, opts: ExtractOptions): Promise<unknown> {
+  return (await requestExtractAt(t, opts)).response;
+}
+
+export async function requestExtractAt(t: TranscriptRevision, opts: ExtractOptions): Promise<{ response: unknown; place: ExtractPlace }> {
+  const pending = pendingProcessingMode();
+  if (pending) await pending;
+  opts.signal.throwIfAborted();
+  let request: ReturnType<typeof extractRequest>;
+  try {
+    request = extractRequest(t, opts.sessionId, opts.consultationAt, opts.timezone);
+  } catch {
+    throw new ExtractUnavailable("Suggestions are unavailable right now.");
+  }
+  const local = () => ({ response: extractLocal(request), place: "device" as const });
+  if (currentMode() === "device_only") return local();
+
   let res: Response;
   try {
     res = await fetch(apiUrl("/api/extract"), {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(extractRequest(t, opts.sessionId, opts.consultationAt, opts.timezone)),
+      body: JSON.stringify(request),
       signal: opts.signal,
     });
-  } catch (e) {
-    if (opts.signal.aborted) throw e;
-    if (e instanceof DeviceOnlyError) throw new ExtractUnavailable("Suggestions are unavailable right now.");
+  } catch (error) {
+    // Preserve fetch's AbortError even for a session carrying a string abort reason.
+    if (opts.signal.aborted && error instanceof Error && error.name === "AbortError") throw error;
+    opts.signal.throwIfAborted();
+    if (error instanceof TypeError || error instanceof DeviceOnlyError) return local();
     throw new ExtractUnavailable("Suggestions are unavailable right now.");
   }
-  if (!res.ok) throw new ExtractUnavailable("Suggestions are unavailable right now.");
-  return res.json().catch(() => null);
+  const response: unknown = await res.json().catch(() => null);
+  opts.signal.throwIfAborted();
+  if (!res.ok) {
+    const envelope = ErrorEnvelope.safeParse(response);
+    if (envelope.success && ["PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT"].includes(envelope.data.error.code)) return local();
+    throw new ExtractUnavailable("Suggestions are unavailable right now.");
+  }
+  return { response, place: "sva_server" };
 }

@@ -72,7 +72,7 @@ type Step =
   | { kind: "ready" }
   | { kind: "thinking"; question: string }
   | { kind: "answered"; question: string; answer: TurnAnswer; offline: boolean }
-  | { kind: "task"; task: AyuTask }
+  | { kind: "task"; turnId: number; task: AyuTask }
   | { kind: "urgent"; subject: UrgentSubject }
   | { kind: "error"; message: string };
 
@@ -379,7 +379,8 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
     const task = checked.ok ? detectTask(checked.text) : null;
     if (task) {
       begin();
-      setStep({ kind: "task", task });
+      // Consecutive typed tasks can share a component type, but never a draft or selection.
+      setStep({ kind: "task", turnId: ++turnIdRef.current, task });
       return;
     }
     if (checked.ok && onNavigate && !isUrgent(checked.text)) {
@@ -601,7 +602,7 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
             )}
 
             {step.kind === "task" && (
-              <AyuTaskView task={step.task} onDone={() => setStep({ kind: "ready" })} />
+              <AyuTaskView key={step.turnId} task={step.task} onDone={() => setStep({ kind: "ready" })} />
             )}
 
             {(step.kind === "thinking" || step.kind === "answered") && (
