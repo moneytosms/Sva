@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 - A three-screen welcome guide with one big button each (language and Start, sample data first or your own name, microphone), and a Nearby care button on Today so phones reach care finding in one tap (#483).
+- Add voice tools for readings, symptoms, documents and care navigation, with confirmed local writes (#461).
 - Voice mode speaks and captions the recording time warnings, and offers the labelled sample consultation when a visit cannot be recorded or transcribed (#455).
 - Voice mode (#454): a full-screen Ayu screen (header button or `?voice=1`) with tap to talk, typed fallback, captions, result cards and the fixed 112 message. Cards, consent, Yes/No confirmation and medicine verification run on the voice agent.
 - Run a visit from voice mode: confirmed recording (two minutes on the Sva server), transcript and unverified suggestions, a labelled sample consultation, and a resume card so a draft survives back and reload (#455).
@@ -93,6 +94,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Add the Capacitor iOS app in `apps/mobile/ios` with the Sva icon and launch screen, installed from the lead's Mac with a free Personal Team (ADR 0017, #263).
 - Add English spoken review of suggested visit tasks and voice navigation from the common Ayu mic (#260).
 - Add `docs/ios.md`, the iPhone Home Screen install and free Xcode fallback runbook, and record Mac-side install checks in `docs/validation.md` (#187).
+- Route Ayu model requests through a restricted Caddy endpoint and wire its opt-in production settings to the speech service (#470).
 
 ### Changed
 - Polish document proposal quote cards to remove side-tab accent borders (#467).
