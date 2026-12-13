@@ -142,6 +142,6 @@ export const AgentTurnResponse = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("reply"), text: text(1, AGENT_MAX_CONTENT) }),
   z.strictObject({ kind: z.literal("tool_calls"), calls: ToolCalls }),
   z.strictObject({ kind: z.literal("urgent") }),
-  z.strictObject({ kind: z.literal("unavailable"), reason: z.enum(["consent", "provider", "timeout"]) }),
+  z.strictObject({ kind: z.literal("unavailable"), reason: z.enum(["consent", "provider", "timeout", "credits"]) }),
 ]);
 export type AgentTurnResponse = z.infer<typeof AgentTurnResponse>;

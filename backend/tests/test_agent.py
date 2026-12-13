@@ -85,3 +85,30 @@ def test_compatible_rejects_remote():
     settings = Settings("local", "local", "rules", True, "/models", agent_provider="compatible", agent_base_url="https://example.com/v1")
     with pytest.raises(ValueError):
         add_agent(app, settings)
+
+
+def test_rate_limit_per_client(harness, monkeypatch):
+    client, calls, _ = harness
+    monkeypatch.setattr("app.agent.RATE_LIMIT", 2)
+    def ask(text, ip):
+        return client.post("/v1/agent/turn", headers={"x-sva-external-consent": "true", "x-forwarded-for": ip},
+                           json={"locale": "en", "messages": [{"role": "user", "content": text}], "tools": ["read_medicines"]})
+    assert ask("one", "10.0.0.1").status_code == 200
+    assert ask("two", "10.0.0.1").status_code == 200
+    limited = ask("three", "10.0.0.1")
+    assert limited.status_code == 429 and limited.json() == {"kind": "unavailable", "reason": "provider"}
+    assert ask("one", "10.0.0.1").status_code == 200  # cached answers stay free
+    assert ask("three", "10.0.0.2").status_code == 200
+    assert len(calls) == 3
+
+
+def test_out_of_credits(harness, monkeypatch):
+    client, _, _ = harness
+    original = tools_chat.complete_tools
+
+    async def broke(*args):
+        return await original(*args, transport=httpx.MockTransport(lambda r: httpx.Response(
+            402, json={"error": {"code": "insufficient_quota_error", "message": "No credits available."}})))
+
+    monkeypatch.setattr("app.agent.complete_tools", broke)
+    assert send(client, "anything new").json() == {"kind": "unavailable", "reason": "credits"}

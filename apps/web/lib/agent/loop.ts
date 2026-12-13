@@ -23,7 +23,7 @@ export type AgentEvent =
   | { type: "card"; card: AgentCard }
   | { type: "say"; text: string }
   | { type: "urgent" }
-  | { type: "unavailable"; reason: "consent" | "provider" | "timeout" | "device_only" };
+  | { type: "unavailable"; reason: "consent" | "provider" | "timeout" | "credits" | "device_only" };
 
 export type AgentMemory = {
   sessionId: string | null;

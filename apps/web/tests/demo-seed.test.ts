@@ -104,4 +104,34 @@ describe("demo seed runtime boundaries (Asia/Kolkata)", () => {
       expect(await countStores(db)).toEqual(first);
     });
   });
+
+  it("seeds pending proposals, documents, local care circle entries, and emergency card into a separate Demo profile without touching the owner's profile", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(kolkata(TODAY, "12:00:00"));
+    const db = await openDb(new IDBFactory());
+    const repo = new ProfileRepository(db);
+    const owner = await repo.create({ displayName: "Asha", relation: "Self", locale: "en-IN", timezone: "Asia/Kolkata" });
+    const demo = await repo.create({ displayName: "Demo", relation: "Demo", locale: "en-IN", timezone: "Asia/Kolkata" });
+
+    await seedDemoSamples(db, new Date(), demo.id);
+
+    const plans = await all(db, "medicationPlans");
+    const candidates = await all(db, "candidates");
+    const docs = await all(db, "documents");
+    const blobs = await all(db, "documentBlobs");
+    const inbox = await all(db, "inbox");
+    const sharing = await all(db, "sharing");
+    const ownerAfter = await repo.get(owner.id);
+    const demoAfter = await repo.get(demo.id);
+
+    expect(plans.every((p) => p.profileId === demo.id)).toBe(true);
+    expect(plans.length).toBeGreaterThanOrEqual(2);
+    expect(candidates.some((c) => c.profileId === demo.id && c.state === "needs_review")).toBe(true);
+    expect(docs.filter((d) => d.profileId === demo.id).length).toBe(2);
+    expect(blobs.filter((b) => b.profileId === demo.id).length).toBe(2);
+    expect(inbox.filter((i) => i.profileId === demo.id).length).toBe(1);
+    expect(sharing.filter((s) => s.profileId === demo.id).length).toBe(1);
+    expect(ownerAfter?.emergencyCard).toBeUndefined();
+    expect(demoAfter?.emergencyCard?.bloodGroup).toBe("B+");
+  });
 });

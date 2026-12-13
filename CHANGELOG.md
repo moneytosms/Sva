@@ -4,6 +4,10 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Security
+- When the model provider is out of credits (Sarvam 402), Ayu's model route answers `unavailable` with reason `credits` instead of a generic provider error.
+- Ayu's model route allows 30 uncached model calls per client every 10 minutes, so an open route cannot run up provider spend.
+
 ### Changed
 - An App | Voice switch in the header slides into the live screen; on a device-only install the screen shows one quiet line with a link to Settings (#454).
 - Live screen polish: primary-colour mic, typing behind the keyboard button, a layered aura and live state labels; fixes the finished verification card losing its region name (#454).
@@ -11,6 +15,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
 ### Added
+- Add "Load demo data" in Settings with a confirmation step that creates or reuses a separate Demo profile and seeds medicines (verified and pending proposals), today doses, appointments, refills, documents, consultation review, local care circle entries, and emergency card details.
 - Make voice-mode cards interactive (inline documents, live places search with consent and accessibility evidence, confirmed Taken/Snooze dose actions, compact appointments/refills/visit/summary cards) (Refs #461).
 - Ayu incoming calls for dose reminders and a demo test reminder (#457).
 - Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
