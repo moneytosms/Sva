@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 - Add consent-gated Ayu agent turns with local urgent checks and device-executed tool calls (#452).
+- Add a dev-only OpenAI-compatible agy proxy and smoke script for local Ayu agent testing (#462).
 - Show signed-out people on /blood one short hint that signing in lets them ask for blood or join the donor circle, with a button to sign in (#445).
 - Match opted-in donors who have no linked alert channel too, so they see matching requests under Donor requests in the app; only linked donors get an alert, and they are picked first (#446).
 - Let a person choose an approved intent route for Ayu in Settings, label every outside answer with its provider, and offer Ask again or Use Sva without it on failure, never a silent fallback (#364).
