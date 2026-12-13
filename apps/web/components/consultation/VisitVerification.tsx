@@ -23,6 +23,7 @@ import { candidateRecord } from "@/lib/plan/medication";
 import { isUrgent } from "@/lib/plan/urgent";
 import { currentMode } from "@/lib/processing/mode";
 import { speakerLabel } from "./labels";
+import { AutofillReview } from "./review/AutofillReview";
 import { type CompareState, PrefillNotice, SourceComparison, useComparedPrefill } from "./SourceComparison";
 
 type Instruction = Exclude<Proposal, { kind: "note" }>;
@@ -205,8 +206,17 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
   const failure = error && <p role="alert">{t("receipt.common.couldntSave")}</p>;
   // Leave the actual opener mounted and focusable during the asynchronous
   // load. Both the shared sheet and the explicit ref can then restore it.
-  const trigger = <button ref={opener} type="button" className="button button-primary" aria-haspopup="dialog"
-    aria-disabled={busy} aria-busy={busy} onClick={() => void open()}>{title}</button>;
+  const trigger = (
+    <AutofillReview
+      transcript={transcript}
+      consultationAt={consultationAt}
+      retained={retained}
+      lang={lang}
+      openerRef={opener}
+      sheetBusy={busy}
+      onOpenGuidedSheet={() => void open()}
+    />
+  );
   if (!review) return <>{trigger}{failure}</>;
 
   const stats = recap(review.queue);

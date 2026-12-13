@@ -2,8 +2,8 @@
 // untrusted: it is validated against the contract, and a candidate whose evidence
 // does not match the exact current revision text is dropped. A suggestion only
 // fills form values and their evidence; it never carries a method, checks or state.
-import { ErrorEnvelope, type Evidence, evidenceProblem, ExtractRequest, ExtractResponse, QuestionMatchesRequest, QuestionMatchesResponse, proposalEvidence, type TranscriptRevision } from "@sva/contracts";
-import type { z } from "zod";
+import { ErrorEnvelope, type Evidence, evidenceProblem, ExtractRequest, ExtractResponse, type Proposal, QuestionMatchesRequest, QuestionMatchesResponse, proposalEvidence, type TranscriptRevision } from "@sva/contracts";
+import { z } from "zod";
 import { localDateIn } from "@/lib/plan/dates";
 import { emptyFuForm, type FollowUpProposal, type FuField, type FuForm } from "@/lib/plan/followup";
 import { EMPTY_FORM, type MedField, type MedForm, type MedicationProposal } from "@/lib/plan/medication";
@@ -13,6 +13,28 @@ import { reasonOf, StaleSessionError } from "@/lib/session/session";
 import { extractLocal } from "./rules";
 
 export type ExtractPlace = "device" | "sva_server";
+
+export type AdviceItem = { text: string; segmentId: string; quote: string };
+export type ExtractedQuestion = { text: string; segmentId: string };
+export type ExtractReviewResult = {
+  place: ExtractPlace;
+  candidates: Proposal[];
+  advice: AdviceItem[];
+  questions: ExtractedQuestion[];
+  offTopicSegmentIds: string[];
+  dropped: number;
+  skipped: number[];
+};
+
+const AdviceItemSchema = z.strictObject({ text: z.string(), segmentId: z.string(), quote: z.string() });
+const ExtractedQuestionSchema = z.strictObject({ text: z.string(), segmentId: z.string() });
+const ExtraExtractSchema = z.object({
+  advice: z.array(AdviceItemSchema).optional().default([]),
+  questions: z.array(ExtractedQuestionSchema).optional().default([]),
+  offTopicSegmentIds: z.array(z.string()).optional().default([]),
+});
+
+const DURATION_RE = /\b(?:for\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|fourteen|thirty)\s+(?:days?|weeks?|months?)|until\s+the\s+course\s+is\s+(?:complete|finished))\b/i;
 
 export type Suggestion = {
   id: string;
@@ -83,16 +105,65 @@ export function prefillFollowUp(p: FollowUpProposal, consultationDate: string): 
   return { id: p.id, form, evidence, ambiguous };
 }
 
-// Throws if the reply breaks the contract; keeps one kind and drops candidates with stale or mismatched evidence.
-function checked<K extends "medication" | "follow_up">(t: TranscriptRevision, json: unknown, kind: K) {
-  const r = ExtractResponse.safeParse(json);
+export function extractDurationHint(p: MedicationProposal, t: TranscriptRevision): string | null {
+  const segIds = new Set(proposalEvidence(p).map((e) => e.segmentId));
+  for (const seg of t.segments) {
+    if (segIds.size > 0 && !segIds.has(seg.id)) continue;
+    const match = DURATION_RE.exec(seg.text);
+    if (match) return match[0];
+  }
+  return null;
+}
+
+function parseExtractPayload(t: TranscriptRevision, json: unknown) {
+  let baseJson = json;
+  let extra: z.infer<typeof ExtraExtractSchema> = { advice: [], questions: [], offTopicSegmentIds: [] };
+  if (json && typeof json === "object" && !Array.isArray(json)) {
+    const raw = json as Record<string, unknown>;
+    if ("advice" in raw || "questions" in raw || "offTopicSegmentIds" in raw) {
+      const parsedExtra = ExtraExtractSchema.safeParse({
+        advice: raw.advice,
+        questions: raw.questions,
+        offTopicSegmentIds: raw.offTopicSegmentIds,
+      });
+      if (!parsedExtra.success) throw new ExtractUnavailable("The suggestion service sent an unexpected reply.");
+      extra = parsedExtra.data;
+      const copy = { ...raw };
+      delete copy.advice;
+      delete copy.questions;
+      delete copy.offTopicSegmentIds;
+      baseJson = copy;
+    }
+  }
+  const r = ExtractResponse.safeParse(baseJson);
   if (!r.success) throw new ExtractUnavailable("The suggestion service sent an unexpected reply.");
   const texts = new Map(t.segments.map((s) => [s.id, s.text]));
-  const all = r.data.candidates.filter((c): c is Extract<(typeof r.data.candidates)[number], { kind: K }> => c.kind === kind);
-  const ok = all.filter((c) => r.data.revision === t.revision && proposalEvidence(c).every((e) => evidenceProblem(e, t.revision, texts) === null));
+  const advice = extra.advice.filter((a) => {
+    const segText = texts.get(a.segmentId);
+    return segText !== undefined && a.quote.trim().length > 0 && segText.includes(a.quote);
+  });
+  const questions = extra.questions.filter((q) => texts.has(q.segmentId) && q.text.trim().length > 0);
+  const offTopicSegmentIds = extra.offTopicSegmentIds.filter((id) => texts.has(id));
+  return { data: r.data, texts, advice, questions, offTopicSegmentIds };
+}
+
+// Throws if the reply breaks the contract; keeps one kind and drops candidates with stale or mismatched evidence.
+function checked<K extends "medication" | "follow_up">(t: TranscriptRevision, json: unknown, kind: K) {
+  const { data, texts } = parseExtractPayload(t, json);
+  const all = data.candidates.filter((c): c is Extract<(typeof data.candidates)[number], { kind: K }> => c.kind === kind);
+  const ok = all.filter((c) => data.revision === t.revision && proposalEvidence(c).every((e) => evidenceProblem(e, t.revision, texts) === null));
   const order = new Map(t.segments.map((s, i) => [s.id, i + 1]));
-  const skipped = [...new Set(r.data.warnings.flatMap((w) => (w.code === "UNSUPPORTED_PHRASE" && w.segmentId && order.has(w.segmentId) ? [order.get(w.segmentId)!] : [])))].sort((a, b) => a - b);
+  const skipped = [...new Set(data.warnings.flatMap((w) => (w.code === "UNSUPPORTED_PHRASE" && w.segmentId && order.has(w.segmentId) ? [order.get(w.segmentId)!] : [])))].sort((a, b) => a - b);
   return { ok, dropped: all.length - ok.length, skipped };
+}
+
+export function checkReview(t: TranscriptRevision, json: unknown): Omit<ExtractReviewResult, "place"> {
+  const { data, texts, advice, questions, offTopicSegmentIds } = parseExtractPayload(t, json);
+  const all = data.candidates;
+  const candidates = all.filter((c) => data.revision === t.revision && proposalEvidence(c).every((e) => evidenceProblem(e, t.revision, texts) === null));
+  const order = new Map(t.segments.map((s, i) => [s.id, i + 1]));
+  const skipped = [...new Set(data.warnings.flatMap((w) => (w.code === "UNSUPPORTED_PHRASE" && w.segmentId && order.has(w.segmentId) ? [order.get(w.segmentId)!] : [])))].sort((a, b) => a - b);
+  return { candidates, advice, questions, offTopicSegmentIds, dropped: all.length - candidates.length, skipped };
 }
 
 export function checkResponse(t: TranscriptRevision, json: unknown): Omit<Checked, "place"> {
@@ -166,6 +237,12 @@ export async function suggestFollowUps(t: TranscriptRevision, opts: ExtractOptio
   const { response, place } = await requestExtractAt(t, opts);
   checkActive(opts.signal);
   return { ...checkFollowUps(t, response, localDateIn(opts.consultationAt, opts.timezone)), place };
+}
+
+export async function extractReview(t: TranscriptRevision, opts: ExtractOptions): Promise<ExtractReviewResult> {
+  const { response, place } = await requestExtractAt(t, opts);
+  checkActive(opts.signal);
+  return { ...checkReview(t, response), place };
 }
 
 export async function requestExtract(t: TranscriptRevision, opts: ExtractOptions): Promise<unknown> {
