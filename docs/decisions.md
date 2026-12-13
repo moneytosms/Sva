@@ -520,6 +520,13 @@ Agent turns use the existing external-consent header until the routed resolver s
 - Sync `/api/transcribe` (120 s cap) is the default; Sarvam batch is used only when the catalogue lists an available `stt_long` route.
 - "Not now" on the resume card lasts until reload (no browser storage allowed); the card stops after 7 days.
 
+## Judge-ready welcome guide (#483)
+
+- The sample data (Meera) is the first-run primary button, because the own-name path lands on an empty Today with nothing to try. Typing a name stays on the same screen as the quieter second way.
+- The language choice moved onto the welcome screen, and the "Try asking Ayu" step was removed: it needed the speech host, so its first answer could be a failure. Ayu stays one tap away in the top bar, and the Today tips point to it.
+- The "Sign in to connect family" link left the guide; sign-in stays in Settings.
+- New onboarding strings ship in ml and hi as `reviewed: false` drafts.
+
 ## Connected processing by default (lead, 2026-12-13)
 - New installs settle to `connected`, not `device_only`: voice needs server speech and no on-device models ship yet. The lead decided this for the demo build.
 - A stored choice still wins, and a failed storage read still fails closed to `device_only`.

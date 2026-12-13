@@ -4,34 +4,28 @@ import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n/context";
 import { AyuAvatar, type AyuState } from "../ayu/AyuAvatar";
 import { STEPS } from "./flow";
+import type { StepProps } from "./types";
 import styles from "./onboarding.module.css";
 
-// Frame shared by the five steps: slim progress bar, Ayu, one question, the step's controls, Back / Next, Skip.
+export type Primary = { label: string; onClick: () => void; disabled?: boolean };
+
+// Frame shared by the steps: slim progress bar, Ayu, one question, the step's controls, then Back beside the
+// one big primary button. A step that shows its primary inside its own controls passes no primary here.
 export function StepShell({
   step,
   ayu = "happy",
   question,
   children,
   onBack,
-  onNext,
-  nextLabel,
-  nextDisabled,
-  nextQuiet,
+  primary,
   skipLabel,
   onSkip,
-}: {
+}: StepProps & {
   step: number;
   ayu?: AyuState;
   question?: string;
   children: React.ReactNode;
-  onBack?: () => void;
-  onNext: () => void;
-  nextLabel: string;
-  nextDisabled?: boolean;
-  // A plain Next when the step's own primary action should stand out.
-  nextQuiet?: boolean;
-  skipLabel: string;
-  onSkip: () => void;
+  primary?: Primary;
 }) {
   const t = useT();
   const head = useRef<HTMLHeadingElement>(null);
@@ -56,19 +50,25 @@ export function StepShell({
         </h2>
       )}
       {children}
-      <div className={styles.nav}>
-        {onBack && (
-          <button type="button" className="button" onClick={onBack}>
-            {t("onboarding.back")}
-          </button>
-        )}
-        <button type="button" className={nextQuiet ? "button" : "button button-primary"} disabled={nextDisabled} onClick={onNext}>
-          {nextLabel}
+      {(onBack || primary) && (
+        <div className={styles.nav}>
+          {onBack && (
+            <button type="button" className="button" onClick={onBack}>
+              {t("onboarding.back")}
+            </button>
+          )}
+          {primary && (
+            <button type="button" className="button button-primary" disabled={primary.disabled} onClick={primary.onClick}>
+              {primary.label}
+            </button>
+          )}
+        </div>
+      )}
+      {skipLabel && onSkip && (
+        <button type="button" className={styles.skip} onClick={onSkip}>
+          {skipLabel}
         </button>
-      </div>
-      <button type="button" className={styles.skip} onClick={onSkip}>
-        {skipLabel}
-      </button>
+      )}
     </section>
   );
 }

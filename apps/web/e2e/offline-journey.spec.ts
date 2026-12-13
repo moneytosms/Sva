@@ -66,13 +66,13 @@ for (const { locale, language, visit: visitId, urgent } of scenarios) {
 
     // First load is online, as on a phone that installed Sva. Device only is chosen right after onboarding.
     await page.goto("/");
-    // The welcome step uses the browser's language; the screen switches once a language is picked.
-    await page.getByRole("button", { name: createT("en-IN", MESSAGES)("onboarding.start"), exact: true }).click();
+    // The welcome step uses the browser's language; the screen switches as soon as a language is picked.
     await page.getByRole("radio", { name: language }).check();
-    await page.getByRole("button", { name: t("onboarding.next"), exact: true }).click();
+    await page.getByRole("button", { name: t("onboarding.start"), exact: true }).click();
+    // This journey needs its own empty profile, so it takes the own-name path instead of the sample data.
     await page.getByRole("textbox", { name: t("onboarding.who.name"), exact: true }).fill(PROFILE);
-    await page.getByRole("button", { name: t("onboarding.next"), exact: true }).click();
-    await page.getByRole("button", { name: t("onboarding.skip"), exact: true }).click();
+    await page.getByRole("button", { name: t("onboarding.start.ownGo"), exact: true }).click();
+    await page.getByRole("button", { name: t("onboarding.mic.skip"), exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await page.waitForLoadState("networkidle");
     await page.goto("/settings/processing/", { waitUntil: "networkidle" });
