@@ -36,7 +36,7 @@ export function InstallPrompt() {
   };
 
   return (
-    <section className="section" aria-labelledby="install-heading">
+    <section aria-labelledby="install-heading">
       <h2 id="install-heading" className="section-heading">
         Install Sva
       </h2>

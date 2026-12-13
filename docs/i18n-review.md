@@ -72,3 +72,8 @@ Problems found (not fixable in the catalogs alone; reported on the issue):
 - Malayalam bottom navigation: "സന്ദർശനങ്ങൾ" and "രേഖകൾ" run together.
 
 - Ayu scope deny list, ml and hi phrases (`apps/web/lib/ayu/scope.ts`): pending native review (#278).
+
+## Pending review after 2026-12-12
+
+- `today.mealTiming.*` (12 keys per language, #441) replace the composed meal timing; ml and hi drafts ship `reviewed: false`.
+- `circle.error.alreadyLinked` (#259); ml and hi drafts ship `reviewed: false`.
