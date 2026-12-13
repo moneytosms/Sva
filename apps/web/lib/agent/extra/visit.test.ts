@@ -11,7 +11,7 @@ it("builds the visit summary and questions for the active profile", async () => 
   await profiles.seedDemo();
   const [profile] = await profiles.list();
   await profiles.setActive(profile.id);
-  const result = await prepareVisit({}, { profileId: profile.id, locale: "en", timeZone: profile.timezone, repos: { exporter: new ExportRepository(db) }, guard: async <T>(work: Promise<T>) => work });
+  const result = await prepareVisit({}, { profileId: profile.id, locale: "en", repos: { exporter: new ExportRepository(db) }, guard: async <T>(work: Promise<T>) => work });
   expect(result.forModel).toEqual({ status: "shown_on_screen", questions: 0 });
   expect(result.card).toMatchObject({ kind: "visit", questions: [], summary: { profileName: profile.displayName } });
 });
