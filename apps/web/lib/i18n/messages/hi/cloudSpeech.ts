@@ -51,4 +51,9 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "cloudSpeech.extraction": { text: "विज़िट सुझाव: {label}", reviewed: false },
   "cloudSpeech.extractionPurpose": { text: "विज़िट ट्रांसक्रिप्ट से देखभाल के आइटम सुझाना, केवल उस विज़िट के लिए आपके देखने और भेजें दबाने के बाद", reviewed: false },
   "cloudSpeech.visitText": { text: "आपके देखे गए विज़िट ट्रांसक्रिप्ट का पाठ", reviewed: false },
+  "cloudSpeech.visitBatch": { text: "क्लाउड ट्रांसक्रिप्ट के लिए विज़िट रिकॉर्डिंग: {label}", reviewed: false },
+  "cloudSpeech.visitBatchPurpose": { text: "विज़िट की रिकॉर्डिंग को ट्रांसक्रिप्ट में बदलें, केवल तब जब आप उस विज़िट के लिए देखकर भेजें दबाएँ", reviewed: false },
+  "cloudSpeech.visitAudio": { text: "विज़िट की वह रिकॉर्डिंग जो आप पहले देखते हैं", reviewed: false },
+  "cloudSpeech.deleting": { text: "हटाना", reviewed: false },
+  "cloudSpeech.batchDeletion": { text: "हो सकता है सेवा Sva को काम रद्द करने या हटाने न दे। अगर नहीं, तो वह रिकॉर्डिंग अपने भंडारण समय तक रखेगी।", reviewed: false },
 };

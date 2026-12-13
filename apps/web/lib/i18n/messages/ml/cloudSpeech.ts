@@ -51,4 +51,9 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "cloudSpeech.extraction": { text: "സന്ദർശന നിർദ്ദേശങ്ങൾ: {label}", reviewed: false },
   "cloudSpeech.extractionPurpose": { text: "ഒരു സന്ദർശന ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്ന് പരിചരണ ഇനങ്ങൾ നിർദ്ദേശിക്കുക, ആ സന്ദർശനത്തിന് നിങ്ങൾ മുൻകൂട്ടി കണ്ട് അയയ്ക്കുക അമർത്തിയ ശേഷം മാത്രം", reviewed: false },
   "cloudSpeech.visitText": { text: "നിങ്ങൾ മുൻകൂട്ടി കാണുന്ന സന്ദർശന ട്രാൻസ്ക്രിപ്റ്റ് വാചകം", reviewed: false },
+  "cloudSpeech.visitBatch": { text: "ക്ലൗഡ് ട്രാൻസ്ക്രിപ്റ്റിനുള്ള സന്ദർശന റെക്കോർഡിംഗുകൾ: {label}", reviewed: false },
+  "cloudSpeech.visitBatchPurpose": { text: "ഒരു സന്ദർശന റെക്കോർഡിംഗ് ട്രാൻസ്ക്രിപ്റ്റാക്കുക, ആ സന്ദർശനത്തിന് നിങ്ങൾ മുൻകൂട്ടി കണ്ട് അയയ്ക്കുക അമർത്തിയ ശേഷം മാത്രം", reviewed: false },
+  "cloudSpeech.visitAudio": { text: "നിങ്ങൾ മുൻകൂട്ടി കാണുന്ന സന്ദർശന റെക്കോർഡിംഗ്", reviewed: false },
+  "cloudSpeech.deleting": { text: "നീക്കം ചെയ്യൽ", reviewed: false },
+  "cloudSpeech.batchDeletion": { text: "ജോലി റദ്ദാക്കാനോ നീക്കം ചെയ്യാനോ സേവനം Sva-യെ അനുവദിച്ചേക്കില്ല. കഴിയില്ലെങ്കിൽ, സ്വന്തം സംഭരണ കാലത്തേക്ക് അത് റെക്കോർഡിംഗ് സൂക്ഷിക്കും.", reviewed: false },
 };

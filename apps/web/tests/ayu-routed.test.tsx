@@ -200,4 +200,16 @@ describe("Settings intent row", () => {
     ui.switches[0](false);
     expect(activeGrant("a", "intent")).toBeNull();
   });
+
+  it("lists a batch visit-recording route with its deletion note, granted as consultation_stt for that version", () => {
+    ui.routes = [{ ...catalogueRoute, capability: "stt_long", label: "Example batch", retention: "temporary" }];
+    const out = html();
+    expect(out).toContain("Visit recordings for a cloud transcript: Example batch");
+    expect(out).toContain("The visit recording you preview");
+    expect(out).toContain("may not let Sva cancel or delete a job");
+    ui.switches[0](true);
+    html();
+    ui.allow();
+    expect(activeGrant("a", "consultation_stt")?.route).toBe(intentRouteKey(route));
+  });
 });
