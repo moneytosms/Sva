@@ -1,7 +1,7 @@
 "use client";
 
 import type { TranscriptSegment } from "@sva/contracts";
-import { ArrowLeft, ArrowRight, ChevronDown, ClipboardCheck, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, ClipboardCheck, FileText, Users } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type ConsultationDraft, DraftConflict, type DraftStore, type StoredRevision } from "@/lib/consultation/model";
 import { ErrorState, LoadingState } from "@/components/ui/StateView";
@@ -17,6 +17,8 @@ import { ReviewQuestions } from "./VisitQuestions";
 import { VisitVerification } from "./VisitVerification";
 import { VisitSummary } from "./VisitSummary";
 import { useProfiles, useSession } from "../ProfileProvider";
+import { SpeakerStep } from "./speakers/SpeakerStep";
+import type { Voices } from "./speakers/voices";
 
 type Props = {
   store: DraftStore;
@@ -25,6 +27,10 @@ type Props = {
   onChanged: () => void;
   onDiscarded: () => void;
   onQuestionSaved: (draft: ConsultationDraft) => void;
+  voices?: Voices | null;
+  onVoicesDone?: () => void;
+  // Lines the extraction marked as not about the visit; absent until it reports them.
+  offTopicSegmentIds?: string[];
 };
 
 type VisitPanel = "medication" | "follow_up" | "measurement_task" | "note";
@@ -51,7 +57,8 @@ const getDesktop = () => (typeof window !== "undefined" && typeof window.matchMe
 
 const SPEAKERS: TranscriptSegment["speaker"][] = ["unknown", "doctor", "patient"];
 
-export function TranscriptEditor({ store, draft, profileName, onChanged, onDiscarded, onQuestionSaved }: Props) {
+export function TranscriptEditor({ store, draft, profileName, onChanged, onDiscarded, onQuestionSaved, voices = null, onVoicesDone, offTopicSegmentIds }: Props) {
+  const [stepOpen, setStepOpen] = useState(false);
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktop, () => false);
   const { plans, changeVisitTask } = useProfiles();
   const session = useSession();
@@ -116,6 +123,18 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
     locale: latest.locale,
     segments: latest.segments,
   };
+
+  if (latest.revision === draft.latestRevision && (stepOpen || voices?.revision === latest.revision)) {
+    const close = () => {
+      setStepOpen(false);
+      onVoicesDone?.();
+    };
+    return (
+      <SpeakerStep key={latest.revision} store={store} draft={draft} revision={latest} voices={voices?.bySegment ?? null}
+        offTopicSegmentIds={offTopicSegmentIds}
+        onDone={(changed) => { close(); if (changed) onChanged(); }} onClose={close} />
+    );
+  }
 
   const save = async () => {
     if (!edit) return;
@@ -245,6 +264,12 @@ export function TranscriptEditor({ store, draft, profileName, onChanged, onDisca
                 {t("consultation.review.count", { count: reviewCount })} <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
+          )}
+
+          {reviewingLatest && !changingSource && overview && latest.segments.some((s) => s.speaker === "unknown") && (
+            <button type="button" className="button button-glass" onClick={() => setStepOpen(true)}>
+              <Users size={18} strokeWidth={1.75} aria-hidden="true" /> {t("speakers.open")}
+            </button>
           )}
 
           {reviewingLatest && !changingSource && (

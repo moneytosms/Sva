@@ -1,5 +1,6 @@
 import { hi as callLocale } from "../messages/hi/call";
 import { hi as agentExtraLocale } from "../messages/hi/agentExtra";
+import { hi as speakersHi } from "../messages/hi/speakers";
 // One import per feature catalog, as in lib/i18n/all.ts; tests/i18n.test.ts checks nothing is missed.
 import type { MessageKey } from "../messages";
 import type { FeatureCatalog } from "../types";
@@ -69,4 +70,4 @@ import { hi as placesToiletHi } from "../messages/hi/placesToilet";
 import { hi as agentHi } from "../messages/hi/agent";
 import { hi as autofillReviewHi } from "../messages/hi/autofillReview";
 
-export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, callLocale, agentExtraLocale, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, firstAidHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale, processingHi, ayuPlanHi, ayuVisitPrepHi, ayuSnoozeHi, ayuSelfReportHi, ayuCircleHi, placesPharmacyHi, placesBloodHi, placesLabHi, placesLiveHi, placesToiletHi, agentHi, voiceModeHi, autofillReviewHi);
+export const HI: FeatureCatalog<MessageKey>["hi"] = Object.assign({}, callLocale, agentExtraLocale, shellHi, languageHi, accountHi, consultationHi, receiptHi, todayHi, visitHi, readingsHi, adherenceHi, uxHi, circleHi, sharingHi, circleViewHi, consultationFlowHi, dosesNudgeHi, voiceHi, ayuHelpHi, refillsHi, cloudSpeechHi, remindersHi, inboxHi, documentsHi, billsHi, docProposalsHi, ocrHi, ocrExternalHi, checklistsHi, placesHi, civicHi, schemesHi, guidesAskHi, bloodHi, bloodComposeHi, bloodRequestHi, donorHi, sosHi, firstAidHi, notificationsHi, telegramHi, adminHi, ayuHi, ayuAnswerHi, ayuPanelHi, summaryHi, dataControlsHi, settingsHi, uxPagesHi, onboardingHi, showcaseLocale, walkthroughLocale, processingHi, ayuPlanHi, ayuVisitPrepHi, ayuSnoozeHi, ayuSelfReportHi, ayuCircleHi, placesPharmacyHi, placesBloodHi, placesLabHi, placesLiveHi, placesToiletHi, agentHi, voiceModeHi, speakersHi, autofillReviewHi);

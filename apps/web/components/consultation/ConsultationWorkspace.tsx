@@ -13,6 +13,8 @@ import { useLocale, useT } from "@/lib/i18n/context";
 import type { Session } from "@/lib/session/session";
 import { DeleteAction, DeletedNotice } from "../DeleteData";
 import { useProfiles, useSession } from "../ProfileProvider";
+import type { Voices } from "./speakers/voices";
+import { voicesOf } from "./speakers/voices";
 import { CloudTranscribePanel } from "./CloudTranscribePanel";
 import { ConsultationJourney } from "./ConsultationJourney";
 import { formatTime, LANG, LOCALE_NAMES, retentionLabel, sourceLabel } from "./labels";
@@ -77,6 +79,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const [drafts, setDrafts] = useState<ConsultationDraft[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  // Who-spoke step for a freshly imported diarized transcript. Page memory only.
+  const [voices, setVoices] = useState<Voices | null>(null);
   const [error, setError] = useState<"load" | null>(null);
   const t = useT();
   const uiLocale = useLocale();
@@ -199,6 +203,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
               draft={current}
               profileName={profileName}
               onChanged={refresh}
+              voices={voices?.consultationId === current.id ? voices : null}
+              onVoicesDone={() => setVoices(null)}
               onQuestionSaved={(updated) => setDrafts((all) => all.map((draft) => draft.id === updated.id ? updated : draft))}
               onDiscarded={() => {
                 selectDraft(null);
@@ -207,7 +213,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
             />
           </div>
           <RemoteExtractPreview store={storeFor(current)} draft={current} profileId={profileId} session={session} isCurrent={isCurrent} />
-          <CloudTranscribePanel store={storeFor(current)} draft={current} profileId={profileId} session={session} isCurrent={isCurrent} onImported={refresh} />
+          <CloudTranscribePanel store={storeFor(current)} draft={current} profileId={profileId} session={session} isCurrent={isCurrent}
+            onImported={(imported) => { setVoices(voicesOf(current, imported)); refresh(); }} />
         </>
       ) : preparing ? (
         <PrepareQuestions key={locale} questions={questions} onChangeQuestions={onChangeQuestions} locale={locale}
