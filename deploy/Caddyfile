@@ -87,6 +87,13 @@
 				rewrite /v1/transcribe
 				import proxy api:8000
 			}
+			handle /api/transcribe/jobs* {
+				request_body {
+					max_size 68MB
+				}
+				uri replace /api/ /v1/ 1
+				import proxy api:8000
+			}
 			handle /api/ocr/status {
 				request_body {
 					max_size 262144

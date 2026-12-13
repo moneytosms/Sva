@@ -96,9 +96,69 @@
       "title": "Evidence",
       "type": "object"
     },
+    "ExtractAdvice": {
+      "additionalProperties": false,
+      "description": "What the doctor advised, quoted from one segment. Never interpreted.",
+      "properties": {
+        "quote": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "segmentId": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Segmentid",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "segmentId",
+        "quote"
+      ],
+      "title": "ExtractAdvice",
+      "type": "object"
+    },
+    "ExtractQuestion": {
+      "additionalProperties": false,
+      "description": "Something the patient was unsure about, to ask next time.",
+      "properties": {
+        "segmentId": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Segmentid",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "segmentId"
+      ],
+      "title": "ExtractQuestion",
+      "type": "object"
+    },
     "ExtractResponse": {
       "additionalProperties": false,
       "properties": {
+        "advice": {
+          "items": {
+            "$ref": "#/$defs/ExtractAdvice"
+          },
+          "title": "Advice",
+          "type": "array"
+        },
         "candidates": {
           "items": {
             "discriminator": {
@@ -135,6 +195,21 @@
           ],
           "title": "Mode",
           "type": "string"
+        },
+        "offTopicSegmentIds": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Offtopicsegmentids",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/ExtractQuestion"
+          },
+          "title": "Questions",
+          "type": "array"
         },
         "requestId": {
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",

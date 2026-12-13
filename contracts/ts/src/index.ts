@@ -334,6 +334,11 @@ export const ExtractRequest = z
   })
   .refine((r) => uniqueIds(r.segments), "duplicate segment id");
 
+// Doctor's advice, quoted and never interpreted.
+export const ExtractAdvice = z.strictObject({ text: text(1, 1000), segmentId: Uuid, quote: text(1, 1000) });
+// Something the patient was unsure about, to ask next time.
+export const ExtractQuestion = z.strictObject({ text: text(1, 1000), segmentId: Uuid });
+
 export const ExtractResponse = z
   .strictObject({
     schemaVersion: z.literal("1.0"),
@@ -342,6 +347,10 @@ export const ExtractResponse = z
     mode: z.enum(["rules", "llm"]),
     candidates: z.array(Proposal),
     warnings: z.array(SpeechWarning),
+    // Absent on the wire when empty; readers always get an array.
+    advice: z.array(ExtractAdvice).default([]),
+    questions: z.array(ExtractQuestion).default([]),
+    offTopicSegmentIds: z.array(Uuid).default([]),
   })
   .refine(
     (r) => r.candidates.every((c) => proposalFields(c).every(([, f]) => f.origin === "extraction")),
