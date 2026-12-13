@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Composer } from "@/components/blood/Composer";
-import { type ComposeInput, composeBloodRequest, shareLinks } from "@/lib/blood/compose";
+import { type ComposeInput, composeBloodRequest, isPastDate, localToday, missingFields, shareLinks } from "@/lib/blood/compose";
 import { BLOOD_HUB_ITEMS } from "@/lib/blood/hub";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { MESSAGES } from "@/lib/i18n/all";
@@ -200,5 +200,39 @@ describe("Composer", () => {
 describe("hub", () => {
   it("lists the composer without an account", () => {
     expect(BLOOD_HUB_ITEMS.find((i) => i.href === "/blood/ask")?.needsAccount).toBe(true);
+  });
+});
+
+describe("required fields and the needed-by date", () => {
+  const empty = { group: "", component: "", hospital: "", district: "", date: "" };
+  it("names only the fields still missing, in form order", () => {
+    expect(missingFields(empty)).toEqual(["group", "component", "hospital", "district", "date"]);
+    expect(missingFields({ ...empty, group: "O+", component: "whole_blood", district: "thrissur" })).toEqual(["hospital", "date"]);
+    expect(missingFields({ ...empty, group: "O+", component: "whole_blood", hospital: "   ", district: "thrissur", date: "2026-12-14" })).toEqual(["hospital"]);
+    expect(missingFields({ group: "O+", component: "whole_blood", hospital: "Medical College", district: "thrissur", date: "2026-12-14" })).toEqual([]);
+  });
+  it("uses the device's calendar day", () => {
+    expect(localToday(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+    expect(localToday(new Date(2026, 11, 31, 0, 1))).toBe("2026-12-31");
+  });
+  it("treats only days before today as past", () => {
+    expect(isPastDate("2026-12-12", "2026-12-13")).toBe(true);
+    expect(isPastDate("2026-12-13", "2026-12-13")).toBe(false);
+    expect(isPastDate("2027-01-01", "2026-12-13")).toBe(false);
+    expect(isPastDate("", "2026-12-13")).toBe(false);
+  });
+  it("sets today as the earliest date the picker offers and lists every missing field on a blank form", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 13, 10, 0));
+    try {
+      const html = renderToStaticMarkup(
+        // eslint-disable-next-line react/no-children-prop -- createElement typing for LocaleProvider requires children in props
+        createElement(LocaleProvider, { value: { locale: "en-IN", t: createT("en", MESSAGES), setOverrideLocale: () => undefined }, children: createElement(Composer) }),
+      );
+      expect(html).toContain('min="2026-12-13"');
+      expect(html).toContain("Still needed: Blood group, What is needed, Hospital, District, Needed by.");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

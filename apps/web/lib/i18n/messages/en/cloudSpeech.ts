@@ -34,6 +34,17 @@ export const en = {
   "cloudSpeech.key.clear": "Clear",
   "cloudSpeech.key.note": "Kept only in this tab's memory. Sent with each cloud request to Sva's server, which passes it to Sarvam and never stores it. Without it, the server's key is used if it has one.",
   "cloudSpeech.key.error": "Use up to {max} plain ASCII characters, without line breaks.",
+  "cloudSpeech.intent": "Ayu's answers: {label}",
+  "cloudSpeech.intentPurpose": "Understand your question to Ayu",
+  "cloudSpeech.question": "The words of your question",
+  "cloudSpeech.training": "Model training",
+  "cloudSpeech.retain.none": "The provider keeps no copy.",
+  "cloudSpeech.retain.temporary": "The provider keeps it for a short time, then deletes it.",
+  "cloudSpeech.retain.provider_default": "The provider's own storage policy applies.",
+  "cloudSpeech.retain.unknown": "Not known how long the provider keeps it.",
+  "cloudSpeech.train.no": "Not used to train models.",
+  "cloudSpeech.train.yes": "May be used to train the provider's models.",
+  "cloudSpeech.train.unknown": "Not known whether it is used to train models.",
 } as const;
 
 export type K = keyof typeof en;
