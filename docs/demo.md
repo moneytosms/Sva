@@ -217,6 +217,11 @@ screen. Do not use the Sarvam batch jobs path for this rehearsal.
 Hindi and Malayalam phrases below are drafts pending native review. Use English if
 the language path does not work; do not imply the translated wording was verified.
 
+### Before the demo
+
+- In **Settings**, under **Where processing happens**, choose **Use the Sva server for speech and suggestions**. New installs and the **Skip, try the demo** profile default to device-only, which blocks transcription and Ayu's model path.
+- On the first open question in Voice mode, tap **Allow** on **Use an outside AI service?**.
+
 | Step | Say or do | Check and recovery |
 | --- | --- | --- |
 | 1 | Create Lakshmi Amma's fresh profile with caregiver Anu. Open Today and tap **Talk to Ayu**. | If profile setup fails, use a fresh browser profile and start again. |

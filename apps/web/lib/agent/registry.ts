@@ -35,7 +35,7 @@ export type ToolContext = {
 };
 // `say` is an optional ready-made sentence, spoken when no model is involved (fast path).
 // `urgent: true` makes the loop show the fixed 112 message and end the turn, before anything else.
-export type ToolResult = { forModel: Record<string, unknown>; card?: AgentCard; say?: string; urgent?: true };
+export type ToolResult = { forModel: Record<string, unknown>; card?: AgentCard; say?: string; urgent?: true; unavailable?: "device_only" };
 export type ToolHandler = (args: Record<string, unknown>, ctx: ToolContext) => Promise<ToolResult>;
 export type FastPathRule = (normalized: string, locale: AgentLocale, original: string) => AgentToolCall | null;
 

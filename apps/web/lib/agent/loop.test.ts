@@ -1,10 +1,11 @@
 import { IDBFactory } from "fake-indexeddb";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { seedDemoSamples } from "@/lib/db/demoSeed";
 import { DoseRepository } from "@/lib/db/doses";
 import { ExportRepository } from "@/lib/db/export";
 import { openDb } from "@/lib/db/idb";
 import { PlanRepository } from "@/lib/db/plans";
+import { setCurrentMode } from "@/lib/processing/mode";
 import { ProfileRepository } from "@/lib/db/profiles";
 import { todaysOccurrences } from "@/lib/plan/occurrences";
 import { SessionManager } from "@/lib/session/session";
@@ -205,5 +206,69 @@ describe("log_dose", () => {
     const before = await reported();
     await ask(() => void run("yes"), true);
     expect(await reported()).toBe(before + 1);
+  });
+});
+
+describe("find_places empty handoff", () => {
+  it("offers the category map search when no listed toilet matches", async () => {
+    const out = await run("find a wheelchair toilet near me in kottayam");
+    expect(out.find((e) => e.type === "card")).toMatchObject({
+      card: {
+        kind: "places",
+        category: "public_toilet",
+        district: "kottayam",
+        accessibleMatched: false,
+        handoffUrl: "https://www.google.com/maps/search/?api=1&query=public+toilet%2C+kottayam%2C+Kerala",
+        items: [],
+      },
+    });
+    expect(out.at(-1)).toMatchObject({
+      type: "say",
+      text: "I don't have a listed one yet. I can open a map search for you. The map may not show wheelchair access.",
+    });
+  });
+
+  it("offers the category handoff for any empty category without wheelchair note when not asked", async () => {
+    const out = await run("find a diagnostic lab");
+    expect(out.find((e) => e.type === "card")).toMatchObject({
+      card: {
+        kind: "places",
+        category: "diagnostic_lab",
+        accessibleMatched: null,
+        handoffUrl: "https://nabl-india.org/lab-accreditation-rds/",
+        items: [],
+      },
+    });
+    expect(out.at(-1)).toMatchObject({
+      type: "say",
+      text: "I don't have a listed one yet. I can open a map search for you.",
+    });
+  });
+});
+
+describe("device-only mode", () => {
+  afterEach(() => setCurrentMode("connected"));
+
+  it.each([false, true])("asks for the server, not for consent (consent already given: %s)", async (consented) => {
+    setCurrentMode("device_only");
+    if (consented) grantAgentConsent(pid);
+    const out = await run("tell me something about my day");
+    expect(out).toEqual([{ type: "unavailable", reason: "device_only" }]);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("keeps the on-device fast path", async () => {
+    setCurrentMode("device_only");
+    expect((await run("what are my medicines")).at(-1)).toMatchObject({ type: "say" });
+  });
+
+  it("reports a tool that needs the server, after its card and without a reply", async () => {
+    registerTool("review_consultation", async () => ({ forModel: {}, card: { kind: "sample_offer" }, unavailable: "device_only" }));
+    registerFastPath((said) => (said === "needs server" ? { id: "t", name: "review_consultation", args: {} } : null));
+    const out = await run("needs server");
+    expect(out.slice(-2)).toEqual([
+      { type: "card", card: { kind: "sample_offer" } },
+      { type: "unavailable", reason: "device_only" },
+    ]);
   });
 });

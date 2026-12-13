@@ -8,6 +8,7 @@ import { isUrgent } from "@/lib/plan/urgent";
 import type { LocaleCode } from "@/lib/i18n/types";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { apiUrl } from "@/lib/platform/api";
+import { currentMode, DeviceOnlyError, pendingProcessingMode } from "@/lib/processing/mode";
 import { type Session, type SessionManager, StaleSessionError } from "@/lib/session/session";
 import { hasAgentConsent } from "./consent";
 import { AGENT_MAX_CONTENT, AGENT_MAX_MESSAGES, type AgentMessage, type AgentToolCall, type AgentToolName, type AgentTurnRequest, AgentTurnResponse } from "./contract";
@@ -22,7 +23,7 @@ export type AgentEvent =
   | { type: "card"; card: AgentCard }
   | { type: "say"; text: string }
   | { type: "urgent" }
-  | { type: "unavailable"; reason: "consent" | "provider" | "timeout" };
+  | { type: "unavailable"; reason: "consent" | "provider" | "timeout" | "device_only" };
 
 export type AgentMemory = {
   sessionId: string | null;
@@ -195,12 +196,13 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
     try {
       result = yield* run(call);
     } catch (e) {
-      if (e instanceof Urgent || e instanceof StaleSessionError || s.signal.aborted) throw e;
+      if (e instanceof Urgent || e instanceof StaleSessionError || e instanceof DeviceOnlyError || s.signal.aborted) throw e;
       result = { forModel: { error: "failed" }, say: t("agent.failed") };
     }
     if (!deps.session.isCurrent(s)) throw new StaleSessionError("unknown");
     turn.push({ role: "assistant", content: "", toolCalls: [call] }, { role: "tool", toolCallId: call.id, content: toolContent(result) });
     if (result.card) yield { type: "card", card: result.card };
+    if (result.unavailable) throw new DeviceOnlyError(call.name);
     return result;
   }
 
@@ -215,6 +217,12 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
     const rules = classify(text);
     if (rules.intent === "UNSUPPORTED" && rules.slots.reason === "dose_change" && !/language|english|hindi|malayalam/i.test(text)) {
       yield done(t("ayu.answer.doseChange"));
+      return;
+    }
+    // Device-only comes before consent: Allow could not send anything in that mode.
+    await pendingProcessingMode();
+    if (currentMode() === "device_only") {
+      yield { type: "unavailable", reason: "device_only" };
       return;
     }
     if (!hasAgentConsent(profileId)) {
@@ -238,6 +246,7 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
         const body: unknown = await deps.session.guard(s, res.json());
         reply = res.ok ? AgentTurnResponse.parse(body) : { kind: "unavailable", reason: "provider" };
       } catch (e) {
+        if (e instanceof DeviceOnlyError) throw e;
         if (e instanceof StaleSessionError || s.signal.aborted) return;
         reply = { kind: "unavailable", reason: timeout.aborted ? "timeout" : "provider" };
       }
@@ -262,6 +271,10 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
   } catch (e) {
     // A profile switch ends the turn silently: nothing of the old profile is shown.
     if (e instanceof StaleSessionError || s.signal.aborted) return;
+    if (e instanceof DeviceOnlyError) {
+      yield { type: "unavailable", reason: "device_only" };
+      return;
+    }
     yield e instanceof Urgent ? { type: "urgent" } : { type: "say", text: t("agent.failed") };
   }
 }

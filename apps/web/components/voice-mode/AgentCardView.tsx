@@ -65,16 +65,35 @@ export function AgentCardView({ card }: { card: AgentCard }) {
           row(str(d.occurrenceId) || String(i), str(d.name), [str(d.dose), str(d.time)].filter(Boolean).join(" · "),
             <span className="state">{state(d.state)}</span>))),
       );
-    case "places":
+    case "places": {
+      const placeRows = rows(card.items);
+      const handoffUrl = httpsUrl(card.handoffUrl);
       return frame(
         t("voiceMode.places"),
-        items(t("voiceMode.placesNone"), rows(card.items).map((p, i) => {
-          const url = httpsUrl(p.mapUrl);
-          return row(str(p.id) || String(i), str(p.name), [str(p.address), str(p.hours), str(p.phone)].filter(Boolean).join(" · "), url && (
-            <a href={url} target="_blank" rel="noopener noreferrer">{t("voiceMode.map")}</a>
-          ));
-        })),
+        placeRows.length ? (
+          items(t("voiceMode.placesNone"), placeRows.map((p, i) => {
+            const url = httpsUrl(p.mapUrl);
+            return row(str(p.id) || String(i), str(p.name), [str(p.address), str(p.hours), str(p.phone)].filter(Boolean).join(" · "), url && (
+              <a href={url} target="_blank" rel="noopener noreferrer">{t("voiceMode.map")}</a>
+            ));
+          }))
+        ) : (
+          <>
+            <p className="hint">{t("voiceMode.placesNone")}</p>
+            {handoffUrl && (
+              <>
+                <a className="button button-primary button-large button-block" href={handoffUrl} target="_blank" rel="noopener noreferrer">
+                  {t("voiceMode.searchMap")}
+                </a>
+                {card.accessibleMatched === false && (
+                  <p className="hint">{t("voiceMode.mapAccessUnknown")}</p>
+                )}
+              </>
+            )}
+          </>
+        ),
       );
+    }
     case "transcript":
       return frame(
         t("voiceMode.transcript"),

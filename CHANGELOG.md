@@ -6,6 +6,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 - Ayu incoming calls for dose reminders and a demo test reminder (#457).
+- Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
 - Add golden-path Playwright e2e spec (`apps/web/e2e/golden-path.spec.ts`) covering voice-mode onboarding, sample consultation, verification, persistence, Today, Places and 112 urgent flow, and update `docs/demo.md` step 10 (#459).
 - Add voice tools for readings, symptoms, documents and care navigation, with confirmed local writes (#461).
 - Voice mode speaks and captions the recording time warnings, and offers the labelled sample consultation when a visit cannot be recorded or transcribed (#455).
@@ -116,6 +117,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Redesign `site/` into an Apple-clean Porcelain and Navy consumer product page (`StickyPhoneWalkthrough`, multilingual `VoiceAndReceiptScreen`, `DailyCareScreen`, `HorizontalToolsStrip`, `SafetyScreen`, and `GetSvaFinale`), removing `/guide`, `AyuSwimBackdrop`, and all technical jargon.
 
 ### Fixed
+- Voice mode on a device-only install now says Ayu needs the Sva server and offers the processing setting, instead of asking for consent and then failing (#454).
 - Browser tests no longer stall on the loading skeleton: the cause was the ad-hoc test server dropping chunk requests, not the app. Adds `apps/web/scripts/serve-static.mjs` and `load-loop.mjs` (#481).
 -- Today's doses and medicines re-read after a voice action saves a record (#453).
  Make meal timing grammatical in Malayalam and Hindi, keep Malayalam medicine names and nav labels from overlapping at 360 px, and check plural placeholders per form (#441).

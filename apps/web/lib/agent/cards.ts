@@ -18,6 +18,7 @@ export type PlacesCard = {
   href: string;
   // null: not asked for. false: asked, but no listed place records wheelchair access.
   accessibleMatched: boolean | null;
+  handoffUrl?: string | null;
   items: { id: string; name: string; address: string; phone: string | null; hours: string | null; mapUrl: string }[];
 };
 export type NavigateCard = { kind: "navigate"; path: string };
