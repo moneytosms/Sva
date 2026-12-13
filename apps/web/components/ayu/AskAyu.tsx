@@ -46,7 +46,6 @@ import { useVoiceSettings } from "@/lib/voice/settings";
 import { useAyuLevel } from "@/lib/voice/level";
 import { useCapability } from "@/lib/status/useCapability";
 import { Tooltip } from "../ui/Tooltip";
-import { AyuCoachMarks } from "./CoachMarks";
 import { AyuHelpSheet } from "./HelpSheet";
 import { Suggestions, useSuggestionChips } from "./Suggestions";
 import { Sos } from "@/components/sos/Sos";
@@ -595,7 +594,6 @@ export function AskAyu({ sttReady, ttsReady, onClose, initialQuestion, onNavigat
 
             {step.kind === "ready" && (
               <div className="ayu-ready-extras">
-                <AyuCoachMarks />
                 {!showInput && (
                   <Suggestions chips={chips} locale={locale} hidden={capturing} disabled={false} onSelect={(q) => void run(q)} />
                 )}

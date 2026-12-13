@@ -4,6 +4,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Changed
+- One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
+
 ### Added
 - Ayu incoming calls for dose reminders and a demo test reminder (#457).
 - Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
