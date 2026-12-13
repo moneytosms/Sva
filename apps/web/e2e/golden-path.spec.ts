@@ -111,7 +111,7 @@ test("golden demo (steps 1-11): onboarding, voice mode, sample consultation, ver
   await page.getByRole("button", { name: "Skip", exact: true }).click();
   await enableConnected(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
 
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await expect(voice).toBeVisible();
@@ -190,7 +190,7 @@ test("golden demo (steps 1-11): onboarding, voice mode, sample consultation, ver
   await expect(page.getByText("Pantoprazole").first()).toBeVisible();
 
   // Step 8: "Remind me in 10 seconds" -> confirm -> /call rings -> Answer -> Taken -> Today shows Reported taken.
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   await expect(voice).toBeVisible();
   await ask("remind me in 10 seconds");
   await voice.getByRole("button", { name: "Yes", exact: true }).click();
@@ -206,7 +206,7 @@ test("golden demo (steps 1-11): onboarding, voice mode, sample consultation, ver
   await expect(page.getByRole("listitem").filter({ hasText: "Reported taken" }).first()).toBeVisible();
 
   // Step 9: "Did I take my medicines today?"
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   await expect(voice).toBeVisible();
   await ask("Did I take my medicines today?");
   await expect(voice.locator('[data-kind="today"]')).toBeVisible();

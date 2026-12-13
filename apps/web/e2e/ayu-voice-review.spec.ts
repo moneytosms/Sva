@@ -32,7 +32,9 @@ test("reviews individual suggestions and opens the saved task from the common Ay
   await page.goto("/");
 
   async function askAyu(phrase: string) {
-    await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+    // The older Ayu sheet opens from the consultation mascot; the shell buttons open voice mode.
+    await page.goto("/consultation/");
+    await page.getByRole("region", { name: "Record consultation", exact: true }).getByRole("button", { name: "Talk to Ayu" }).click();
     const question = appDialog("Talk to Ayu").getByRole("textbox", { name: "Type your question" });
     await question.fill(phrase);
     await question.press("Enter");
@@ -98,7 +100,9 @@ test("uses the browser microphone path before routing a recognized command", asy
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
   await enableConnected(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  // The older Ayu sheet opens from the consultation mascot; the shell buttons open voice mode.
+  await page.goto("/consultation/");
+  await page.getByRole("region", { name: "Record consultation", exact: true }).getByRole("button", { name: "Talk to Ayu" }).click();
   const dialog = page.getByRole("dialog", { name: "Talk to Ayu", exact: true });
   await dialog.getByRole("button", { name: "Speak", exact: true }).click();
   const stop = dialog.getByRole("button", { name: "Stop", exact: true });
@@ -114,7 +118,9 @@ test("replaces an unconfirmed symptom draft on the next typed Ayu request", asyn
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  // The older Ayu sheet opens from the consultation mascot; the shell buttons open voice mode.
+  await page.goto("/consultation/");
+  await page.getByRole("region", { name: "Record consultation", exact: true }).getByRole("button", { name: "Talk to Ayu" }).click();
   const panel = page.getByRole("dialog", { name: "Talk to Ayu", exact: true });
   const question = panel.getByRole("textbox", { name: "Type your question" });
   for (const phrase of ["I have a cough", "I have a fever"]) {

@@ -18,7 +18,6 @@ import { TodayCustomizer } from "@/components/today/TodayCustomizer";
 import styles from "@/components/today/TodayCustomizer.module.css";
 import { EmergencyCardShortcut } from "@/components/EmergencyCard";
 import { AreaHelp } from "@/components/ux/AreaHelp";
-import { TodayCoach } from "@/components/ux/TodayCoach";
 import { useT } from "@/lib/i18n/context";
 import { type TodayColumn, type TodayWidgetId, useTodayLayout } from "@/lib/today/layout";
 
@@ -82,7 +81,6 @@ export default function TodayPage() {
       </PageHeader>
       <OfflineShellStatus />
       <Onboarding>
-        <TodayCoach />
         <div className={styles.board}>
           {column("left")}
           {column("right")}

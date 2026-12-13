@@ -7,7 +7,7 @@ test("voice mode: enter, ask, reload, leave", async ({ page }) => {
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await expect(voice).toBeVisible();
 
@@ -31,7 +31,7 @@ test("voice mode: enter, ask, reload, leave", async ({ page }) => {
 
   await page.goBack();
   await expect(voice).toBeHidden();
-  await expect(page.getByRole("button", { name: "Voice mode" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Talk to Ayu", exact: true }).first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-header.png` });
 
   await page.goto("/?voice=1");
@@ -46,7 +46,7 @@ test("voice mode: opens another screen only after the reply has been shown", asy
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await voice.getByRole("textbox", { name: "Or type your question" }).fill("open my medicines");
   await voice.getByRole("button", { name: "Send" }).click();
@@ -62,7 +62,7 @@ test("voice mode: a visit that cannot be recorded offers the labelled sample", a
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   // A new install is device only, so recording cannot be transcribed.
   await voice.getByRole("textbox", { name: "Or type your question" }).fill("start listening");
@@ -76,7 +76,7 @@ test("voice mode on a device-only install: no consent sheet, offers the processi
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await voice.getByRole("textbox", { name: "Or type your question" }).fill("tell me something about my day");
   await voice.getByRole("button", { name: "Send" }).click();
