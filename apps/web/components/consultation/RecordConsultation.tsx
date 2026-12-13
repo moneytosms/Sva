@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { MeaningExplainer } from "@/components/ui/HelpSheet";
 import { StepFlow } from "@/components/ui/Steps";
+import { AyuButton } from "@/components/shell/AppShell";
 import { ErrorState, LoadingState } from "@/components/ui/StateView";
 import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import type { NewDraft } from "@/lib/consultation/model";
@@ -161,20 +162,22 @@ export function RecordConsultation({ profileId, profileName, locale, session, is
   return (
     <section className={`record-hero card glass-strong consultation-option record-${phase}`} aria-labelledby="record-heading">
       <div className="record-head">
-        <AyuAvatar
-          state={
-            phase === "listening" || phase === "requesting"
-              ? "listening"
-              : phase === "stopping" || phase === "transcribing" || phase === "done"
-                ? "thinking"
-                : phase === "paused"
-                  ? "sleeping"
-                  : phase === "error"
-                    ? "error"
-                    : "idle"
-          }
-          size={phase === "listening" || phase === "paused" || working ? 112 : 72}
-        />
+        <AyuButton className="record-ayu-trigger" disabled={captureActive}>
+          <AyuAvatar
+            state={
+              phase === "listening" || phase === "requesting"
+                ? "listening"
+                : phase === "stopping" || phase === "transcribing" || phase === "done"
+                  ? "thinking"
+                  : phase === "paused"
+                    ? "sleeping"
+                    : phase === "error"
+                      ? "error"
+                      : "idle"
+            }
+            size={phase === "listening" || phase === "paused" || working ? 112 : 72}
+          />
+        </AyuButton>
         <h2 id="record-heading" className="section-heading">
           {t("consultation.record.title")}
         </h2>

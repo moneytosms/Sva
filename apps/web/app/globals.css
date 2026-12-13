@@ -3416,6 +3416,23 @@ h3.section-heading {
   margin: 0;
 }
 
+.record-ayu-trigger {
+  display: grid;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.record-ayu-trigger:not(:disabled) {
+  cursor: pointer;
+}
+
+.record-ayu-trigger:not(:disabled):hover {
+  background: var(--sva-primary-soft);
+}
+
 .welcome-ayu {
   float: right;
   margin: -8px 0 8px 16px;
