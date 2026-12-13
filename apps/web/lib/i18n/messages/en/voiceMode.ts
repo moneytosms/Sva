@@ -25,6 +25,7 @@ export const en = {
   "voiceMode.app": "App",
   "voiceMode.voice": "Voice",
   "voiceMode.switch": "App or voice",
+  "voiceMode.credits": "Ayu has run out of credits for answers right now. Your medicines, reminders and the visit recorder still work.",
   "voiceMode.consentTitle": "Use an outside AI service?",
   "voiceMode.consent": "To answer this, your question and the medicine details it needs go through the Sva server to an outside AI provider.",
   "voiceMode.unavailable": "Ayu cannot answer that right now. Please try again.",

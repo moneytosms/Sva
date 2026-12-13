@@ -29,6 +29,7 @@ export const ml: FeatureCatalog<K>["ml"] = {
   "voiceMode.app": { text: "ആപ്പ്", reviewed: false },
   "voiceMode.voice": { text: "ശബ്ദം", reviewed: false },
   "voiceMode.switch": { text: "ആപ്പ് അല്ലെങ്കിൽ ശബ്ദം", reviewed: false },
+  "voiceMode.credits": { text: "Ayu has run out of credits for answers right now. Your medicines, reminders and the visit recorder still work.", reviewed: false },
   "voiceMode.consentTitle": { text: "Use an outside AI service?", reviewed: false },
   "voiceMode.consent": { text: "To answer this, your question and the medicine details it needs go through the Sva server to an outside AI provider.", reviewed: false },
   "voiceMode.unavailable": { text: "Ayu cannot answer that right now. Please try again.", reviewed: false },

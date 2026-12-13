@@ -30,6 +30,7 @@ import { useProfiles, useSession } from "../ProfileProvider";
 import { AgentCardView } from "./AgentCardView";
 import { DeviceOnlyNotice } from "./DeviceOnlyNotice";
 import { ModeSwitch } from "./ModeSwitch";
+import { unavailableNotice } from "./unavailableNotice";
 import { currentMode, pendingProcessingMode } from "@/lib/processing/mode";
 import styles from "./VoiceMode.module.css";
 
@@ -334,7 +335,7 @@ export function VoiceMode({ onExit, closing = false }: { onExit: (path?: string)
             setDeviceOnly(true);
             here(() => ({ notice: "" }));
           }
-          else here(() => ({ notice: t("voiceMode.unavailable") }));
+          else here(() => ({ notice: t(unavailableNotice(event.reason)) }));
         }
       }
       if (!live()) return;
