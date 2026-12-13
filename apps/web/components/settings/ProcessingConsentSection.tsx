@@ -1,24 +1,36 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { CatalogueRoute } from "@sva/contracts";
+import type { z } from "zod";
 import { useProfiles, useSession } from "@/components/ProfileProvider";
 import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { activeGrant, grant, revoke, subscribe, type Grant } from "@/lib/consent/grants";
 import { useT } from "@/lib/i18n/context";
+import { fetchCatalogue, intentRouteKey } from "@/lib/ayu/routedIntent";
 import { fetchOcrStatus } from "@/lib/ocr/external";
 import { currentMode } from "@/lib/processing/mode";
 import { cloudAvailable, cloudProviderName, type CloudProvider, type SttFeature } from "@/lib/voice/cloudSpeech";
 import { SettingsCard } from "./SettingsUI";
 import styles from "./ProcessingConsentSection.module.css";
 
+type Route = z.infer<typeof CatalogueRoute>;
+// Features answered by a server catalogue route; the grant names that route and version.
+type RoutedFeature = "intent";
+const ROUTED: Record<RoutedFeature, Route["capability"]> = { intent: "intent" };
+
 type Choice =
   | { feature: SttFeature | "playback"; route: NonNullable<CloudProvider> }
-  | { feature: "ocr"; route: "azure-document-intelligence" };
+  | { feature: "ocr"; route: "azure-document-intelligence" }
+  | { feature: RoutedFeature; route: string; catalogue: Route };
 
-function useTitle({ feature }: Choice) {
+const routedChoice = (feature: RoutedFeature, catalogue: Route): Choice => ({ feature, route: intentRouteKey(catalogue), catalogue });
+
+function useTitle(choice: Choice) {
   const t = useT();
-  switch (feature) {
+  switch (choice.feature) {
+    case "intent": return t("cloudSpeech.intent", { label: choice.catalogue.label });
     case "short_stt": return t("cloudSpeech.short");
     case "consultation_stt": return t("cloudSpeech.visit");
     case "playback": return t("cloudSpeech.playback");
@@ -26,8 +38,25 @@ function useTitle({ feature }: Choice) {
   }
 }
 
+// What a catalogue route does with the data, as its own catalogue entry declares it.
+function RoutedFacts({ catalogue }: { catalogue: Route }) {
+  const t = useT();
+  const names = catalogue.processors.map((p) => p.region ? `${p.name} (${p.region})` : p.name).join(", ");
+  return (
+    <dl className={styles.facts}>
+      <dt>{t("cloudSpeech.where")}</dt><dd>{t("cloudSpeech.outside")}</dd>
+      <dt>{t("cloudSpeech.recipient")}</dt><dd>{names}</dd>
+      <dt>{t("cloudSpeech.purpose")}</dt><dd>{t("cloudSpeech.intentPurpose")}</dd>
+      <dt>{t("cloudSpeech.sent")}</dt><dd>{t("cloudSpeech.question")}</dd>
+      <dt>{t("cloudSpeech.retention")}</dt><dd>{t(`cloudSpeech.retain.${catalogue.retention}`)}</dd>
+      <dt>{t("cloudSpeech.training")}</dt><dd>{t(`cloudSpeech.train.${catalogue.training}`)}</dd>
+    </dl>
+  );
+}
+
 function Facts({ choice }: { choice: Choice }) {
   const t = useT();
+  if ("catalogue" in choice) return <RoutedFacts catalogue={choice.catalogue} />;
   const photo = choice.feature === "ocr";
   const speech = choice.feature === "playback";
   return (
@@ -60,11 +89,11 @@ export function ProcessingPreview({ choice, sessionId, onClose, onAllow }: {
 
   function allow() {
     if (!session.profileId || session.signal.aborted || currentMode() !== "connected" ||
-        (choice.feature !== "ocr" && choice.route !== cloudProviderName())) {
+        (choice.feature !== "ocr" && !("catalogue" in choice) && choice.route !== cloudProviderName())) {
       onClose();
       return;
     }
-    onAllow(grant({ ...choice, profileId: session.profileId, noticeVersion: 1 }));
+    onAllow(grant({ feature: choice.feature, route: choice.route, profileId: session.profileId, noticeVersion: 1 }));
   }
 
   return (
@@ -99,12 +128,23 @@ export function ProcessingConsentSection() {
   const session = useSession();
   const [ready, setReady] = useState<{ speech: boolean; ocr: boolean } | null>(null);
   const [preview, setPreview] = useState<{ choice: Choice; sessionId: string }>();
+  // false until the catalogue answers; an empty list means no approved route is available.
+  const [routes, setRoutes] = useState<Route[] | false>(false);
 
   useEffect(() => {
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, session.signal]);
     void Promise.all([cloudAvailable(fetch, signal), fetchOcrStatus(signal)]).then(([speech, { external }]) => {
       if (!signal.aborted) setReady({ speech, ocr: external.state === "ready" && external.provider === "azure-document-intelligence" });
+    });
+    return () => controller.abort();
+  }, [session]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, session.signal]);
+    void fetchCatalogue(signal).then((catalogue) => {
+      if (!signal.aborted) setRoutes(catalogue ? catalogue.routes.filter((r) => r.availability === "available") : []);
     });
     return () => controller.abort();
   }, [session]);
@@ -116,13 +156,16 @@ export function ProcessingConsentSection() {
     for (const feature of ["short_stt", "consultation_stt", "playback"] as const) choices.push({ feature, route });
   }
   if (ready.ocr) choices.push({ feature: "ocr", route: "azure-document-intelligence" });
+  for (const [feature, capability] of Object.entries(ROUTED) as [RoutedFeature, Route["capability"]][]) {
+    for (const r of routes || []) if (r.capability === capability) choices.push(routedChoice(feature, r));
+  }
   if (!choices.length) return null;
   const close = () => setPreview(undefined);
   return (
     <SettingsCard>
       <h2 className="section-title">{t("cloudSpeech.heading")}</h2>
       {choices.map((choice) => (
-        <FeatureRow key={choice.feature} choice={choice} profileId={active.id}
+        <FeatureRow key={`${choice.feature}:${choice.route}`} choice={choice} profileId={active.id}
           preview={() => setPreview({ choice, sessionId: session.id })} />
       ))}
       <p className="row-meta">{t("cloudSpeech.duration", { name: active.displayName })}</p>

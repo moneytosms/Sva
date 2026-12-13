@@ -46,6 +46,10 @@ export const en = {
   "ayu.panel.startOver": "Start over",
   "ayu.panel.yesterday": "Yesterday",
   "ayu.panel.tomorrow": "Tomorrow",
+  "ayu.panel.routed.place": "External provider: {names}",
+  "ayu.panel.routed.failed": "The outside service did not answer. Nothing was changed. You can ask again or let Sva answer without it.",
+  "ayu.panel.routed.retry": "Ask again",
+  "ayu.panel.routed.local": "Use Sva without it",
 } as const;
 
 export type K = keyof typeof en;
