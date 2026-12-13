@@ -17,6 +17,15 @@ it.each([
   ["dawai ki dukan", "pharmacy_24x7", undefined],
   ["ശൗചാലയം എവിടെ", "public_toilet", undefined],
   ["24 hour pharmacy in Kochi", "pharmacy_24x7", "ernakulam"],
+  ["Find a lab in Kottayam.", "diagnostic_lab", "kottayam"],
+  ["തൃശ്ശൂരിൽ ബ്ലഡ് ബാങ്ക് എവിടെയാണ്?", "blood_centre", "thrissur"],
+  ["കോഴിക്കോട്ടെ അടുത്തുള്ള ലാബ് കാണിക്കൂ", "diagnostic_lab", "kozhikode"],
+  ["കോട്ടയത്ത് ടോയ്‌ലറ്റ് എവിടെയുണ്ട്?", "public_toilet", "kottayam"],
+  ["कोट्टायम में नज़दीकी अस्पताल दिखाओ", "district_hospital", "kottayam"],
+  ["त्रिशूर में ब्लड बैंक कहाँ है?", "blood_centre", "thrissur"],
+  ["कोच्चि में जाँच केंद्र ढूँढो", "diagnostic_lab", "ernakulam"],
+  ["kottayam ke paas aspatal dikhao", "district_hospital", "kottayam"],
+  ["thrissuril blood bank evideya", "blood_centre", "thrissur"],
 ])("filters %s", (phrase, category, district) => {
   expect(placeIntent(phrase)).toEqual({category, district});
   expect(ayuNavigation(phrase)).toEqual({kind:"page", href:placesHref(placeIntent(phrase)!)});
@@ -24,6 +33,7 @@ it.each([
 
 it.each(["my sister fainted", "what is my dose", "hospital checklist", "lab results", "tell me a joke about a hospital",
   "not a pharmacy", "hospital bill", "show lab and blood bank", "laboratory report", "hospital?district=foo", "don't open hospital",
+  "തൃശ്ശൂരിൽ ബ്ലഡ് ബാങ്ക് വേണ്ട", "त्रिशूर में अस्पताल मत दिखाओ", "blood bank in Thrissur or Kottayam",
   "take me to hospital, he is not breathing"])("does not convert %s to search", phrase => {
   expect(placeIntent(phrase)).toBeNull();
 });
