@@ -24,6 +24,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
 ### Added
+- `e2e/demo-path.spec.ts` walks the judge demo in English and Malayalam with every step typed, and `docs/demo-script.md` gives the taps, phrases and typed fallbacks (#509).
 - A three-screen welcome guide with one big button each (language and Start, sample data first or your own name, microphone), and a Nearby care button on Today so phones reach care finding in one tap (#483).
 - Answer CORS on `/api/*` for the origins in `SVA_EXTRA_ORIGINS`, so the iOS and Android apps can call the API once production lists `capacitor://localhost https://localhost` (ADR 0017).
 - Autofilled interactive consultation review (`components/consultation/review/**`) with automatic extraction, inline field editing, tap-to-see evidence quotes, one-tap field-by-field verification, follow-up reminders, doctor's advice quotes, and one-tap questions for next time (#455).
