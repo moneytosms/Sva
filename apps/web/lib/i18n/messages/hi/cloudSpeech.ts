@@ -48,4 +48,7 @@ export const hi: FeatureCatalog<K>["hi"] = {
   "cloudSpeech.train.no": { text: "मॉडल प्रशिक्षण के लिए उपयोग नहीं होता।", reviewed: false },
   "cloudSpeech.train.yes": { text: "सेवा प्रदाता के मॉडल प्रशिक्षण के लिए उपयोग हो सकता है।", reviewed: false },
   "cloudSpeech.train.unknown": { text: "पता नहीं कि इसका उपयोग मॉडल प्रशिक्षण के लिए होता है या नहीं।", reviewed: false },
+  "cloudSpeech.extraction": { text: "विज़िट सुझाव: {label}", reviewed: false },
+  "cloudSpeech.extractionPurpose": { text: "विज़िट ट्रांसक्रिप्ट से देखभाल के आइटम सुझाना, केवल उस विज़िट के लिए आपके देखने और भेजें दबाने के बाद", reviewed: false },
+  "cloudSpeech.visitText": { text: "आपके देखे गए विज़िट ट्रांसक्रिप्ट का पाठ", reviewed: false },
 };

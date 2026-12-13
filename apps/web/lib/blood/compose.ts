@@ -57,3 +57,22 @@ export function shareLinks(text: string): { whatsapp: string; telegram: string; 
     sms: `sms:?body=${body}`,
   };
 }
+
+// The required fields, in the order the form shows them.
+export const REQUIRED_FIELDS = ["group", "component", "hospital", "district", "date"] as const;
+export type RequiredField = (typeof REQUIRED_FIELDS)[number];
+
+export function missingFields(input: { group: string; component: string; hospital: string; district: string; date: string }): RequiredField[] {
+  return REQUIRED_FIELDS.filter((f) => (f === "hospital" ? !input.hospital.trim() : !input[f]));
+}
+
+// The device's own calendar day as YYYY-MM-DD, which is what a date input compares against.
+export function localToday(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+// YYYY-MM-DD strings compare correctly as text. A request that is already out of date is never shared.
+export function isPastDate(date: string, today: string): boolean {
+  return date !== "" && date < today;
+}
