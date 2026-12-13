@@ -13,7 +13,8 @@
     "thresholdFreeze": "pending",
     "clinicalWording": "pending",
     "reviewer": null,
-    "reviewedAt": null
+    "reviewedAt": null,
+    "freezeRecord": "docs/research/m6-benchmark.md section 10"
   },
   "understanding": {
     "source": "docs/adr/0008-ml-tiering-on-device-first.md",
