@@ -10,6 +10,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
 ### Added
+- Add "Load demo data" in Settings with a confirmation step that creates or reuses a separate Demo profile and seeds medicines (verified and pending proposals), today doses, appointments, refills, documents, consultation review, local care circle entries, and emergency card details.
 - Make voice-mode cards interactive (inline documents, live places search with consent and accessibility evidence, confirmed Taken/Snooze dose actions, compact appointments/refills/visit/summary cards) (Refs #461).
 - Ayu incoming calls for dose reminders and a demo test reminder (#457).
 - Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
