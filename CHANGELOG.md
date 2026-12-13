@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Changed
+- Voice mode is a hands-free live conversation: it listens on entry and after each reply, you can talk over Ayu, a live orb shows listening, thinking and speaking, turns stay as a transcript and four chips run common actions (#454).
 - One way into voice mode: the "Talk to Ayu" pill and the bottom-bar mic open it, the expand icon is gone, and the first-run tip cards are no longer shown (#455).
 
 ### Added
