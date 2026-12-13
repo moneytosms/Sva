@@ -1,5 +1,6 @@
 import { apiUrl } from "@/lib/platform/api";
 import { pendingProcessingMode } from "@/lib/processing/mode";
+import type { ReminderEntry } from "./reminderSchedule";
 
 export type TestReminderResult = { occurrenceId: string; at: string };
 type Scheduler = (seconds: number) => Promise<TestReminderResult>;
@@ -11,6 +12,11 @@ export async function scheduleTestReminder(inSeconds: number): Promise<TestRemin
   if (!Number.isFinite(inSeconds) || inSeconds < 1 || inSeconds > 86400) throw new Error("Invalid reminder delay");
   if (!scheduler) throw new Error("Reminder service unavailable");
   return scheduler(inSeconds);
+}
+
+export function armForegroundReminders(entries: ReminderEntry[], deliver: (entry: ReminderEntry) => void): () => void {
+  const timers = entries.map((entry) => setTimeout(() => deliver(entry), Math.max(0, Date.parse(entry.at) - Date.now())));
+  return () => { for (const timer of timers) clearTimeout(timer); };
 }
 
 let pendingCall: string | null = null;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { onIncomingCall, queueIncomingCall, scheduleTestReminder, setTestReminderScheduler } from "./testReminder";
+import { armForegroundReminders, onIncomingCall, queueIncomingCall, scheduleTestReminder, setTestReminderScheduler } from "./testReminder";
 
 afterEach(() => setTestReminderScheduler(null));
 describe("scheduleTestReminder", () => {
@@ -28,4 +28,23 @@ it("keeps a native notification tap until the reminder service is ready", () => 
   const offNext = onIncomingCall(next);
   expect(next).not.toHaveBeenCalled();
   offNext();
+});
+
+it("delivers a foreground reminder at ten seconds and cancels replaced timers", () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date("2026-12-13T06:30:00Z"));
+    const deliver = vi.fn();
+    const entry = { notificationId: 1, occurrenceId: "dose", profileId: "profile", at: "2026-12-13T06:30:10Z" };
+    const cancel = armForegroundReminders([entry], deliver);
+    vi.advanceTimersByTime(9_999);
+    expect(deliver).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(deliver).toHaveBeenCalledExactlyOnceWith(entry);
+    const cancelReplacement = armForegroundReminders([{ ...entry, at: "2026-12-13T06:30:20Z" }], deliver);
+    cancelReplacement();
+    vi.advanceTimersByTime(10_000);
+    expect(deliver).toHaveBeenCalledOnce();
+    cancel();
+  } finally { vi.useRealTimers(); }
 });

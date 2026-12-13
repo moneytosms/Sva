@@ -12,7 +12,7 @@ import { isNative } from "@/lib/platform/runtime";
 import { notificationIdFor, reminderWindow, type ReminderEntry } from "@/lib/plan/reminderSchedule";
 import { todaysOccurrences } from "@/lib/plan/occurrences";
 import { fmtMeal, fmtQty } from "@/lib/plan/format";
-import { cacheReminderAudio, onIncomingCall, setTestReminderScheduler } from "@/lib/plan/testReminder";
+import { armForegroundReminders, cacheReminderAudio, onIncomingCall, setTestReminderScheduler } from "@/lib/plan/testReminder";
 
 const INTERVAL_MS = 60_000;
 
@@ -41,7 +41,7 @@ export function ReminderSync() {
     // Bound to this effect's session, so a queued run from a previous profile is dropped by guard.
     const s = manager.current();
     let testEntry: ReminderEntry | null = null;
-    let timers: number[] = [];
+    let cancelTimers = () => {};
     let live = true;
     const scheduleTest = async (seconds: number) => {
       if (!active) throw new Error("No active profile");
@@ -81,7 +81,7 @@ export function ReminderSync() {
           })))
         : { plans: [], entries: [] };
       if (!live || !manager.isCurrent(s)) throw new Error("Reminder session ended");
-      const all = testEntry && Date.parse(testEntry.at) > Date.now() ? [...result.entries, testEntry] : result.entries;
+      const all = testEntry && Date.parse(testEntry.at) > Date.now() ? [...result.entries.slice(0, maxReminderEntries() - 1), testEntry] : result.entries;
       const next = result.entries[0];
       const plan = next && result.plans.find((p) => next.occurrenceId.startsWith(`${p.id}:`));
       if (next && plan && active && next.occurrenceId !== testEntry?.occurrenceId) {
@@ -89,10 +89,10 @@ export function ReminderSync() {
         void cacheReminderAudio(next.occurrenceId, t("call.line", { medicine, time: formatTime(next.at, active.locale, active.timezone) }), "en-IN", s.signal);
       }
       if (!isNative()) {
-        for (const timer of timers) window.clearTimeout(timer);
-        timers = all.map((entry) => window.setTimeout(() => {
+        cancelTimers();
+        cancelTimers = armForegroundReminders(all, (entry) => {
           if (live && manager.isCurrent(s) && document.visibilityState === "visible") router.push(`/call?occ=${encodeURIComponent(entry.occurrenceId)}`);
-        }, Math.max(0, Date.parse(entry.at) - Date.now())));
+        });
         return;
       }
       const perms = await scheduler.permissions().catch(() => null);
@@ -116,7 +116,7 @@ export function ReminderSync() {
     return () => {
       live = false;
       setTestReminderScheduler(null);
-      for (const pending of timers) window.clearTimeout(pending);
+      cancelTimers();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       offResume();
