@@ -8,6 +8,7 @@ import { FollowUpReceipt } from "@/components/receipt/FollowUpReceipt";
 import { MeasurementReceipt } from "@/components/receipt/MeasurementReceipt";
 import { MedicationReceipt } from "@/components/receipt/MedicationReceipt";
 import { Sheet } from "@/components/ui/Sheet";
+import { useReturnFocus } from "@/lib/a11y/focusReturn";
 import { visitReviewCommand } from "@/lib/ayu/navigation";
 import { useWalkthroughVoice } from "@/lib/ayu/useWalkthroughVoice";
 import { extractRequest, prefill, prefillFollowUp } from "@/lib/consultation/extract";
@@ -113,6 +114,8 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
   const [typed, setTyped] = useState("");
   const [confirm, setConfirm] = useState(false);
   const sessionOnly = useRef<Review | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  useReturnFocus(!!review, opener);
   const source = useRef<HTMLDetailsElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const voice = useWalkthroughVoice(session, manager, voiceLocale, run);
@@ -196,10 +199,11 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
 
   const title = t("receipt.visitReview.title");
   const failure = error && <p role="alert">{t("receipt.common.couldntSave")}</p>;
-  if (!review) return <>
-    <button type="button" className="button button-primary" disabled={busy} onClick={() => void open()}>{title}</button>
-    {failure}
-  </>;
+  // Leave the actual opener mounted and focusable during the asynchronous
+  // load. Both the shared sheet and the explicit ref can then restore it.
+  const trigger = <button ref={opener} type="button" className="button button-primary" aria-haspopup="dialog"
+    aria-disabled={busy} aria-busy={busy} onClick={() => void open()}>{title}</button>;
+  if (!review) return <>{trigger}{failure}</>;
 
   const stats = recap(review.queue);
   const summary = t("receipt.visitReview.recap", { count: stats.total, uncertain: stats.uncertain });
@@ -218,10 +222,11 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
     },
   };
 
-  return <Sheet title={title} onClose={close}>
+  return <>{trigger}<Sheet title={title} onClose={close}>
     {urgent ? <UrgentHelp subject={urgent} onBack={() => setUrgent(null)} /> : !started ? (
       <>
-        <p className="row-title">{summary}</p>
+        <p className="row-title ayu-caption" role="status" aria-live="polite" aria-atomic="true"
+          lang={voice.caption?.locale ?? active?.locale ?? "en-IN"}>{voice.caption?.text ?? summary}</p>
         <div className="actions">
           <button type="button" className="button button-primary" onClick={() => { resetControls(); setStarted(true); }}>{t("receipt.visitReview.start")}</button>
           {voice.playback === "playing" || voice.playback === "loading" ?
@@ -285,5 +290,5 @@ function VisitSession({ transcript, consultationAt, retained, lang }: Props) {
       {stats.deferred > 0 && <button type="button" className="button button-primary" onClick={() => setReview({ ...review, queue: resumeDeferred(review.queue) })}>{t("receipt.visitReview.resume")}</button>}
       <button type="button" className="button" onClick={close}>{t("receipt.visitReview.finish")}</button>
     </>}
-  </Sheet>;
+  </Sheet></>;
 }

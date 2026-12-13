@@ -27,7 +27,7 @@ test("visit review: deliberate single-item verification offline", async ({ page 
     await info.attach(name, { path, contentType: "image/png" });
   };
   await page.getByRole("button", { name: "Review this visit" }).click();
-  await expect(dialog.getByText(/Found 1 item/)).toBeVisible();
+  await expect(dialog.getByRole("status").filter({ hasText: /Found 1 item/ })).toBeVisible();
   await snap("recap");
   await dialog.getByRole("button", { name: "Start", exact: true }).click();
   await expect(dialog.getByRole("button", { name: /verify all/i })).toHaveCount(0);
@@ -42,6 +42,7 @@ test("visit review: deliberate single-item verification offline", async ({ page 
   await expect(boxes.first()).toBeChecked();
   // A changed source must destroy every previously checked field.
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Review this visit" })).toBeFocused();
   await page.getByRole("button", { name: "Edit transcript" }).click();
   await page.getByLabel("Paragraph 1 text").fill("Take Metformin 500 mg 1 tablet daily after breakfast.");
   await page.getByRole("button", { name: /Save as revision/ }).click();
@@ -57,6 +58,8 @@ test("visit review: deliberate single-item verification offline", async ({ page 
   await dialog.getByRole("button", { name: /Add to .* care plan/ }).click();
   await expect(dialog.getByText(/1 verified/)).toBeVisible();
   await snap("end");
+  await dialog.getByRole("button", { name: "Finish", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Review this visit" })).toBeFocused();
   await page.goto("/medicines");
   await page.reload();
   await expect(page.getByText(/metformin/i).first()).toBeVisible();
