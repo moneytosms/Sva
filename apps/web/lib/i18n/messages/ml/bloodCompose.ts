@@ -1,8 +1,15 @@
 import type { FeatureCatalog, TranslatedMessageValue } from "../../types";
 import type { K } from "../en/bloodCompose";
 
+type NewKey = "bloodCompose.missing" | "bloodCompose.pastDate";
+// Added after the fluent review, so not reviewed yet (ADR 0012).
+const unreviewed: Record<NewKey, string> = {
+  "bloodCompose.missing": "ബാക്കിയുള്ളവ: {fields}.",
+  "bloodCompose.pastDate": "ഇന്നോ അതിനുശേഷമോ ഉള്ള തീയതി തിരഞ്ഞെടുക്കുക.",
+};
+
 // Reviewed by a fluent reader (docs/i18n-review.md).
-const m: Record<K, string> = {
+const m: Record<Exclude<K, NewKey>, string> = {
   "bloodCompose.title": "രക്തം ആവശ്യപ്പെടുക",
   "bloodCompose.msg.need": "രക്തം ആവശ്യമുണ്ട്: {group} {component}, {units} യൂണിറ്റ്.",
   "bloodCompose.msg.where": "ആശുപത്രി: {hospital}, {district}.",
@@ -44,7 +51,6 @@ const m: Record<K, string> = {
   "bloodCompose.contactWarn": "ഈ സന്ദേശം ലഭിക്കുന്ന എല്ലാവർക്കും ഈ നമ്പർ കാണാം.",
   "bloodCompose.choose": "തിരഞ്ഞെടുക്കുക",
   "bloodCompose.preview": "നിങ്ങളുടെ സന്ദേശം",
-  "bloodCompose.incomplete": "ഗ്രൂപ്പ്, ആവശ്യം, ആശുപത്രി, ജില്ല, തീയതി എന്നിവ നൽകുക.",
   "bloodCompose.copy": "പകർത്തുക",
   "bloodCompose.copied": "പകർത്തി",
   "bloodCompose.copyFailed": "പകർത്താനായില്ല. എഴുത്ത് തിരഞ്ഞെടുത്ത് പകർത്തുക.",
@@ -58,4 +64,4 @@ const m: Record<K, string> = {
   "bloodCompose.unitsMore": "യൂണിറ്റ് കൂട്ടുക",
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries([...Object.entries(m).map(([k, v]) => [k, { text: v, reviewed: true }]), ...Object.entries(unreviewed).map(([k, v]) => [k, { text: v, reviewed: false }])]) as Record<K, TranslatedMessageValue>;
