@@ -3,7 +3,13 @@ import type { K } from "../en/donor";
 
 type Plain = string | { one: string; other: string };
 // Reviewed by a fluent reader (docs/i18n-review.md).
-const m: Record<K, Plain> = {
+type NewKey = "donor.channel.inApp";
+// New keys wait for a fluent reader (ADR 0012).
+const unreviewed: Record<NewKey, string> = {
+  "donor.channel.inApp": "നിങ്ങൾക്ക് യോജിക്കുന്ന അഭ്യർത്ഥനകൾ അലേർട്ടുകൾ ഇല്ലെങ്കിലും Sva-യിലെ രക്തദാന അഭ്യർത്ഥനകളിൽ കാണാം.",
+};
+
+const m: Record<Exclude<K, NewKey>, Plain> = {
   "donor.title": "രക്തദാതാക്കളുടെ കൂട്ടം",
   "donor.retry": "വീണ്ടും ശ്രമിക്കുക",
   "donor.next": "അടുത്തത്",
@@ -84,4 +90,4 @@ const m: Record<K, Plain> = {
   "donor.error.consent": "ആദ്യം പട്ടികപ്പെടുത്താൻ സമ്മതിക്കുക.",
 };
 
-export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }])) as Record<K, TranslatedMessageValue>;
+export const ml: FeatureCatalog<K>["ml"] = Object.fromEntries([...Object.entries(m).map(([k, v]) => [k, typeof v === "string" ? { text: v, reviewed: true } : { ...v, reviewed: true }]), ...Object.entries(unreviewed).map(([k, v]) => [k, { text: v, reviewed: false }])]) as Record<K, TranslatedMessageValue>;

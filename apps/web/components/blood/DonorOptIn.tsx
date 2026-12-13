@@ -233,6 +233,7 @@ export function DonorOptIn({ onJoined }: { onJoined: (d: Donor) => void }) {
               </label>
             ))}
           </fieldset>
+          <p className="hint">{t("donor.channel.inApp")}</p>
           <details className={bloodStyles.more}>
             <summary>{t("donor.channel.more")}</summary>
             <p>{t("donor.channel.note")}</p>
