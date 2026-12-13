@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- Pages no longer jump when moving through the tabs on iPhone: iOS skips the page transition animation.
 - Overlapping speech requests now wait up to 15 s for the local voice instead of failing with BUSY, so several phones can hear Ayu at once.
 
 ### Security
@@ -12,6 +13,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 - Ayu's model route allows 30 uncached model calls per client every 10 minutes, so an open route cannot run up provider spend.
 
 ### Changed
+- Voice mode offers Sarvam speech with one consent card when the server has it, so no trip to Settings is needed (#454).
 - Processing settings say on-device voice is coming soon when "On this device only" is selected.
 - New installs start with the Sva server for speech and Ayu instead of device-only, because no on-device voice models ship yet; device-only stays a choice in Settings.
 - Today's SOS row fits one line at 360 px: recipients show on the SOS confirm step only, and the Today help moved into Customize Today.
@@ -23,6 +25,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ### Added
 
 - With consent and operator opt-in, long visit recordings are transcribed with speaker turns by Sarvam, and sarvam-105b suggests medicines, follow-ups, tests, quoted advice and questions; every item quotes the transcript and still needs review (#455).
+- Autofilled interactive consultation review (`components/consultation/review/**`) with automatic extraction, inline field editing, tap-to-see evidence quotes, one-tap field-by-field verification, follow-up reminders, doctor's advice quotes, and one-tap questions for next time (#455).
 - Add "Load demo data" in Settings with a confirmation step that creates or reuses a separate Demo profile and seeds medicines (verified and pending proposals), today doses, appointments, refills, documents, consultation review, local care circle entries, and emergency card details.
 - Make voice-mode cards interactive (inline documents, live places search with consent and accessibility evidence, confirmed Taken/Snooze dose actions, compact appointments/refills/visit/summary cards) (Refs #461).
 - Ayu incoming calls for dose reminders and a demo test reminder (#457).

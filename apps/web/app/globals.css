@@ -4218,6 +4218,20 @@ h3.section-heading {
   }
 }
 
+/* iOS WebKit snapshots the glass bars and the safe-area inset badly during view transitions,
+   so pages visibly jump. iOS swaps pages instantly; -webkit-touch-callout matches only iOS WebKit. */
+@supports (-webkit-touch-callout: none) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  #main.route-back {
+    animation: none;
+  }
+}
+
 /* React Aria controls */
 /* Sheet (components/ui/Sheet.tsx): Modal wrapper adds no box so `.sheet > .section` and wide-sheet rules keep working. */
 .sheet-modal {
