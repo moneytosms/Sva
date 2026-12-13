@@ -4,6 +4,9 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 
 ## [Unreleased]
 
+### Security
+- Ayu's model route allows 30 uncached model calls per client every 10 minutes, so an open route cannot run up provider spend.
+
 ### Changed
 - An App | Voice switch in the header slides into the live screen, and on a device-only install one card offers the Sva server without leaving voice mode (#454).
 - Voice mode is a hands-free live conversation: it listens on entry and after each reply, you can talk over Ayu, a live orb shows listening, thinking and speaking, turns stay as a transcript and four chips run common actions (#454).
