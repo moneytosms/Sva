@@ -13,6 +13,10 @@ from .providers.answer_ranker import AnswerRanker
 
 MAX_BODY_BYTES = 256 * 1024
 MATCH_TIMEOUT_SECONDS = 20
+# The consultation screen asks for suggestions and a visit summary at almost the same moment, so a
+# second request waits its turn instead of failing. The app gives up after 3 to 6 s, so the wait stays
+# short; only a long queue answers BUSY.
+QUEUE_SECONDS = 3
 
 
 class RankerBusy(Exception):
@@ -26,9 +30,10 @@ class RankerSlot:
         self._lock = asyncio.Lock()
 
     async def run[T](self, work: Callable[[], T]) -> T | None:
-        if self._lock.locked():
-            raise RankerBusy
-        await self._lock.acquire()
+        try:
+            await asyncio.wait_for(self._lock.acquire(), QUEUE_SECONDS)
+        except TimeoutError:
+            raise RankerBusy from None
 
         async def execute() -> T | None:
             try:
