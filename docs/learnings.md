@@ -194,3 +194,7 @@ Guard late writes with the credential's `rotatedAt` as well as the version.
 
 ## Compose case-marked phrases as whole keys (#441)
 Malayalam and Hindi change the noun before a postposition ("रात के खाने के बाद", "...ത്തിന് ശേഷം"), so a `{meal}` slot filled with the standalone word reads wrong. Give each combination its own key (`today.mealTiming.<relation>.<meal>`) through a static map; keys are never built from pieces.
+
+## eSpeak Indic clips cannot rank STT models
+
+Every model up to Omnilingual 1B scores about 0.93 CER on the eSpeak ml and hi fixture clips, but 0.05 to 0.15 on the MMS renderings of the same scripts. Split results by voice before calling a model failing; pooled ml and hi CER mostly measures the corpus.

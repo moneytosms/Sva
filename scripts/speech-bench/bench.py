@@ -99,6 +99,22 @@ MODELS = [
         "9ec31b342d8fa3240c3b81b8f82e1cf7e3ac467c93ca5a999b741d5887164f8d")),
     stt("moonshine-v2-base-en", "moonshine_v2", tar("asr-models", "sherpa-onnx-moonshine-base-en-quantized-2026-02-27",
         "43232c1d13013d37317163baec3135bd771a186a4356f28c889bab453bb0e891")),
+    # Larger and Indic-capable follow-up candidates. The asr-models archives publish no digest; ensure()
+    # writes the computed SHA-256 to .source-sha256 so a later pin can compare against it.
+    stt("parakeet-tdt-ctc-110m-en-int8", "nemo_ctc_plain",
+        tar("asr-models", "sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8", "")),
+    stt("parakeet-tdt-0.6b-v2-en-int8", "nemo_transducer", tar("asr-models", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8", "")),
+    stt("zipformer-gigaspeech-en-int8", "transducer", tar("asr-models", "sherpa-onnx-zipformer-gigaspeech-2023-12-12", "")),
+    stt("whisper-distil-small.en-int8", "whisper", tar("asr-models", "sherpa-onnx-whisper-distil-small.en", ""),
+        prefix="distil-small.en"),
+    stt("whisper-small-int8", "whisper", tar("asr-models", "sherpa-onnx-whisper-small", ""), prefix="small"),
+    stt("whisper-turbo-int8", "whisper", tar("asr-models", "sherpa-onnx-whisper-turbo", ""), prefix="turbo"),
+    stt("dolphin-base-int8", "dolphin", tar("asr-models", "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02", "")),
+    stt("dolphin-small-int8", "dolphin", tar("asr-models", "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02", "")),
+    stt("omnilingual-300m-int8", "omnilingual",
+        tar("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12", "")),
+    stt("omnilingual-1b-int8", "omnilingual",
+        tar("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-int8-2025-11-12", "")),
     *[tts(f"piper-{voice}{suffix}", "vits", voice.split("_")[0], tar("tts-models", f"vits-piper-{voice}-medium{suffix}", ""))
       for voice in ("ml_IN-arjun", "ml_IN-meera", "hi_IN-pratham", "hi_IN-priyamvada", "hi_IN-rohan", "en_GB-alba", "en_US-ljspeech")
       for suffix in ("", "-int8")],
@@ -131,10 +147,12 @@ def ensure(source: dict, models: Path) -> Path:
         if not archive.is_file():
             print(f"  download {source['url']}", flush=True)
             fetch(source["url"], archive)
-        if source["sha256"] and sha256(archive) != source["sha256"]:
+        digest = sha256(archive)
+        if source["sha256"] and digest != source["sha256"]:
             raise RuntimeError(f"sha256 mismatch for {archive}")
         with tarfile.open(archive) as t:
             t.extractall(models, filter="data")
+        (out / ".source-sha256").write_text(f"{digest}  {archive.name}\n")
         archive.unlink()
     else:
         out.mkdir(exist_ok=True)
@@ -193,6 +211,19 @@ def recognizer(m: dict, d: Path, lang: str, threads: int):
     if m["engine"] == "nemo_ctc":
         files = {"model": d / "model.sherpa.int8.onnx", "tokens": d / "tokens.txt"}
         return make.from_nemo_ctc(**{k: str(v) for k, v in files.items()}, num_threads=threads), list(files.values())
+    one_file = {"nemo_ctc_plain": make.from_nemo_ctc, "dolphin": make.from_dolphin_ctc,
+                "omnilingual": make.from_omnilingual_asr_ctc}
+    if m["engine"] in one_file:
+        # Language-agnostic single-file CTC models: no language hint is passed (Dolphin and Omnilingual
+        # detect it themselves), so every clip is a blind run.
+        files = {"model": first(d, "model.int8.onnx", "model.onnx"), "tokens": d / "tokens.txt"}
+        return one_file[m["engine"]](**{k: str(v) for k, v in files.items()}, num_threads=threads), list(files.values())
+    if m["engine"] in ("transducer", "nemo_transducer"):
+        files = {part: first(d, f"{part}*.int8.onnx", f"{part}*.onnx") for part in ("encoder", "decoder", "joiner")}
+        files["tokens"] = d / "tokens.txt"
+        kind = {"model_type": "nemo_transducer"} if m["engine"] == "nemo_transducer" else {}
+        return (make.from_transducer(**{k: str(v) for k, v in files.items()}, **kind, num_threads=threads),
+                list(files.values()))
     if m["engine"] == "whisper":
         p = m["prefix"]
         files = {"encoder": d / f"{p}-encoder.int8.onnx", "decoder": d / f"{p}-decoder.int8.onnx", "tokens": d / f"{p}-tokens.txt"}
@@ -207,6 +238,15 @@ def recognizer(m: dict, d: Path, lang: str, threads: int):
                  "tokens": d / "tokens.txt"}
         build, extra = make.from_moonshine, {}
     return build(**{k: str(v) for k, v in files.items()}, **extra, num_threads=threads), list(files.values())
+
+
+def first(d: Path, *patterns: str) -> Path:
+    """First file matching the patterns in order: archives name the same part differently (epoch tags, int8)."""
+    for pattern in patterns:
+        hits = sorted(d.glob(pattern))
+        if hits:
+            return hits[0]
+    raise FileNotFoundError(f"none of {patterns} in {d}")
 
 
 def stt_worker(m: dict, d: Path, repeats: int, threads: int) -> dict:

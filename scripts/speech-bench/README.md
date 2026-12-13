@@ -27,8 +27,12 @@ Pins (`requirements.txt`): `sherpa-onnx==1.13.8`, `numpy==2.5.5`, `onnx==1.23.2`
   no digest and are not checked. No token is needed; nothing gated is used.
 - `--only <regex>` selects labels, for example `--only 'shruti|indicconformer'`. All labels start with
   `sherpa-` because every candidate runs through sherpa-onnx.
-- `--repeats 3` (STT timing runs) and `--threads 2` are the defaults. The numbers in the research doc
-  were recorded with one timing repeat; add `--repeats 1` to match that run's settings.
+- The larger follow-up candidates (Parakeet, Zipformer GigaSpeech, distil-small.en, Whisper small and turbo,
+  Dolphin, Omnilingual 300M and 1B) are all `asr-models` archives, about 3.9 GB together and no Hugging Face
+  access: `--only 'parakeet|zipformer|distil|whisper-small|whisper-turbo|dolphin|omnilingual'`. Those archives
+  publish no digest, so `ensure()` writes the computed SHA-256 to `<model dir>/.source-sha256`.
+- `--repeats 3` (STT timing runs) and `--threads 2` are the defaults. The first-shortlist numbers in the research
+  doc were recorded with one timing repeat (add `--repeats 1` to match); the larger-model follow-up used three.
 - Output: `results/speech-bench/<UTC>/{results.json,summary.md}`. Do not commit `results/` or models.
 - `sentences.json` holds the 10 fixed synthetic TTS sentences per language. They are not natively reviewed.
 

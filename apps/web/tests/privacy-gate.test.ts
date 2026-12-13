@@ -247,7 +247,9 @@ it("permits a scheme citation with HTML-encoded query parameters on the scheme p
 });
 
 // Skipped with a visible title until `npm run build` has produced apps/web/out.
-describe.skipIf(!existsSync(OUT))("built client (static export in apps/web/out; skipped when out/ is missing)", () => {
+// CI sets SVA_PRIVACY_REQUIRE_OUT=1 after its build so a missing export fails instead of skipping.
+const REQUIRE_OUT = process.env.SVA_PRIVACY_REQUIRE_OUT === "1";
+describe.skipIf(!existsSync(OUT) && !REQUIRE_OUT)("built client (static export in apps/web/out; skipped when out/ is missing)", () => {
   // skipIf still runs this body to collect tests, so guard the scan for runs before a build (CI tests before it builds).
   const built = existsSync(OUT) ? [...files(STATIC, /\.(js|css)$/), ...files(OUT, /\.html$/)] : [];
 
