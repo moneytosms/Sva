@@ -127,3 +127,53 @@
   max-width: 480px;
   margin: max(16px, 6vh) auto;
 }
+
+/* Hear Ayu is a quiet link under the caption, so Start stays the one big button on the welcome screen. */
+.listen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 16px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--sva-primary);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.listen:focus-visible {
+  outline: 3px solid var(--sva-primary);
+  outline-offset: 2px;
+}
+
+:global(.choice).lang {
+  min-height: 52px;
+  font-size: 18px;
+}
+
+.note {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.or {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(23, 43, 64, 0.12);
+  font-weight: 600;
+  text-align: center;
+}
+
+:global(.button).wide {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+}
+
+.langs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

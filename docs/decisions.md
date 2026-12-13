@@ -513,3 +513,10 @@ Agent turns use the existing external-consent header until the routed resolver s
 - Recording consent is the agent loop's confirm card, so a model's tool call alone never starts the microphone.
 - Sync `/api/transcribe` (120 s cap) is the default; Sarvam batch is used only when the catalogue lists an available `stt_long` route.
 - "Not now" on the resume card lasts until reload (no browser storage allowed); the card stops after 7 days.
+
+## Judge-ready welcome guide (#483)
+
+- The sample data (Meera) is the first-run primary button, because the own-name path lands on an empty Today with nothing to try. Typing a name stays on the same screen as the quieter second way.
+- The language choice moved onto the welcome screen, and the "Try asking Ayu" step was removed: it needed the speech host, so its first answer could be a failure. Ayu stays one tap away in the top bar, and the Today tips point to it.
+- The "Sign in to connect family" link left the guide; sign-in stays in Settings.
+- New onboarding strings ship in ml and hi as `reviewed: false` drafts.

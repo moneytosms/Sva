@@ -17,3 +17,19 @@ test("first visit: welcome, sample profiles, Today at 360x800", async ({ page })
   expect(overflow).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
+
+test("main path: Start, sample data, type instead lands on a filled Today at 360x800", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/");
+
+  const guide = page.getByRole("dialog", { name: "Welcome to Sva" });
+  await guide.getByRole("button", { name: "Start", exact: true }).click();
+  await guide.getByRole("button", { name: "Explore with sample data", exact: true }).click();
+  await guide.getByRole("button", { name: "I will type instead", exact: true }).click();
+
+  await expect(guide).toBeHidden();
+  // The sample profile arrives with its medicines, so a first-time visitor has something to try at once.
+  await expect(page.getByText("Amlodipine").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Nearby care" })).toBeVisible();
+  expect(errors).toEqual([]);
+});

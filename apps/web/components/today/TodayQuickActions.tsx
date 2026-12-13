@@ -1,6 +1,7 @@
 "use client";
 
-import { Activity, ClipboardPlus } from "lucide-react";
+import { Activity, ClipboardPlus, MapPin } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useProfiles } from "@/components/ProfileProvider";
 import { RecordMeasurement } from "@/components/RecordMeasurement";
@@ -44,6 +45,11 @@ export function TodayQuickActions() {
           <ClipboardPlus size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{t("today.quick.logSymptom")}</span>
         </button>
+        {/* Nearby care lives under Help, which phones only reach through Settings; this is its one-tap way in. */}
+        <Link href="/help/places/" className={`button button-glass button-block ${styles.full}`}>
+          <MapPin size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>{t("civic.hub.placesTitle")}</span>
+        </Link>
       </div>
 
       {activeSheet === "measurement" && (

@@ -17,13 +17,11 @@ async function expectActionToFit(action: Locator) {
 
 test("Malayalam consultation and Ayu actions fit and open", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("radio", { name: "മലയാളം" }).check();
-  const next = page.getByRole("button", { name: "അടുത്തത്", exact: true });
-  await next.click();
+  await page.getByRole("button", { name: "തുടങ്ങാം", exact: true }).click();
   await page.getByRole("textbox", { name: "പേര്", exact: true }).fill("Malayalam QA");
-  await next.click();
-  await page.getByRole("button", { name: "ഒഴിവാക്കുക", exact: true }).click();
+  await page.getByRole("button", { name: "എന്റെ പേരിൽ തുടരുക", exact: true }).click();
+  await page.getByRole("button", { name: "ഞാൻ ടൈപ്പ് ചെയ്യാം", exact: true }).click();
 
   const record = page.getByRole("link", { name: "കൺസൾട്ടേഷൻ തുടങ്ങുക", exact: true });
   const ayuName = "Ayu-വിനോട് സംസാരിക്കുക";
