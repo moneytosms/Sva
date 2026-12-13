@@ -187,3 +187,7 @@ Guard late writes with the credential's `rotatedAt` as well as the version.
 ## Missing evidence is caught only in the receipt UI
 
 `PlanRepository.applyMedication` accepts a medication whose present field has no evidence; only `blockers()` in the receipt asks for words. Prefill code that clears a field's evidence must rely on the receipt blocking, and domain tests should not expect the repository to refuse it.
+
+## Do not count microtask ticks in tests
+
+`Response.blob()` resolves in a different number of microtask ticks on Node 22 and 24, so a `flush()` of N `Promise.resolve()` calls can stop before playback starts. Drain with `await new Promise((r) => setTimeout(r, 0))` instead (not under fake timers).
