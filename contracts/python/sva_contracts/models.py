@@ -468,6 +468,21 @@ class ExtractRequest(Strict):
         return self
 
 
+class ExtractAdvice(Strict):
+    """What the doctor advised, quoted from one segment. Never interpreted."""
+
+    text: Annotated[str, StringConstraints(min_length=1, max_length=1000)]
+    segmentId: Uuid
+    quote: Annotated[str, StringConstraints(min_length=1, max_length=1000)]
+
+
+class ExtractQuestion(Strict):
+    """Something the patient was unsure about, to ask next time."""
+
+    text: Annotated[str, StringConstraints(min_length=1, max_length=1000)]
+    segmentId: Uuid
+
+
 class ExtractResponse(Strict):
     schemaVersion: Literal["1.0"]
     requestId: Uuid
@@ -475,6 +490,10 @@ class ExtractResponse(Strict):
     mode: Literal["rules", "llm"]
     candidates: list[Proposal]
     warnings: list[SpeechWarning]
+    # Left off the wire when empty, so clients built before these fields still accept the reply.
+    advice: list[ExtractAdvice] = Field(default_factory=list, exclude_if=lambda v: not v)
+    questions: list[ExtractQuestion] = Field(default_factory=list, exclude_if=lambda v: not v)
+    offTopicSegmentIds: list[Uuid] = Field(default_factory=list, exclude_if=lambda v: not v)
 
     @model_validator(mode="after")
     def _check(self) -> ExtractResponse:

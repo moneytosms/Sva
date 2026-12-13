@@ -535,3 +535,9 @@ Agent turns use the existing external-consent header until the routed resolver s
 - Caregiver is stored as `patient` and Someone else as `unknown`: the contract only separates the doctor from the rest.
 - Identifiers are masked in `buildRevision`, so every save path gets it. Blacked-out or removed wording is also scrubbed from earlier revisions, an exception to add-only revisions.
 - Voice numbers are page memory only and restart per recording part, so each part gets its own voice cards. After a reload the cards are one per line.
+
+## Sarvam visit backend (#455, 2026-12-13)
+- `/v1/extract` chooses Sarvam per request (consent header, operator opt-in and key), not by `EXTRACTION_PROVIDER`: production compose pins `rules`, and clients that send no header keep the old behaviour.
+- With no grant resolver, batch jobs use one fixed direct route id; consent is the request's attestation, spend is capped per caller, and the signed handle is the only read capability.
+- New `ExtractResponse` lists are left off the wire when empty, so already installed clients with strict parsing still accept rules replies.
+- Advice and questions are the quoted words themselves; the model's paraphrase is never shown.

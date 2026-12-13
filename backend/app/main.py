@@ -216,7 +216,7 @@ def create_app(settings: config.Settings | None = None) -> FastAPI:
             return error(f.code, str(f), f.status, f.retryable)
         return JSONResponse(respond(req).model_dump(), headers=NO_STORE)
 
-    add_extract_route(app, extraction, error)
+    add_extract_route(app, s, extraction, error)
     ranker = AnswerRanker(s.answer_model_dir)
     ranker_slot = RankerSlot()
     add_question_matches_route(app, ranker, ranker_slot, error)

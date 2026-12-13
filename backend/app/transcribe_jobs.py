@@ -1,9 +1,12 @@
 """Stateless consultation transcription jobs.
 
-The production resolver is deliberately absent until the account service can
-authenticate a session, check its grant/notice and retain ownership on revoke.
-A client-supplied binding is not evidence of an active grant. The #380 client
-must discard revoked results, and cannot assume remote deletion is supported.
+The catalogue path needs a resolver that authenticates a session, checks its
+grant/notice and retains ownership on revoke; none exists yet. Without one, and
+only when the operator allows external providers and set SARVAM_API_KEY, jobs go
+straight to Sarvam for the one fixed route below. Consent is then the request's
+own attestation (as for /v1/agent/turn), creations are capped per caller and the
+signed job handle is the only way to read a result. The #380 client must discard
+revoked results, and cannot assume remote deletion is supported.
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ import base64
 import hmac
 import json
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -28,21 +31,31 @@ from starlette.requests import ClientDisconnect
 from sva_contracts import (
     ConsentBinding,
     RoutedResultMeta,
+    RouteProcessor,
     TranscribeJobCreated,
     TranscribeMetadata,
 )
 from sva_contracts.models import PosInt, RouteId, Strict
 
 from .config import Settings
+from .providers.sarvam import MODEL
 from .providers.whisper import SpeechFailure
-from .routed.adapters.sarvam_batch import JOB_ID
+from .ratelimit import Limiter, client_id
+from .routed.adapters.sarvam_batch import JOB_ID, Guard, SarvamBatch
 from .routed.catalogue import CatalogueClient
 from .routed.registry import BATCH
-from .routed.types import RoutedFailure
-from .transcribe import MAX_UPLOAD_BYTES, _bounded_body
+from .routed.types import RoutedFailure, RouteSecret
 
 _PATH = "/v1/transcribe/jobs"
 _NO_STORE = {"Cache-Control": "no-store"}
+# Sarvam batch takes up to 2 hours per file; the byte cap is what one upload holds in memory.
+# 64 MiB is over an hour of browser Opus and about 45 minutes of 192 kbps audio.
+MAX_JOB_BYTES = 64 * 1024 * 1024
+# The web client uses this route when the catalogue offers none.
+DIRECT_ROUTE_ID = "5a7a0000-0000-4000-8000-000000000001"
+DIRECT_SCOPE = "direct"
+DIRECT_TIMEOUT_S = 120
+CREATE_LIMIT, CREATE_WINDOW_S = 10, 600.0
 
 
 @dataclass(frozen=True)
@@ -55,6 +68,15 @@ class Grant:
 
 Resolver = Callable[[Request, ConsentBinding | None], Awaitable[Grant | None]]
 Error = Callable[[str, str, int], JSONResponse]
+
+
+async def _bounded_body(request: Request) -> AsyncGenerator[bytes, None]:
+    received = 0
+    async for chunk in request.stream():
+        received += len(chunk)
+        if received > MAX_JOB_BYTES + 64 * 1024:
+            raise RoutedFailure("PAYLOAD_TOO_LARGE")
+        yield chunk
 
 
 class _Metadata(TranscribeMetadata):
@@ -111,26 +133,70 @@ async def _read(request: Request) -> tuple[_Metadata, str, bytes]:
             raise RoutedFailure("CONSENT_REQUIRED") from None
         if meta.purpose != "consultation" or meta.processing != "cloud" or meta.binding.feature != "consultation_stt":
             raise RoutedFailure("CONSENT_REQUIRED")
-        audio = await clip.read(MAX_UPLOAD_BYTES + 1)
-        if not audio or len(audio) > MAX_UPLOAD_BYTES:
+        audio = await clip.read(MAX_JOB_BYTES + 1)
+        if not audio or len(audio) > MAX_JOB_BYTES:
             raise RoutedFailure("PAYLOAD_TOO_LARGE")
         return meta, (clip.content_type or "").partition(";")[0].lower().strip(), audio
     finally:
         await form.close()
 
 
+async def _existing(adapter: SarvamBatch, handle: _Handle, deleting: bool, guard: Guard) -> JSONResponse:
+    if deleting:
+        await guard()
+        cancelled = await adapter.cancel(handle.providerJobId)
+        await guard()
+        requested = await adapter.delete(handle.providerJobId)
+        # No invented 'cancelled' state if the provider cannot cancel.
+        if not cancelled:
+            return JSONResponse({"deletion": "requested" if requested else "not_supported"},
+                                status_code=202 if requested else 501, headers=_NO_STORE)
+        return JSONResponse({"schemaVersion": "1.0", "state": "cancelled", "transcript": None,
+                             "turns": [], "deletion": "requested" if requested else "not_supported"},
+                            headers=_NO_STORE)
+    status = await adapter.status(handle.providerJobId)
+    await guard()
+    return JSONResponse(status.model_dump(), headers=_NO_STORE)
+
+
+async def _submit(adapter: SarvamBatch, meta: _Metadata, mime: str, audio: bytes) -> str:
+    filename = adapter.filename(mime)
+    job = await adapter.create_job(meta.localeHint)
+    await adapter.upload(job, filename, audio)
+    await adapter.start(job)
+    return job
+
+
+def _created(job: str, route_id: str, version: int, scope: str, processors: list[RouteProcessor],
+             key: bytes, now: float) -> JSONResponse:
+    exp = int(now) + 86400
+    signed = _sign(_Handle(providerJobId=job, routeId=route_id, version=version, exp=exp, scope=scope), key)
+    created = TranscribeJobCreated(
+        schemaVersion="1.0", jobHandle=signed,
+        expiresAt=datetime.fromtimestamp(exp, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        meta=RoutedResultMeta(routeId=route_id, routeVersion=version,
+                              processingPlace="external", processors=processors),
+    )
+    return JSONResponse(created.model_dump(), status_code=202, headers=_NO_STORE)
+
+
 def add_transcribe_jobs(
     app: FastAPI, settings: Settings, error: Error, *, transport: httpx.AsyncBaseTransport | None = None,
     resolve: Resolver | None = None, clock: Callable[[], float] = time.time,
 ) -> None:
-    key = hmac.digest(settings.internal_token.encode(), b"sva:transcribe:jobs:v1", "sha256")
+    # The production api container has no internal token, so the provider key can seed the handle key.
+    secret_seed = settings.internal_token or settings.sarvam_api_key
+    key = hmac.digest(secret_seed.encode(), b"sva:transcribe:jobs:v1", "sha256")
+    creations = Limiter(lambda: CREATE_LIMIT, CREATE_WINDOW_S)
 
     async def run(request: Request, token: str | None) -> JSONResponse:
         deleting = request.method == "DELETE"
-        handle = _verify(token, key, clock()) if token and settings.internal_token else None
+        handle = _verify(token, key, clock()) if token and secret_seed else None
         if token is not None and handle is None:
             return error("INVALID_INPUT", "Job not found.", 404)
-        if resolve is None or not settings.allow_external or not settings.internal_token:
+        if resolve is None:
+            return await direct(request, handle)
+        if not settings.allow_external or not settings.internal_token:
             raise RoutedFailure("CONSENT_REQUIRED")
         verify_grant: Resolver = resolve
         meta, mime, audio = await _read(request) if handle is None else (None, "", b"")
@@ -165,38 +231,43 @@ def add_transcribe_jobs(
         ) as client:
             adapter = BATCH["sarvam_batch"](secret, client, guard)
             if handle:
-                if deleting:
-                    await guard()
-                    cancelled = await adapter.cancel(handle.providerJobId)
-                    await guard()
-                    requested = await adapter.delete(handle.providerJobId)
-                    # No invented 'cancelled' state if the provider cannot cancel.
-                    if not cancelled:
-                        return JSONResponse({"deletion": "requested" if requested else "not_supported"},
-                                            status_code=202 if requested else 501, headers=_NO_STORE)
-                    return JSONResponse({"schemaVersion": "1.0", "state": "cancelled", "transcript": None,
-                                         "turns": [], "deletion": "requested" if requested else "not_supported"},
-                                        headers=_NO_STORE)
-                status = await adapter.status(handle.providerJobId)
-                await guard()
-                return JSONResponse(status.model_dump(), headers=_NO_STORE)
+                return await _existing(adapter, handle, deleting, guard)
             if meta is None:
                 raise RoutedFailure("CONSENT_REQUIRED")
-            filename = adapter.filename(mime)
-            job = await adapter.create_job(meta.localeHint)
-            await adapter.upload(job, filename, audio)
-            await adapter.start(job)
+            job = await _submit(adapter, meta, mime, audio)
             await guard()
-            exp = int(clock()) + 86400
-            signed = _sign(_Handle(providerJobId=job, routeId=route.routeId, version=route.version,
-                                   exp=exp, scope=scope), key)
-            created = TranscribeJobCreated(
-                schemaVersion="1.0", jobHandle=signed,
-                expiresAt=datetime.fromtimestamp(exp, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                meta=RoutedResultMeta(routeId=route.routeId, routeVersion=route.version,
-                                      processingPlace="external", processors=route.processors),
-            )
-            return JSONResponse(created.model_dump(), status_code=202, headers=_NO_STORE)
+            return _created(job, route.routeId, route.version, scope, route.processors, key, clock())
+
+    async def direct(request: Request, handle: _Handle | None) -> JSONResponse:
+        if not settings.allow_external or not settings.sarvam_api_key:
+            raise RoutedFailure("CONSENT_REQUIRED")
+        meta, mime, audio = None, "", b""
+        if handle is None:
+            if creations.limited(client_id(request)):
+                return error("BUSY", "Too many recordings. Try again in a few minutes.", 429)
+            meta, mime, audio = await _read(request)
+            if (meta.binding.routeId, meta.binding.routeVersion) != (DIRECT_ROUTE_ID, 1):
+                raise RoutedFailure("CONSENT_REQUIRED")
+        elif handle.scope != DIRECT_SCOPE:
+            raise RoutedFailure("CONSENT_REQUIRED")
+
+        async def guard() -> None:
+            if await request.is_disconnected():
+                raise RoutedFailure("CONSENT_REQUIRED")
+
+        secret = RouteSecret(routeId=DIRECT_ROUTE_ID, version=1, kind="sarvam", baseUrl="https://api.sarvam.ai",
+                             model=MODEL, upstream=None, key=settings.sarvam_api_key)
+        async with asyncio.timeout(DIRECT_TIMEOUT_S), httpx.AsyncClient(
+            transport=transport, timeout=DIRECT_TIMEOUT_S, follow_redirects=False, trust_env=False,
+        ) as client:
+            adapter = BATCH["sarvam_batch"](secret, client, guard)
+            if handle:
+                return await _existing(adapter, handle, request.method == "DELETE", guard)
+            if meta is None:
+                raise RoutedFailure("CONSENT_REQUIRED")
+            job = await _submit(adapter, meta, mime, audio)
+            processors = [RouteProcessor(name="Sarvam", role="model_provider", region=None)]
+            return _created(job, DIRECT_ROUTE_ID, 1, DIRECT_SCOPE, processors, key, clock())
 
     async def dispatch(request: Request, token: str | None) -> JSONResponse:
         try:
