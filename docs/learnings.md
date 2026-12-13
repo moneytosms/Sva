@@ -192,6 +192,10 @@ Guard late writes with the credential's `rotatedAt` as well as the version.
 
 `Response.blob()` resolves in a different number of microtask ticks on Node 22 and 24, so a `flush()` of N `Promise.resolve()` calls can stop before playback starts. Drain with `await new Promise((r) => setTimeout(r, 0))` instead (not under fake timers).
 
+## eSpeak Indic clips cannot rank STT models
+
+Every model up to Omnilingual 1B scores about 0.93 CER on the eSpeak ml and hi fixture clips, but 0.05 to 0.15 on the MMS renderings of the same scripts. Split results by voice before calling a model failing; pooled ml and hi CER mostly measures the corpus.
+
 ## Routed endpoints have no Caddy route yet
 
 `/api/intent/routed`, `/api/extract/routed` and `/api/transcribe/jobs` are called by the web clients, and the backend serves `/v1/intent/routed`, `/v1/extract/routed` and `/v1/transcribe/jobs`, but `deploy/Caddyfile` only rewrites exact paths such as `/api/intent`, so these return the 404 "Unknown API path" in a deployed stack. The clients show their failure states. Adding the routes (and a body limit for audio on the jobs path) is deploy work.
