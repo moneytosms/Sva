@@ -1,17 +1,30 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
+import { enableDeviceOnly } from "./helpers/processing";
 
 const SHOTS = process.env.VOICE_SHOTS;
+
+// Typing is collapsed behind the keyboard button.
+const type = async (voice: Locator, words: string) => {
+  const box = voice.getByRole("textbox", { name: "Or type your question" });
+  const keyboard = voice.getByRole("button", { name: "Type instead" });
+  await expect(box.or(keyboard).first()).toBeVisible();
+  if (!(await box.isVisible())) await keyboard.click();
+  await box.fill(words);
+};
 
 test("voice mode: enter, ask, reload, leave", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
 
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  // Device only shows the text box at once and keeps these turns on the phone.
+  await enableDeviceOnly(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
   await expect(voice).toBeVisible();
 
-  await voice.getByRole("textbox", { name: "Or type your question" }).fill("what are my medicines");
+  await type(voice, "what are my medicines");
   await voice.getByRole("button", { name: "Send" }).click();
   await expect(voice.locator('[data-kind="medicines"]')).toBeVisible();
   await expect(voice.locator('[data-kind="medicines"]')).toContainText("Amlodipine");
@@ -19,7 +32,7 @@ test("voice mode: enter, ask, reload, leave", async ({ page }) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice-medicines.png` });
 
   // Urgent words show the 112 message and nothing else.
-  await voice.getByRole("textbox", { name: "Or type your question" }).fill("I have chest pain");
+  await type(voice, "I have chest pain");
   await voice.getByRole("button", { name: "Send" }).click();
   await expect(voice.getByRole("link", { name: /112/ })).toBeVisible();
   await expect(voice.locator('[data-kind="medicines"]')).toBeHidden();
@@ -31,7 +44,7 @@ test("voice mode: enter, ask, reload, leave", async ({ page }) => {
 
   await page.goBack();
   await expect(voice).toBeHidden();
-  await expect(page.getByRole("button", { name: "Voice mode" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Talk to Ayu", exact: true }).first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-header.png` });
 
   await page.goto("/?voice=1");
@@ -46,9 +59,12 @@ test("voice mode: opens another screen only after the reply has been shown", asy
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  // Device only shows the text box at once and keeps these turns on the phone.
+  await enableDeviceOnly(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
-  await voice.getByRole("textbox", { name: "Or type your question" }).fill("open my medicines");
+  await type(voice, "open my medicines");
   await voice.getByRole("button", { name: "Send" }).click();
   // No speech server here, so the caption holds the screen before it moves on.
   await expect(voice.getByText("Opening it.")).toBeVisible();
@@ -62,28 +78,74 @@ test("voice mode: a visit that cannot be recorded offers the labelled sample", a
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await enableDeviceOnly(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
-  // A new install is device only, so recording cannot be transcribed.
-  await voice.getByRole("textbox", { name: "Or type your question" }).fill("start listening");
+  // Device only, so recording cannot be transcribed.
+  await type(voice, "start listening");
   await voice.getByRole("button", { name: "Send" }).click();
   await voice.getByRole("button", { name: "Use a sample consultation" }).click();
   await expect(voice.getByText("Sample consultation", { exact: true }).first()).toBeVisible();
   await expect(voice.locator('[data-kind="transcript"]')).toContainText("metformin");
 });
 
-test("voice mode on a device-only install: no consent sheet, offers the processing setting", async ({ page }) => {
+test("voice mode on a device-only install: no consent sheet, says voice is off", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Skip, try the demo" }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
-  await page.getByRole("button", { name: "Voice mode" }).click();
+  await enableDeviceOnly(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
   const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
-  await voice.getByRole("textbox", { name: "Or type your question" }).fill("tell me something about my day");
+  const off = voice.getByText("Voice is off while processing stays on this device.");
+  await expect(off).toBeVisible();
+  await expect(voice.getByRole("button", { name: "Use the Sva server" })).toBeHidden();
+  // Typed chat keeps working.
+  await type(voice, "what are my medicines");
   await voice.getByRole("button", { name: "Send" }).click();
-  await expect(voice.getByText("Ayu needs the Sva server to answer this.")).toBeVisible();
+  await expect(voice.locator('[data-kind="medicines"]')).toBeVisible();
   await expect(page.getByRole("button", { name: "Allow" })).toBeHidden();
-  await voice.getByRole("button", { name: "Use the Sva server" }).click();
+
+  // The header switch goes back to the app and returns to voice.
+  await voice.getByRole("button", { name: "Switch to app" }).click();
+  await expect(voice).toBeHidden();
+  await page.getByRole("button", { name: "Voice", exact: true }).click();
+  await voice.getByRole("link", { name: "Change in Settings" }).click();
   await expect(voice).toBeHidden();
   await expect(page).toHaveURL(/\/settings\/processing\/$/);
-  await expect(page.getByRole("heading", { name: "Where processing happens" }).first()).toBeVisible();
+});
+
+test("voice mode: offers Sarvam once, and Not now is remembered until reload", async ({ page }) => {
+  const local = { status: { provider: "faster-whisper", mode: "local", state: "ready" }, locales: ["en-IN"] };
+  await page.route("**/api/capabilities", (route) =>
+    route.fulfill({
+      json: {
+        schemaVersion: "1.0",
+        stt: local,
+        tts: { status: { provider: "espeak-ng", mode: "local", state: "ready" }, locales: ["en-IN"] },
+        extraction: { provider: "rules", mode: "local", state: "ready" },
+        fixturesAvailable: true,
+        externalProvidersAllowed: true,
+        cloud: { provider: "sarvam", userKeysAllowed: false },
+        limits: { maxUploadBytes: 1024, maxConsultationSeconds: 120, maxCommandSeconds: 30, maxSpeakChars: 500 },
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
+  const offer = voice.getByRole("heading", { name: "Clearer voice with Sarvam" });
+  await expect(offer).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice-sarvam.png` });
+  await voice.getByRole("button", { name: "Not now" }).click();
+  await expect(offer).toBeHidden();
+
+  await voice.getByRole("button", { name: "Switch to app" }).click();
+  await expect(voice).toBeHidden();
+  await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+  await expect(voice.getByRole("button", { name: "Type instead" })).toBeVisible();
+  await expect(offer).toBeHidden();
 });

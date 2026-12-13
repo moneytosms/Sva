@@ -5,10 +5,10 @@ import { DeviceOnlyNotice } from "./DeviceOnlyNotice";
 vi.mock("@/lib/i18n/context", () => ({ useT: () => (key: string) => key }));
 
 describe("DeviceOnlyNotice", () => {
-  it("says why and offers the setting as the primary action", () => {
+  it("says why and links to the setting without switching anything", () => {
     const html = renderToStaticMarkup(<DeviceOnlyNotice onSettings={() => {}} />);
     expect(html).toContain("voiceMode.deviceOnly");
-    expect(html).toContain('class="button button-primary"');
-    expect(html).toContain("voiceMode.useServer");
+    expect(html).toContain('href="/settings/processing/"');
+    expect(html).not.toContain("<button");
   });
 });

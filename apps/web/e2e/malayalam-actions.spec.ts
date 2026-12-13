@@ -27,7 +27,8 @@ test("Malayalam consultation and Ayu actions fit and open", async ({ page }) => 
   const ayuName = "Ayu-വിനോട് സംസാരിക്കുക";
   for (const width of [320, 360, 600, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    const ayu = page.getByRole("button", { name: ayuName, exact: true });
+    // The header pill and the bottom mic share a name; the pill comes first.
+    const ayu = page.getByRole("button", { name: ayuName, exact: true }).first();
     const actions = width === 1280
       ? [record, ayu, page.locator(".side-actions").getByRole("link")]
       : [record, ayu];
@@ -47,9 +48,11 @@ test("Malayalam consultation and Ayu actions fit and open", async ({ page }) => 
     }
 
     await ayu.click();
-    await expect(page.getByRole("dialog", { name: ayuName })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog", { name: ayuName })).toBeHidden();
+    // The buttons open voice mode; Back leaves it.
+    const voice = page.getByRole("dialog", { name: "Ayu-വിനോട് സംസാരിക്കൂ" });
+    await expect(voice).toBeVisible();
+    await page.goBack();
+    await expect(voice).toBeHidden();
 
     await record.click();
     await expect(page).toHaveURL(/\/consultation\/?$/);

@@ -29,26 +29,23 @@ function CirclePreview({ subjectId }: { subjectId: string }) {
   return <ul>{links.map(link => <li key={link.id}>{link.granteeName || link.relation || t("sos.preview.member")}</li>)}</ul>;
 }
 
-// Do not fetch or expose names on the Today dashboard until the preview is opened.
-export function RecipientPreview({ bystander, expanded = false }: { bystander: boolean; expanded?: boolean }) {
+// Confirm step only, so names are never fetched or shown on the Today dashboard.
+export function RecipientPreview({ bystander }: { bystander: boolean }) {
   const { active } = useProfiles();
   const { status } = useAccount();
   const t = useT();
-  const [open, setOpen] = useState(expanded);
   const [revealed, setRevealed] = useState<string>();
   const contacts = sosRecipients(active?.emergencyCard);
   return (
-    <details open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+    <details open>
       <summary>{t("sos.preview.title")}</summary>
-      {open && <>
-        {currentMode() === "device_only" ? <p>{t("sos.alert.deviceOnly")}</p>
-          : status === "loading" ? <p>{t("sos.preview.loading")}</p>
-          : status !== "signed_in" ? <p>{t("sos.preview.signedOut")}</p>
-          : active ? <CirclePreview key={active.id} subjectId={active.id} /> : <p>{t("sos.preview.unavailable")}</p>}
-        {contacts.length > 0 && (bystander && revealed !== active?.id
-          ? <button type="button" className="button" onClick={() => setRevealed(active?.id)}>{t("sos.preview.reveal")}</button>
-          : <ul>{contacts.map(({ name, phone }) => <li key={phone}>{t("sos.texts.smsAria", { name: name || phone })}</li>)}</ul>)}
-      </>}
+      {currentMode() === "device_only" ? <p>{t("sos.alert.deviceOnly")}</p>
+        : status === "loading" ? <p>{t("sos.preview.loading")}</p>
+        : status !== "signed_in" ? <p>{t("sos.preview.signedOut")}</p>
+        : active ? <CirclePreview key={active.id} subjectId={active.id} /> : <p>{t("sos.preview.unavailable")}</p>}
+      {contacts.length > 0 && (bystander && revealed !== active?.id
+        ? <button type="button" className="button" onClick={() => setRevealed(active?.id)}>{t("sos.preview.reveal")}</button>
+        : <ul>{contacts.map(({ name, phone }) => <li key={phone}>{t("sos.texts.smsAria", { name: name || phone })}</li>)}</ul>)}
     </details>
   );
 }

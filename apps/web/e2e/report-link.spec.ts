@@ -61,7 +61,9 @@ test("chooses the dated CBC by command, cancels, then attaches the chosen report
 
   const visit = page.getByRole("dialog", { name: "Link report to a visit task" });
   async function openFlow(phrase = "Attach my CBC report to my blood-test task.") {
-    await page.getByRole("button", { name: "Talk to Ayu", exact: true }).first().click();
+    // The older Ayu sheet opens from the consultation mascot; the shell buttons open voice mode.
+    await page.goto("/consultation/");
+    await page.getByRole("region", { name: "Record consultation", exact: true }).getByRole("button", { name: "Talk to Ayu" }).click();
     const command = page.getByRole("textbox", { name: "Type your question" });
     await command.fill(phrase);
     await command.press("Enter");
@@ -97,7 +99,7 @@ test("chooses the dated CBC by command, cancels, then attaches the chosen report
   expect(modelCalls).toBe(1);
   await command("Confirm");
   await expect(visit.getByRole("status").filter({ hasText: "Report attached" })).toContainText(TITLE);
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.goto("/appointments/", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("checkbox", { name: TITLE })).toBeChecked();
   const link = page.getByRole("link", { name: "Open report" });
   await expect(link).toHaveAttribute("href", /^blob:/);

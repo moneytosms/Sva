@@ -140,6 +140,12 @@ export function recap(q: ReviewQueue): {
   };
 }
 
+/** Return checked vs total counts for the review progress header. */
+export function progress(q: ReviewQueue): { checked: number; total: number } {
+  const r = recap(q);
+  return { checked: r.done + r.rejected, total: r.total };
+}
+
 /** Restore saved deferred/done/rejected lists onto items, ignoring unknown ids. */
 export function restore(
   items: readonly ReviewItem[],

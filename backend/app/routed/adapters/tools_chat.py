@@ -80,6 +80,9 @@ async def complete_tools(
     # ValueError covers a key that cannot be encoded as a header; its text would contain the key.
     except (httpx.HTTPError, httpx.InvalidURL, ValueError):
         raise RoutedFailure("PROVIDER_UNAVAILABLE") from None
+    # Sarvam answers 402 insufficient_quota_error when the credit balance is empty.
+    if response.status_code == 402:
+        raise RoutedFailure("PROVIDER_CREDITS")
     if response.status_code != 200:
         raise RoutedFailure("PROVIDER_UNAVAILABLE")
     return _parse(response)

@@ -293,6 +293,9 @@ textarea,
 .tab-record {
   display: grid;
   place-items: center;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   width: 56px;
   height: 56px;
   margin: 0 4px;
@@ -4212,6 +4215,20 @@ h3.section-heading {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* iOS WebKit snapshots the glass bars and the safe-area inset badly during view transitions,
+   so pages visibly jump. iOS swaps pages instantly; -webkit-touch-callout matches only iOS WebKit. */
+@supports (-webkit-touch-callout: none) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  #main.route-back {
+    animation: none;
   }
 }
 

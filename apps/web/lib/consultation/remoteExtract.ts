@@ -92,7 +92,18 @@ export async function remoteExtract(
     const body: unknown = await res.json().catch(() => null);
     if (cancelled()) return { kind: "revoked" };
     if (res.status !== 200) return { kind: "failed" };
-    const parsed = RoutedExtractResponse.safeParse(body);
+    let sanitizedBody: unknown = body;
+    if (body && typeof body === "object" && !Array.isArray(body)) {
+      const b = body as Record<string, unknown>;
+      if (b.response && typeof b.response === "object" && !Array.isArray(b.response)) {
+        const r = { ...(b.response as Record<string, unknown>) };
+        delete r.advice;
+        delete r.questions;
+        delete r.offTopicSegmentIds;
+        sanitizedBody = { ...b, response: r };
+      }
+    }
+    const parsed = RoutedExtractResponse.safeParse(sanitizedBody);
     if (!parsed.success) return { kind: "failed" };
     const { response, meta } = parsed.data;
     if (meta.routeId !== route.routeId || meta.routeVersion !== route.version || response.revision !== req.revision) {
