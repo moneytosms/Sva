@@ -15,22 +15,28 @@ const categories: Record<PlaceCategory, string[]> = {
 };
 
 const districts: Record<District, string[]> = {
-  thiruvananthapuram: ["trivandrum", "തിരുവനന്തപുരം", "തിരുവനന്തപുരത്ത്", "തിരുവനന്തപുരത്തെ"],
-  kollam: ["കൊല്ലം", "കൊല്ലത്ത്", "കൊല്ലത്തെ"],
-  pathanamthitta: ["പത്തനംതിട്ട"], alappuzha: ["alleppey", "ആലപ്പുഴ"],
-  kottayam: ["കോട്ടയം", "കോട്ടയത്ത്", "കോട്ടയത്തെ", "കോട്ടയത്തുള്ള"],
-  idukki: ["ഇടുക്കി"], ernakulam: ["kochi", "cochin", "എറണാകുളം", "കൊച്ചി", "എറണാകുളത്ത്", "എറണാകുളത്തെ"],
-  thrissur: ["തൃശൂർ", "തൃശ്ശൂർ", "തൃശ്ശൂരിലെ", "തൃശൂരിലെ"],
-  palakkad: ["പാലക്കാട്"], malappuram: ["മലപ്പുറം", "മലപ്പുറത്ത്", "മലപ്പുറത്തെ"],
-  kozhikode: ["calicut", "കോഴിക്കോട്"], wayanad: ["വയനാട്"], kannur: ["കണ്ണൂർ"], kasaragod: ["kasargod", "കാസർഗോഡ്", "കാസർകോട്"],
+  thiruvananthapuram: ["trivandrum", "തിരുവനന്തപുരം", "തിരുവനന്തപുരത്ത്", "തിരുവനന്തപുരത്തെ", "तिरुवनंतपुरम", "त्रिवेंद्रम"],
+  kollam: ["കൊല്ലം", "കൊല്ലത്ത്", "കൊല്ലത്തെ", "कोल्लम"],
+  pathanamthitta: ["പത്തനംതിട്ട", "പത്തനംതിട്ടയിൽ", "पतनमतिट्टा"],
+  alappuzha: ["alleppey", "ആലപ്പുഴ", "ആലപ്പുഴയിൽ", "अलप्पुझा", "अलेप्पी"],
+  kottayam: ["കോട്ടയം", "കോട്ടയത്ത്", "കോട്ടയത്തെ", "കോട്ടയത്തുള്ള", "कोट्टायम", "कोट्टयम"],
+  idukki: ["ഇടുക്കി", "ഇടുക്കിയിൽ", "इडुक्की"],
+  ernakulam: ["kochi", "cochin", "എറണാകുളം", "കൊച്ചി", "എറണാകുളത്ത്", "എറണാകുളത്തെ", "കൊച്ചിയിൽ", "एर्नाकुलम", "एरणाकुलम", "कोच्चि", "कोचीन"],
+  thrissur: ["thrissuril", "തൃശൂർ", "തൃശ്ശൂർ", "തൃശ്ശൂരിലെ", "തൃശൂരിലെ", "തൃശ്ശൂരിൽ", "തൃശൂരിൽ", "त्रिशूर", "त्रिश्शूर"],
+  palakkad: ["പാലക്കാട്", "പാലക്കാട്ട്", "पालक्काड", "पालक्कड़"],
+  malappuram: ["മലപ്പുറം", "മലപ്പുറത്ത്", "മലപ്പുറത്തെ", "मलप्पुरम"],
+  kozhikode: ["calicut", "കോഴിക്കോട്", "കോഴിക്കോട്ട്", "കോഴിക്കോട്ടെ", "कोझिकोड", "कालीकट"],
+  wayanad: ["വയനാട്", "വയനാട്ടിൽ", "वायनाड"],
+  kannur: ["കണ്ണൂർ", "കണ്ണൂരിൽ", "कन्नूर"],
+  kasaragod: ["kasargod", "കാസർഗോഡ്", "കാസർകോട്", "കാസർഗോഡിൽ", "कासरगोड"],
 };
 
 const words = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[‌‍]/gu, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 const qualifiers = new Set(words(
   "please where is a the nearest nearby near me to in at around here find take show go open closest locate can i get " +
-  "എവിടെ എവിടെയാണ് അടുത്ത അടുത്തുള്ള സമീപം ഇവിടെ കാണിക്കുക അടുത്തായി " +
-  "पास का की कहाँ है नजदीकी दिखाओ में सबसे " +
-  "evide evideya aduthu aduthulla kaaniku kahan hai paas ka ki najdik",
+  "എവിടെ എവിടെയാണ് എവിടെയുണ്ട് അടുത്ത അടുത്തുള്ള സമീപം ഇവിടെ കാണിക്കുക കാണിക്കൂ അടുത്തായി " +
+  "पास का की के कहाँ कहां है नजदीकी नज़दीकी दिखाओ दिखाइए ढूँढो ढूंढो में सबसे " +
+  "evide evideya aduthu aduthulla kaaniku kahan hai paas ka ki ke najdik nazdeek dikhao dikhaiye mein",
 ).split(" "));
 
 function aliases<K extends string>(table: Record<K, string[]>, includeKey = false) {
