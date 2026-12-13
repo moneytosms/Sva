@@ -17,7 +17,9 @@ test("captures the per-feature consent settings at 360 px", async ({ page }) => 
   await enableConnected(page);
   await page.goto("/settings/voice/");
   const sw = page.getByRole("switch").filter({ hasText: /Sarvam|audio|speech/i }).first();
-  await expect(page.getByText("Sarvam AI").first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: "shots/347-debug.png", fullPage: true });
+  await expect(page.getByText("Sarvam AI").first()).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: "shots/347-voice-settings-360.png", fullPage: true });
   await sw.scrollIntoViewIfNeeded();
   await sw.click();

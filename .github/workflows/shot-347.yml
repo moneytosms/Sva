@@ -20,6 +20,12 @@ jobs:
         env:
           E2E_BASE_URL: https://localhost
       - if: always()
+        run: |
+          cd apps/web
+          for f in test-results/*/error-context.md; do [ -f "$f" ] && cat "$f"; done
+          for f in shots/*.png; do [ -f "$f" ] && { echo "BEGIN64 $f"; base64 -w0 "$f"; echo; echo "END64"; }; done
+          curl -sk https://localhost/api/capabilities; echo
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shot-347
