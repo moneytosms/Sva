@@ -494,6 +494,10 @@ Separate voice notes and free-form appointments have no matching domain writer o
 
 Language requests open language settings because the existing setter is not session-bound. Sharing requests open sharing settings without sending, because the existing publisher does not support the requested choice of content. Document text stays out of the agent provider; a local card offers an explicit read-aloud action using the existing speech consent.
 
+## 2026-12-13: Voice mode entry and storage (#454)
+
+The mode is the `?voice=1` query parameter instead of the `localStorage` flag the issue named, because the privacy gate allows no web storage. Reload and deep links keep the mode; closing the app does not. The header keeps the existing Talk to Ayu button and adds a separate Voice mode button (a floating button on wide screens). The a11y gate's lists of dialog, sheet and audio files now include `VoiceMode.tsx`. Consent for the outside agent is a short sheet followed by `grantAgentConsent`; ml and hi strings are unreviewed.
+
 ## 2026-12-13: Voice agent client (#453)
 
 - Agent consent is its own memory-only, per-profile flag in `apps/web/lib/agent/consent.ts`, not an `intent` grant: an intent grant is bound to a catalogue route that the Ask Ayu path would then call. Settings does not list it yet; a reload drops it.
@@ -510,3 +514,8 @@ Agent turns use the existing external-consent header until the routed resolver s
 - Twice a day needs two clock times: the card offers the app default times (9:30 and 20:30), says the doctor did not give them, and stores them only after a yes or the person's own times.
 - Empty optional fields are confirmed together in one "Not said" question.
 - `confirm_field` reads only the words the person said or typed; arguments from the model are ignored.
+
+## Voice visit capture (#455)
+- Recording consent is the agent loop's confirm card, so a model's tool call alone never starts the microphone.
+- Sync `/api/transcribe` (120 s cap) is the default; Sarvam batch is used only when the catalogue lists an available `stt_long` route.
+- "Not now" on the resume card lasts until reload (no browser storage allowed); the card stops after 7 days.

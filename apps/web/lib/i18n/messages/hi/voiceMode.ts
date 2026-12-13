@@ -1,0 +1,38 @@
+import type { FeatureCatalog } from "../../types";
+import type { K } from "../en/voiceMode";
+
+// pending native review. Keys not translated yet carry the English text.
+export const hi: FeatureCatalog<K>["hi"] = {
+  "voiceMode.toggle": { text: "वॉइस मोड", reviewed: false },
+  "voiceMode.title": { text: "Ayu से बात करें", reviewed: false },
+  "voiceMode.exit": { text: "ऐप पर लौटें", reviewed: false },
+  "voiceMode.tapToTalk": { text: "बोलने के लिए दबाएँ", reviewed: false },
+  "voiceMode.tapToStop": { text: "रोकने के लिए दबाएँ", reviewed: false },
+  "voiceMode.hint": { text: "Ask about your medicines or today's doses.", reviewed: false },
+  "voiceMode.type": { text: "Or type your question", reviewed: false },
+  "voiceMode.send": { text: "Send", reviewed: false },
+  "voiceMode.yes": { text: "हाँ", reviewed: false },
+  "voiceMode.no": { text: "नहीं", reviewed: false },
+  "voiceMode.placeServer": { text: "Records stay on this device. Speech goes to the Sva speech service.", reviewed: false },
+  "voiceMode.placeExternal": { text: "Records stay on this device. Your speech is sent to an external provider you allowed.", reviewed: false },
+  "voiceMode.consentTitle": { text: "Use an outside AI service?", reviewed: false },
+  "voiceMode.consent": { text: "To answer this, your question and the medicine details it needs go through the Sva server to an outside AI provider.", reviewed: false },
+  "voiceMode.unavailable": { text: "Ayu cannot answer that right now. Please try again.", reviewed: false },
+  "voiceMode.stubHelp": { text: "Here I can read your medicines and today's doses.", reviewed: false },
+  "voiceMode.medicines": { text: "Your medicines", reviewed: false },
+  "voiceMode.medicinesSay": { text: "Here are your medicines.", reviewed: false },
+  "voiceMode.medicinesNone": { text: "No medicines are saved yet.", reviewed: false },
+  "voiceMode.today": { text: "Today", reviewed: false },
+  "voiceMode.todayNone": { text: "No doses are listed for today.", reviewed: false },
+  "voiceMode.places": { text: "Places", reviewed: false },
+  "voiceMode.placesNone": { text: "No places found.", reviewed: false },
+  "voiceMode.map": { text: "Open map", reviewed: false },
+  "voiceMode.transcript": { text: "Transcript", reviewed: false },
+  "voiceMode.doctor": { text: "Doctor", reviewed: false },
+  "voiceMode.patient": { text: "Patient", reviewed: false },
+  "voiceMode.speaker": { text: "Speaker", reviewed: false },
+  "voiceMode.proposal": { text: "Not saved yet. Check each field.", reviewed: false },
+  "voiceMode.summary": { text: "Summary", reviewed: false },
+  "voiceMode.taken": { text: "Recorded as taken", reviewed: false },
+  "voiceMode.skipped": { text: "Recorded as skipped", reviewed: false },
+};

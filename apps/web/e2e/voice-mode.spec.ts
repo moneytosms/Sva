@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+
+const SHOTS = process.env.VOICE_SHOTS;
+
+test("voice mode: enter, ask, reload, leave", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+
+  await page.getByRole("button", { name: "Voice mode" }).click();
+  const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
+  await expect(voice).toBeVisible();
+
+  await voice.getByRole("textbox", { name: "Or type your question" }).fill("what are my medicines");
+  await voice.getByRole("button", { name: "Send" }).click();
+  await expect(voice.locator('[data-kind="medicines"]')).toBeVisible();
+  await expect(voice.locator('[data-kind="medicines"]')).toContainText("Amlodipine");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice-medicines.png` });
+
+  // Urgent words show the 112 message and nothing else.
+  await voice.getByRole("textbox", { name: "Or type your question" }).fill("I have chest pain");
+  await voice.getByRole("button", { name: "Send" }).click();
+  await expect(voice.getByRole("link", { name: /112/ })).toBeVisible();
+  await expect(voice.locator('[data-kind="medicines"]')).toBeHidden();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice-urgent.png` });
+
+  await page.reload();
+  await expect(voice).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/voice-ready.png` });
+
+  await page.goBack();
+  await expect(voice).toBeHidden();
+  await expect(page.getByRole("button", { name: "Voice mode" })).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/app-header.png` });
+
+  await page.goto("/?voice=1");
+  await expect(voice).toBeVisible();
+  await voice.getByRole("button", { name: "Switch to app" }).click();
+  await expect(voice).toBeHidden();
+  await page.reload();
+  await expect(voice).toBeHidden();
+});
+
+test("voice mode: opens another screen only after the reply has been shown", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Skip, try the demo" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Sva" })).toBeHidden();
+  await page.getByRole("button", { name: "Voice mode" }).click();
+  const voice = page.getByRole("dialog", { name: "Talk to Ayu" });
+  await voice.getByRole("textbox", { name: "Or type your question" }).fill("open my medicines");
+  await voice.getByRole("button", { name: "Send" }).click();
+  // No speech server here, so the caption holds the screen before it moves on.
+  await expect(voice.getByText("Opening it.")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(voice).toBeVisible();
+  await expect(voice).toBeHidden({ timeout: 8000 });
+  await expect(page).toHaveURL(/\/medicines\/$/);
+});

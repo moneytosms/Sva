@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateView";
+import { createSampleDraft } from "@/lib/consultation/agentTools";
 import { MemoryDraftStore } from "@/lib/consultation/memoryStore";
 import type { ConsultationDraft, DraftStore, NewDraft } from "@/lib/consultation/model";
 import type { PreparedQuestion, PreparedQuestionChange } from "@/lib/consultation/questions";
@@ -19,6 +20,7 @@ import { NewTranscriptForm } from "./NewTranscriptForm";
 import { RecordConsultation } from "./RecordConsultation";
 import { RecoverVisit } from "./RecoverVisit";
 import { RemoteExtractPreview } from "./RemoteExtractPreview";
+import { ResumeVisitCard } from "./ResumeVisitCard";
 import { RecordVisit } from "./RecordVisit";
 import { TranscriptEditor } from "./TranscriptEditor";
 import { PrepareQuestions } from "./VisitQuestions";
@@ -82,6 +84,8 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
   const [manualOpen, setManualOpen] = useState(false);
   const [liveVisitId, setLiveVisitId] = useState<string | null>(null);
   const [captureActive, setCaptureActive] = useState(false);
+  const [sampleFailed, setSampleFailed] = useState(false);
+  const { active, session: manager } = useProfiles();
   const syncedUrl = useRef(false);
 
   const syncUrl = useCallback((id: string | null) => {
@@ -157,8 +161,24 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
     refresh();
   };
 
+  const openSample = async () => {
+    setSampleFailed(false);
+    try {
+      const draft = await createSampleDraft({
+        profileId, locale, timezone: active?.timezone ?? "Asia/Kolkata", signal: session.signal, drafts: repo,
+        commit: (write) => manager.commit(session, write),
+      });
+      if (!draft || !isCurrent(session)) return;
+      selectDraft(draft.id);
+      refresh();
+    } catch {
+      if (isCurrent(session)) setSampleFailed(true);
+    }
+  };
+
   return (
     <>
+      {!current && !captureActive && <ResumeVisitCard drafts={drafts} onOpen={selectDraft} />}
       {error && <ErrorState onRetry={refresh} />}
       <RecoverVisit profileId={profileId} profileName={profileName} session={session} liveVisitId={liveVisitId}
         onLiveChange={setLiveVisitId} disabled={captureActive} />
@@ -207,6 +227,10 @@ function Workspace({ profileId, profileName, locale, repo, session, isCurrent, q
                 onPrepareQuestions={() => setPreparing(true)}
                 onCaptureChange={setCaptureActive}
               />
+              <button type="button" className="button button-ghost" disabled={captureActive} onClick={() => void openSample()}>
+                {t("consultation.sample.use")}
+              </button>
+              {sampleFailed && <p className="notice" role="alert">{t("consultation.sample.failed")}</p>}
               <RecordVisit onLiveChange={setLiveVisitId} profileId={profileId} profileName={profileName} locale={locale} session={session} isCurrent={isCurrent} disabled={captureActive} />
               <section className="card glass-strong consultation-option consultation-option-manual" aria-labelledby="manual-entry-heading">
                 <div className="consultation-option-heading">
