@@ -15,6 +15,7 @@ import styles from "./ShellExtras.module.css";
 import { SharingSync } from "@/components/circle/SharingSync";
 import { ProcessingModeLoader } from "@/components/processing/ProcessingModeLoader";
 import { QuickActionHandler } from "./QuickActionHandler";
+import { VoiceModeToggle } from "../voice-mode/VoiceModeToggle";
 
 const AskAyu = dynamic(() => import("../ayu/AskAyu").then((m) => m.AskAyu), { ssr: false });
 const VisitWalkthroughSheet = dynamic(
@@ -254,6 +255,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Wordmark />
             <span className="spacer" />
             <AyuButton className={styles.ayuPill} />
+            <VoiceModeToggle />
             <Link href="/settings" className="icon-button" aria-label={t("account.settings.title")}
               aria-current={isActive(path, "/settings") ? "page" : undefined}>
               <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
