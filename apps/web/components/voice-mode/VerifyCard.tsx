@@ -100,6 +100,13 @@ function Question({ controller, onDone }: { controller: VoiceVerify; onDone?: ()
   const tapped = useRef(true);
   const done = view.kind === "done";
 
+  // Voice mode must not listen while this card is talking.
+  const talking = voice.playback === "loading" || voice.playback === "playing";
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("sva:verify-speaking", { detail: talking }));
+    return () => void window.dispatchEvent(new CustomEvent("sva:verify-speaking", { detail: false }));
+  }, [talking]);
+
   useEffect(() => {
     setActiveVerify(controller);
     return () => setActiveVerify(null);
