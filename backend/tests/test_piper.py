@@ -129,7 +129,26 @@ def test_text_over_500_chars_is_invalid(tmp_path):
     assert e.value.code == "INVALID_INPUT"
 
 
-def test_second_concurrent_call_is_busy(tmp_path):
+def test_second_concurrent_call_queues(tmp_path):
+    p = started(voice_dir(tmp_path))
+    speech = LocalSpeech(p, FakeEspeak())  # type: ignore[arg-type]
+    FakeVoice.gate = threading.Event()
+
+    async def both():
+        first = asyncio.create_task(speech.synthesize("one", "en-IN"))
+        second = asyncio.create_task(speech.synthesize("two", "en-IN"))
+        await asyncio.sleep(0.1)
+        assert FakeVoice.gate is not None
+        FakeVoice.gate.set()
+        return await first, await second
+
+    (_, e1), (wav, e2) = run(both())
+    assert e1 == e2 == "piper" and wav[:4] == b"RIFF"
+    assert FakeVoice.calls == ["one", "two"]
+
+
+def test_second_call_is_busy_after_queue_wait(tmp_path, monkeypatch):
+    monkeypatch.setattr(piper_mod, "QUEUE_SECONDS", 0.05)
     p = started(voice_dir(tmp_path))
     speech = LocalSpeech(p, FakeEspeak())  # type: ignore[arg-type]
     FakeVoice.gate = threading.Event()
@@ -253,6 +272,7 @@ def test_speak_route_error_hides_text(tmp_path, monkeypatch):
     original = REGISTRY["tts"]["local"]
     register("tts", "local", lambda s: LocalSpeech(LocalPiper(s.piper_model_dir), FakeEspeak(False)))  # type: ignore[arg-type]
     monkeypatch.setattr(piper_mod, "TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(piper_mod, "QUEUE_SECONDS", 0.05)
     FakeVoice.gate = threading.Event()
     try:
         with client(voice_dir(tmp_path)) as c:
