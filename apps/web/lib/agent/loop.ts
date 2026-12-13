@@ -223,7 +223,8 @@ export async function* runAgentTurn(utterance: string, deps: AgentDeps): AsyncIt
       try {
         const res = await deps.session.guard(s, send(apiUrl("/api/agent/turn"), {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          // Only reached after hasAgentConsent above.
+          headers: { "content-type": "application/json", "x-sva-external-consent": "true" },
           body: JSON.stringify(request),
           signal: AbortSignal.any([s.signal, timeout]),
         }));

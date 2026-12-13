@@ -107,6 +107,7 @@ describe("model path", () => {
     expect(tool).toMatchObject({ role: "tool", toolCallId: "c1" });
     expect(Object.keys(JSON.parse(tool.content)).sort()).toEqual(["followUps", "from", "medicines", "readingsRecorded", "symptomsRecorded", "to"]);
     expect(sent(1).tools).toContain("read_today");
+    expect(fetcher.mock.calls[0][1]?.headers).toMatchObject({ "x-sva-external-consent": "true" });
   });
 
   it("stops after four tool hops", async () => {
