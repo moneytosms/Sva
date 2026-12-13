@@ -5,6 +5,7 @@ All notable changes to Sva. Format: [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Added
+- Offer the category map search handoff and wheelchair access notice when `find_places` matches no listed places (Refs #461).
 - Add voice tools for readings, symptoms, documents and care navigation, with confirmed local writes (#461).
 - Voice mode speaks and captions the recording time warnings, and offers the labelled sample consultation when a visit cannot be recorded or transcribed (#455).
 - Voice mode (#454): a full-screen Ayu screen (header button or `?voice=1`) with tap to talk, typed fallback, captions, result cards and the fixed 112 message. Cards, consent, Yes/No confirmation and medicine verification run on the voice agent.

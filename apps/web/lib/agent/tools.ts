@@ -2,6 +2,8 @@
 // is confirmed by the person and goes through ctx.commit.
 import { z } from "zod";
 import { placesHref } from "@/lib/ayu/placeIntent";
+import { moduleFor } from "@/lib/civic/categories/registry";
+import { searchUrl } from "@/lib/civic/maps";
 import { District, PlaceCategory } from "@/lib/civic/placeSchema";
 import { filterPlaces } from "@/lib/civic/places";
 import type { MedicationPlan } from "@/lib/db/plans";
@@ -127,20 +129,36 @@ registerTool("find_places", async (args, ctx) => {
     : [];
   const found = (wheelchair.length ? wheelchair : all).slice(0, MAX_PLACES);
   const accessibleMatched = a.accessible ? wheelchair.length > 0 : null;
+  const rawHandoff = !found.length ? moduleFor(a.category).handoffs[0] : undefined;
+  const handoffUrl = rawHandoff
+    ? rawHandoff.id === "toilet_search" && a.district
+      ? searchUrl("public toilet", a.district)
+      : rawHandoff.url
+    : null;
   const card: PlacesCard = {
     kind: "places",
     category: a.category,
     district: a.district ?? null,
     href: placesHref({ category: a.category, district: a.district }),
     accessibleMatched,
+    ...(handoffUrl ? { handoffUrl } : {}),
     items: found.map(({ id, name, address, phone, hours, mapUrl }) => ({ id, name, address, phone, hours, mapUrl })),
   };
   const say = !found.length
-    ? t("agent.places.none")
+    ? [
+        t("agent.places.none"),
+        handoffUrl ? t("agent.places.handoff") : "",
+        handoffUrl && a.accessible ? t("agent.places.handoffAccessUnknown") : "",
+      ].filter(Boolean).join(" ")
     : [t("agent.places.say", { count: found.length }), accessibleMatched === false ? t("agent.places.accessUnknown") : ""]
         .filter(Boolean).join(" ");
   return {
-    forModel: { count: found.length, wheelchairAccessRecorded: accessibleMatched, places: found.map((p) => ({ name: p.name, district: p.district })) },
+    forModel: {
+      count: found.length,
+      wheelchairAccessRecorded: accessibleMatched,
+      handoffOffered: Boolean(handoffUrl),
+      places: found.map((p) => ({ name: p.name, district: p.district })),
+    },
     card,
     say,
   };
